@@ -1,6 +1,6 @@
-# Architecture, import and persistence reference — 0.3.22d
+# Architecture, import and persistence reference — 0.3.23
 
-The accompanying **0.3.22d** cumulative source is authoritative for this reference. Historical implementation changes are documented in [CHANGELOG.md](CHANGELOG.md).
+The accompanying **0.3.23** cumulative source is authoritative for this reference. Historical implementation changes are documented in [CHANGELOG.md](CHANGELOG.md).
 
 ## Static application and runtime
 
@@ -69,3 +69,10 @@ The existing SG workshop state v1 stores `playerStats.echo` (`confirmed`, `rolls
 ## Current Litany and impact refinement
 
 Litany uses an additive `dissonanceModelChosen` preference within the existing calculator object; no storage key/schema bump. Old unmodified manual defaults and the 0.3.22a hypothetical selection adopt the revised provisional model, while custom manual and proportional settings survive. Explicit legacyHypothetical selection retains the 0.3.22a coefficients. No schema change. Impact attribution uses per-player, per-proc ratios within each analyzed evidence window; banked awards remain intact.
+
+
+## Static icon atlas (0.3.23)
+
+1,085 original static skill and condition PNGs were packed into six RGBA raster pages grouped by original category/dimensions (maximum page side 1,024px). Each rectangle has a four-pixel transparent gutter on every side; no blending, cropping of transparent edges, resampling, or palette reduction is performed. `icon-atlas-data.js` stores the zlib-compressed pixel planes, exact rectangles, and SHA-256 hashes of the original RGBA pixels. `icon-atlas.js` extracts a rectangle synchronously and generates a native-size PNG data URL, memoized per logical ID. All existing `<img>` and canvas layout, CSS and animation paths are unchanged; the browser never samples adjacent cells. `icon-atlas-zlib.js` is pako 1.0.11 (MIT, bundled license); it handles only the trusted bundled art. The three classic scripts are loaded before icon consumers and precached in the offline shell, with no external requests, image fetch, canvas readback, or async initialization required.
+
+The logical `assets/icons/...` IDs in the registry are retained for source identity; the old directory is deliberately absent. For new icons, unpack outside the shipped tree using `python tools/build_icon_atlas.py --unpack "Companion Files/icon-atlas-data.js" /tmp/midir-icons`, add/replace original-size images in the appropriate `skills` or `conditions` subdirectory, then `python tools/build_icon_atlas.py /tmp/midir-icons` from the repository root. This recreates exact RGBA pixels, not original PNG file bytes. Re-run `node tests/icon_atlas0323_test.js` (update expected counts deliberately for catalog additions), and the browser test. Never place the unpacked sources back into the distributed app. Keep the original root `icons/` PWA assets, plus all existing game animation sheets, untouched.

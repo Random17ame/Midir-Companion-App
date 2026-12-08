@@ -1,6 +1,6 @@
 # Personal Bests — Boss Burst Comparisons
 
-**Applies to:** Midir Companion 0.3.22d. Partial-window Rotation Highlights evidence; **not** a normal combat-report import.
+**Applies to:** Midir Companion 0.3.23. Partial-window Rotation Highlights evidence; **not** a normal combat-report import.
 
 ## Import formats
 

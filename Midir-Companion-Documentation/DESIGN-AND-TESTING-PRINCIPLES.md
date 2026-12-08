@@ -1,4 +1,4 @@
-# Current design and verification principles — 0.3.22d
+# Current design and verification principles — 0.3.23
 
 ## Product and evidence contract
 
@@ -9,9 +9,11 @@
 - New features must not silently change other games, simulators or the historical achievement ledger.
 - Recording-wide auxiliary metadata must not expand a burst export’s achievement evidence beyond its actual window. Treat receiving a condition and performing the originating skill as separate actor roles. Preserve explicit renewal flags and distinct interval boundaries; observed duration is a lower bound, not proof of nominal duration. Never count an already-active marked buff at recording start as a newly observed renewal.
 
+- Static skill and condition icons use the packed native-size RGBA atlas. Keep 4px transparent padding on every side, preserve dimensions and alpha exactly, and extract into standalone PNGs before any UI or canvas rendering. New icon migrations require exhaustive pixel/hash checks, disjoint gutters, and real browser decoding/representative view checks before retiring originals. Do not repack animation sheets, trim or rescale static icons as part of unrelated updates.
+
 ## Release versioning
 
-- New features increment the numeric patch and reset the letter (0.3.22d → 0.3.23). Minor adjustments, fixes, visual and compatibility updates increment the letter (0.3.22d → 0.3.22e).
+- New features increment the numeric patch and reset the letter (0.3.23 → 0.3.24). Minor adjustments, fixes, visual and compatibility updates increment the letter (0.3.23 → 0.3.23a).
 - Each completed cumulative release updates the visible version, archive name, shell/art cache IDs, current guide/index headers, versioned release notes, numbered-source changelog and verification record. Keep historical release/test identifiers and persisted schema versions intact.
 
 ## Acceptance checks

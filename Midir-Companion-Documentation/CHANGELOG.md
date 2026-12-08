@@ -1,3 +1,9 @@
+## 0.3.23 — Lossless icon packaging (2026-12-08)
+
+1. Consolidate 1,085 static skill and condition icons into six padded lossless RGBA pages; reconstruct exact independent PNGs at their original dimensions. Preserve logical IDs and existing image/canvas layout; leave all animated sprites untouched. [1] `Companion Files/icon-atlas-data.js`; [2] `Companion Files/icon-atlas.js`; [3] `tools/build_icon_atlas.py`.
+2. Route six icon consumer modules through the resolver, precache all three bundled atlas scripts, and retain the original registry mapping. [4] `Companion Files/icons.js`, `rotation-skill-icons.js`, `app.js`, `as-chicken-invaders.js`, `theta-rhythm.js`, `bb-bandit-flip.js`; [5] `service-worker.js`.
+3. Add exhaustive original-pixel, gutter and browser rendering tests. Update version, current guides and release records. [6] `tests/icon_atlas0323_test.js`; [7] `tests/icon_atlas0323_browser_test.py`.
+
 ## 0.3.22d — Music extension evidence (2026-12-08)
 
 1. Recognize full-session `MCABTE:b:true` recipient extension evidence independently of observed duration, retain conservative marker-absent inference, isolate caster/recipient and exclude leaderboard auxiliary data. [1] `Companion Files/app.js`; [2] `tests/tuan0322d_evidence_test.js`.

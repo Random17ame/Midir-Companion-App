@@ -46,7 +46,7 @@ const FREE_SCENES=[
  ['Dropped Trade Pouch','Coins spill out right at your feet']
 ];
 const RESPONSE_LABEL={counter:'Counter Punch',charge:'Charging Strike',dodge:'Tumble',wait:'Wait'};
-const RESPONSE_ICON={counter:'assets/icons/skills/gui_icon_skill_002_4_13.png',charge:'assets/icons/skills/gui_icon_skill_002_4_4.png',dodge:window.MIDIR_ROTATION_ICONS?.Tumble||''};
+const RESPONSE_ICON={counter:(window.MIDIR_ICON_URL?.('assets/icons/skills/gui_icon_skill_002_4_13.png')||'assets/icons/skills/gui_icon_skill_002_4_13.png'),charge:(window.MIDIR_ICON_URL?.('assets/icons/skills/gui_icon_skill_002_4_4.png')||'assets/icons/skills/gui_icon_skill_002_4_4.png'),dodge:window.MIDIR_ROTATION_ICONS?.Tumble||''};
 const explorationKeys=["totalRegions","bestRegions","bestCleanRegions","bestClearedRegions","returnedRegions","allDirections","distance","wildlife","recovery","lossRecord"];
 const records={exploration:Object.fromEntries(explorationKeys.map(k=>[k,0])),bestStreak:0,bestRunDucats:0,totalDucatsEarned:0,runs:[]};
 try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&typeof saved==='object'){

@@ -1,8 +1,12 @@
-# Midir Companion — Application Files (0.3.22d)
+# Midir Companion — Application Files (0.3.23)
 
 This directory contains the scripts, CSS, icons, sprites, and other assets used by Midir Companion. The app is launched through `../index.html` for HTTPS hosting or `../Midir Companion.html` for local desktop use. Keep its directory name and asset structure unchanged.
 
-**Application version:** 0.3.22d. New features increment the numeric patch version and reset the letter (0.3.22d → 0.3.23); minor adjustments, fixes and visual changes increment the letter (0.3.22d → 0.3.22e). Historical release and test identifiers remain stable.
+**Application version:** 0.3.23. New features increment the numeric patch version and reset the letter (0.3.23 → 0.3.24); minor adjustments, fixes and visual changes increment the letter (0.3.23 → 0.3.23a). Historical release and test identifiers remain stable.
+
+## Packed static icons
+
+`icon-atlas-data.js` contains six lossless compressed RGBA sheets, the rectangle map, and source pixel hashes. `icon-atlas.js` resolves logical `assets/icons/...` IDs to independent native-size PNG data URLs. `icon-atlas-zlib.js` is the bundled MIT-licensed pako 1.0.11 codec (license in `icon-atlas-zlib-LICENSE.txt`), used only for trusted bundled icon data. `icon-registry.json` retains logical IDs rather than paths to individual files. Do not reintroduce the retired loose directory. All animation and other art stays in its original format. See the [architecture reference](../Midir-Companion-Documentation/COMPANION-REFERENCE.md) for regeneration.
 
 ## Desktop and mobile installation
 

@@ -1,6 +1,6 @@
 # Current feature map
 
-**Version:** 0.3.22d (December 8 cumulative revision).
+**Version:** 0.3.23 (December 8 cumulative revision).
 
 **Presentation:** The shared narrow-screen layout prioritizes tools and controls; Arcana strategy text follows the tool links, advanced Vault storage notes are expandable, and Theta’s portrait header fits the viewport. See the [mobile guide](features/18-MOBILE-FEATURES.md).
 
@@ -39,7 +39,7 @@ For the next Rotation Highlights verification pass, see [cooldown floors and ski
 
 - **Harmonic Saint / Resonant Litany (0.3.12a):** independent Healing and Party Healing recovery, EV-backed healing reforge/equipment selection (including user-provided Party Healing Echostone 1–20 and accessory exclusivity), direct Soul wand Dissonance bonus, optional Midir breakpoint comparison, and manual/calibrated and optional proportional comparison modes. [Current-state draft guide](features/20-HARMONIC-SAINT-LITANY-DRAFT.md).
 
-Historical 0.3.12f: introduced shared Gold/Herb spending and optional validated catalog imports; the current 0.3.22d simulator instead bundles all 97 Nexon-listed effect types, has no player-facing JSON uploader, and preserves previously imported profile data for compatibility.
+Historical 0.3.12f: introduced shared Gold/Herb spending and optional validated catalog imports; the current 0.3.23 simulator instead bundles all 97 Nexon-listed effect types, has no player-facing JSON uploader, and preserves previously imported profile data for compatibility.
 
 ### Ogham current inventory and equipment
 Rune inventory and five-point Arcana equipment board with drag/drop and touch selection. Desktop inventories are beside the board in a shared 590px maximum-height column, mobile inventories below it; each collection scrolls independently when full. Rune cards are compact art/name tiles with icon actions and drag-first organization; the comparison chooser is inline beneath Set A/B, and equipped sockets use a single primary frame. An occupied socket first shows details, then unequips on second tap to that same socket. The discrete 97-effect catalog uses reconstructed in-between level values; documented in features/22 and features/23. All 26 Ogham stone images are centered in inventory/socket/detail frames in both orientations; unused placeholder PNGs have been removed. Arcana tags are independent of equipment, grade and grouping; Cert, Luis and Sail use the final December 8 references. Practice rerolls spend the existing Gold and Herb chests but never mutate owned runes.
@@ -61,3 +61,6 @@ Rune inventory and five-point Arcana equipment board with drag/drop and touch se
 Untimed sandbox practice, actual game challenge records, modeled gear set achievements, checklist proxies and conservatively linked single-hit procs. See [Achievement guide](features/11-ACHIEVEMENTS-AND-RECORDS.md).
 
 **Music extension evidence:** Full-session condition metadata identifies Tuan renewals independently of duration. Compact report archives retain unfinished renewal progress; leaderboard auxiliary metadata is not renewal evidence. See [Achievements](features/11-ACHIEVEMENTS-AND-RECORDS.md).
+
+
+**0.3.23 packaging:** All 1,085 static skill/condition icons are retained in six lossless padded raster sheets. Native-size PNGs are reconstructed before rendering; layout, scaling, and gameplay sprites remain unchanged. See [architecture reference](COMPANION-REFERENCE.md) and [release](RELEASE-0.3.23.md).

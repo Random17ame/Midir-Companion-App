@@ -1,6 +1,6 @@
 # Settings, navigation and mobile app
 
-**Applies to:** Midir Companion 0.3.22d.
+**Applies to:** Midir Companion 0.3.23.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [`CHANGELOG.md`](../CHANGELOG.md).
 
@@ -11,7 +11,7 @@
 
 ## UI and localization
 
-- The version badge reads **Offline Companion 0.3.22d** (localized in Korean and Spanish). Offline describes the application, not an edition or connection status; the version has no Draft suffix.
+- The version badge reads **Offline Companion 0.3.23** (localized in Korean and Spanish). Offline describes the application, not an edition or connection status; the version has no Draft suffix.
 
 - Shared desktop/mobile visual palette with responsive layouts, menu controls and adjustable accessibility preferences including accent, text size, reduced motion and tooltip timing.
 - **Appearance → Rune orientation** switches all Ogham stone artwork between Horizontal (game) and Vertical (traditional). The saved preference rotates the same images counterclockwise without changing the inventory or equipment. Old profiles default to horizontal.

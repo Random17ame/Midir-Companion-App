@@ -1,7 +1,12 @@
-# Midir Companion 0.3.22d
+# Midir Companion 0.3.23
 
-**Documentation:** [Current features](Midir-Companion-Documentation/CURRENT-FEATURES.md) · [Documentation index](Midir-Companion-Documentation/README.md) · [Release notes](Midir-Companion-Documentation/RELEASE-0.3.22D.md)
+**Documentation:** [Current features](Midir-Companion-Documentation/CURRENT-FEATURES.md) · [Documentation index](Midir-Companion-Documentation/README.md) · [Release notes](Midir-Companion-Documentation/RELEASE-0.3.23.md)
 
+
+## Release 0.3.23 — Lossless icon packaging
+
+- Consolidated 1,085 static skill and condition icons into six lossless padded sheets. Original pixel dimensions, alpha and appearance are preserved. Animation and gameplay sprites are unchanged. [Release notes](Midir-Companion-Documentation/RELEASE-0.3.23.md).
+- For a repository upgrade, remove the obsolete `Companion Files/assets/icons/` directory (only that directory) after applying the complete new tree. The packed icon assets replace it; the root `icons/` PWA directory remains required.
 
 ## Release 0.3.22d — Evidence recognition refinement
 

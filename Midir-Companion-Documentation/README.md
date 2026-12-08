@@ -1,6 +1,6 @@
-# Midir Companion 0.3.22d — Documentation
+# Midir Companion 0.3.23 — Documentation
 
-This is the **current-state** documentation for the Midir Companion 0.3.22d application, maintained as a description of the current application behavior.
+This is the **current-state** documentation for the Midir Companion 0.3.23 application, maintained as a description of the current application behavior.
 
 This documentation folder is part of the GitHub repository, alongside the application files and root `README.md`. Feature guides document current behavior; release notes and the historical changelog remain inside this folder.
 
@@ -15,7 +15,9 @@ This documentation folder is part of the GitHub repository, alongside the applic
 - [Rotation Highlights cooldown and skill-shape inventory](ROTATION-SKILL-RULES-INVENTORY.md)
 - [Historical changelog](CHANGELOG.md)
 
-## Current release: 0.3.22d
+## Current release: 0.3.23
+
+**Asset packaging:** static skill and condition icons now use six lossless packed sheets. Existing icon sizes, layout and animation assets are unchanged. [Release](RELEASE-0.3.23.md).
 
 **Music extension evidence refinement:** full-session marker recognition and compact archive retention. [Release](RELEASE-0.3.22D.md) · [Achievement guide](features/11-ACHIEVEMENTS-AND-RECORDS.md).
 
@@ -75,7 +77,7 @@ Resonant Litany / Dissonance Lab is documented in [Harmonic Saint guide](feature
 
 ## Release history and change records
 
-- [0.3.22d — Litany estimate refinement](RELEASE-0.3.22B.md)
+- [0.3.22b — Litany estimate refinement](RELEASE-0.3.22B.md)
 - [0.3.22a — Provisional Litany and impact recognition](RELEASE-0.3.22A.md)
 - [0.3.22 — Secrets & Mastery](RELEASE-0.3.22.md)
 - [0.3.21 — Mastery & Coordination](RELEASE-0.3.21.md)

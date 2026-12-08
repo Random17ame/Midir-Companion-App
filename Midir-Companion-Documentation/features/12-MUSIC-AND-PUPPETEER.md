@@ -1,6 +1,6 @@
 ## Music Calculator — 0.3.12c live rules and input stability
 
-**Applies to:** Midir Companion 0.3.22d.
+**Applies to:** Midir Companion 0.3.23.
 
 **2026 instrument enchant values:** The instrument Prefix **Polyphony** offers **+6 to +9 Music Buff Effect** (formerly +4 to +7), and the Suffix **Tempo** offers **+4 to +5** (formerly +2 to +3). The instrument slot rolls are selectable from those updated ranges; existing gear-library instruments using these named enchants migrate their saved rolls **+2 once per physical item** as the live-game update applies to already-enchanted gear. Shared gear tabs remain shared; per-item and per-set manual enchant overrides are never rewritten. [1] `Companion Files/app.js` (`MUSIC_ENCHANT_CATALOG`, `musicUpgradeInstrumentEnchantRolls`, `musicGearState`); [2] Nexon *Renovation: Season 8 Update*, September 10, 2026, https://www.nexon.com/mabinogi/news/ (detailed notes mirrored at https://test.labanyu.com/global-official/notice/14279?page=1).
 
@@ -10,7 +10,7 @@
 
 # Music Lab and Melodic Puppeteer
 
-**Applies to:** Midir Companion 0.3.22d.
+**Applies to:** Midir Companion 0.3.23.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [`CHANGELOG.md`](../CHANGELOG.md).
 

@@ -13,14 +13,14 @@ const skillDefs=[
  {id:'anchor',name:'Anchor Rush',cd:0,cost:95,damage:0,description:'Spend 1 Dorcha to anchor and dash with 0.5s invulnerability',key:'9'}
 ];
 const SKILL_ICONS={
- urgent:'assets/icons/skills/GUI_icon_skill_003_4_8.png',
- ignis:'assets/icons/skills/gui_icon_skill_005_3_7.png',
- aqua:'assets/icons/skills/gui_icon_skill_005_4_7.png',
- crash:'assets/icons/skills/gui_icon_skill_001_5_12.png',
- ventus:'assets/icons/skills/gui_icon_skill_005_5_7.png',
- terra:'assets/icons/skills/gui_icon_skill_005_6_7.png',
- tri:'assets/icons/skills/gui_icon_skill_005_7_7.png',
- golden:'assets/icons/skills/gui_icon_skill_003_7_1.png',
+ urgent:(window.MIDIR_ICON_URL?.('assets/icons/skills/GUI_icon_skill_003_4_8.png')||'assets/icons/skills/GUI_icon_skill_003_4_8.png'),
+ ignis:(window.MIDIR_ICON_URL?.('assets/icons/skills/gui_icon_skill_005_3_7.png')||'assets/icons/skills/gui_icon_skill_005_3_7.png'),
+ aqua:(window.MIDIR_ICON_URL?.('assets/icons/skills/gui_icon_skill_005_4_7.png')||'assets/icons/skills/gui_icon_skill_005_4_7.png'),
+ crash:(window.MIDIR_ICON_URL?.('assets/icons/skills/gui_icon_skill_001_5_12.png')||'assets/icons/skills/gui_icon_skill_001_5_12.png'),
+ ventus:(window.MIDIR_ICON_URL?.('assets/icons/skills/gui_icon_skill_005_5_7.png')||'assets/icons/skills/gui_icon_skill_005_5_7.png'),
+ terra:(window.MIDIR_ICON_URL?.('assets/icons/skills/gui_icon_skill_005_6_7.png')||'assets/icons/skills/gui_icon_skill_005_6_7.png'),
+ tri:(window.MIDIR_ICON_URL?.('assets/icons/skills/gui_icon_skill_005_7_7.png')||'assets/icons/skills/gui_icon_skill_005_7_7.png'),
+ golden:(window.MIDIR_ICON_URL?.('assets/icons/skills/gui_icon_skill_003_7_1.png')||'assets/icons/skills/gui_icon_skill_003_7_1.png'),
  anchor:'assets/crom/anchor-rush-icon.png'
 };
 const CAMP_IMAGES={};
