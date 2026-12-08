@@ -1,15 +1,16 @@
-# Current design and verification principles — 0.3.18
+# Current design and verification principles — 0.3.19a
 
 ## Product and evidence contract
 
 - Use the same dark palette and recognizable Mabinogi icons across desktop and mobile. Prefer compact on-screen controls, clear status cues, and optional expanded explanations over long default text.
 - Keep training simulations separate from imported combat analysis. Treat missing actor/boss/debuff evidence as unknown, not confirmation.
+- Desktop installation must preserve the portable entry point and profile; use explicit backup and restore consent, a fixed official HTTPS destination, guarded browser-local transfer, and a downloadable fallback. Native installation and update behavior require real-browser deployment checks. Hosted installation must preserve normal profile use, offer platform-specific fallbacks, avoid duplicate controls, and hide in installed display modes. iPhone/iPad backups are optional and restoration only when needed, because installed storage may differ.
 - Keep saved identifiers and backup compatibility stable across releases. Preserve original imported files outside the browser for backup and legacy archive reactivation. A ZIP is a transport container, not new combat evidence; validate before committing and retain original HTML.
 - New features must not silently change other games, simulators or the historical achievement ledger.
 
 ## Release versioning
 
-- New features increment the numeric patch and reset the letter (0.3.18 → 0.3.19). Minor adjustments, fixes, visual and compatibility updates increment the letter (0.3.18 → 0.3.18a).
+- New features increment the numeric patch and reset the letter (0.3.19a → 0.3.20). Minor adjustments, fixes, visual and compatibility updates increment the letter (0.3.19a → 0.3.19b).
 - Each completed cumulative release updates the visible version, archive name, shell/art cache IDs, current guide/index headers, versioned release notes, numbered-source changelog and verification record. Keep historical release/test identifiers and persisted schema versions intact.
 
 ## Acceptance checks

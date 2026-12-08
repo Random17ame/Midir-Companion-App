@@ -1,7 +1,16 @@
-# Midir Companion 0.3.18 Draft
+# Midir Companion 0.3.19a Draft
 
-**Documentation:** [Current features](Midir-Companion-Documentation/CURRENT-FEATURES.md) · [Documentation index](Midir-Companion-Documentation/README.md) · [Release notes](Midir-Companion-Documentation/RELEASE-0.3.18.md)
+**Documentation:** [Current features](Midir-Companion-Documentation/CURRENT-FEATURES.md) · [Documentation index](Midir-Companion-Documentation/README.md) · [Release notes](Midir-Companion-Documentation/RELEASE-0.3.19A.md)
 
+
+## Release 0.3.19a — Contextual desktop and mobile installation
+
+- **Install Companion** is available in the hosted browser header on desktop and mobile. Chrome/Edge and compatible Android browsers can open their native prompt; otherwise show platform-specific menu instructions. iPhone/iPad users can prepare and download a full Transfer ZIP before adding the web app to the home screen and restore it if progress is missing. Already running in installed display mode? The control is hidden. Browser approval remains necessary. [Release notes](Midir-Companion-Documentation/RELEASE-0.3.19A.md).
+- Desktop portable migration and its optional browser-local handoff remain unchanged. No executable or server-side profile transfer.
+
+## Release 0.3.19 — Desktop installation and profile migration
+
+- In the extracted desktop app, select **Install Companion** to prepare and download a Transfer ZIP, then open the official [hosted app](https://random17ame.github.io/Midir-Companion-App/Midir%20Companion.html) and restore the profile before installing through the browser. Direct window-to-window transfer is attempted; a backup file restore is always available. No executable, cloud upload, or change to the existing portable path. [Release notes](Midir-Companion-Documentation/RELEASE-0.3.19.md).
 
 ## Release 0.3.18 — Imported burst highlights and 30-second records
 

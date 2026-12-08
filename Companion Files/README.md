@@ -1,8 +1,12 @@
-# Midir Companion — Application Files (0.3.18 Draft)
+# Midir Companion — Application Files (0.3.19a Draft)
 
 This directory contains the scripts, CSS, icons, sprites, and other assets used by Midir Companion. The app is launched through `../index.html` for HTTPS hosting or `../Midir Companion.html` for local desktop use. Keep its directory name and asset structure unchanged.
 
-**Application version:** 0.3.18 Draft. New features increment the numeric patch version and reset the letter (0.3.18 → 0.3.19); minor adjustments, fixes and visual changes increment the letter (0.3.18 → 0.3.18a). Historical release and test identifiers remain stable.
+**Application version:** 0.3.19a Draft. New features increment the numeric patch version and reset the letter (0.3.19a → 0.3.20); minor adjustments, fixes and visual changes increment the letter (0.3.19a → 0.3.19b). Historical release and test identifiers remain stable.
+
+## Desktop and mobile installation
+
+`pwa.js` provides an opt-in local desktop migration to the official HTTPS app, using the existing Transfer backup and validated restore in `app.js`. The portable entry point and manifest identity are unchanged. The browser controls native installation, shortcut creation and service-worker refresh; direct Blob transfer is optional and may be blocked. No profile data is placed in a URL or uploaded. The same header control on secure hosted browsers opens a native prompt when supported, or platform-specific instructions. On iPhone/iPad the guide can prepare a full Transfer ZIP with the existing backup writer; the installed app restores through ordinary Settings → Your progress → Backup only if needed. The button is hidden in installed display modes and mobile local-file views. See the [settings guide](../Midir-Companion-Documentation/features/16-SETTINGS-AND-APPLICATION.md).
 
 ## Application overview
 

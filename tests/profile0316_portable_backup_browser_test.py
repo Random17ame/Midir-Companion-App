@@ -8,7 +8,7 @@ fixture_temp=tempfile.TemporaryDirectory();fixtures=Path(fixture_temp.name)
 with zipfile.ZipFile(root/'tests/fixtures/Midir-49.a-Companion-Fixtures.zip') as z:z.extractall(fixtures)
 soup=BeautifulSoup((root/'Midir Companion.html').read_text(),'html.parser');scripts=[e['src'] for e in soup.find_all('script') if e.get('src') and e['src']!='pwa.js']
 for e in list(soup.find_all(['script','link','base'])):e.decompose()
-app=(root/'Companion Files/app.js').read_text(); needle='const reportStorageReady=reportStorageInitialize().finally(()=>render());'; assert needle in app
+app=(root/'Companion Files/app.js').read_text(); needle='const reportStorageReady=reportStorageInitialize().then(hydrateBurstRotationEvidence).finally(()=>render());'; assert needle in app
 mock='''const __stores={details:new Map(),reports:new Map(),cold:new Map()};
 openVaultDb=async()=>({close(){},transaction(names,mode){const tx={oncomplete:null,onerror:null,onabort:null,objectStore(name){const map=__stores[name];return {put(v,k){map.set(k,structuredClone(v))},delete(k){map.delete(k)},get(k){const req={result:map.get(k)};queueMicrotask(()=>req.onsuccess?.());return req},count(){const req={result:map.size};queueMicrotask(()=>req.onsuccess?.());return req}}}};setTimeout(()=>tx.oncomplete?.(),0);return tx}});
 '''

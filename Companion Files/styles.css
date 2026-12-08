@@ -1143,8 +1143,6 @@ html[data-midir-mobile="true"] .bb-bandit-actions{display:grid;grid-template-col
 html[data-midir-mobile="true"] .bb-bandit-actions button{min-height:64px;padding:8px 4px;touch-action:manipulation;white-space:normal}
 html[data-midir-mobile="true"] .bb-bandit-actions .hint{grid-column:1/-1}
 html[data-midir-mobile="true"] .herb-pick{touch-action:manipulation;min-width:50px;min-height:50px}
-html[data-midir-mobile="true"] .midir-install-slot:empty{display:none}
-html[data-midir-mobile="true"] .midir-install-slot button{margin:6px 0;min-height:44px}
 
 /* 281: Crom Bas Invaders landscape touch rail controls; no desktop styling changes. */
 .asci-mobile-layout .asci-mobile-hint{font-size:12px;text-align:center;margin:4px;color:#d4c79e}
@@ -2198,7 +2196,6 @@ button.ogham-compare-edit{cursor:pointer}button.ogham-compare-edit:hover{border-
  html[data-midir-mobile="true"] .mobile-companion-banner{margin:8px 0 16px;padding:11px;border-radius:10px}
  html[data-midir-mobile="true"] .mobile-tools-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0 0}
  html[data-midir-mobile="true"] .mobile-tools-grid button{padding:8px 5px;font-size:.83rem;min-height:44px}
- .mobile-companion-banner .midir-install-slot:empty{display:none}
  .mobile-companion-banner .mobile-report-notes{margin-top:9px;font-size:.8rem}
  .mobile-companion-banner .mobile-report-notes summary{cursor:pointer;min-height:30px;color:var(--muted)}
  .mobile-companion-banner .mobile-report-notes p{margin:4px 0}
@@ -2274,3 +2271,12 @@ button.ogham-compare-edit{cursor:pointer}button.ogham-compare-edit:hover{border-
 /* Rotate the painted square around its center, not the card, border or text. */
 .ogham-system .ogham-rune-art.ogham-game-reference-art .ogham-word-image{object-fit:contain;object-position:center;transform-origin:center}
 html[data-rune-orientation="vertical"] .ogham-system .ogham-rune-art .ogham-word-image{transform:rotate(-90deg)}
+
+/* Desktop migration: retain the portable HTML path and browser-native installation. */
+#midir-desktop-install[hidden],.desktop-migration-dialog [hidden]{display:none!important}
+#midir-desktop-install{font-size:.8rem;white-space:nowrap}
+.desktop-migration-dialog{width:min(480px,calc(100% - 24px))}
+.desktop-migration-actions{display:grid;gap:8px;margin:12px 0}
+.desktop-migration-actions a{display:block;text-align:center;padding:8px;border:1px solid var(--line);border-radius:8px;color:var(--accent);overflow-wrap:anywhere}
+
+@media(max-width:760px){#midir-desktop-install{max-width:100%;white-space:normal;min-height:44px;line-height:1.2;padding:6px 9px;overflow-wrap:anywhere}}

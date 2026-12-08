@@ -1,6 +1,6 @@
 # Mobile Features and Touch Support
 
-**Applies to:** Midir Companion 0.3.18.
+**Applies to:** Midir Companion 0.3.19a.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [`CHANGELOG.md`](../CHANGELOG.md).
 
@@ -13,7 +13,7 @@
 
 ## Installation and persistence
 
-- Midir Companion can be served over HTTPS (including GitHub Pages) and installed from a compatible mobile browser. Its cached application shell can run offline after the assets have been fetched.
+- Midir Companion can be served over HTTPS (including GitHub Pages) and installed from a compatible mobile browser. Its cached application shell can run offline after the assets have been fetched. The hosted header Install Companion button opens Android’s native prompt when available or a browser-menu guide. On iPhone/iPad it shows browser Share-menu home-screen steps and an optional full Transfer ZIP download in case installed storage is separate. Restore only if progress is missing via ordinary Backup settings. The button is hidden in installed mode and in mobile local-file views. See [installation guide](16-SETTINGS-AND-APPLICATION.md).
 - User profiles, detailed reports and achievements live in each browser's local storage / IndexedDB; there is no mobile-to-PC cloud synchronization. Export full-profile backups before clearing storage or changing devices.
 - Importing large reports can exhaust mobile memory even below the 90 MiB per-file cap. Mobile keeps up to ten active detailed reports by default, with older reports archived. ZIP and identified HTML imports remain viewable when archived; a ZIP is limited to 128 MiB compressed and declared uncompressed total on mobile, and actual memory/quota may be lower. Use smaller bundles on constrained phones.
 

@@ -1,3 +1,14 @@
+## 0.3.19a — Contextual desktop and mobile installation (2026-12-08)
+
+1. Extend the single Install Companion header control to secure hosted desktop and mobile browsers; native prompt when available, contextual browser-menu fallback, iPhone/iPad browser Share-menu guidance, installed-mode hiding. Remove the superseded mobile install slot. Preserve desktop portable migration and manifest identity. [1] `Companion Files/pwa.js`; [2] `Companion Files/app.js`; [3] `Companion Files/styles.css`.
+2. Offer optional full Transfer ZIP backup on iPhone/iPad without changing ordinary advanced Backup visibility; restore through the existing validated Settings picker only if progress is missing. Add EN/KO/ES copy, refresh version/cache identifiers and extend the existing migration regression. [1]; [2]; [4] `Companion Files/i18n.js`; [5] `service-worker.js`; [6] `tests/desktop0319_migration_browser_test.py`.
+
+## 0.3.19 — Desktop installation and profile migration (2026-12-08)
+
+1. Add a portable desktop-only Install Companion control with full Transfer ZIP preparation, explicit download, optional guarded browser-local profile handoff, manual restore fallback and native PWA installation. Keep the existing local entry point, manifest identity, original profile and mobile installation behavior. [1] `Companion Files/pwa.js`; [2] `Companion Files/app.js`; [3] `Midir Companion.html`.
+2. Reuse backup validation and restore confirmation; allow full migration backup without exposing the hidden advanced Backup controls. Add responsive EN/KO/ES interface labels and refresh both cache namespaces. [2]; [4] `Companion Files/styles.css`; [5] `Companion Files/i18n.js`; [6] `service-worker.js`.
+3. Add desktop migration regression and refresh the existing backup browser fixtures for 0.3.18 hydration. [7] `tests/desktop0319_migration_browser_test.py`; [8] `tests/profile0316_portable_backup_browser_test.py`; [9] `tests/0316e_midir51_backup_browser_test.py`.
+
 ## 0.3.18 — Imported burst highlights and 30-second records (2026-12-08)
 
 1. Add Recorded Peak and cooldown-aware 30s records beside 10/60s; share the existing scoring engine with tracked-player 30-second Leaderboard and TS Burstboard evidence. No complete-session synthesis, 60s stitching or report awards. [1] `Companion Files/app.js`; [2] `Companion Files/burst-comparison.js`.

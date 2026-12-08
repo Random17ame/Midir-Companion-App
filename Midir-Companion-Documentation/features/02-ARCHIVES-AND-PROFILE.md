@@ -1,6 +1,6 @@
 # Archives, profiles and backup
 
-**Applies to:** Midir Companion 0.3.18.
+**Applies to:** Midir Companion 0.3.19a.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [`CHANGELOG.md`](../CHANGELOG.md).
 
@@ -33,3 +33,7 @@
 3. Portable ZIP writer/reader: [`profile-backup.js`](../../Companion%20Files/profile-backup.js).
 
 **Midir 51 scope compatibility (0.3.16e):** Standard and Transfer retain the chosen recording scope and stable identity. Matching original HTML can reattach to a Standard backup without adding a new recording. Older lost selected-player scopes are repaired only from verified original HTML; lifetime archive credits are not retroactively recalculated.
+
+### Desktop migration
+
+The portable desktop Install Companion flow prepares a full Transfer ZIP, even with advanced tools hidden, and optionally hands it to the official hosted PWA in memory. Restore uses the same confirmation and validation as ordinary backups. The local profile remains separate and unchanged; retain the downloaded ZIP until hosted progress is verified. The hosted iPhone/iPad install guide also permits optional full Transfer preparation with advanced tools hidden, using the same writer. Restore into the installed profile only if needed; preserve the browser profile and ZIP. See [Settings and application](16-SETTINGS-AND-APPLICATION.md).

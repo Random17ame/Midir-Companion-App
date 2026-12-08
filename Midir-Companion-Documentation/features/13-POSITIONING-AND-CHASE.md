@@ -1,6 +1,6 @@
 # Positioning, frame challenges and chase games
 
-**Applies to:** Midir Companion 0.3.18.
+**Applies to:** Midir Companion 0.3.19a.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [`CHANGELOG.md`](../CHANGELOG.md).
 

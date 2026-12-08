@@ -1,6 +1,6 @@
 # Settings, navigation and mobile app
 
-**Applies to:** Midir Companion 0.3.18.
+**Applies to:** Midir Companion 0.3.19a.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [`CHANGELOG.md`](../CHANGELOG.md).
 
@@ -14,6 +14,21 @@
 - Shared desktop/mobile visual palette with responsive layouts, menu controls and adjustable accessibility preferences including accent, text size, reduced motion and tooltip timing.
 - **Appearance → Rune orientation** switches all Ogham stone artwork between Horizontal (game) and Vertical (traditional). The saved preference rotates the same images counterclockwise without changing the inventory or equipment. Old profiles default to horizontal.
 - English, Korean and Spanish selection are available; some standalone activity translations may remain partial.
+
+## Installation and desktop migration
+
+- Open the extracted `Midir Companion.html` on desktop and select **Install Companion** in the header. The portable migration variant is hidden on mobile local-file views and installed display modes. The same header control on secure hosted browsers offers installation without portable migration.
+- Select **Prepare Transfer backup**, download the generated ZIP, then **Open website & transfer profile**. The official Pages app opens in a separate browser window/tab. Restore the received profile or select the saved ZIP if direct transfer is unavailable. You can also install without transferring.
+- The migration intentionally offers a full Transfer backup even with Secret Sauce off, without revealing advanced tools in the regular Backup dialog. The usual restore confirmation and Secret Sauce visibility rule still apply. Previously compacted original reports are not recreated.
+- The browser controls the install prompt and shortcut creation. If no prompt is available, use Chrome/Edge's install icon or menu. Install and restore normally use the same hosted origin/browser profile on desktop/Android; verify progress before retiring portable files. The original local profile stays untouched. Updates follow the existing hosted service worker, not GitHub Release downloads.
+- The optional handoff uses an in-memory Blob, exact destination origin, opener identity and a random handshake token; no profile data appears in the URL or is sent to a server. Browser isolation or popup blocking may require manual restore. An internet connection is needed for initial installation.
+
+## Hosted desktop and mobile installation
+
+- The header **Install Companion** button is visible in ordinary secure browser tabs. On desktop and Android, if the browser supplies a native install prompt, clicking opens that prompt directly. If unavailable, cancelled or failed, use the contextual browser-menu guide. A prompt arriving while the guide is open enables its Install app button.
+- iPhone/iPad users (including touch-enabled desktop-style iPad user agents) see browser Share-menu instructions: Share → Add to Home Screen, enable Open as Web App if offered, then Add. The browser and OS control installation; Companion cannot silently create a shortcut.
+- On iPhone/iPad, optionally prepare and download a full Transfer ZIP before installing, even with Secret Sauce off. Open the installed app and check progress; use Settings → Your progress → Backup to restore the ZIP only if needed. Keep the original browser profile and downloaded ZIP. Storage may be separate; direct cross-app restore is not assumed. Desktop/Android normally share the browser profile and do not require a migration backup.
+- In installed display mode (including iOS standalone), or after an installation event in the current page, the header button is hidden. An ordinary browser tab cannot reliably detect a PWA installed elsewhere. No extra mobile welcome-card install button remains. The existing manifest, profile keys and offline update mechanism are unchanged.
 
 ## Mobile and offline behavior
 

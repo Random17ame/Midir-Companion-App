@@ -1,11 +1,13 @@
-# Architecture, import and persistence reference — 0.3.18 Draft
+# Architecture, import and persistence reference — 0.3.19a Draft
 
-The accompanying **0.3.18 Draft** cumulative source is authoritative for this reference. Historical implementation changes are documented in [CHANGELOG.md](CHANGELOG.md).
+The accompanying **0.3.19a Draft** cumulative source is authoritative for this reference. Historical implementation changes are documented in [CHANGELOG.md](CHANGELOG.md).
 
 ## Static application and runtime
 
 - `index.html` is the site entry point; `Midir Companion.html` loads the actual application through bundled scripts, assets and CSS under `Companion Files/`.
 - `app.js` owns the shell, Vault, navigation, major state orchestration, backup and report viewing; individual games/simulators expose local state functions.
+- `pwa.js` also guides desktop `file:` users through portable-to-hosted migration. The fixed official HTTPS destination receives an optional local Blob via `postMessage` after an explicit action; the sender checks exact destination origin, window and random token, the receiver checks opener, opaque origin and token, and restore requires confirmation. The downloaded Transfer ZIP is the fallback. No change to storage keys or manifest identity.
+- `pwa.js` provides one contextual header control for secure hosted desktop/mobile browsers. Native prompt state remains in memory; installed display modes and current-page installation events hide the button. On iOS/iPadOS the optional backup calls the existing full Transfer writer without enabling advanced menus. Restore stays explicit and uses ordinary validation. The former mobile-only install slot is removed to avoid duplicate controls.
 - `manifest.webmanifest`, `service-worker.js` and `Companion Files/pwa.js` implement HTTPS-hosted installability and offline asset caching. GitHub Pages is hosting only, with no backend storage or account synchronization.
 
 ## Report evidence and imports

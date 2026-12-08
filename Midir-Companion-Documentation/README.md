@@ -1,6 +1,6 @@
-# Midir Companion 0.3.18 Draft — Documentation
+# Midir Companion 0.3.19a Draft — Documentation
 
-This is the **current-state** documentation for the Midir Companion 0.3.18 Draft application, maintained as a description of the current application behavior.
+This is the **current-state** documentation for the Midir Companion 0.3.19a Draft application, maintained as a description of the current application behavior.
 
 This documentation folder is part of the GitHub repository, alongside the application files and root `README.md`. Feature guides document current behavior; release notes and the historical changelog remain inside this folder.
 
@@ -15,7 +15,9 @@ This documentation folder is part of the GitHub repository, alongside the applic
 - [Rotation Highlights cooldown and skill-shape inventory](ROTATION-SKILL-RULES-INVENTORY.md)
 - [Historical changelog](CHANGELOG.md)
 
-## Current release: 0.3.18 Draft
+## Current release: 0.3.19a Draft
+
+**Installation:** The extracted desktop app offers guided Transfer backup and optional local handoff to the official hosted PWA. Hosted desktop and Android browsers offer native installation or browser-menu guidance; iPhone/iPad show browser Share-menu home-screen instructions and an optional full Transfer backup. Installed display modes hide the control; browser approval is required. [Settings guide](features/16-SETTINGS-AND-APPLICATION.md).
 
 **Burst highlights:** Both comparison export formats contribute 10/30s personal highlights; ordinary reports additionally support 60s. Time Shift expiration allows new candidates immediately, subject to existing cooldown rules. [Release](RELEASE-0.3.18.md).
 
@@ -71,6 +73,8 @@ Resonant Litany / Dissonance Lab is documented in [Harmonic Saint guide](feature
 
 ## Release history and change records
 
+- [0.3.19a — Contextual desktop and mobile installation](RELEASE-0.3.19A.md)
+- [0.3.19 — Desktop installation and migration](RELEASE-0.3.19.md)
 - [0.3.18 — Imported burst highlights](RELEASE-0.3.18.md)
 - [0.3.17c — Bachram Boost reset boundaries](RELEASE-0.3.17C.md)
 - [0.3.17b — Bachram Boost evidence](RELEASE-0.3.17B.md)
