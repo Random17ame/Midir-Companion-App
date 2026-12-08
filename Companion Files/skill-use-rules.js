@@ -117,6 +117,10 @@ window.MIDIR_SKILL_USES=(()=>{
  // details kept for regression testing but not displayed as confidence classes.
  function recognize(report,playerId,options={}){
   const pid=String(playerId),start=Number(options.start??-Infinity),end=Number(options.end??Infinity),overrides=options.rules;
+  // Optional cooldown-aware recognition separates activations across observed
+  // one-time resets. Default recognition (including Recorded Peak) is unchanged.
+  const resetMs=(options.resetTimes||[]).map(t=>Number(t)*1000).filter(Number.isFinite).sort((a,b)=>a-b);
+  const epochAt=t=>{let lo=0,hi=resetMs.length;while(lo<hi){const mid=(lo+hi)>>1;if(resetMs[mid]<=t+1e-7)lo=mid+1;else hi=mid;}return lo;};
   const names=namesFor(report),byId=new Map();
   const get=id=>{id=String(id);if(!byId.has(id))byId.set(id,[]);return byId.get(id)};
   const config=id=>ruleFor(id,names.get(String(id))||'',overrides);
@@ -126,6 +130,7 @@ window.MIDIR_SKILL_USES=(()=>{
    const arr=get(id),r=config(id),cd=r.cooldown*1000,tol=from==='explicit'?100:from==='signature'?(id==='27205'?1200:350):from==='condition'?550:Math.max(200,r.actionWindow*1000);
    let prior=null;
    for(let j=arr.length-1;j>=0;j--){const u=arr[j];const delta=t-u.relativeMs;
+    if(epochAt(t)!==epochAt(u.relativeMs))continue;
     if(Math.abs(delta)<=tol||(from!=='explicit'&&delta>=0&&delta<Math.max(cd,from==='action'?r.actionWindow*1000:0))){prior=u;break;}
     // Rows can arrive by evidence class rather than chronology; scan all.
    }
@@ -173,14 +178,14 @@ window.MIDIR_SKILL_USES=(()=>{
   for(const h of hits){const id=String(h.skillId),t=Number(h.relativeMs),arr=get(id),r=config(id);
    let match=null;
    for(let i=arr.length-1;i>=0;i--){const u=arr[i],dt=t-u.relativeMs;
-    if(dt>=-150&&dt<=r.hitWindow*1000&&u.hitCount<r.maxHits){match=u;break;}
+    if(epochAt(u.relativeMs)<=epochAt(t)&&dt>=-150&&dt<=r.hitWindow*1000&&u.hitCount<r.maxHits){match=u;break;}
     if(dt>Math.max(r.hitWindow*1000,5000))break;
    }
    if(!match){
     const prior=arr.filter(u=>u.relativeMs<=t).at(-1);
     // A known cooldown prevents another independent use until ready. Attach
     // extra hits to its existing activation (without increasing its hit budget).
-    if(prior&&r.cooldown>0&&t-prior.relativeMs<r.cooldown*1000)match=prior;
+    if(prior&&epochAt(t)===epochAt(prior.relativeMs)&&r.cooldown>0&&t-prior.relativeMs<r.cooldown*1000)match=prior;
     else match=add(id,t,'hit',{targetId:h.targetId});
    }
    if(match){match.hits.push(h);match.hitCount++;match.damage+=Number(h.damage)||0;

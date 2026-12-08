@@ -43,7 +43,7 @@ function evaluate(events, uses=[],name='Thunderblight',arcana='dd'){
 }
 const a=app.indexOf('const reportPageSize=10;'),b=app.indexOf('\nasync function reportDbWriteBatch',a);
 const archive=app.slice(a,b);
-const ctxt={state:{reports:[]},Set};vm.createContext(ctxt);
+const ctxt={state:{reports:[]},Set,navigator:{userAgent:"Desktop fixture"}};vm.createContext(ctxt);
 vm.runInContext(archive+'\nthis.autoArchive=reportAutoArchive;this.isFull=reportIsFull;this.isArchived=reportIsArchived;',ctxt);
 const good=i=>({id:String(i),encounters:[{entityIds:['boss']}],damageHitEvents:[{targetId:'boss',damage:1}],skillObservations:[{opcode:31014}]});
 ctxt.state.reports=Array.from({length:35},(_,i)=>good(i));

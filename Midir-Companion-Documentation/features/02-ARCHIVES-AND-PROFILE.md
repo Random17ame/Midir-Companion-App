@@ -1,6 +1,6 @@
 # Archives, profiles and backup
 
-**Applies to:** Midir Companion 0.3.15.
+**Applies to:** Midir Companion 0.3.17c.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [`CHANGELOG.md`](../CHANGELOG.md).
 
@@ -9,6 +9,8 @@
 - The Vault manages detailed active reports and historical archive summaries. Desktop retains at most **30 active detailed reports**; the phone policy defaults to **10**. The interface uses paginated lists.
 - ZIP and identified HTML imports (including exact legacy ZIP duplicates of loose imports) are protected from destructive compaction. Their chosen original HTML and structured data remain in local storage when archived; existing archive credit logic retains one recording identity. Older unprotected compact archives keep summaries but not full report content. Preserve original exports and backups.
 
+- Archived cooldown-aware winners distinguish the current Bachram reset-boundary model, the older full-interval Bachram exclusion, Time Shift-only screening, and unchecked historical results. Newly screened winners supersede older policy levels; banked credits are preserved.
+
 ## Reactivation and duplicates
 
 - Protected archived reports can return to active directly; compact-only report reactivation requires selecting the original compatible report file and passing its evidence fingerprint check. Importing the same recording should not award a second lifetime credit.
@@ -16,10 +18,18 @@
 
 ## Backups and device behavior
 
-- Settings exports a `midir-companion-backup` **version 2** JSON file containing Companion state and supported minigame/simulator state. Restoring a compact archive does not recreate original raw exports missing from that backup. Existing backup size/count limits still apply; protected archives can occupy more disk and RAM than compact-only archives.
-- Desktop and mobile are separate browser storage environments. A GitHub Pages deployment is static hosting, **not a synchronization service**. Preserve external full backups and original reports.
+- Open **Backup** in Settings or the advanced Vault. The dialog contains a native Restore from backup picker (JSON or ZIP) and mode-dependent export buttons. With Secret Sauce off, the only export is **Export** (the same Standard JSON), with progress-only help; report import and Transfer are unavailable. With Secret Sauce on, Standard and Transfer are both available. Hover for descriptions or tap the information buttons on touch devices.
+- **Standard:** version 3 JSON; saves supported minigame records, workshop progress, preferences, notes, archive summaries, recording identities, lifetime achievement credits and stored rotation summaries. Detailed report evidence and original HTML are omitted from the copy, not deleted from the live profile. Re-import verified original HTML, ZIP or compatible original exports to reconnect details. Comparison evidence must also be supplied again.
+- **Transfer:** version 3 ZIP; recommended for moving to another device. Includes all Standard progress plus all currently retained detailed report data and original stored HTML/evidence. Previously compacted or omitted files still require originals. No separate files are needed for reports actually included in the ZIP.
+- Both backup types retain tracked and simulated Ogham Rune tags and the global rune orientation preference through existing profile fields; older profiles default to untagged and horizontal.
+- Restore requires replacement confirmation in both modes; report counts are previewed only in advanced mode. Restoring while Secret Sauce is off preserves that setting, even when restoring a backup from advanced mode. Older JSON backups are supported. Status and a direct retry link stay in the dialog if automatic download is suppressed.
+- Limits: Standard/legacy JSON 200 MiB; Transfer 384 MiB compressed, 512 MiB uncompressed aggregate, 90 MiB per ZIP entry; 5,000 reports, 100,000 milestone records, 50,000 notes, 16 MiB supplemental training data, 20 comparisons. Actual browser RAM, IndexedDB and localStorage quotas may be lower. Transfer is bounded but not fully streaming on restore; do not assume the maximum fits a phone.
+- Desktop and mobile are separate browser storage environments. GitHub Pages is static hosting, **not a synchronization service**. The native picker browses files selected by the user; Companion cannot scan the device filesystem. Keep external backups and original reports.
 
 ## Source references
 
 1. Storage, backup and archive operations: [`app.js`](../../Companion%20Files/app.js).
 2. Export conversion: [`session-import.js`](../../Companion%20Files/session-import.js).
+3. Portable ZIP writer/reader: [`profile-backup.js`](../../Companion%20Files/profile-backup.js).
+
+**Midir 51 scope compatibility (0.3.16e):** Standard and Transfer retain the chosen recording scope and stable identity. Matching original HTML can reattach to a Standard backup without adding a new recording. Older lost selected-player scopes are repaired only from verified original HTML; lifetime archive credits are not retroactively recalculated.

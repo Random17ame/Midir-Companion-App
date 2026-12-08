@@ -1,10 +1,12 @@
 # Sacred Guardian — Oath Workshop
 
-**Applies to:** Midir Companion 0.3.15.
+**Applies to:** Midir Companion 0.3.17c.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [`CHANGELOG.md`](../CHANGELOG.md).
 
 ## Preparation
+
+- Player-facing guidance uses concise stat and buff labels. **Stat cap assumptions** expands to show the planning limits (2,450 / 2,750), uncertain ordinary stat gains, and Echostone exceptions. **Snapshot details** retains the modeled Fateweaver/Wool rates and cast history. The main dashboard distinguishes useful, optional/uncertain and capped/skip recommendations without changing their calculation.
 
 - Oath-Maxing and Emergency Oath tools help compare character preparation, stat sources and timing. The user can build a saved configuration and work through a preparation checklist.
 - Enter the character-sheet totals with titles already equipped, before temporary buffs. Title bonuses are not added separately. Other inputs include Persona effects, Doll Bag/Catering options and Alban Knights Emblem variables.
@@ -19,7 +21,7 @@ The SG **Available buffs** grid now includes **Little Fury Sword Relic**, **Ophe
 
 ## Enduring Melody (0.3.13a)
 
-- **Edit** accepts independent flat Protection, Defense, Magic Defense and Magic Protection values (including decimals). **Save custom values** applies them together.
+- **Edit** accepts independent flat Protection, Defense, Magic Defense and Magic Protection values. Values display as nearest whole numbers when idle; focusing a field reveals its editable hundredths. Manual, migrated and linked values retain at most two decimal places internally; saving without editing preserves the hundredths. **Save custom values** applies them together. SG equipment popups share full-width headers and centered close controls.
 - **Use Music Buff Calculator** switches to live Inspiring Enduring Melody results (equal defense pairs and equal protection pairs). **Open Music Buff Calculator** opens the calculator with Enduring Defense selected; return directly to the editor. No live BFO-derived estimate or protection-reforge slider remains.
 - Old manual or BFO-estimated values migrate once to flat custom values; previously linked settings stay linked. Old title fields are retained as inert compatibility metadata, not preparation bonuses or checklist steps. Frozen snapshots remain unchanged until recaptured.
 
@@ -55,3 +57,5 @@ All equipment changes persist through the existing SG Oath local save and suppor
 6. Direct melody, title removal, navigation, migration and persona override regression: [`sg0313a_editor_browser_test.py`](../../tests/sg0313a_editor_browser_test.py).
 
 7. Echostone baseline, delta, recommendation and reset regression: [`sg0314_echostone_browser_test.py`](../../tests/sg0314_echostone_browser_test.py).
+
+- Presentation regression: [`sg0316b_copy_browser_test.py`](../../tests/sg0316b_copy_browser_test.py).

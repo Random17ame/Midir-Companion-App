@@ -1,6 +1,6 @@
 # Debuff Academy
 
-**Applies to:** Midir Companion 0.3.15.
+**Applies to:** Midir Companion 0.3.17c.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [`CHANGELOG.md`](../CHANGELOG.md).
 
@@ -12,6 +12,8 @@
 ## Progress and accuracy
 
 - Practice feedback reflects the curated local registry. When imported reports do not contain an effect observation, absence of proof must not be treated as proof of a debuff application.
+
+- In report analytics, observed enemy conditions and coverage remain valid regardless of selected players. In known partial-party reports, only directly recorded attacker IDs can grant personal debuff attribution; an ownerless condition is not assigned based on a uniquely visible nearby hit/use. Full-party and legacy-unknown evidence retain prior correlation rules.
 
 ## Source references
 

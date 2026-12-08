@@ -1,6 +1,6 @@
-# Midir Companion 0.3.15 Draft — Documentation
+# Midir Companion 0.3.17c Draft — Documentation
 
-This is the **current-state** documentation for the Midir Companion 0.3.15 Draft application, maintained as a description of the current application behavior.
+This is the **current-state** documentation for the Midir Companion 0.3.17c Draft application, maintained as a description of the current application behavior.
 
 This documentation folder is part of the GitHub repository, alongside the application files and root `README.md`. Feature guides document current behavior; release notes and the historical changelog remain inside this folder.
 
@@ -15,7 +15,25 @@ This documentation folder is part of the GitHub repository, alongside the applic
 - [Rotation Highlights cooldown and skill-shape inventory](ROTATION-SKILL-RULES-INVENTORY.md)
 - [Historical changelog](CHANGELOG.md)
 
-## Current release: 0.3.15 Draft
+## Current release: 0.3.17c Draft
+
+**Bachram Boost reset boundaries:** Condition 428 resets cooldown history once at onset. Cooldown-aware windows may start or end there but cannot cross it; Time Shift 487 still excludes overlapping windows. [Release](RELEASE-0.3.17C.md).
+
+**Time Shift evidence:** Cooldown-aware Rotation Highlights exclude windows overlapping player condition 487; explicit skill 58005 also triggers the existing override safeguard. Older compact winners are labeled as not checked. [Release](RELEASE-0.3.17A.md).
+
+**Ogham organization and appearance:** Optional Arcana color tags for each tracked or simulated Rune, searchable and sortable without changing grade or group. Settings selects horizontal or traditional vertical artwork. Removed ten obsolete placeholder PNGs. [Release](RELEASE-0.3.17.md).
+
+**Ogham artwork:** All 26 active stones are screenshot-derived, centered and size-normalized, including the final Cert, Luis and Sail references. [Release](RELEASE-0.3.16G.md).
+
+**Midir 51 compatibility:** Recognize selected-player reports, retain original names and viewer masking, and guard full-party achievements and debuff attribution. [Release](RELEASE-0.3.16E.md).
+
+**Ogham asset cleanup:** Remove lock/icon remnants from the screenshot-based bundled Ogham rune images so the used assets are clean standalone stone art. [Release](RELEASE-0.3.16D.md).
+
+**Portable profile backups:** One Backup dialog with Export (Standard JSON) and Restore in ordinary mode; Standard and Transfer ZIP when Secret Sauce is enabled. Restoring while Secret Sauce is off keeps advanced controls hidden. [Release](RELEASE-0.3.16A.md).
+
+**Navigation polish:** The Ogham Rune Inventory shortcut uses its localized title without a prefixed glyph. [Release](RELEASE-0.3.15B.md).
+
+**Visual polish:** SG editor chrome, rounded Enduring Melody displays with retained hundredths, cohesive Rune controls, and seven corrected fleeing-bandit sprites. [Release](RELEASE-0.3.15A.md).
 
 **Bandit Hunt:** Connected 5×5 regions, persistent cleared and stolen locations, responsive encounter controls and net hunt-loot losses. [Chase guide](features/13-POSITIONING-AND-CHASE.md) · [release](RELEASE-0.3.15.md).
 
@@ -31,7 +49,7 @@ This documentation folder is part of the GitHub repository, alongside the applic
 
 **Shared herb artwork:** The same eight gathering sprites appear in the Storage Chest and Rune cost, spending and refund displays. White Herb is static (`white.png`); Golden Herb is animated (`golden.gif`). See [Herb Collection](features/14-HERB-COLLECTION.md).
 
-**Ogham rune selection:** Add Rune opens a 26-word visual gallery rather than a dropdown. The 16 screenshot-identifiable words use local cropped stone silhouettes with their in-game slanted marks; the other ten use centered provisional local stone PNGs. Selecting a tile opens grade/effect editing, and Save is required to add the rune; Cancel leaves inventory intact. See [0.3.12i release notes](RELEASE-0.3.12I.md).
+**Ogham rune selection:** Add Rune opens a 26-word visual gallery rather than a dropdown. All 26 words use centered, screenshot-derived stone PNGs with their in-game markings. The unused provisional PNGs have been removed. Selecting a tile opens grade/effect editing, and Save is required to add the rune; Cancel leaves inventory intact. See [0.3.12i release notes](RELEASE-0.3.12I.md).
 
 **Ogham UI and effects:** A game-inspired five-socket pentagon and visual rune tiles support desktop drag-and-drop or tap-to-equip. On occupied sockets, the first tap shows rune details and a second tap unequips; 97 Ogham effects have selectable discrete levels. Intermediate bonuses reconstructed from published endpoints remain provisional pending Prilus source values. See [Ogham inventory](features/22-OGHAM-RUNE-INVENTORY-AND-SIMULATOR.md), [effect levels](features/23-OGHAM-EFFECT-LEVELS.md), and [0.3.12g release notes](RELEASE-0.3.12G.md).
 
@@ -51,6 +69,21 @@ Resonant Litany / Dissonance Lab is documented in [Harmonic Saint guide](feature
 
 ## Release history and change records
 
+- [0.3.17c — Bachram Boost reset boundaries](RELEASE-0.3.17C.md)
+- [0.3.17b — Bachram Boost evidence](RELEASE-0.3.17B.md)
+- [0.3.17a — Time Shift evidence](RELEASE-0.3.17A.md)
+- [0.3.17 — Ogham color tags and orientation](RELEASE-0.3.17.md)
+- [0.3.16g — Complete Ogham reference artwork](RELEASE-0.3.16G.md)
+- [0.3.16f — Ogham reference artwork](RELEASE-0.3.16F.md)
+- [0.3.16e — Midir 51 compatibility](RELEASE-0.3.16E.md)
+- [0.3.16d — Ogham asset cleanup](RELEASE-0.3.16D.md)
+- [0.3.16c — Ogham rune art expansion](RELEASE-0.3.16C.md)
+- [0.3.16b — Sacred Guardian presentation](RELEASE-0.3.16B.md)
+- [0.3.16a — Secret Sauce-aware backups](RELEASE-0.3.16A.md)
+- [0.3.16 — Portable Profile Backups](RELEASE-0.3.16.md)
+- [0.3.15c — Profile backup reliability](RELEASE-0.3.15C.md)
+- [0.3.15b — Ogham navigation label](RELEASE-0.3.15B.md)
+- [0.3.15a — SG, Rune and Bandit visual polish](RELEASE-0.3.15A.md)
 - [0.3.15 — Bandit Hunt exploration](RELEASE-0.3.15.md)
 - [0.3.14a — Mobile presentation refinement](RELEASE-0.3.14A.md)
 - [0.3.14 — Sacred Guardian Echostone planning](RELEASE-0.3.14.md)

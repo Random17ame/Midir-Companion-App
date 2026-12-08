@@ -32,6 +32,8 @@ with sync_playwright() as pw:
    assert pane.locator('[data-og-pick]').count()==n
    assert pane.evaluate('(e)=>e.scrollHeight>e.clientHeight&&e.clientHeight<=283&&e.scrollWidth<=e.clientWidth+1')
   assert page.locator('[data-og-move],[data-og-group-move]').count()==0
+  assert all('▣' not in label for label in page.locator('[data-og-group-add]').all_text_contents())
+  assert sim.locator('[data-og-sim-load] svg').count()==24
   if width==1200: assert page.locator('.ogham-main-inventory').bounding_box()['height']<=591
   assert owned.locator('.ogham-rune-card').first.bounding_box()['height']<120
 

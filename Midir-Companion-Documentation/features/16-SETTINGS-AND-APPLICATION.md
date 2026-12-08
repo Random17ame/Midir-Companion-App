@@ -1,6 +1,6 @@
 # Settings, navigation and mobile app
 
-**Applies to:** Midir Companion 0.3.15.
+**Applies to:** Midir Companion 0.3.17c.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [`CHANGELOG.md`](../CHANGELOG.md).
 
@@ -12,6 +12,7 @@
 ## UI and localization
 
 - Shared desktop/mobile visual palette with responsive layouts, menu controls and adjustable accessibility preferences including accent, text size, reduced motion and tooltip timing.
+- **Appearance → Rune orientation** switches all Ogham stone artwork between Horizontal (game) and Vertical (traditional). The saved preference rotates the same images counterclockwise without changing the inventory or equipment. Old profiles default to horizontal.
 - English, Korean and Spanish selection are available; some standalone activity translations may remain partial.
 
 ## Mobile and offline behavior
@@ -21,6 +22,7 @@
 
 ## Data safety
 
+- Settings → Your progress → Backup opens a single dialog with a JSON/ZIP restore picker, progress feedback and a direct Download prepared backup retry link. With Secret Sauce off, only **Export** (Standard JSON) appears, with progress-only help; report importing is disabled. With Secret Sauce on, Standard and Transfer are shown, and Transfer is recommended for moving devices. Restore remains available in both modes and never enables Secret Sauce when it was off.
 - Export backups and retain raw reports before clearing site data or changing origin. Static GitHub Pages hosting does not store personal report data.
 
 ## Source references

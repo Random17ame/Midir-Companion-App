@@ -1,6 +1,6 @@
 # Vault and report imports
 
-**Applies to:** Midir Companion 0.3.15.
+**Applies to:** Midir Companion 0.3.17c.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [`CHANGELOG.md`](../CHANGELOG.md).
 
@@ -20,7 +20,10 @@
 - Entries are processed sequentially with progress and separate imported, duplicate, revision, scope-variant, unsupported and rejected counts. Validated entries are committed independently; a corrupt entry does not invalidate already committed reports. A bad directory or manifest rejects the entire archive before report commits. ZIP/identified HTML storage failure rejects the entry rather than storing incomplete data. The existing legacy standalone data-only fallback remains when IndexedDB is unavailable.
 - Original report HTML is retained as lossless UTF-8 text; the viewing copy alone adds CSP and existing mobile helpers. The same sandboxed original viewer renders charts and controls. Do not trust unknown reports merely because they contain a manifest; hashes provide integrity, not authentication.
 
-Producer contract: [Midir 49.a specification](../reference/midir-49a/SESSION-BUNDLE-SPEC.md), [manifest schema](../reference/midir-49a/SESSION-BUNDLE-MANIFEST.schema.json), and [handoff](../reference/midir-49a/COMPANION-HANDOFF.md). See [release](../RELEASE-0.3.13.md) and [verification](../VERIFICATION.md) for limitations.
+- Midir 51 adds explicit multi-player `scope.playerIds`. IDs remain strings; selected-player scopes are compared as sets. A proper superset replaces a narrower chosen report, while overlapping incomparable scopes remain alternate representations. Scope fields must agree with the embedded selected-player session. `reportDisplay.privatePlayerIds` masks the original viewer only; Companion uses the actual structured names, and equal-scope privacy revisions follow the existing first-import policy.
+- Previously imported Midir 51 chosen scopes can be repaired from their retained HTML after verifying recording ID and payload hash. Compacted reports lacking original HTML require reattachment of the original export to recover the lost scope; earlier banked archive achievements are retained.
+
+Current producer contract: [Midir 51 specification](../reference/midir-51/SESSION-BUNDLE-SPEC.md), [manifest schema](../reference/midir-51/SESSION-BUNDLE-MANIFEST.schema.json), [handoff](../reference/midir-51/COMPANION-HANDOFF.md). Historical contract: [Midir 49.a specification](../reference/midir-49a/SESSION-BUNDLE-SPEC.md), [manifest schema](../reference/midir-49a/SESSION-BUNDLE-MANIFEST.schema.json), and [handoff](../reference/midir-49a/COMPANION-HANDOFF.md). See [release](../RELEASE-0.3.13.md) and [verification](../VERIFICATION.md) for limitations.
 
 ## Vault and report viewing
 

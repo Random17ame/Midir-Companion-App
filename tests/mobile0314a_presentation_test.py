@@ -42,6 +42,8 @@ with sync_playwright() as pw:
   seen=set()
   for arc in ('as','dd','ek','hs','sg','ev','ag','fa','mp','bb'):
    page.evaluate('a=>auditRoute(a,"reference")',arc);check(arc+':hub')
+   card=page.locator('.rotation-shortcut[data-act="hub:ogham"]')
+   assert card.count()==1 and card.locator("strong").inner_text()==page.evaluate("MIDIR_OGHAM.tr('title')"),arc
    routes=page.locator('.rotation-shortcut[data-act^="hub:"]').evaluate_all('(es)=>es.filter(e=>!e.disabled).map(e=>e.dataset.act.slice(4))')
    for route in routes:
     if route in seen:continue
@@ -60,6 +62,7 @@ with sync_playwright() as pw:
   for lang in ('ko','es'):
    page.evaluate('l=>MIDIR_I18N.set(l)',lang)
    page.evaluate('()=>auditRoute("hs","reference")');check(lang+':hs-hub-large')
+   assert page.locator('[data-act="hub:ogham"] strong').inner_text()==page.evaluate("MIDIR_OGHAM.tr('title')"),lang
    page.evaluate('()=>auditPage("settings")');check(lang+':settings-large')
   page.evaluate('()=>MIDIR_I18N.set("en")')
   print(w,checked,'views', 'overflow',fails,'errors',errors,flush=True)

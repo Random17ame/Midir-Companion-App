@@ -1,3 +1,103 @@
+## 0.3.17c — Bachram Boost reset boundaries (2026-12-08)
+
+- **PASS:** `tests/rotation0317b_bachram_test.js` (updated for the current policy) and `tests/rotation0317a_time_shift_test.js`: 10s/60s candidates, exact reset-aligned starts and ends, interior reset rejection, repeat resets, no continuous override or named Bachram lookback, recipient isolation, ordinary cooldowns after reset, close observed activations across the boundary, ongoing DoT continuity, acquisition/speed ignored, unchanged Recorded Peak and Time Shift safeguards.
+- **PASS:** `tests/rotation0317b_live_report_test.js` with the supplied four-player Midir 49.b Bri Leith report: 12 Bachram Boost intervals, six Time Shift intervals, all eight selected cooldown-aware windows satisfy the revised rules. Recorded Peak scores and starts are unchanged when removing condition 428 for comparison; winning cooldown-aware scores are also unchanged in this sample. Personal HTML is not bundled.
+- **PASS:** `tests/companion277_archive_rules_test.js`, `tests/companion276_rules_test.js`, `tests/companion278_arcana_test.js`, `tests/companion278_compaction_test.js`, `tests/companion278_fingerprint_test.js`, `tests/rotation032a_crit_neutral.js`, `tests/rotation305_wireless.js`, `tests/burst0312b_parser_test.js`, `tests/localization0310_vm_test.js`: archive policy priority, banked credits, cooldown/DoT behavior, Arcana evidence, transactional compaction, reactivation fingerprints, crit-neutral scoring, Wireless Puppet recognition, supplementary comparisons and localization.
+- **PASS:** Changed JavaScript and service-worker syntax; all 26 Rune asset paths and 110 offline paths; 344 local Markdown links; version headers in all 23 current feature guides.
+- **Limits:** Node source-level tests and one supplied live report, not browser UI, real-device or hosted PWA tests. Exact remaining skill shapes/cooldowns are still provisional. Board-specific classification is unchanged pending actual Leaderboard and TS Burstboard exports. Older compact archive records cannot be re-evaluated without the original evidence. Unrelated gameplay suites were not rerun.
+
+## 0.3.17b — Bachram Boost evidence (2026-12-08)
+
+- **PASS:** `tests/rotation0317b_bachram_test.js` and `tests/rotation0317a_time_shift_test.js`: both effects, 10s/60s, clean alternatives, all-overlap exclusion, recipient isolation, boundaries and invalid intervals, acquisition/speed ignored, unchanged Recorded Peak, explicit Time Shift fallback.
+- **PASS:** `tests/rotation0317b_live_report_test.js` with a supplied 49.b live four-player Bri Leith report: 12 player condition 428 intervals, six player condition 487 intervals; all eight returned cooldown-aware windows avoid both conditions; Recorded Peak and the selected cooldown-aware scores were unchanged for this sample when 428 was removed for comparison. The report is not bundled.
+- **PASS:** archive policy precedence and banked credits, 276 cooldown rules, 278 Arcana attribution, critical normalization, Wireless Puppet, burst comparison parser and localization VM tests. Syntax and 110 offline paths checked.
+- **Limits:** Source-level Node tests, not browser UI, physical-device or hosted PWA refresh. Board-specific import classification still awaits both new export types. Missing condition evidence is not proof of absence.
+
+## 0.3.17a — Time Shift evidence (2026-12-08)
+
+- **PASS:** `tests/rotation0317a_time_shift_test.js`: condition-only 10s/60s exclusion, unchanged Recorded Peak results, clean alternatives, recipient isolation, all-overlap rejection, half-open boundary and point intervals, invalid intervals, unnamed skill 58005, pre-encounter actor-attributed use, missing status evidence.
+- **PASS:** `tests/companion277_archive_rules_test.js`, `tests/companion276_rules_test.js`, `tests/companion278_arcana_test.js`, `tests/rotation032a_crit_neutral.js`, `tests/rotation305_wireless.js`, `tests/burst0312b_parser_test.js`, `tests/localization0310_vm_test.js`. An existing Node-only navigator stub omission in the 276 fixture was repaired; no runtime workaround.
+- **PASS:** JavaScript syntax for changed runtime scripts and service worker; `tests/ogham0316g_art_assets_test.py` (26 active PNGs, 110 offline paths).
+- **PASS:** 337 local Markdown links resolve; all 23 current guides identify 0.3.17a. Every baseline file retained; two new files (release record and regression).
+- **Limits:** Synthetic source-level tests, not a live Time Shift recording, physical device or hosted PWA test. Historical compact winners lacking detail cannot be retroactively verified. New producer Leaderboard and TS Burstboard files not supplied; board-specific parsing and presentation unverified and unchanged. Unrelated browser/gameplay suites not rerun.
+
+## 0.3.17 — Ogham color tags and orientation (2026-12-08)
+
+- **PASS:** `tests/ogham0317_tags_orientation_browser_test.py` at 1200/390/320px: optional Arcana tags, cancel/edit, grade border independence, search/sort, equipped slot, saved preference, simulated Rune update, all 26 images rotated −90°, centered within 2px and size-preserving, and EV Rune practice orientation; no page errors or horizontal overflow.
+- **PASS:** `tests/ogham0312l_inventory_ev_browser_test.py` at all three widths; nine Ogham JavaScript rule suites (ownership, locks, costs, levels, sorting, groups, comparison, disassembly, shared chest).
+- **PASS:** `tests/0316e_midir51_backup_browser_test.py` at all three widths: tracked/simulated tags and orientation preserved on actual Standard/Transfer export and simulated-storage restore, alongside existing Midir 51 scope/reattachment checks.
+- **PASS:** `tests/ogham0316g_art_assets_test.py`: exactly 26 PNGs in the Rune asset tree, no provisional directory, 80×80 RGBA assets, visible size/centering bounds, 110 unique existing offline CORE paths. JavaScript syntax checks for the three changed runtime scripts and service worker.
+- **PASS:** All 331 relative Markdown file links resolve; all 23 feature guides identify 0.3.17. Historical release records retained.
+- **Limits:** Chromium tests use browser storage doubles, not physical devices or hosted PWA cache refresh. Idad retains its older source crop. No unrelated combat/gameplay suites rerun. Palette is Companion-defined; vertical display is a consistent rotation of the game art, not a claim of historical glyph fidelity.
+
+## 0.3.16g — Complete Ogham reference artwork (2026-12-08)
+
+- **PASS:** `tests/ogham0316g_art_assets_test.py`: 26 mapped centered RGBA PNGs, visible size bounds and all 110 unique offline resource paths.
+- **PASS:** gallery, word picker and inventory/EV integration at 1200/390/320px; compact inventory regression at 1200/390px and separately at 320px after the combined command timed out. JavaScript syntax for rune catalog and service worker.
+- **Limits:** Idad retains its older reference crop. The final Cert, Luis and Sail crops were visually inspected; asset checks and inventory/EV integration were rerun successfully at all three widths after these replacements. Physical-device review and hosted offline refresh remain unverified. Unrelated suites not rerun for this asset-only revision.
+
+## 0.3.16f — Ogham reference artwork (2026-12-07)
+
+- **PASS:** Ogham gallery, word picker and inventory/EV integration browser tests at 1200/390/320px; 24 reference and two provisional images; all 26 load in the actual picker.
+- **PASS:** Visual inspection of eight isolated transparent stone crops, JavaScript syntax and all 118 precache paths. No lock overlays, grade markers or labels in the eight updated assets.
+- **Limitations:** Chromium fixture tests, not physical devices or hosted PWA refresh. Other assets and unrelated features were not retested in this visual-only revision.
+
+## 0.3.16e — Midir 51 compatibility (2026-12-07)
+
+- **PASS:** `tests/0316e_midir51_browser_test.py` at 1200/390/320px: original private HTML/ZIP parity, exact duplicate and broader scope upgrade, real-name matching, masked viewer, subset containment and malformed scope checks, synthetic direct/ownerless debuff and party-survival evidence, and verified historical scope repair on simulated hydration.
+- **PASS:** `tests/0316e_midir51_backup_browser_test.py` at 1200/390/320px: Standard and Transfer scope preservation, original HTML reattachment, archive credit retention, legacy restore, ordinary/advanced mode restrictions, minigame and inventory progress.
+- **PASS:** `tests/0313_bundle_reader_test.js` on all nine historical Midir 49.a producer ZIPs including 128 reports and adversarial archive/security cases; core 17/17, interactions 9/9.
+- **PASS:** JavaScript syntax for the changed runtime scripts and service worker; all 115 offline CORE paths resolve.
+- **Limits:** Synthetic producer fixtures and Chromium storage test double, not gameplay recordings or physical browser storage. No retroactive clawback of banked archive achievements. Previously compacted Midir 51 records lacking original HTML need their exact original reattached before lost scope can be recovered. Equal-scope privacy revisions retain the first chosen report; no privacy-specific selection or remasking UI. Hosted PWA refresh and physical-device verification remain outstanding.
+
+## 0.3.16d — Ogham asset cleanup (2026-12-03)
+
+- **PASS:** `ogham0312h_glyph_balance_browser_test.py` at 1200/390/320px: 26 local PNG slots, 21 screenshot-matched and 5 provisional images after asset cleanup.
+- **PASS:** `ogham0312i_word_picker_browser_test.py` and `ogham0312l_inventory_ev_browser_test.py` at all three widths: picker, inventory, socketing and EV reroll integration still work with the cleaned assets.
+- **PASS:** core 17/17, general interactions 9/9, JavaScript syntax and all offline asset paths.
+- **Limitations:** Visual confirmation is based on browser fixtures and supplied screenshots; full physical-device art review remains manual.
+
+## 0.3.16c — Ogham rune art expansion (2026-12-03)
+
+- **PASS:** `ogham0312i_word_picker_browser_test.py` and `ogham0312h_glyph_balance_browser_test.py` at all three widths (26 local PNG slots, 21 screenshot-matched and 5 provisional; actual loading/centering in combined test, picker cancel/create/edit/socket flow). Historical assertions updated for the expanded game-reference art set.
+
+## 0.3.16b — Sacred Guardian presentation (2026-12-03)
+
+- **PASS:** `tests/sg0316b_copy_browser_test.py` at 1200/390/320px: compact copy, expandable cap assumptions, character setup, buff and Echostone dialogs, selected Korean/Spanish labels, emergency and checklist guidance, no horizontal page overflow or page errors.
+- **PASS:** `tests/sg0313a_editor_browser_test.py`, `tests/sg0313b_caps_browser_test.py`, `tests/sg0314_echostone_browser_test.py` at all three widths. Existing SG formulas, precision, recommendations, timer override and equipment confirmation remain covered.
+- **PASS:** core 17/17, general interactions 9/9, JavaScript syntax and all 110 offline resource paths.
+- **Limitations:** Chromium fixtures with simulated storage; physical-device presentation, comprehensive translation review and hosted PWA refresh remain unverified.
+
+## 0.3.16a — Secret Sauce-aware Backups (2026-12-03)
+
+- **PASS:** `tests/profile0316_portable_backup_browser_test.py` at 1200/390/320px, including ordinary Export, progress restoration, advanced backup restore while off, report selection guard, no Transfer/advanced help, and re-enabling advanced options. Existing backup and reattachment checks remain covered.
+- **PASS:** core 17/17 and general interactions 9/9.
+- **Limitations:** simulated browser storage, not actual device migration, native mobile file selection, real IndexedDB persistence or hosted PWA refresh.
+
+## 0.3.16 — Portable Profile Backups (2026-12-03)
+
+- **PASS:** `tests/profile0316_portable_backup_browser_test.py` at 1200/390/320px: Standard and Transfer downloads, tooltip help, manual retry, missing file rejection, 90 MiB entry rejection on desktop, original HTML restore, minigame/herb state, notes, archived achievement credit, reattachment and legacy v2 restoration.
+- **PASS:** core 17/17, general interactions 9/9, mobile comparison browser regression and nine producer bundle fixtures / ZIP reader security cases.
+- **Limitations:** tests use simulated storage. Real IndexedDB transactions and browser restarts, large actual profiles at new maximum limits, physical-device transfers, Safari/Firefox and hosted PWA refresh remain unverified. Restore allocates decompressed data in memory; limits are application safeguards, not device capacity promises.
+
+## 0.3.15c — Profile backup reliability (2026-12-02)
+
+- **PASS:** `tests/profile0315c_backup_browser_test.py` at 1200/390/320px: real Chromium file downloads, simulated automatic-click suppression, explicit manual retry, archived HTML byte preservation, missing/oversize file error, restore through chooser, no page overflow or page errors. Both Settings and Vault paths exercised.
+- **PASS:** `tests/mobile0312b_burst_orientation_test.py` including stored comparison evidence in prepared backup; core 17/17 and general interactions 9/9. JavaScript syntax.
+- **Limits:** fresh 0.3.15b export succeeded in Chromium; exact reported field failure remains unidentified. Browser tests use a storage fixture, not real IndexedDB persistence. Physical-device/iOS/Safari downloads, very large real profiles and hosted PWA refresh remain unverified. Existing single-backup size limits retained.
+
+## 0.3.15b — Ogham navigation label (2026-11-26)
+
+- **PASS:** `tests/mobile0314a_presentation_test.py`: 119 route/state checks at 320/390/1200px; exact localized shortcut title on ten Arcana hubs and selected Korean/Spanish hub views, without page overflow or JavaScript errors.
+- **Limits:** Chromium storage fixture; physical-device and hosted PWA refresh remain unverified.
+
+## 0.3.15a — SG, Rune and Bandit visual polish (2026-11-26)
+
+- **PASS:** `tests/sg0313a_editor_browser_test.py`, `tests/ogham0312q_compact_inventory_browser_test.py` and `tests/bandit0315_integration_browser_test.py` at 1200/390/320px. SG focus/blur precision and close alignment, compact Rune controls and existing organization, shared wallet and encounter rendering.
+- **PASS:** JavaScript syntax for changed application scripts and service worker; visual inspection of seven corrected escape poses.
+- **PASS:** core 17/17, interactions 9/9, all 109 offline CORE paths resolve, and retained nontransparent pixels verified against the original seven assets.
+- **Limits:** Chromium fixtures use simulated local storage; physical-device and hosted cache refresh remain unverified. No change to prior gameplay verification limits.
+
 ## 0.3.15 — Bandit Hunt exploration (2026-11-26)
 
 - **PASS:** `tests/bandit0315_map_browser_test.py` at 320×568, 390×844, 844×390 and 1200×844: edge unlock, stable IDs on return, no card recycling, wrong-response and timeout loss, starting-wallet floor, re-entering the tool, response bounds, reset on new hunt. Deterministic encounter fixture and wallet test double.
@@ -78,7 +178,7 @@
 
 - **PASS:** `python tests/ogham0312l_visual_polish_browser_test.py` at 1200/390/320px: 9/10 and 18/20 gold, 17/20 normal, 10/10 and 20/20 perfect, locked row preserves quality text, touch/keyboard toggling, EN/KO/ES accessible lock labels, no horizontal overflow.
 - **PASS:** `python tests/ogham0312l_inventory_ev_browser_test.py` at all three widths. The earlier timeout occurred because the test tried to lock an empty line immediately after Start Over. The revised test funds the shared chest, performs an initial paid roll, checks disabled/available locks and live costs, opens all 26 centered local images, exercises grouping, Rune → Echostone → Rune → Hat → Shoe and the single current-item panel. This is not exhaustive coverage of the full inventory/save/update/Disassemble lifecycle.
-- **PASS:** `ogham0312i_word_picker_browser_test.py` and `ogham0312h_glyph_balance_browser_test.py` at all three widths (26 local PNG slots, 16 original and 10 provisional; actual loading/centering in combined test, picker cancel/create/edit/socket flow). Historical assertions for removed nickname controls and font placeholders updated.
+- **PASS:** `ogham0312i_word_picker_browser_test.py` and `ogham0312h_glyph_balance_browser_test.py` at all three widths (26 local PNG slots, 21 screenshot-matched and 5 provisional; actual loading/centering in combined test, picker cancel/create/edit/socket flow). Historical assertions updated for the expanded game-reference art set.
 - **PASS:** `ogham0312l_shared_chest_browser_test.py`, `ogham0312l_disassemble_browser_test.py`, `ogham0312l_awakening_50_browser_test.py` at 1200/390/320px. All nine Ogham Node rule suites, core regression (17/17), general interaction (9/9), JS syntax checks and all service-worker CORE paths verified.
 - **BLOCKED / NOT VERIFIED:** `ogham0312l_offline_art_browser_test.py` could not reach the local HTTP test server in this environment (Chromium `ERR_BLOCKED_BY_ADMINISTRATOR`). Cache keys refreshed and local art included in CORE; actual offline service-worker installation and hosted update behavior still require a normal browser. Physical iOS/Android drag and device behavior remain unverified. Ten new artworks are provisional reconstructions, not source-confirmed images. Older level/dual-inventory tests still need modernization for read-only simulator controls. No effect data, economy or storage schema changes in this pass.
 

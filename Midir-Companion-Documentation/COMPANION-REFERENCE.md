@@ -1,6 +1,6 @@
-# Architecture, import and persistence reference — 0.3.15 Draft
+# Architecture, import and persistence reference — 0.3.17c Draft
 
-The accompanying **0.3.15 Draft** cumulative source is authoritative for this reference. Historical implementation changes are documented in [CHANGELOG.md](CHANGELOG.md).
+The accompanying **0.3.17c Draft** cumulative source is authoritative for this reference. Historical implementation changes are documented in [CHANGELOG.md](CHANGELOG.md).
 
 ## Static application and runtime
 
@@ -16,11 +16,22 @@ The accompanying **0.3.15 Draft** cumulative source is authoritative for this re
 - Player and Arcana attribution requires encounter-appropriate actor evidence. Imported hit events, skill observations and boss-state records are different evidence types. Unobserved events are not invented.
 - `session-bundle.js` validates classic ZIP bundles, manifests and SHA-256, then the same individual importer stores original HTML and normalized evidence. Durable recording identities and scope/revision metadata live in the existing report detail store. ZIP and identified HTML archives retain original HTML and details. The Vault also tracks older compact summaries and lifetime achievements. Reactivating a compact archived entry requires an evidence-matching original export.
 
+- Midir 51 selected-player scopes retain `playerIds` in `bundleIdentity.scope`; `playerScope` is the parsed session scope. An original HTML hash match can repair previously discarded selected-player scope metadata during hydration or Transfer restore. Full-party survival credit and inferred ownerless debuff attribution are withheld for known partial parties; enemy-condition coverage remains independent.
+
+- Cooldown-aware Rotation Highlights exclude the selected player’s Time Shift condition 487 interval and treat condition 428 (Bachram Boost) onset as a one-time reset boundary. No window can cross a reset; start/end equality is allowed. Natural cooldowns apply after onset, with ongoing hit budgets preserved. Explicit actor-attributed 58005 retains the existing Time Shift safeguard. Recorded Peak and raw evidence remain unchanged. New archived candidates carry `timeShiftPolicy: 3`; policy 2 used the older Bachram interval exclusion, policy 1 checked Time Shift alone, missing policy checked neither. Older winners are labeled; new policy ranks above old before score comparison.
+
 ## Browser storage and backups
 
 - User preferences, gameplay state and simulated inventories use application/local-module browser storage; report HTML and archive-related records use IndexedDB where available.
-- Full-profile export is a JSON object with `type: "midir-companion-backup"` and `version: 2`; it includes supported training module state. An older compacted archive may not contain the original HTML or full detail; new protected reports retain the chosen original HTML.
+- Portable backup v3 uses `type: "midir-companion-backup"`, `version: 3` and `mode: "standard"` or `"transfer"`. Standard is JSON with compact report records and no original report files. Transfer is a classic ZIP with `profile.json` (ordered report IDs and file IDs), `details/<index>.json` and `files/<index>.txt` (stored original HTML or comparison evidence). The ZIP reader validates directory paths, CRC, declared/actual entry sizes, manifest membership and IDs. STORE and native raw DEFLATE are supported. Old JSON backups are accepted. No network is used.
+- Standard builds archive summaries/credits in a detached snapshot; the live profile is not compacted. Verified matching original reports can reattach without another recording or lifetime award. Previously compacted data cannot be manufactured by Transfer. Restoration validates before the IndexedDB details/files transaction and attempts to roll back the profile index on transaction failure. Supplemental module saves retain their existing separate localStorage behavior; crash-proof cross-store atomicity is not claimed.
+- Backup preparation waits for report hydration, validates stored evidence and restore limits, and exposes a temporary local blob download link until another export or page reload. The backup format changes, not the persistent profile schema. In 0.3.17c ordinary mode presents Standard as Export, disables report selection, hides Transfer and uses progress-only help. Restore accepts existing formats without enabling Secret Sauce when currently off. Mode changes revoke prepared download URLs and rebuild the option controls.
 - Desktop supports up to 30 active detailed reports; the mobile policy defaults to 10. Never treat a GitHub repository as a private user-data store. Back up before browser resets, origin changes or migration between desktop and phone.
+
+## Ogham inventory metadata and appearance
+
+- Optional `state.ogham.runes[].arcanaTag` and `state.ogham.simulatedRunes[].arcanaTag` use stable Arcana IDs (`ek`, `hs`, `dd`, `as`, `sg`, `ev`, `ag`, `fa`, `mp`, `bb`) or an empty string. Missing or invalid values normalize to untagged. `inventoryPrefs.sort` accepts `arcana` in addition to the previous modes. Tags are descriptive and never affect effects, slot eligibility, loadouts, grouping, favorites or spending. Explicit Update Saved Rune preserves its tag; new copies start untagged.
+- `state.settings.runeOrientation` is `horizontal` (default for old profiles) or `vertical`. Both are ordinary profile fields carried by existing Standard/Transfer backups; no backup schema change. `app.js` sets the root data attribute, and CSS rotates the image only by −90° in vertical mode. The same 26 centered 80×80 RGBA PNGs are used in both modes; all are precached. No provisional images remain.
 
 ## Practice games and integration
 

@@ -17,7 +17,7 @@ assert needle in app
 app=app.replace(needle,"""window.__midirRealBurstTest={
   async import(text){state.settings.secretSauce=true;render();const f=new File([text],'real-comparison.html',{type:'text/html'});await filesSelectedVault([f]);},
   summary(){return {reports:state.reports.length,comparisons:state.burstComparisons.length}},
-  async backUp(){download=async blob=>{window.__realBackup=JSON.parse(await blob.text())};return vaultFullBackup();}
+  async backUp(){await vaultFullBackup();if(!backupUrl)throw Error(backupFeedback);window.__realBackup=await MIDIR_PROFILE_BACKUP.read(new File([await (await fetch(backupUrl)).blob()],"transfer.zip"));}
  };
  const __testStorage=new Map();storeHtml=async(id,v)=>__testStorage.set(id,v);readHtml=async id=>__testStorage.get(id);removeHtml=async id=>__testStorage.delete(id);
  companionApplyAppearance();render();

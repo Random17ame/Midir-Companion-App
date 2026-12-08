@@ -14,3 +14,7 @@ Full sample HTML imports are supplied separately by the user and are not duplica
 
 - `python tests/0313_bundle_browser_test.py` extracts it into a temporary directory and exercises the real browser importer/viewer with a storage test double.
 - `python -m zipfile -e tests/fixtures/Midir-49.a-Companion-Fixtures.zip /tmp/midir49a` followed by `node tests/0313_bundle_reader_test.js /tmp/midir49a` tests the reader with the supplied ZIPs and adversarial fixtures. Use Node 22+ for native raw DEFLATE.
+
+## Midir 51 selected-player and privacy QA (0.3.16e)
+
+`Midir-51-Companion-Fixtures.zip` is the unchanged producer distribution of fictional recordings. Run `python tests/0316e_midir51_browser_test.py` and `python tests/0316e_midir51_backup_browser_test.py`; they extract the fixture pack automatically.

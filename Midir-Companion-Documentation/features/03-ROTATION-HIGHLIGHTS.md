@@ -1,6 +1,6 @@
 # Rotation Highlights
 
-**Applies to:** Midir Companion 0.3.15.
+**Applies to:** Midir Companion 0.3.17c.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [`CHANGELOG.md`](../CHANGELOG.md).
 
@@ -11,6 +11,10 @@
 ## Cooldown-aware candidates
 
 - Uses the current Arcana cooldown reference, recognized skill-use evidence and eligible damage-hit budgets to form candidate windows. Cooldown boundaries are scoped to encounters.
+- Time Shift: exclude every 10s or 60s candidate intersecting the tracked player’s valid condition `487` interval (session-relative seconds, half-open windows). A zero-length interval excludes the candidate containing its timestamp.
+- Bachram Boost: condition `428` records a single cooldown reset at onset. A window may end at or start at the reset, or run during the remaining boost; a reset strictly inside a window invalidates it. Search includes reset-aligned starts and ends even when no hit lands exactly on the boundary. The expiration is not another reset. The next activation can bypass its pre-reset cooldown once; normal cooldown and hit limits apply thereafter. Ongoing DoT/multi-hit damage retains its existing use budget unless another use is supported. No skill-use packet is required. Conditions on other players or targets, 425 (Acquire Bachram) and 984 (Bachram Speed Boost) do not trigger these rules.
+- Explicit actor-attributed skill ID `58005` and the existing named Time Shift checks retain the 60-second lookback safeguard. Bachram Boost is passive: its name alone no longer triggers that lookback or implies a reset. Missing or invalid condition evidence is not proof of absence. No extra durations or cooldown resets are invented.
+- Recorded Peak is unaffected, including the shared non-critical damage baseline. Condition boundaries are included as additional cooldown-aware candidate starts.
 - Skill observations do not automatically establish who cast a skill: identity and event-shape evidence are checked before attribution.
 
 ## Encounter and display selection
@@ -35,7 +39,7 @@
 ## Interpretation
 
 - Candidate rotation scores depend on imported evidence quality and registry coverage. They are not optimized damage predictions, simulated full combat logs or verified in-game cooldown schedules.
-- Archive summaries may retain historical winners and medians even after original detailed reports have been compacted.
+- Archive summaries may retain historical winners and medians even after original detailed reports have been compacted. New cooldown-aware winners carry `timeShiftPolicy: 3` (Time Shift interval check and Bachram onset reset). Policy 2 is labeled “Older Bachram Boost interval rule”; policy 1 is labeled “Bachram Boost not checked (older result)”; unmarked results are labeled “Time Shift and Bachram Boost not checked (older result)”. Newer policy levels take priority before score comparison. Reattach matching original evidence to re-evaluate old results. Banked achievements are unchanged.
 
 ## Source references
 

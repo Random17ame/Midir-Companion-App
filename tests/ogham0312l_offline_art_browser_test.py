@@ -16,7 +16,7 @@ try:
   page.goto(f'http://127.0.0.1:{server.server_port}/index.html',wait_until='domcontentloaded')
   page.evaluate('''async()=>{await navigator.serviceWorker.register('/service-worker.js');await navigator.serviceWorker.ready}''')
   page.wait_for_function('!!navigator.serviceWorker.controller',timeout=30000)
-  paths=['/'+str(x.relative_to(BASE)).replace('\\','/') for x in (BASE/'Companion Files/assets/ogham').glob('*/*.png') if x.parent.name in ('game-reference','provisional')]
+  paths=['/'+str(x.relative_to(BASE)).replace('\\','/') for x in (BASE/'Companion Files/assets/ogham/game-reference').glob('*.png')]
   assert len(paths)==26
   context.set_offline(True)
   # First use of the images occurs offline, not after warming the art cache.

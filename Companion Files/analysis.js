@@ -80,6 +80,8 @@ window.MIDIR_ANALYSIS = (() => {
   }
   return hits;
  }
+ // Only explicitly partial player scopes suppress inference; older unknown exports retain legacy behavior.
+ function partialParty(r){const s=r.bundleIdentity?.scope;return (typeof r.playerScope==='string'&&r.playerScope!=='all')||!!(s?.playerId!=null||s?.playerIds?.length)||(!r.playerScope&&Number.parseInt(r.bundleIdentity?.exporterVersion,10)>=51);}
  function debuffs(r,a){
   const events=eventsInAttempt(r,a);const people=(r.players||[]).filter(p=>p.entityId&&!/^\d+$/.test(p.name));
   const byActor=new Map(people.map(p=>[String(p.entityId),p]));
@@ -99,7 +101,7 @@ window.MIDIR_ANALYSIS = (() => {
      continue;
     }
     // A known different attacker is not overridden by nearby player damage.
-    if(condition.attackerId)continue;
+    if(condition.attackerId||partialParty(r))continue;
     // A hit event is corroboration, NOT a proven skill activation.
     const candidates=[];
     for(const p of people){const hits=correlatedHits(r,a,p,category.skills,condition.start);if(hits.length)candidates.push({p,hit:hits.sort((x,y)=>Math.abs(x.at-condition.start)-Math.abs(y.at-condition.start))[0]})}
@@ -184,5 +186,5 @@ window.MIDIR_ANALYSIS = (() => {
   if(Math.abs(sa-sb)>3||Math.abs(Number(a.duration)-Number(b.duration))>5)return false;
   return true;
  }
- return {categories,fullCoverageSlots,fullCoverage,toTheNines,perfectlyDressed,encounters,eventsInAttempt,debuffs,personalWindow,possibleRepeat};
+ return {partialParty,categories,fullCoverageSlots,fullCoverage,toTheNines,perfectlyDressed,encounters,eventsInAttempt,debuffs,personalWindow,possibleRepeat};
 })();

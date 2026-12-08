@@ -35,7 +35,7 @@ with sync_playwright() as p:
   assert page.locator('select#ogham-edit-word').count()==0
   imgs=page.locator('#ogham-word-picker img.ogham-game-plate-image')
   assert imgs.count()==26
-  assert picker.locator('img[src*="/provisional/"]').count()==10
+  assert picker.locator('img[src*="/provisional/"]').count()==0
   for img in imgs.all():
    img.scroll_into_view_if_needed()
    assert img.evaluate('(i)=>i.complete&&i.naturalWidth>0'), img.get_attribute('src')

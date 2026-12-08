@@ -16,7 +16,7 @@ app=app.replace(needle,"""window.__audit312b={
  openBurst(id){return openBurst(id)},
  inject(file){return filesSelectedVault([file])},
  summary(){return {reports:state.reports.length,comparisons:state.burstComparisons.length}},
- backup(){download=async blob=>{window.__lastBurstBackup=JSON.parse(await blob.text())};return vaultFullBackup()},
+ async backup(){await vaultFullBackup();if(!backupUrl)throw Error(backupFeedback);window.__lastBurstBackup=await MIDIR_PROFILE_BACKUP.read(new File([await (await fetch(backupUrl)).blob()],"transfer.zip"))},
  close:closeMobileReportReader
  };
  const __testContent=new Map();storeHtml=async(id,html)=>__testContent.set(id,html);

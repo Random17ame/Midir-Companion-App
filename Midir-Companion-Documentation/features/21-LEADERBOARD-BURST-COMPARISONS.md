@@ -1,12 +1,14 @@
 # Personal Bests — 30-second Boss Burst Comparisons
 
-**Applies to:** Midir Companion 0.3.15. Supplementary evidence only; **not** a normal combat-report import or all-session Rotation Highlights.
+**Applies to:** Midir Companion 0.3.17c. Supplementary evidence only; **not** a normal combat-report import or all-session Rotation Highlights.
 
 ## Import formats
 
 1. Standard Midir reports continue to use the existing embedded `<script id="data" type="application/json">` payload with `companion.format: "midir-companion"`, `version: 1`; full attempts, timestamps, combat-target evidence and standard 10s/60s Rotation Highlights continue unchanged. Other supported JSON and NDJSON inputs retain existing import paths.
 2. Independent Midir-46.b leaderboard comparison HTML uses `<script id="burst-data" type="application/json">`. The new isolated parser in `Companion Files/burst-comparison.js` reads only this embedded JSON; it **never** invokes normal Companion v1 conversion for those comparisons. Up to eight players per file are accepted. The selected 30-second windows may come from different sessions/encounters.
 3. A comparison appears in a separate **30s Boss Burst Comparisons** section of the Vault (with **See Secret Sauce** enabled). It has no collectible awards, death/clear status, archive median eligibility, or 60-second records. The index and normalized event evidence are stored locally, included in full profile backups and restored independently of combat reports.
+
+**Producer update (2026-12-08, user report):** Leaderboard and TS Burstboard exports are now separate according to evidence of Time Shift. The current comparison adapter has not been verified against either new export format. Do not infer board classification from filenames or assume missing Time Shift evidence means no use. Both remain supplementary, outside Rotation Highlights and achievement credit; actual samples are needed before adding board-specific parsing or presentation.
 
 ## Observation rules
 

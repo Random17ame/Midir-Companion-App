@@ -1,6 +1,6 @@
 # Achievement Book and personal records
 
-**Applies to:** Midir Companion 0.3.15.
+**Applies to:** Midir Companion 0.3.17c.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [`CHANGELOG.md`](../CHANGELOG.md).
 
@@ -12,6 +12,7 @@
 ## Evidence policy
 
 - Personal achievement credit is associated with normalized report evidence and ownership rules. Re-imports of the same recording should not duplicate lifetime credit; archive compaction preserves already-earned historical credit.
+- Known single-player and multi-player subsets do not qualify for Sole Survivor or Last One Standing. Against All Odds can still be earned when at least two included non-Harmonic Saint teammates independently have the required recorded deaths. Personal achievements continue to use actual structured names and observed evidence, not masked display labels. Already banked archive credits are not retroactively revoked.
 - Incomplete or ambiguous combat evidence is not silently treated as a victory, cast, death or eligible personal action.
 
 ## Persistence

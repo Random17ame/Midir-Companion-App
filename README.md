@@ -1,7 +1,63 @@
-# Midir Companion 0.3.15 Draft
+# Midir Companion 0.3.17c Draft
 
-**Documentation:** [Current features](Midir-Companion-Documentation/CURRENT-FEATURES.md) · [Documentation index](Midir-Companion-Documentation/README.md) · [Release notes](Midir-Companion-Documentation/RELEASE-0.3.15.md)
+**Documentation:** [Current features](Midir-Companion-Documentation/CURRENT-FEATURES.md) · [Documentation index](Midir-Companion-Documentation/README.md) · [Release notes](Midir-Companion-Documentation/RELEASE-0.3.17C.md)
 
+
+## Release 0.3.17c — Bachram Boost reset boundaries
+
+- Bachram Boost (428) resets cooldown history once at onset; cooldown-aware windows can start or end there but cannot cross it. Natural cooldowns, hit budgets and Time Shift exclusions remain enforced. [Release notes](Midir-Companion-Documentation/RELEASE-0.3.17C.md).
+
+## Release 0.3.17b — Bachram Boost evidence
+
+- Exclude cooldown-aware windows intersecting recorded player condition 428 as well as Time Shift 487. Preserve Recorded Peak and achievement credits; mark older archived candidates according to their screening policy. Verified with a supplied live four-player report. [Release notes](Midir-Companion-Documentation/RELEASE-0.3.17B.md).
+
+## Release 0.3.17a — Time Shift evidence
+
+- Exclude candidate 10s/60s cooldown-aware windows overlapping the tracked player’s recorded Time Shift condition 487. Recognize explicit skill 58005 without requiring a name; preserve Recorded Peak scoring. [Release notes](Midir-Companion-Documentation/RELEASE-0.3.17A.md).
+
+## Release 0.3.17 — Ogham color tags and orientation
+
+- Assign an optional Arcana color tag to each tracked or simulated Rune; search by Arcana and sort by tag without replacing groups, favorites or grade borders. Settings → Appearance selects horizontal or vertical stone artwork globally. Removed all ten unused provisional PNGs; the same 26 reference images serve both orientations. [Release notes](Midir-Companion-Documentation/RELEASE-0.3.17.md).
+
+## Release 0.3.16g — Complete Ogham reference artwork
+
+- All 26 Runes now use screenshot-derived art; refreshed clean crops (including the final Cert, Luis and Sail screenshots) and consistent transparent canvas sizing. No gameplay changes. [Release notes](Midir-Companion-Documentation/RELEASE-0.3.16G.md).
+
+## Release 0.3.16f — Ogham reference artwork
+
+- Replace three provisional rune images and refresh five older screenshot crops using unobstructed in-game references. Only Beithe and Ruis remain provisional. [Release notes](Midir-Companion-Documentation/RELEASE-0.3.16F.md).
+
+## Release 0.3.16e — Midir 51 compatibility
+
+- Recognize selected-player scopes, preserve original names for personal tracking, prevent incomplete-party survival awards and ambiguous debuff attribution. Keep the existing import and viewer behavior. [Release notes](Midir-Companion-Documentation/RELEASE-0.3.16E.md).
+
+## Release 0.3.16d — Ogham asset cleanup
+
+- Perform a cleanup pass on the screenshot-based Ogham rune assets to remove lock/UI remnants from the bundled images and preserve clean standalone rune art. [Release notes](Midir-Companion-Documentation/RELEASE-0.3.16D.md).
+
+## Release 0.3.16a — Secret Sauce-aware backups
+
+- With Secret Sauce off, Backup offers Export (Standard JSON) and Restore only, with progress-focused help and no report import controls. Enabling Secret Sauce restores Standard and Transfer options.
+- Restoring an existing backup while Secret Sauce is off keeps advanced features hidden; hidden profile data is retained according to the selected backup format.
+- [Release notes](Midir-Companion-Documentation/RELEASE-0.3.16A.md).
+
+## Release 0.3.16 — Portable Profile Backups
+
+- One Backup dialog in Settings and the advanced Vault, with a native JSON/ZIP restore picker, Standard and Transfer exports, hover descriptions and touch help.
+- Standard preserves progress, achievements and archive history; Transfer includes available detailed reports and original HTML in one compressed ZIP. Older JSON backups remain supported.
+- [Release notes](Midir-Companion-Documentation/RELEASE-0.3.16.md) · [Backup guide](Midir-Companion-Documentation/features/02-ARCHIVES-AND-PROFILE.md).
+
+## Release 0.3.15c — Profile backup reliability
+
+- Inline backup feedback and a direct retry download link; storage and size checks protect against incomplete or unrestorable backups. [Release notes](Midir-Companion-Documentation/RELEASE-0.3.15C.md).
+
+## Release 0.3.15b — Ogham navigation label
+
+- Remove the prefixed glyph from the Ogham Rune Inventory shortcut under Available pages. [Release notes](Midir-Companion-Documentation/RELEASE-0.3.15B.md).
+
+## Release 0.3.15a — SG, Rune and Bandit visual polish
+
+- Consistent SG popup close controls, whole-number Enduring Melody display with editable and stored hundredths, cohesive Rune inventory action icons, and cleaned fleeing-bandit sprite edges. [Release notes](Midir-Companion-Documentation/RELEASE-0.3.15A.md).
 
 ## Release 0.3.15 — Bandit Hunt Exploration
 

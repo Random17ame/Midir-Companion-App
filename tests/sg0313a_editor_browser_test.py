@@ -29,14 +29,26 @@ with sync_playwright() as pw:
   assert page.evaluate("x=>__sgTest(x)",'sgMelodyAmount()')=={'def':17.25,'prot':17.25,'mdef':17.25,'mprot':17.25}
   assert page.evaluate("x=>__sgTest(x)","sgProjected(new Set()).raw.def===sgPlanner.base.def&&sg.snap.f.bonus.def===23&&!sgChecklistVisible('full').includes('title1')&&!sgChecklistVisible('full').includes('title2')")
   page.locator('[data-act="sg-gear-edit:melody"]').click()
+  # All shared equipment popups use full-width chrome and a centered close icon.
+  for card in ['melody','relic','persona','emblem','echo']:
+   if card!='melody':page.locator(f'[data-act="sg-gear-edit:{card}"]').click()
+   dialog=page.locator('.sg-boost-dialog');header=dialog.locator('header');close=header.locator('button')
+   assert abs(header.bounding_box()['width']-dialog.bounding_box()['width'])<=3
+   assert close.evaluate("e=>{const a=e.getBoundingClientRect(),b=e.querySelector('svg').getBoundingClientRect();return Math.abs(a.x+a.width/2-b.x-b.width/2)<1&&Math.abs(a.y+a.height/2-b.y-b.height/2)<1}")
+   close.click()
+  page.locator('[data-act="sg-gear-edit:melody"]').click()
+  el=page.locator('[data-sg-melody="prot"]');assert el.input_value()=='17';el.focus();assert el.input_value()=='17.25';el.blur();assert el.input_value()=='17'
+  # Saving untouched values must not destroy hidden hundredths.
+  page.locator('#sg-melody-form button[type="submit"]').click()
+  assert page.evaluate("x=>__sgTest(x)",'sgMelodyAmount().prot')==17.25
   for k,v in {'prot':12.5,'def':42.75,'mdef':55,'mprot':8.25}.items():page.locator(f'[data-sg-melody="{k}"]').fill(str(v))
   page.locator('#sg-melody-form button[type="submit"]').click()
   expected={'prot':12.5,'def':42.75,'mdef':55,'mprot':8.25}
-  assert page.evaluate("x=>__sgTest(x)",'sgMelodyAmount()')==expected
+  assert page.evaluate("x=>__sgTest(x)",'sgMelodyAmount()')==expected,page.evaluate("x=>__sgTest(x)",'sgMelodyAmount()')
   assert page.evaluate("x=>__sgTest(x)",'''(()=>{const a=sgProjected(new Set(['melody'])).raw,b=sgProjected(new Set()).raw;return ['prot','def','mdef','mprot'].every(k=>Math.abs(a[k]-b[k]-sgMelodyAmount()[k])<1e-9)&&a.hp===b.hp})()''')
   assert page.evaluate('''()=>{const x=JSON.parse(localStorage.getItem('midir-sg-workshop-state-v1'));return x.planner.melodyValues}''')==expected
   page.locator('[data-act="sg-music-source"]').click()
-  assert page.evaluate("x=>__sgTest(x)","sgMelodyAmount().def===musicCalcForKey('enduring_def').inspiring&&sgMelodyAmount().prot===musicCalcForKey('enduring_prot').inspiring")
+  assert page.evaluate("x=>__sgTest(x)","sgMelodyAmount().def===sgMelodyRound(musicCalcForKey('enduring_def').inspiring)&&sgMelodyAmount().prot===sgMelodyRound(musicCalcForKey('enduring_prot').inspiring)")
   page.locator('[data-act="sg-music-open"]').click()
   assert page.locator('.music-calculator-body').is_visible()
   assert page.locator('[data-music-input="musicSkillBaseEffectKey"]').input_value()=='enduring_def'
@@ -45,7 +57,10 @@ with sync_playwright() as pw:
   result=page.evaluate("x=>__sgTest(x)","musicCalcForKey('enduring_def').inspiring")
   page.locator('[data-act="sg-music-return"]').click()
   assert page.locator('#sg-melody-form').is_visible()
-  assert float(page.locator('[data-sg-melody="def"]').input_value())==result
+  assert float(page.locator('[data-sg-melody="def"]').input_value())==page.evaluate('n=>Math.round(Math.round((n+Number.EPSILON)*100)/100)',result)
+  el=page.locator('[data-sg-melody="mprot"]');el.fill('17.506');el.blur();assert el.input_value()=='18'
+  el.focus();assert el.input_value()=='17.51';el.blur()
+  page.locator('#sg-melody-form button[type="submit"]').click();assert page.evaluate("x=>__sgTest(x)",'sgMelodyAmount().mprot')==17.51
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+2')
   page.locator('[data-act="sg-gear-close"]').last.click()
   persona=page.locator('[data-sg-extra-toggle="persona"]');persona.check();persona.uncheck();assert persona.is_disabled()

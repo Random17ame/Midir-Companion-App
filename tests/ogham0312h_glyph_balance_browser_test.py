@@ -1,4 +1,4 @@
-"""Ogham 0.3.12i: 26 local images: ten provisional and 16 screenshot-backed stones."""
+"""Ogham 0.3.12i: 26 local images: zero provisional and 26 screenshot-backed stones."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 B=Path(__file__).resolve().parents[1]
@@ -33,7 +33,7 @@ with sync_playwright() as pw:
   }''')
   assert results['count']==0,results['count']
   assert results['images']==26,results['images']
-  assert page.locator('img[src*="/provisional/"]').count()==10
+  assert page.locator('img[src*="/provisional/"]').count()==0
   for row in results['entries']:
    assert row['fit']=='1',row
    assert abs(row['cx'])<0.03 and abs(row['cy'])<0.03,row
@@ -41,6 +41,6 @@ with sync_playwright() as pw:
    assert row['w']<=0.86,row
   assert results['scrollWidth']<=results['innerWidth']+1,results
   assert not issues,issues
-  print(f'PASS 10 provisional / 16 game stones at {width}px',flush=True)
+  print(f'PASS 0 provisional / 26 game stones at {width}px',flush=True)
   page.close()
  browser.close()

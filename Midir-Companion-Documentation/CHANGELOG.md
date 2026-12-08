@@ -1,3 +1,91 @@
+## 0.3.17c — Bachram Boost reset boundaries (2026-12-08)
+
+1. Treat player condition 428 as a single cooldown reset at onset; allow candidate endpoints at the reset, reject interior resets, retain natural cooldowns and ongoing skill-hit budgets. Time Shift interval exclusion and explicit 58005 safeguards are unchanged. [1] `Companion Files/app.js`; [2] `Companion Files/skill-use-rules.js`.
+2. Add reset-aligned candidate starts, separate reset-aware skill-use recognition from Recorded Peak, and archive policy 3 with older-policy labels. Preserve existing evidence, saves and banked achievements. [1]; [2].
+3. Update localization, offline cache/version and current documentation. Extend the synthetic, optional live report and archive regressions for the revised policy. [3] `Companion Files/i18n.js`; [4] `service-worker.js`; [5] `tests/rotation0317b_bachram_test.js`; [6] `tests/rotation0317b_live_report_test.js`; [7] `tests/companion277_archive_rules_test.js`.
+
+## 0.3.17b — Bachram Boost evidence (2026-12-08)
+
+1. Extend cooldown-aware 10s/60s window exclusion to the tracked player’s condition 428, alongside 487. Ignore acquisition and speed conditions; retain Recorded Peak and explicit activation safeguards. [1] `Companion Files/app.js`.
+2. Version archived candidate screening as policy 2; retain and label policy 1 or older results, prefer more thoroughly screened winners, preserve credits. Localize notices and refresh cache identifiers. [1]; [2] `Companion Files/i18n.js`; [3] `service-worker.js`.
+3. Verify synthetic boundaries, recipient isolation, mixed statuses and actual Midir 49.b report parsing and candidate scoring; retain the optional live test without bundling personal reports. [4] `tests/rotation0317b_bachram_test.js`; [5] `tests/rotation0317b_live_report_test.js`; [6] `tests/companion277_archive_rules_test.js`.
+
+## 0.3.17a — Time Shift evidence (2026-12-08)
+
+1. Exclude cooldown-aware candidate windows overlapping the tracked player's condition 487, independent of skill-use packets. Recognize actor-attributed skill 58005 even without a name; preserve prior override safeguards and Recorded Peak scoring. [1] `Companion Files/app.js`.
+2. Mark newly screened archived candidates, qualify old compact winners, and prefer screened candidates without changing achievement credits. Add localized help and refresh cache/version identifiers. [1]; [2] `Companion Files/i18n.js`; [3] `service-worker.js`.
+3. Add synthetic 10s/60s regression and archive screening checks; repair the older Node fixture's missing desktop navigator stub. Document the reported Leaderboard/TS Burstboard split as awaiting actual exports. [4] `tests/rotation0317a_time_shift_test.js`; [5] `tests/companion277_archive_rules_test.js`; [6] `tests/companion276_rules_test.js`.
+
+## 0.3.17 — Ogham color tags and orientation (2026-12-08)
+
+1. Add optional Arcana color tags per tracked/simulated Rune; display separate color dots with accessible names, edit or clear through the compact editor, search by Arcana, sort tagged entries by Arcana name and preserve existing grade borders, grouping, favorites and loadouts. Saved Rune updates retain tags. [1] `Companion Files/ogham-runes.js`; [2] `Companion Files/styles.css`.
+2. Add global Settings → Appearance → Rune orientation, default horizontal or consistent 90° counterclockwise vertical display; rotate only artwork around its center, without duplicating assets. Localize new labels in English/Korean/Spanish. [2]; [3] `Companion Files/app.js`; [4] `Companion Files/i18n.js`.
+3. Remove ten unused provisional PNGs (75,779 original bytes), retain all 26 screenshot-based assets, refresh shell/art cache namespaces and add regression coverage. Existing save and backup formats remain compatible. [5] `Companion Files/assets/ogham/game-reference/`; [6] `service-worker.js`; [7] `tests/ogham0317_tags_orientation_browser_test.py`; [8] `tests/ogham0316g_art_assets_test.py`; [9] `tests/0316e_midir51_backup_browser_test.py`.
+
+## 0.3.16g — Complete Ogham reference artwork (2026-12-08)
+
+1. Replace Beithe and Ruis placeholders, refresh eleven supplied stone crops (including final Cert, Luis and Sail) and recrop four older references. Normalize all 26 screenshot-derived PNGs to centered 80px transparent canvases with approximately 70px longest visible dimension and preserved aspect ratios. [1] `Companion Files/assets/ogham/game-reference/`; [2] `Companion Files/ogham-runes.js`.
+2. Remove default provisional-art mapping and precache entries; preserve legacy files for explicit local overrides. Refresh both cache namespaces, validate all 26 active paths and update gallery regressions and current documentation. No gameplay or saved-state changes. [2]; [3] `tests/ogham0316g_art_assets_test.py`; [4] `tests/ogham0312h_glyph_balance_browser_test.py`; `tests/ogham0312i_word_picker_browser_test.py`; `tests/ogham0312l_inventory_ev_browser_test.py`; [5] `service-worker.js`.
+
+## 0.3.16f — Ogham reference artwork (2026-12-07)
+
+1. Replace provisional Úath, Iphin and Muin; refresh Peithe, Gort, Tinne, Uilleand and Straiph from unobstructed supplied screenshots. Isolate stone silhouettes, retain dark markings, center transparent 80px PNGs; no generative reconstruction necessary. Only Beithe and Ruis remain provisional. [1] `Companion Files/assets/ogham/game-reference/`; [2] `Companion Files/ogham-runes.js`.
+2. Update picker assertions, current documentation and offline cache paths/namespaces; retain historical release records, previous assets, gameplay and saved data. [3] `tests/ogham0312i_word_picker_browser_test.py`; [4] `tests/ogham0312h_glyph_balance_browser_test.py`; [5] `tests/ogham0312l_inventory_ev_browser_test.py`; [6] `service-worker.js`.
+
+## 0.3.16e — Midir 51 compatibility (2026-12-07)
+
+1. Validate and preserve explicit selected-player scope IDs in manifests, embedded metadata and Companion session data; use set containment for scope upgrades and retain equal/incomparable-scope first-import behavior. Original names and HTML viewer preferences remain unchanged. [1] `Companion Files/session-bundle.js`; [2] `Companion Files/app.js`.
+2. Suppress ownerless inferred debuff credit and whole-party survival awards for known partial parties. Preserve directly attributed contributions, enemy condition coverage, personal awards and Against All Odds when its recorded requirements hold. [2]; [3] `Companion Files/analysis.js`.
+3. Retain scope metadata through both backup types; repair older chosen Midir 51 scopes from verified original HTML only. Already banked archive credit is retained. [2]; [4] `tests/0316e_midir51_browser_test.py`; [5] `tests/0316e_midir51_backup_browser_test.py`.
+4. Refresh version/cache identifiers and add the five previously omitted screenshot-matched Ogham PNGs to offline precache; no artwork or gameplay changes. Include unchanged Midir 51 producer fixture pack and supplied reference documents. [6] `service-worker.js`; [7] `tests/fixtures/Midir-51-Companion-Fixtures.zip`; [8] `reference/midir-51/`.
+
+## 0.3.16d — Ogham asset cleanup (2026-12-03)
+
+1. Perform a cleanup pass across the bundled screenshot-based Ogham stone assets to remove detached lock/UI remnants so the game-reference images render as clean standalone rune art. [1] `Companion Files/assets/ogham/game-reference/`.
+2. Preserve the 21 screenshot-matched / 5 provisional art split, existing file paths, load behavior and Ogham inventory/reroll functionality. Refresh current release labels and documentation. [2] `Companion Files/ogham-runes.js`; [3] `tests/ogham0312h_glyph_balance_browser_test.py`; [4] `tests/ogham0312i_word_picker_browser_test.py`; [5] `tests/ogham0312l_inventory_ev_browser_test.py`; [6] `service-worker.js`.
+
+## 0.3.16c — Ogham rune art expansion (2026-12-03)
+
+1. Replace five remaining placeholder Ogham stones with screenshot-matched in-game art for Emancholl, Edad, Idad, Ebhadh and Úr. Keep the five unresolved words on provisional local art. [1] `Companion Files/ogham-runes.js`; [2] `Companion Files/assets/ogham/game-reference/`.
+2. Update the Ogham image-balance browser tests and current documentation to reflect 21 screenshot-matched stones and 5 provisional images, without changing loadout, reroll or save behavior. [3] `tests/ogham0312h_glyph_balance_browser_test.py`; [4] `tests/ogham0312i_word_picker_browser_test.py`; [5] `tests/ogham0312l_inventory_ev_browser_test.py`; [6] `service-worker.js`.
+
+## 0.3.16b — Sacred Guardian presentation (2026-12-03)
+
+1. Simplify Oath Max, Emergency Oath, checklist, character setup, buff and Echostone editor wording; retain distinct recommended, uncertain and capped recommendation states. [1] `Companion Files/app.js`.
+2. Move cap assumptions and modeled snapshot rates into expandable help; label setup meters as references, not actual stat limits. Add Korean and Spanish wording for revised copy. [1]; [2] `Companion Files/i18n.js`.
+3. Add presentation regression and update release/version/cache documentation. No calculation, equipment, timing or save-format changes. [3] `tests/sg0316b_copy_browser_test.py`; [4] `service-worker.js`.
+
+## 0.3.16a — Secret Sauce-aware Backups (2026-12-03)
+
+1. Present only Export (Standard JSON) and Restore in ordinary mode; hide Transfer and report-specific backup help. Disable report selection when Secret Sauce is off. [1] `Companion Files/app.js`; [2] `Companion Files/styles.css`; [3] `Companion Files/i18n.js`.
+2. Preserve ordinary mode during restoration, retain existing backup format compatibility and invalidate stale prepared download links on mode switches. [1].
+3. Extend existing backup regression and update documentation/version identifiers. [4] `tests/profile0316_portable_backup_browser_test.py`; [5] `service-worker.js`.
+
+## 0.3.16 — Portable Profile Backups (2026-12-03)
+
+1. Consolidate restore and two backup choices into one native-picker dialog, with hover/touch help, Transfer recommendation for device moves, confirmation and retry download. [1] `Companion Files/app.js`; [2] `Companion Files/styles.css`; [3] `Companion Files/i18n.js`.
+2. Add Standard v3 JSON archive-summary snapshots and Transfer v3 ZIP with stored report files; retain legacy JSON restore and verified report reattachment without duplicate credits. [1]; [4] `Companion Files/profile-backup.js`; [5] `Companion Files/session-bundle.js`.
+3. Increase bounded backup record/entry/aggregate limits; validate before restoring and retain the existing module persistence model. [1]; [4]; [5].
+4. Update regression coverage, current guides and offline version identifiers. [6] `tests/profile0316_portable_backup_browser_test.py`; [7] `service-worker.js`.
+
+## 0.3.15c — Profile backup reliability (2026-12-02)
+
+1. Add inline backup status and a durable prepared-file retry link in Settings and Vault; keep automatic download best effort, prevent overlapping export operations and defer conflicting report operations. [1] `Companion Files/app.js`; [2] `Companion Files/styles.css`; [3] `Companion Files/i18n.js`.
+2. Await storage hydration, time out stalled reads, reject missing promised archived HTML and apply existing restore size/count limits before creating a download. Preserve the version 2 JSON schema, original stored content and profile state. [1].
+3. Verify actual downloads, manual retry, archive preservation, explicit failure and restore in Chromium; refresh current documentation, version labels and cache namespaces. [4] `tests/profile0315c_backup_browser_test.py`; [5] `tests/mobile0312b_burst_orientation_test.py`; [6] `service-worker.js`.
+
+## 0.3.15b — Ogham navigation label (2026-11-26)
+
+1. Remove the prefixed Ogham glyph from the Available pages Rune Inventory shortcut across Arcana hubs. Retain localized title, subtitle, destination and inventory controls. [1] `Companion Files/app.js`; [2] `tests/mobile0314a_presentation_test.py`.
+2. Refresh release labels and offline cache identifiers. [3] `service-worker.js`.
+
+## 0.3.15a — SG, Rune and Bandit visual polish (2026-11-26)
+
+1. Align SG gear editor headers and close controls; normalize Enduring Melody values to hundredths internally with nearest-whole display and precise focused editing. Preserve untouched values and snapshots. [1] `Companion Files/app.js`; [2] `Companion Files/styles.css`; [3] `tests/sg0313a_editor_browser_test.py`.
+2. Replace inconsistent Ogham inventory group and action symbols with simple plus labels and consistent vector icons. [4] `Companion Files/ogham-runes.js`; [2]; [5] `tests/ogham0312q_compact_inventory_browser_test.py`.
+3. Remove detached neighboring fragments from all seven fleeing-bandit sprite assets; retain paths and encounter rules. [6] `Companion Files/assets/bandit-hunt/`; [7] `tests/bandit0315_integration_browser_test.py`.
+4. Refresh version labels and shell/art cache namespaces. [8] `service-worker.js`.
+
 ## 0.3.15 — Bandit Hunt exploration (2026-11-26)
 
 1. Replace the endlessly recycled 9×9 board with connected 5×5 regions. Resolve edge locations to expand; return to earlier regions with unchanged tile identities and outcomes during the hunt. Keep reaction skills, timing, streak pressure, lucky rewards and payout tiers. [1] `Companion Files/bb-bandit-flip.js`.

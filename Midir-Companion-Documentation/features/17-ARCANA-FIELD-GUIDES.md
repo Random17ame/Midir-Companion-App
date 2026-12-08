@@ -1,6 +1,6 @@
 # Arcana field guides
 
-**Applies to:** Midir Companion 0.3.15.
+**Applies to:** Midir Companion 0.3.17c.
 
 Available simulator links appear before the Arcana strategy summary, which is retained in Skill Knowledge. Tool links use a compact two-column grid on narrow screens.
 
