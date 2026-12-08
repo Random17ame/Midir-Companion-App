@@ -1,6 +1,6 @@
-# Ogham Runes — Inventory, Five-Socket Arcana Loadouts and Practice Rerolls (0.3.19a draft)
+# Ogham Runes — Inventory, Five-Socket Arcana Loadouts and Practice Rerolls (0.3.22d)
 
-**Implementation:** `Companion Files/ogham-runes.js`, `Companion Files/ogham-effect-levels.js`, `Companion Files/app.js`, `Companion Files/styles.css`. Ogham data is stored under the existing `state.ogham` profile field and travels with normal profile backups. It is not applied automatically to damage, Rotation Highlights, healing, Oath or achievement math.
+**Implementation:** `Companion Files/ogham-runes.js`, `Companion Files/ogham-effect-levels.js`, `Companion Files/app.js`, `Companion Files/styles.css`. Ogham data is stored under the existing `state.ogham` profile field and travels with normal profile backups. It is not applied automatically to damage, Rotation Highlights, healing or Oath math. Owned inventory does not qualify for simulated progression achievements.
 
 ## Owned Rune Inventory and Pentagonal Equipment Board
 
@@ -125,3 +125,8 @@ Controls, word-picker headings and socket instructions are localized separately 
 **0.3.15a presentation:** New group uses a simple plus and text; the simulated reroll-load, edit and group drag-handle controls use consistent inline vector icons with existing accessible labels. No inventory behavior changes.
 
 **0.3.15b navigation:** The Available pages shortcut uses the localized Ogham Rune Inventory title without a prefixed glyph. Inventory controls are unchanged.
+
+## Simulation achievements
+
+Track successful simulated rerolls, maximum-level three-line Masterwork results, simulated disassembly and highest refund rate. Check saved simulated Rune collection, all 26 words, simulated-only synergy and five-slot Arcana loadouts for collection milestones. Manual owned inventory does not qualify. Older saved reroll totals supply only a lower bound; not all past disassembled runes can be recovered.
+

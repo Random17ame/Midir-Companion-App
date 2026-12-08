@@ -1,6 +1,6 @@
 # Crom Bás Invaders
 
-**Applies to:** Midir Companion 0.3.19a.
+**Applies to:** Midir Companion 0.3.22d.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [`CHANGELOG.md`](../CHANGELOG.md).
 
@@ -42,3 +42,8 @@
 ## Mobile movement selection
 
 The mobile movement pad can switch between analog and D-pad, sharing its saved device preference with Vertrag survival. Diagonal D-pad input is supported; Irusan struggle receives horizontal motion from either control. See `18-MOBILE-FEATURES.md`.
+
+
+## 0.3.22a current behavior
+
+New actual-cycle challenge records: untouched clear and budget build; Magnum-only boss HP damage permits mandatory elemental damage to separate Glas mechanic targets. Irusan lifetime wins use the existing boss counters.

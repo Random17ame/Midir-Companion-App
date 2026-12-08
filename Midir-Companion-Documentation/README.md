@@ -1,6 +1,6 @@
-# Midir Companion 0.3.19a Draft — Documentation
+# Midir Companion 0.3.22d — Documentation
 
-This is the **current-state** documentation for the Midir Companion 0.3.19a Draft application, maintained as a description of the current application behavior.
+This is the **current-state** documentation for the Midir Companion 0.3.22d application, maintained as a description of the current application behavior.
 
 This documentation folder is part of the GitHub repository, alongside the application files and root `README.md`. Feature guides document current behavior; release notes and the historical changelog remain inside this folder.
 
@@ -15,11 +15,13 @@ This documentation folder is part of the GitHub repository, alongside the applic
 - [Rotation Highlights cooldown and skill-shape inventory](ROTATION-SKILL-RULES-INVENTORY.md)
 - [Historical changelog](CHANGELOG.md)
 
-## Current release: 0.3.19a Draft
+## Current release: 0.3.22d
+
+**Music extension evidence refinement:** full-session marker recognition and compact archive retention. [Release](RELEASE-0.3.22D.md) · [Achievement guide](features/11-ACHIEVEMENTS-AND-RECORDS.md).
 
 **Installation:** The extracted desktop app offers guided Transfer backup and optional local handoff to the official hosted PWA. Hosted desktop and Android browsers offer native installation or browser-menu guidance; iPhone/iPad show browser Share-menu home-screen instructions and an optional full Transfer backup. Installed display modes hide the control; browser approval is required. [Settings guide](features/16-SETTINGS-AND-APPLICATION.md).
 
-**Burst highlights:** Both comparison export formats contribute 10/30s personal highlights; ordinary reports additionally support 60s. Time Shift expiration allows new candidates immediately, subject to existing cooldown rules. [Release](RELEASE-0.3.18.md).
+**Burst highlights:** Both comparison export formats contribute 10/30/60s personal highlights when those durations are supplied; legacy exports remain limited to 10/30s. Time Shift expiration allows new candidates immediately, subject to existing cooldown rules. [Release](RELEASE-0.3.18.md).
 
 **Bachram Boost reset boundaries:** Condition 428 resets cooldown history once at onset. Cooldown-aware windows may start or end there but cannot cross it; Time Shift 487 still excludes overlapping windows. [Release](RELEASE-0.3.17C.md).
 
@@ -65,7 +67,7 @@ This documentation folder is part of the GitHub repository, alongside the applic
 
 **Leaderboard:** A real Midir-46.b Alchemic Sharpshooter comparison import has now been tested for five players, 244 exact hit events, 25 independent use markers, 30s totals, per-skill names and bounded best-10s windows. See [Leaderboard Comparisons](features/21-LEADERBOARD-BURST-COMPARISONS.md).
 
-**New:** [30-second Personal Bests comparison imports and mobile report orientation](features/21-LEADERBOARD-BURST-COMPARISONS.md). Full-session analysis remains independent.
+**Personal Bests:** [Personal Bests comparison imports and mobile report orientation](features/21-LEADERBOARD-BURST-COMPARISONS.md). Full-session analysis remains independent.
 
 The Harmonic Saint Litany Lab adds three Murias Relic effect/enchant slots, video-sourced Spirit Weapon augment trees, fixed Pulse, Healing-only Amulet, and S50-conditional Dark Erg in the wand slot. Full mechanics, source status and UI behavior are documented in the [Harmonic Saint guide](features/20-HARMONIC-SAINT-LITANY-DRAFT.md). The prior release also added SG and Litany compact cards.
 
@@ -73,6 +75,12 @@ Resonant Litany / Dissonance Lab is documented in [Harmonic Saint guide](feature
 
 ## Release history and change records
 
+- [0.3.22d — Litany estimate refinement](RELEASE-0.3.22B.md)
+- [0.3.22a — Provisional Litany and impact recognition](RELEASE-0.3.22A.md)
+- [0.3.22 — Secrets & Mastery](RELEASE-0.3.22.md)
+- [0.3.21 — Mastery & Coordination](RELEASE-0.3.21.md)
+- [0.3.20 — Achievement expansion](RELEASE-0.3.20.md)
+- [0.3.19b — Version label cleanup](RELEASE-0.3.19B.md)
 - [0.3.19a — Contextual desktop and mobile installation](RELEASE-0.3.19A.md)
 - [0.3.19 — Desktop installation and migration](RELEASE-0.3.19.md)
 - [0.3.18 — Imported burst highlights](RELEASE-0.3.18.md)
@@ -140,4 +148,4 @@ The Music Calculator gear editor preserves internal scrolling and numeric focus 
 
 ## New import evidence and mobile auto-rotation
 
-See [`features/21-LEADERBOARD-BURST-COMPARISONS.md`](features/21-LEADERBOARD-BURST-COMPARISONS.md) for independent 30-second boss comparison imports, partial-window 10s observations and schema limits. The mobile full-screen reader follows device orientation when OS rotation is enabled, without forcing rotation.
+See [`features/21-LEADERBOARD-BURST-COMPARISONS.md`](features/21-LEADERBOARD-BURST-COMPARISONS.md) for independent 10/30/60-second boss comparison imports, bounded rolling observations and schema limits. The mobile full-screen reader follows device orientation when OS rotation is enabled, without forcing rotation.

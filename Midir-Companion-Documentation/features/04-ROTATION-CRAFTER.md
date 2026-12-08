@@ -1,6 +1,6 @@
 # Rotation Crafter and Arcana practice
 
-**Applies to:** Midir Companion 0.3.19a.
+**Applies to:** Midir Companion 0.3.22d.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [`CHANGELOG.md`](../CHANGELOG.md).
 
@@ -26,3 +26,8 @@
 On touchscreens, the hotkey bar is laid out in six columns per row and the Skills drawer opens from the bottom of the screen. Drag a skill tile to a hotkey slot, or tap a skill and then tap a slot. Existing assigned slots can be dragged to move or swap skills, and long-pressed during setup to clear the slot. During an active practice session, tap a populated hotkey to cast; hold and release it for charged skills. Touch inputs use the same cooldown, combo-stage, and charge behavior as keyboard shortcuts. The desktop key layout and drag-and-drop remain available.
 
 **References:** `Companion Files/app.js` (`craftTouchBind`, `craftKeyDown`, `craftKeyUp`, `craftAssign`, `craftMove`); `Companion Files/styles.css` (mobile `.craft-layout` rules). Physical-device gestures still require verification.
+
+
+## 0.3.22a current behavior
+
+Rotation Crafter is an untimed sandbox. Begin/Finish are inside the activity; cooldowns, action locks, gauges and skill interactions still apply. Nonempty sessions, accepted actions and short inter-input intervals are recorded for practice achievements, not wins or flawless completion.

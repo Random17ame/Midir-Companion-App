@@ -1,6 +1,6 @@
 # Explosive Vanguard — Tower Range Lab
 
-**Applies to:** Midir Companion 0.3.19a.
+**Applies to:** Midir Companion 0.3.22d.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [`CHANGELOG.md`](../CHANGELOG.md).
 
@@ -36,3 +36,8 @@ The four onboarding stages retain their required actions, but present concise to
 ## Mobile tutorial completion (0.3.11a)
 
 When tutorial step 3 opens the Base Manager, step 4 now provides its own prominent **I understand — start playing** control inside that drawer, avoiding the previous overlap with the underlying fixed tutorial panel. Confirming finishes onboarding and closes the drawer automatically, making the Start Wave control available. Chromium mobile automation has completed all four steps and begun Wave 1 with normal clicks. Physical-phone pinch/tower-placement ergonomics remain unverified. [1] `Companion Files/ev-defense.js`, [2] `Companion Files/styles.css`.
+
+
+## 0.3.22a current behavior
+
+Actual cleared-wave records support a wave-10 three-tower minimalist challenge, one-tower clear, and per-map wave-50 milestones. The maximum concurrent tower count during each wave is tracked.

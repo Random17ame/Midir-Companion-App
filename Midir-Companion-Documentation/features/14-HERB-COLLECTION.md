@@ -1,6 +1,6 @@
 # Herb Collection and Precision Harvest
 
-**Applies to:** Midir Companion 0.3.19a.
+**Applies to:** Midir Companion 0.3.22d.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [`CHANGELOG.md`](../CHANGELOG.md).
 
@@ -11,6 +11,10 @@
 ## Reward integration
 
 - Special Upgrade rewards from harvesting use random chance per newly collected herb; an interval of play does not guarantee a stone. The balances are simulated Companion inventory, not real Mabinogi items.
+
+## Lifetime records and sprint achievements
+
+Lifetime gathered herb totals by variety are independent of spending, refunds and other chest deposits. Previous saves initialize unknown lifetime totals from existing inventory as a lower bound. Track Huge Lucky ×20 gathering events, completed 30/60s sprints, duration-specific bests and perfect results without expired herbs or misclicks. New awards cover 5,000–100,000 total herbs, all eight varieties, sprint scores, perfect sprints, completed sprints and lucky events; existing low-tier gathering awards also use the lifetime counts. Old retained sprint history can supply a conservative lower bound.
 
 ## Source references
 

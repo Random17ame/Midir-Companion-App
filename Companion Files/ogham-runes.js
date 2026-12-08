@@ -199,7 +199,7 @@ function inventoryBlocks(s,query='',source='owned'){
  });
  return blocks;
 }
-function init(s){if(!s||typeof s!=='object')s={};s.runes=Array.isArray(s.runes)?s.runes:[];s.simulatedRunes=Array.isArray(s.simulatedRunes)?s.simulatedRunes:[];s.nextSimId=Math.max(1,clamp(s.nextSimId||1,1,99999999));s.loadouts=s.loadouts&&typeof s.loadouts==='object'?s.loadouts:{};s.compareLoadouts=s.compareLoadouts&&typeof s.compareLoadouts==='object'&&!Array.isArray(s.compareLoadouts)?s.compareLoadouts:{};s.awakening=s.awakening&&typeof s.awakening==='object'?s.awakening:{};s.nextId=Math.max(1,clamp(s.nextId||1,1,99999999));s.sim=s.sim&&typeof s.sim==='object'?s.sim:{};
+function init(s){if(!s||typeof s!=='object')s={};s.achievementStats=s.achievementStats&&typeof s.achievementStats==='object'?s.achievementStats:{};s.runes=Array.isArray(s.runes)?s.runes:[];s.simulatedRunes=Array.isArray(s.simulatedRunes)?s.simulatedRunes:[];s.nextSimId=Math.max(1,clamp(s.nextSimId||1,1,99999999));s.loadouts=s.loadouts&&typeof s.loadouts==='object'?s.loadouts:{};s.compareLoadouts=s.compareLoadouts&&typeof s.compareLoadouts==='object'&&!Array.isArray(s.compareLoadouts)?s.compareLoadouts:{};s.awakening=s.awakening&&typeof s.awakening==='object'?s.awakening:{};s.nextId=Math.max(1,clamp(s.nextId||1,1,99999999));s.sim=s.sim&&typeof s.sim==='object'?s.sim:{};if(s.achievementStats.rolls==null)s.achievementStats.rolls=s.simulatedRunes.reduce((n,r)=>n+Math.max(0,Number(r?.rerollCount)||0),0)+Math.max(0,(Number(s.sim.attempts)||0)-(Number(s.sim.baseAttempts)||0));
  s.inventoryPrefs=s.inventoryPrefs&&typeof s.inventoryPrefs==='object'&&!Array.isArray(s.inventoryPrefs)?s.inventoryPrefs:{};
  if(!SORTS.includes(s.inventoryPrefs.sort))s.inventoryPrefs.sort='manual';
  const prefs=s.inventoryPrefs;
@@ -277,7 +277,7 @@ function disassembleSimulatedRune(s,id,{includeCurrent=false}={}){init(s);const 
   basis={spent:active};
  }
  const refund=disassembleRefund(basis);if(!creditDisassembly(refund))return null;
- removeRune(s,id);return refund;
+ removeRune(s,id);if(refund.gold>0){s.achievementStats.disassembled=(Number(s.achievementStats.disassembled)||0)+1;s.achievementStats.maxRefund=Math.max(Number(s.achievementStats.maxRefund)||0,refund.rate);}return refund;
 }
 // An unsaved, newly rolled rune has its own ledger too; the player need not
 // save it solely to disassemble it. Never disassemble a tracked (manual) rune.
@@ -285,7 +285,7 @@ function disassembleCurrentRune(s){const sim=simInit(s);
  if(sim.loadedRuneId)return disassembleSimulatedRune(s,sim.loadedRuneId,{includeCurrent:true});
  if(normalizeSpent(sim.costs).gold<=0)return null;
  const refund=disassembleRefund({spent:sim.costs});if(!creditDisassembly(refund))return null;
- return refund;
+ s.achievementStats.disassembled=(Number(s.achievementStats.disassembled)||0)+1;s.achievementStats.maxRefund=Math.max(Number(s.achievementStats.maxRefund)||0,refund.rate);return refund;
 }
 function normalizedLines(lines,grade){let taken=new Set();return Array.from({length:GRADES[grade]||1},(_,i)=>{const src=Array.isArray(lines)?lines[i]:null,id=String(src?.id||'').slice(0,90);if(!id||taken.has(id))return {id:'',level:0};taken.add(id);return {id,level:clamp(src?.level,1,1000)};});}
 function addRune(s,word,grade){init(s);if(!WORDS.includes(word))return null;const g=SPECIAL.includes(word)?'masterwork':GRADE.includes(grade)?grade:'fine';const rune={id:'og-'+s.nextId++,word,grade:g,name:'',notes:'',group:'',groupId:null,favorite:false,arcanaTag:'',lines:normalizedLines([],g)};s.runes.push(rune);s.inventoryPrefs.order.push(rune.id);return rune;}
@@ -728,15 +728,16 @@ function rngRoll(sim,random=Math.random,effects){const count=GRADES[sim.grade]||
 function simCost(sim){return herbCost(sim.grade,(sim.locks||[]).filter(Boolean).length);}
 function availableResources(){const chest=window.MIDIR_REFORGE,herbs=window.MIDIR_HERBS;return {gold:Number(chest?.getGold?.()??0),herbs:herbs?.getState?.()?.counts||{},goldReady:!!chest?.spendGold,herbsReady:!!herbs?.spendHerbs,ready:!!chest?.spendGold&&!!herbs?.spendHerbs};}
 function canPay(cost,res){if(!cost||!res||!Number.isFinite(cost.gold)||!res.goldReady&&!(res.ready===true)||res.gold<cost.gold)return false;const needsHerbs=Object.entries(cost.herbs||{}).filter(([,n])=>n>0);return !needsHerbs.length||((res.herbsReady||res.ready===true)&&needsHerbs.every(([key,count])=>(res.herbs?.[key]||0)>=count));}
-function purchaseRoll(sim,random=Math.random,s){const cost=simCost(sim),resources=availableResources();if(!canPay(cost,resources))return false;
+function purchaseRoll(sim,random=Math.random,s){if(s)init(s);const cost=simCost(sim),resources=availableResources();if(!canPay(cost,resources))return false;
  // No asynchronous interleaving between preflight, gold spend, and herb spend.
  const rolled={...sim,lines:sim.lines.slice(),locks:sim.locks.slice()};if(!rngRoll(rolled,random,allowed(sim.word,null,s)))return false;
  if(!window.MIDIR_REFORGE.spendGold(cost.gold,true))return false;
  if(Object.keys(cost.herbs||{}).length&&!window.MIDIR_HERBS?.spendHerbs?.(cost.herbs)){
   window.MIDIR_REFORGE.creditGold?.(cost.gold,true);return false;
  }
- sim.lines=rolled.lines;sim.locks=rolled.locks;sim.attempts++;
+ const before=sim.lines.slice();sim.lines=rolled.lines;sim.locks=rolled.locks;sim.attempts++;
  sim.costs.gold+=cost.gold;for(const [id,qty] of Object.entries(cost.herbs))sim.costs.herbs[id]=(sim.costs.herbs[id]||0)+qty;
+ if(s){s.achievementStats.maxAttempts=Math.max(Number(s.achievementStats.maxAttempts)||0,sim.attempts);s.achievementStats.maxSpend=Math.max(Number(s.achievementStats.maxSpend)||0,sim.costs.gold);s.achievementStats.rolls=(Number(s.achievementStats.rolls)||0)+1;const catalog=new Map(activeEffects(s).map(e=>[e.id,e]));if(sim.grade==='masterwork'&&before.length===3&&before.every(l=>catalog.has(l.id)&&l.level===maxEffectLevel(catalog.get(l.id)))&&JSON.stringify(before)!==JSON.stringify(sim.lines))s.achievementStats.replacedMasterwork=true;if(sim.grade==='masterwork'&&sim.lines.length===3&&sim.lines.every(l=>catalog.has(l.id)&&l.level===maxEffectLevel(catalog.get(l.id))))s.achievementStats.masterwork=true;}
  return true;
 }
 function simView(){return `<div id="ogham-sim-root" class="ogham-system"></div>`;}

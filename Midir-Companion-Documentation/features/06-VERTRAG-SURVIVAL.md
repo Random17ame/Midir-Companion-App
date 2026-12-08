@@ -1,6 +1,6 @@
 # Vertrag — Giant Phase Survival Grounds
 
-**Applies to:** Midir Companion 0.3.19a.
+**Applies to:** Midir Companion 0.3.22d.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [`CHANGELOG.md`](../CHANGELOG.md).
 
@@ -26,6 +26,10 @@ A shop is accessible from the initial challenge screen and after an attempt. Tra
 
 - Uses cleaned separate frames for Vertrag and the player Arcana silhouettes; assets are local and fallback shapes keep the game functional if an image fails to load. Controls, options and records use a dedicated browser save key.
 
+## Achievement progression
+
+Saved avoided-stomp totals, perfect results, four-giant endless bests (60/120/180 seconds) and completed four-giant trials support new awards. Existing saved values may qualify.
+
 ## Source references
 
 1. Arena, controls and mechanics: [`vertrag-survival.js`](../../Companion%20Files/vertrag-survival.js), [`vertrag-survival.css`](../../Companion%20Files/vertrag-survival.css).
@@ -44,3 +48,7 @@ On touch devices, Vertrag survival provides a right-side analog stick or four-wa
 ## Setup accessibility (current)
 
 On touch screens and narrow viewports, the Trial/Endless mode selector is **below the giant-selection canvas**, not layered over the giants. All four giants remain directly tappable before choosing a mode; movement/combat rules are unchanged. [1] `Companion Files/vertrag-survival.css`.
+
+## Mastery records and evidence
+
+Untouched four-giant trial clears now have their own persistent count, distinct from unrelated perfect runs, supporting cross-activity mastery.

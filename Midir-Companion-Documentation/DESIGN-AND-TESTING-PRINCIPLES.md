@@ -1,4 +1,4 @@
-# Current design and verification principles — 0.3.19a
+# Current design and verification principles — 0.3.22d
 
 ## Product and evidence contract
 
@@ -7,10 +7,11 @@
 - Desktop installation must preserve the portable entry point and profile; use explicit backup and restore consent, a fixed official HTTPS destination, guarded browser-local transfer, and a downloadable fallback. Native installation and update behavior require real-browser deployment checks. Hosted installation must preserve normal profile use, offer platform-specific fallbacks, avoid duplicate controls, and hide in installed display modes. iPhone/iPad backups are optional and restoration only when needed, because installed storage may differ.
 - Keep saved identifiers and backup compatibility stable across releases. Preserve original imported files outside the browser for backup and legacy archive reactivation. A ZIP is a transport container, not new combat evidence; validate before committing and retain original HTML.
 - New features must not silently change other games, simulators or the historical achievement ledger.
+- Recording-wide auxiliary metadata must not expand a burst export’s achievement evidence beyond its actual window. Treat receiving a condition and performing the originating skill as separate actor roles. Preserve explicit renewal flags and distinct interval boundaries; observed duration is a lower bound, not proof of nominal duration. Never count an already-active marked buff at recording start as a newly observed renewal.
 
 ## Release versioning
 
-- New features increment the numeric patch and reset the letter (0.3.19a → 0.3.20). Minor adjustments, fixes, visual and compatibility updates increment the letter (0.3.19a → 0.3.19b).
+- New features increment the numeric patch and reset the letter (0.3.22d → 0.3.23). Minor adjustments, fixes, visual and compatibility updates increment the letter (0.3.22d → 0.3.22e).
 - Each completed cumulative release updates the visible version, archive name, shell/art cache IDs, current guide/index headers, versioned release notes, numbered-source changelog and verification record. Keep historical release/test identifiers and persisted schema versions intact.
 
 ## Acceptance checks
@@ -30,3 +31,12 @@
 - [Application source](../Companion%20Files/app.js) and module-specific source files linked from the feature guides.
 
 - Prioritize functional controls in the narrow-screen first view; move secondary explanation into contextual help or below primary tools. Resolve overflow at its source rather than globally clipping the document. Preserve meaningful local scrolling, keyboard access and touch controls.
+
+## Achievement evidence
+
+Do not equate recipient strength with caster identity or aggregated buff uptime with overlapping timelines. Use union for equivalent music conditions. Keep normalized DPS thresholds distinct from raw damage. Self-reported Oath values are explicitly modeled, not independently verified. Preserve earned achievements and do not invent missing historical counters.
+
+
+- Unrevealed secret achievements and disabled optional-feature achievements are absent from all player-facing counts and chapter navigation. Do not invent complete preparation or damage attribution from weak evidence. Sandbox activity is not a pass/fail test.
+
+**Standing follow-up — Litany:** Before subsequent releases, check Korean sources for a verified recovery-to-Dissonance formula; replace the explicitly hypothetical default when supported, retaining legacy calibration. See [Litany guide](features/20-HARMONIC-SAINT-LITANY-DRAFT.md).

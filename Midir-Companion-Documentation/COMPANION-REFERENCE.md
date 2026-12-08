@@ -1,6 +1,6 @@
-# Architecture, import and persistence reference — 0.3.19a Draft
+# Architecture, import and persistence reference — 0.3.22d
 
-The accompanying **0.3.19a Draft** cumulative source is authoritative for this reference. Historical implementation changes are documented in [CHANGELOG.md](CHANGELOG.md).
+The accompanying **0.3.22d** cumulative source is authoritative for this reference. Historical implementation changes are documented in [CHANGELOG.md](CHANGELOG.md).
 
 ## Static application and runtime
 
@@ -22,7 +22,7 @@ The accompanying **0.3.19a Draft** cumulative source is authoritative for this r
 
 - Cooldown-aware Rotation Highlights exclude the selected player’s Time Shift condition 487 interval and treat condition 428 (Bachram Boost) onset as a one-time reset boundary. No window can cross a reset; start/end equality is allowed. Natural cooldowns apply after onset, with ongoing hit budgets preserved. Explicit actor-attributed 58005 uses the 60s safeguard only when no corresponding positive-duration condition interval is known. A confirmed expiration permits consideration at that exact time. Recorded Peak and raw evidence remain unchanged. New archived candidates carry `timeShiftPolicy: 3`; policy 2 used the older Bachram interval exclusion, policy 1 checked Time Shift alone, missing policy checked neither. Older winners are labeled; new policy ranks above old before score comparison.
 
-- The independent burst adapter reads `script#burst-data`, stores normalized evidence in IndexedDB, hydrates a transient rotation cache at startup/restore, and supplies 10/30-second candidates only. It never creates a complete report or archive award. Known matching full report coverage takes precedence, repeated overlapping burst hits are deduplicated for the pooled reference, and no candidate spans multiple exports. The same pooled reference may rescore a full-report 60s candidate; the evidence for its sequence remains a full report.
+- The independent burst adapter reads `script#burst-data`, stores normalized evidence in IndexedDB, hydrates a transient rotation cache at startup/restore, and supplies 10/30/60-second candidates within each supplied duration. It never creates a complete report or archive award. Known matching full report coverage takes precedence, repeated overlapping burst hits are deduplicated for the pooled reference, and no candidate spans multiple exports. The same pooled reference may rescore a full-report 60s candidate; the evidence for its sequence remains a full report.
 
 ## Browser storage and backups
 
@@ -42,6 +42,10 @@ The accompanying **0.3.19a Draft** cumulative source is authoritative for this r
 - Dedicated game engines include `theta-rhythm.js`, `vertrag-survival.js`, `as-chicken-invaders.js`, `ev-defense.js`, `mp-rhythm.js` and others. Training rules, simulated rates and stored rewards are not official Mabinogi game measurements.
 - Mobile gameplay support varies by activity. Cutting Chorus has touch aiming and separate skill-trigger controls and is accessible through its mobile Arcana hub entry. The legacy generic keyboard-only drill remains gated; Cutting Chorus still needs physical-phone usability verification.
 
+## Achievement counters and evidence
+
+The achievement book evaluates `minigameAwards()` and `achCombat()` in `app.js`; chapter definitions are localized. Bandit `exploration`, Herb `chest.gathered`/`huge` and challenge records, Ogham `achievementStats` and Oath `achievementStats` are additive fields in existing save/export shapes. `burst-comparison.js` adds `musicEvidenceVersion: 1` independently of rotation evidence. No persisted key or archive policy identifier changes. See the [Achievement guide](features/11-ACHIEVEMENTS-AND-RECORDS.md).
+
 ## Source references
 
 1. [Application shell and import/backup logic](../Companion%20Files/app.js)
@@ -53,3 +57,15 @@ The accompanying **0.3.19a Draft** cumulative source is authoritative for this r
 ### Sacred Guardian Echostone state (0.3.14)
 
 The existing SG workshop state v1 stores `playerStats.echo` (`confirmed`, `rolls`, `available`, `reserved`) and optional `dex` alongside exact `base` stats. This is additive; legacy profiles have no confirmed equipment and derive minimum rolls from above-cap observed primary stats. A Confirm is descriptive, an Apply is a delta, and a Reset or completed fresh stat disclosure clears confirmation without retroactively modifying snapshots. See [Oath guide](features/08-SACRED-GUARDIAN-OATH.md).
+
+## 0.3.21 additive achievement evidence
+
+`app.js` reads individual timed boss hits for activation and intersection damage; full party awards require explicit all-player scope and a shared target/window, never independently aligned burstboards. `player.conditionCoverage` accepts explicit complete `{start,end,complete:true}` spans (relative seconds) for negative-condition proofs. The producer contract is provisional until a real export confirms it; missing coverage is unknown. Tuan uses unmerged recipient condition rows: exact semicolon-delimited `MCABTE:b:true` is direct extension evidence (680/192/193); a conservative measured renewal pattern is the fallback. `attackerId` remains caster attribution, distinct from recipient `entityId`. Burst evidence cannot enter this path. New archive summaries optionally include `tuanEvidence` with recipient name/ID, renewal condition/onset/observed duration/caster/evidence kind and dual-category encounter bounds. No schema bump. Older compact summaries lack these facts. Pig, rhythm, frame and Vertrag counters use existing local backup extras, with new optional `frames`; old backups do not require it. See [Achievement Book](features/11-ACHIEVEMENTS-AND-RECORDS.md).
+
+## 0.3.22 additive state
+
+`achievementCombatFacts`, `sandboxPractice`, `academyMastery` and per-game additive challenge records retain achievements without new storage keys. The existing profile and module export/import paths are used. Full round-trip testing for every new counter is outstanding. Hidden eligibility derives from banked IDs, not a separate reveal flag.
+
+## Current Litany and impact refinement
+
+Litany uses an additive `dissonanceModelChosen` preference within the existing calculator object; no storage key/schema bump. Old unmodified manual defaults and the 0.3.22a hypothetical selection adopt the revised provisional model, while custom manual and proportional settings survive. Explicit legacyHypothetical selection retains the 0.3.22a coefficients. No schema change. Impact attribution uses per-player, per-proc ratios within each analyzed evidence window; banked awards remain intact.

@@ -1,22 +1,22 @@
-# Personal Bests — 30-second Boss Burst Comparisons
+# Personal Bests — Boss Burst Comparisons
 
-**Applies to:** Midir Companion 0.3.19a. Partial-window Rotation Highlights evidence; **not** a normal combat-report import.
+**Applies to:** Midir Companion 0.3.22d. Partial-window Rotation Highlights evidence; **not** a normal combat-report import.
 
 ## Import formats
 
 1. Standard Midir reports continue to use the existing embedded `<script id="data" type="application/json">` payload with `companion.format: "midir-companion"`, `version: 1`; full attempts, timestamps, combat-target evidence and 10s/30s/60s Rotation Highlights. Other supported JSON and NDJSON inputs retain existing import paths.
-2. Independent Midir-46.b leaderboard comparison HTML uses `<script id="burst-data" type="application/json">`. The isolated parser in `Companion Files/burst-comparison.js` reads only this embedded JSON; it **never** invokes normal Companion v1 conversion for those comparisons. Up to eight players per file are accepted. The selected 30-second windows may come from different sessions/encounters.
-3. A comparison appears in a separate **30s Boss Burst Comparisons** section of the Vault (with **See Secret Sauce** enabled). It has no collectible awards, death/clear status, archive median eligibility, or 60-second records. The index and normalized event evidence are stored locally, included in full profile backups and restored independently of combat reports.
+2. Independent Midir-46.b leaderboard comparison HTML uses `<script id="burst-data" type="application/json">`. The isolated parser in `Companion Files/burst-comparison.js` reads only this embedded JSON; it **never** invokes normal Companion v1 conversion for those comparisons. Up to eight rows per duration are accepted. Each row may come from a different session/encounter. Legacy exports supply 30s only. ScoringVersion 7 uses `durationSchemaVersion: 1`, root `players` (30s), `durationWindows["10"].players` and `durationWindows["60"].players`, with independent `windowSeconds`, session/timestamp and hit/use metadata. `personalComparison.schemaVersion: 1` identifies a single player with ranked records; rank is not a player identifier.
+3. A comparison appears in a separate **Boss Burst Comparisons** section of the Vault (with **See Secret Sauce** enabled). It has no collectible awards, death/clear status, archive median eligibility, or full-encounter awards. The index and normalized event evidence are stored locally, included in full profile backups and restored independently of combat reports.
 
-**Current producer formats:** Both Leaderboard and TS Burstboard use the same importer. Two genuine TS Burstboard exports confirm `timeShiftSchemaVersion: 1`, player `timeShift.conditionIntervals` (absolute ms pairs), `usesAtMs` and classification metadata. Classification is not inferred from filenames, and is not an independent leaderboard category inside Companion. The ordinary new Leaderboard format has not been directly supplied; its shared schema is supported, with missing evidence treated as unknown.
+**Current producer formats:** Both Leaderboard and TS Burstboard use the same importer. Two genuine TS Burstboard exports confirm `timeShiftSchemaVersion: 1`, player `timeShift.conditionIntervals` (absolute ms pairs), `usesAtMs` and classification metadata. Classification is not inferred from filenames, and is not an independent leaderboard category inside Companion. Both new ordinary multiplayer and personal exports have been inspected. Each has 15 independent windows; the personal example has six recordings. Missing evidence remains unknown.
 
 ## Observation rules
 
-- The supplied 30-second window is the original leaderboard selection. Total boss damage, timestamp, rank, Arcana and source session are displayed when present. The original 30s per-skill hit damage and observed-use count are now available in a compact expandable table, and 10s skill damage has its own table. Per-skill exporter summaries are not added to hit damage a second time.
-- For each player, sorted positive `kind: "hit"` events with millisecond-relative timestamps are scanned for the greatest sum over a **rolling half-open 10,000ms interval**. The displayed result is **Best 10s Within Exported 30s**, not the player's best possible 10 seconds across sessions. The result includes each skill's observed damage, hit count and critical evidence.
+- Each supplied window is an independent leaderboard selection. Total boss damage, timestamp, rank, Arcana and source session are displayed when present. The original window per-skill hit damage and observed-use count are now available in a compact expandable table, and 10s skill damage has its own table. Per-skill exporter summaries are not added to hit damage a second time.
+- For each player, sorted positive `kind: "hit"` events with millisecond-relative timestamps are scanned for the greatest sum over a **rolling half-open 10,000ms interval**. The displayed result is **Best 10s within exported window**, not the player's best possible 10 seconds across sessions. The result includes each skill's observed damage, hit count and critical evidence.
 - `kind: "use"` observations appear separately from damage hits. A recorded use marker is not a guaranteed completed skill cast or necessarily a boss-directed cast. No absent casts, status effects, boss HP, deaths, or encounters are inferred.
 - Pet damage (`skillId: 9999`) can retain optional pet names. When a pet name exists, skill damage is broken down separately for each named pet. Missing pet names stay under the generic ID.
-- A comparison does **not** establish any 60-second window. It supplies 10s and 30s Recorded Peak and cooldown-aware candidates using the existing engine and player/Arcana scope. Reject only candidate overlap with known Time Shift intervals; allow exact expiration. If an override is known but its timing is unresolved, withhold cooldown-aware credit. No new cooldown or shape rules are invented.
+- A comparison supplies 10/30/60s within each independent window, never beyond its duration. It supplies Recorded Peak and cooldown-aware candidates using the existing engine and player/Arcana scope. Reject only candidate overlap with known Time Shift intervals; allow exact expiration. If an override is known but its timing is unresolved, withhold cooldown-aware credit. No new cooldown or shape rules are invented.
 - A 30-second record selected for highest total 30s damage can omit the player's true peak 10 seconds outside that 30s segment. Always phrase the result as a partial-window observation.
 
 ## Field mapping and evidence boundary
@@ -31,7 +31,7 @@ The adapter retains aliases for handoff-described alternate 46.b fields and reje
 
 - Do not apply exporter `excluded` flags: they are comparison-specific preferences for passive damage, not invalid evidence. The raw comparison sum may exceed the exporter comparison total. Existing personal Rotation Highlights skill-name filtering and pet handling are unchanged.
 - Normalized comparison evidence stays in the separate local IndexedDB store. On startup and Transfer restore it is hydrated into a transient rotation cache. Re-import older normalized exports (which discarded Time Shift intervals) to enable cooldown-aware scoring; no schema migration or fake complete report. Removing a comparison removes its contribution. Standard backup omits detailed comparison evidence, while Transfer retains it.
-- Match the tracked character and per-window Arcana; use aggregate exported boss scope without fabricating recipient IDs or splitting damage by boss. Stable matching full report coverage takes priority and duplicate overlapping burst hit observations do not inflate the reference baseline. Without recording identity exact cross-source deduplication cannot be guaranteed. No 60s stitching, award or archive median credit.
+- Match the tracked character and per-window Arcana; use aggregate exported boss scope without fabricating recipient IDs or splitting damage by boss. Stable matching full report coverage takes priority and duplicate overlapping burst hit observations do not inflate the reference baseline. Without recording identity exact cross-source deduplication cannot be guaranteed. No cross-window stitching, complete-report award or archive median credit. All personal records contribute evidence; one best normalized result per mode/duration is displayed.
 
 ## Mobile reader
 
@@ -60,3 +60,14 @@ Full-screen *ordinary* imported HTML reports use the existing sandboxed report v
 8. User-supplied Midir-46.b Alchemic Sharpshooter leaderboard comparison HTML — real schema, names and exact hit/use evidence.
 9. `tests/burst0312c_real_schema_test.js` — real-schema numeric and name reconciliation against supplied comparison.
 10. `tests/burst0312c_real_browser_test.py` — actual comparison import/render with 5 players and English/Korean/Spanish locale switching.
+
+## Achievement evidence
+
+Preserve explicitly covered numeric recipient music measurements and Time Shift intervals. Re-import an older comparison to recover music metadata where necessary. Any supplied window can qualify for bounded personal highlight DPS and confirmed recipient music strength or Time Shift damage, but cannot prove precise Pall overlap from aggregate condition uptime or qualify for ordinary complete-report awards.
+
+
+## Mastery records and evidence
+
+Timed Time Shift intervals plus single-target boss hits may establish a lower bound for a single-activation raw damage achievement. Aggregate Pall uptime is not timed overlap evidence; independently aligned players cannot establish a shared party window.
+
+The scoringVersion 7 payload also supplies `songOfTuan` with `conditionId:1124`, `scope:"recording-player"`, Unix seconds, recording/player identifiers and full saved intervals. Preserve this separately from relative hit times. It does not supply distinct original/renewed music intervals. Recording-wide auxiliary intervals must never establish achievements outside the exported burst window. Tuan renewal awards require full-session recipient evidence; neither Song of Tuan alone nor aggregate context summaries qualify. No exporter change is required. [Release](../RELEASE-0.3.22C.md).

@@ -1,6 +1,6 @@
 # Vault and report imports
 
-**Applies to:** Midir Companion 0.3.19a.
+**Applies to:** Midir Companion 0.3.22d.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [`CHANGELOG.md`](../CHANGELOG.md).
 
@@ -43,4 +43,8 @@ Current producer contract: [Midir 51 specification](../reference/midir-51/SESSIO
 
 ## Leaderboard burst comparisons
 
-Personal Bests HTML comparison exports embedding `script#burst-data` use a **separate** import/viewer path rather than `midir-companion` v1. The Vault presents up to eight independent 30-second boss windows with a best observed rolling 10s **within that exported 30s**, a skill breakdown, and separate observed-use markers. Comparison data is stored separately and included in Transfer backups. It contributes to personal 10s/30s Rotation Highlights without awarding achievements or creating complete encounter evidence. Time Shift intervals are player-specific and exact expiration is eligible. See [`21-LEADERBOARD-BURST-COMPARISONS.md`](21-LEADERBOARD-BURST-COMPARISONS.md) for schema limitations.
+Personal Bests HTML comparison exports embedding `script#burst-data` use a **separate** import/viewer path rather than `midir-companion` v1. The Vault presents up to eight entries per supplied 10/30/60-second duration with a best observed rolling 10s **within the selected exported window**, a skill breakdown, and separate observed-use markers. Comparison data is stored separately and included in Transfer backups. It contributes to personal 10/30/60s Rotation Highlights and supported individual evidence achievements without complete encounter or archive credits. Time Shift intervals are player-specific and exact expiration is eligible. See [`21-LEADERBOARD-BURST-COMPARISONS.md`](21-LEADERBOARD-BURST-COMPARISONS.md) for schema limitations.
+
+## Mastery records and evidence
+
+For future negative-condition achievements, the structured player object may supply explicit complete `conditionCoverage` spans in relative seconds; absence without coverage is unknown. This optional producer contract requires real-export verification. Timed raw player and target conditions remain authoritative.

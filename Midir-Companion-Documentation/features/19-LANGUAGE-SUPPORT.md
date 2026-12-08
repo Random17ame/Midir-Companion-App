@@ -1,6 +1,6 @@
 # Language Support — English, Korean and Spanish
 
-Version: Midir Companion 0.3.19a
+Version: Midir Companion 0.3.22d
 
 Scope: Current implemented behavior only. Historical changes are recorded in `../CHANGELOG.md`.
 
@@ -37,3 +37,13 @@ The app does not claim complete localization of every long explanation, tutorial
 
 ## Ogham draft localization (0.3.12e Draft)
 The separate `ogham-runes.js` module translates its inventory, slot, grade, tooltip, tag/sort and reroll labels in English/Korean/Spanish. The global rune orientation controls are localized in `i18n.js`. Stable Arcana tag IDs are language-independent. Stable Latin rune-word IDs are not translated. December English combo titles are provisional pending NA publication. The ten December recipes have Korean names from the Korean update; the first 20 retain neutral Korean combination labels instead of fabricated skill names until verified. The 18 illustrated attribute labels are localized separately; custom user-authored labels are never translated. See [Ogham guide](22-OGHAM-RUNE-INVENTORY-AND-SIMULATOR.md).
+
+## Achievement expansion
+
+New achievement names, descriptions and chapter selector strings have English, Korean and Spanish mappings, with existing English fallback. No separate online version or locale-specific save format.
+
+
+
+## 0.3.22a current behavior
+
+The 0.3.22a added achievement names and requirements include Korean and Spanish translations; exhaustive visual language audit not performed.

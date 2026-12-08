@@ -1,6 +1,6 @@
 # Rotation Highlights
 
-**Applies to:** Midir Companion 0.3.19a.
+**Applies to:** Midir Companion 0.3.22d.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [`CHANGELOG.md`](../CHANGELOG.md).
 
@@ -41,6 +41,10 @@
 - Candidate rotation scores depend on imported evidence quality and registry coverage. They are not optimized damage predictions, simulated full combat logs or verified in-game cooldown schedules.
 - Archive summaries may retain historical winners and medians even after original detailed reports have been compacted. New cooldown-aware winners carry `timeShiftPolicy: 3` (Time Shift interval check and Bachram onset reset). Policy 2 is labeled “Older Bachram Boost interval rule”; policy 1 is labeled “Bachram Boost not checked (older result)”; unmarked results are labeled “Time Shift and Bachram Boost not checked (older result)”. Newer policy levels take priority before score comparison. Reattach matching original evidence to re-evaluate old results. Banked achievements are unchanged.
 
+## Achievement eligibility
+
+Two 21-tier DPS ladders use crit-neutral normalized score divided by the actual 10/30/60s duration. Exact boss-target hit evidence is required for DPS thresholds. Recorded Peak includes Time Shift-assisted results; Cooldown Aware obeys existing condition-487 overlap screening and condition-428 onset resets. Burst evidence may earn personal highlights but cannot establish a 60s record. Relative improvement compares independently recorded sessions on the same live pooled baseline, not saved scores from incompatible reference damage.
+
 ## Source references
 
 1. Rotation calculations: [`analysis.js`](../../Companion%20Files/analysis.js), [`rotation-reference.js`](../../Companion%20Files/rotation-reference.js).
@@ -48,10 +52,14 @@
 3. Vault interface and cooldown/shape maps: [`app.js`](../../Companion%20Files/app.js) (`RH_MIN_COOLDOWNS`, `RH_EXTRA_COOLDOWNS`, `RH_SKILL_SHAPES`).
 
 
-## Imported 30-second burst evidence
+## Imported independent burst evidence
 
-Leaderboard and TS Burstboard exports use the same personal Rotation Highlights path for the tracked character and matching Arcana. Only 10s and 30s candidates can be extracted; no sequence is stitched across exports. The Vault's separate raw 10s damage observation is not the crit-neutral highlight score. Source labels identify the limited 30s history. Matching detailed full report coverage takes precedence only with corroborating hit evidence; confirmed Time Shift evidence enriches the matching transient report view without altering stored reports. Repeated overlapping burst hits with stable recording identity are counted once in the pooled baseline. That shared baseline can rescore full-report 60s sequences, but only full reports can supply such sequences.
+Leaderboard and TS Burstboard exports use the same personal Rotation Highlights path for the tracked character and matching Arcana. 10-, 30- and 60-second candidates can be extracted only within a supplied window of sufficient length; no sequence is stitched across exports. All personal records are evaluated to find one best normalized winner per duration and mode (raw ranking need not match normalized ranking). The Vault's separate raw 10s damage observation is not the crit-neutral highlight score. Source labels identify the actual supplied duration and limited history. Matching detailed full report coverage takes precedence only with corroborating hit evidence; confirmed Time Shift evidence enriches the matching transient report view without altering stored reports. Repeated overlapping burst hits with stable recording identity are counted once in the pooled baseline. A supplied 60s window may establish a 60s highlight; 10/30s windows cannot.
 
-Player condition 487 intervals and explicit 58005 activation times are converted from absolute milliseconds to window-relative seconds. Apply the same half-open exclusion and exact expiration rules. Known override evidence without usable timing, or previously normalized comparisons whose condition data was discarded, permits Recorded Peak only until evidence is available. Bachram uptime without onset cannot establish a reset. Missing evidence is unknown; no artificial status or activation is created. The comparison `excluded` tag is ignored; the existing Rotation Highlights skill-name passive-proc policy is unchanged. Comparisons never grant report awards or archived medians. 30s full-report winners are included in new archive summaries; older compact archives need original evidence to calculate missing 30s records.
+Confirmed Time Shift intervals and uses are reconciled across same-recording windows when the recording ID or session ID plus start matches, never across different players or recordings. Player condition 487 intervals and explicit 58005 activation times are converted from absolute milliseconds to window-relative seconds. Apply the same half-open exclusion and exact expiration rules. Known override evidence without usable timing, or previously normalized comparisons whose condition data was discarded, permits Recorded Peak only until evidence is available. Bachram uptime without onset cannot establish a reset. Missing evidence is unknown; no artificial status or activation is created. The comparison `excluded` tag is ignored; the existing Rotation Highlights skill-name passive-proc policy is unchanged. Comparisons never grant report awards or archived medians. 30s full-report winners are included in new archive summaries; older compact archives need original evidence to calculate missing 30s records.
 
 See [Leaderboard Burst Comparisons](21-LEADERBOARD-BURST-COMPARISONS.md).
+
+### Evidence boundary
+
+Leaderboard evidence is restricted to the individual exported windows, including for related achievements. Recording-wide auxiliary Song of Tuan data does not establish a music renewal or full-encounter achievement. Full-session evidence remains separate even when a recording ID and burst timestamps match. See [Achievement evidence](11-ACHIEVEMENTS-AND-RECORDS.md). Rotation scoring is unchanged.

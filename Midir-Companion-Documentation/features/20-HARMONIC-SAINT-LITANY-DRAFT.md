@@ -1,6 +1,6 @@
 # Harmonic Saint — Resonant Litany / Dissonance Lab (0.3.12d)
 
-**Applies to:** Midir Companion 0.3.19a, cumulative release. The feature is reached from Harmonic Saint beside **Rate Isn't a Lie**. The calculation is a configurable planning tool, not a certified reproduction of the game engine. User-facing mechanics commentary is limited to one footer disclaimer and optional hover tooltips. [1]
+**Applies to:** Midir Companion 0.3.22d, cumulative release. The feature is reached from Harmonic Saint beside **Rate Isn't a Lie**. The calculation is a configurable planning tool, not a certified reproduction of the game engine. User-facing mechanics commentary is limited to one footer disclaimer and optional hover tooltips. [1]
 
 ## Compact display and navigation
 
@@ -84,12 +84,14 @@ Uses `MIDIR_REFORGE_TABLE` from the EV Reforge Simulator. Only established Heali
 
 ## Dissonance, breakpoint options and uncertainty
 
+- **Default — provisional recovery model:** `R = Healing_max + Party_Healing_max`; flat per-stack defense/magic defense = `0.01 × R` and protection/magic protection = `0.002 × R`, plus applicable direct bonuses, multiplied by selected stacks. This is a deliberately hypothetical planning model, NOT a verified formula or percent of enemy stats. Default R=333 gives 3.33 defense and 0.666 protection per stack (16.65 and 3.33 at five stacks). The pinned output labels the estimate. Existing untouched manual defaults migrate to this mode; custom manual and proportional calibrations are retained.
+- **Legacy 0.3.22a estimate:** retains the earlier `0.05 × R` defense and `0.01 × R` protection coefficients for comparison. Both recovery models are explicitly unverified.
 - **Manual:** user-entered one-stack Protection/M.Protection and Defense/M.Defense; direct wand/special boost values are added separately. Updating recovery does not silently change the manual Dissonance anchor.
 - **Proportional:** the explicitly optional comparison `(Healing_max + Party_Healing_max)/(anchor_Healing_max + anchor_Party_Healing_max)` scales entered reductions; it is an exploratory comparison, **not an established Dissonance coefficient**. Recovery maxima are separate from critical healing, Magic Attack or actual player HP received. [1,9]
 - The optional Midir physical/magical breakpoint panel uses the supplied Baptism workbook and guide with configurable debuffs and DPS change `(100 - reduction_after)/(100 - reduction_before) - 1`; no out-of-range lookup extrapolation. The worksheet's x.00 protection rounding caveat remains unresolved. [1,10]
 - One concise **Disclaimer** appears at the bottom, followed immediately by attribution and link to **It's Mabinogi Healing Calculator**. Detailed mechanics are in tooltips and this source guide, not spread across the working interface. English, Korean and Spanish copy follows the app language selector, including field labels, tooltip explanations and disclaimer; the base language selector is localized. [1,2,11]
 
-**Evidence required to turn what-if into an accurate Dissonance formula:** isolated tests separating Healing and Party Healing recovery changes, item grade/potency stacking order, S41–49 potency table, 1-stack vs 5-stack Dissonance rounding, remaining Murias Water stacking behavior, Magic Attack-to-recovery conversion, full Healing enchant catalog, and confirmation that the Healing Enhancement set effect contributes to the recovery stat used by Litany. Until then, the tool does not claim the estimates are exact. [9,10]
+**Evidence required to turn what-if into an accurate Dissonance formula:** isolated tests separating Healing and Party Healing recovery changes, item grade/potency stacking order, S41–49 potency table, 1-stack vs 5-stack Dissonance rounding, remaining Murias Water stacking behavior, correct Magic Attack exclusion and recovery basis, full Healing enchant catalog, and confirmation that the Healing Enhancement set effect contributes to the recovery stat used by Litany. Until then, the tool does not claim the estimates are exact. [9,10]
 
 ## Preservation and tests
 
@@ -112,3 +114,21 @@ No combat reports, per-encounter Arcana, boss-only priority / Gate 2 fallback, c
 
 13. User-uploaded `2026-11-11 03-48-07.mp4` — Spirit Healing Wand video with on-screen English skill names and augment tree, level counts, and Awakening buff tooltip.
 14. official Mabinogi Murias Relic release/patch information (rank-6 enchant choices and Gift healing effect), user-provided relic restored-effect design (Echoes 1–10%; Pulse/Pall +0.5–5 seconds) and Steam Murias notes.
+
+
+## 0.3.22b — Korean observation-informed estimate
+
+The revised default reduces the 0.3.22a coefficients by a factor of five. This preserves the original calculator's 5:1 numerical relationship, not an authenticated game ratio. The original saved It's Mabinogi output (0.05 defense / 0.01 protection per stack, under verification) is an output, not proof of a scaling coefficient. All three earlier modes remain available. [1,9,15–19]
+
+Korean player reports show protection reductions of 3.94, 4.04 and 4.14 per stack in training-dummy testing, and a separate specified Soul Healing Wand build reportedly reaches 4.27 (21.35 at five stacks). These reports motivate a roughly 20–25 total protection reference range for developed builds; they do not provide paired recovery maxima that establish our slope, or a defense ratio, floor or cap. A modeled recovery sum of 1,735 plus Soul's direct 0.8 per stack would produce 4.27 protection per stack; this is an illustrative calibration, not the observed player's measured recovery. [15,16] At 1,500 recovery plus Soul, the estimate is 17 defense and 3.8 protection per stack (85 / 19 at five stacks). At 2,000 plus Soul, it is 22 / 4.8 per stack (110 / 24 at five stacks).
+
+Official Korean notes exclude Magic Attack from Dissonance and specify Soul's direct +2 defense/+0.8 protection per stack. The existing modeled recovery excludes tracked enchant Magic Attack; the user-entered base ranges must likewise exclude Magic Attack contributions. The healing display and direct equipment bonuses are unchanged. [17,18] A separate community analysis reports +0.005 protection per stack per extra percentage point of Healing Effect, with a 3.50→3.57 reforge comparison; useful for future controlled testing, not imported as a second bonus (would risk double counting). [19]
+
+**Standing release follow-up:** Recheck Korean official patch notes, community tests and calculator sources for a verified Dissonance formula whenever preparing subsequent releases; prioritize replacing these provisional coefficients as soon as reliable evidence is available. Seek paired recovery and reduction measurements, separate Healing/Party Healing coefficients, exclusions, min/max basis, rounding, caps and stacking. Do not silently mark the estimate verified. Retain the original modes. [20]
+
+15. https://gall.dcinside.com/mgallery/board/view/?id=morianmabi&no=348032 — KR live-server dummy observations (3.94, 4.04, 4.14).
+16. https://gall.dcinside.com/mgallery/board/view/?id=morianmabi&no=235099 — KR player build report (4.27 per stack, May 16, 2026).
+17. https://mabinogi.nexon.com/m/news/notice_view.asp?id=4893513 — official Soul direct modifiers.
+18. https://mabinogi.nexon.com/m/news/notice_view.asp?id=4893499 — official Magic Attack exclusion.
+19. https://game.savetip.co.kr/mabinogi-sonic-baptism-healing-analysis/ — community Healing Effect slope, not independently reproduced.
+20. https://hatsu-mabinogi.com/Heal.dc.html — additional Korean calculator, marked pre-live-verification.

@@ -1,7 +1,41 @@
-# Midir Companion 0.3.19a Draft
+# Midir Companion 0.3.22d
 
-**Documentation:** [Current features](Midir-Companion-Documentation/CURRENT-FEATURES.md) · [Documentation index](Midir-Companion-Documentation/README.md) · [Release notes](Midir-Companion-Documentation/RELEASE-0.3.19A.md)
+**Documentation:** [Current features](Midir-Companion-Documentation/CURRENT-FEATURES.md) · [Documentation index](Midir-Companion-Documentation/README.md) · [Release notes](Midir-Companion-Documentation/RELEASE-0.3.22D.md)
 
+
+## Release 0.3.22d — Evidence recognition refinement
+
+- Improved recognition of recorded music extensions and retained progress through report archival. [Release notes](Midir-Companion-Documentation/RELEASE-0.3.22D.md).
+
+## Release 0.3.22c — Extended leaderboard compatibility
+
+- Expanded independent 10/30/60-second evidence and personal comparison records. [Release notes](Midir-Companion-Documentation/RELEASE-0.3.22C.md).
+
+## Release 0.3.22b — Litany estimate refinement
+
+- Revised provisional Dissonance scaling informed by Korean player observations; all earlier calibration modes retained. [Release notes](Midir-Companion-Documentation/RELEASE-0.3.22B.md).
+
+## Release 0.3.22a — Provisional Litany and impact recognition
+
+- Dissonance now defaults to an explicitly hypothetical recovery-scaled model; both legacy calibration modes remain available. [Release notes](Midir-Companion-Documentation/RELEASE-0.3.22A.md).
+
+## Release 0.3.22 — Secrets & Mastery
+
+- Discover surprise achievements, challenge runs, equipment milestones and academy recognition. Hidden achievements appear only when earned. Rotation Crafter and Rate Isn’t a Lie offer untimed practice. [Release notes](Midir-Companion-Documentation/RELEASE-0.3.22.md).
+
+## Release 0.3.21 — Mastery & Coordination
+
+- 126 new achievements: single-activation and shared party damage milestones, Tuan renewal and music-free phase challenges, Cutting Chorus, Frame Bowling, Pig Pursuit, cross-game mastery and collection milestones.
+- Lifetime Pig Pursuit counters repair previously unreachable run awards. New practice counters travel with profile backups; condition-based challenges require timed evidence, and negative-condition awards require explicit complete coverage. [Release notes](Midir-Companion-Documentation/RELEASE-0.3.21.md).
+
+## Release 0.3.20 — Achievement expansion
+
+- 158 new achievements across Bandit Hunt exploration, Herb Collection, Ogham simulation, Sacred Guardian Oath, Vertrag Survival and optional combat analysis. Jump directly to an Achievement Book chapter.
+- Lifetime gathering, exploration and practice records persist in profile backups; Oath progression is explicitly based on self-reported confirmed stats. [Achievement guide](Midir-Companion-Documentation/features/11-ACHIEVEMENTS-AND-RECORDS.md) · [Release notes](Midir-Companion-Documentation/RELEASE-0.3.20.md).
+
+## Release 0.3.19b — Version label cleanup
+
+- The localized application badge now reads **Offline Companion 0.3.19b** in English. Remove Draft from current version headings; Offline describes the application rather than a separate edition. No change to offline operation, installation or saved profiles. [Release notes](Midir-Companion-Documentation/RELEASE-0.3.19B.md).
 
 ## Release 0.3.19a — Contextual desktop and mobile installation
 

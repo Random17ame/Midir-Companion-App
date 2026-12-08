@@ -27,6 +27,9 @@ with sync_playwright() as pw:
   east.click();assert page.evaluate('()=>__bb.regions().size')==2 and west.is_enabled()
   assert page.evaluate('()=>__bb.board().map(t=>t.id)')!=old
   west.click();assert page.evaluate('()=>__bb.board().map(t=>t.id)')==old
+  assert page.evaluate("()=>MIDIR_BB.exportState().exploration.totalRegions")==1
+  assert page.evaluate("()=>MIDIR_BB.exportState().exploration.returnedRegions")==1
+  east.click();west.click();assert page.evaluate("()=>MIDIR_BB.exportState().exploration.totalRegions")==1
   assert page.locator('[data-bb-flip="4"]').is_disabled()
   # Wrong response consumes fixed loot and permanently marks neighbors.
   page.evaluate('()=>{for(const t of __bb.board())if(t.state==="hidden")t.reward=5;Object.assign(__bb.board()[12],{kind:"counter",art:null,title:"Bandit"})}')

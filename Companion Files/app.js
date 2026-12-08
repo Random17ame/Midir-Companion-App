@@ -20,6 +20,7 @@ function cleanExport(comp,outer,filename){
   deathTimes:Array.isArray(p.deathTimes)?p.deathTimes.filter(Number.isFinite):null,
   reviveTimes:Array.isArray(p.reviveTimes)?p.reviveTimes.filter(Number.isFinite):[],
   conditions:Array.isArray(p.conditions)?p.conditions:[],
+  conditionCoverage:Array.isArray(p.conditions)&&Array.isArray(p.conditionCoverage)?p.conditionCoverage.filter(c=>c?.complete===true&&typeof c.start==='number'&&typeof c.end==='number'&&Number.isFinite(c.start)&&Number.isFinite(c.end)&&c.end>c.start).map(c=>({start:c.start,end:c.end,complete:true})):[],
   skills:Array.isArray(p.skills)?p.skills.map(sk=>{const source=outer?.players?.find(op=>op.name===p.name)?.skills?.find(os=>os.name&&os.name===sk.name);return source?.biggest>0?{...sk,biggest:source.biggest}:sk}):[],
   damageTaken:p.damageTaken!=null&&Number.isFinite(Number(p.damageTaken))?Number(p.damageTaken):null,
   damageEvents:Array.isArray(p.damageEvents)?p.damageEvents:[]}));
@@ -301,7 +302,7 @@ function focusAwardRun(reportId){
 // Rendered and dynamically inserted actions share one click handler.
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-act]');if(b&&!b.disabled)action(b.dataset.act)});
 function bind(){if(state.page==='imports'){const drop=$('drop');drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('over')});drop.addEventListener('dragleave',()=>drop.classList.remove('over'));drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over');filesSelected([...e.dataTransfer.files])})}}
-function action(s){let [cmd,arg]=s.split(':');if(cmd==='page')return page(arg);if(cmd==='acad-card-home'){academyUI.card=Math.max(0,Math.min(debuffCards.length-1,Number(arg)||0));return render()}if(cmd==='acad-lesson'){academyUI.lesson=Math.max(0,Math.min(debuffTracks.length-1,Number(arg)||0));return render()}if(cmd==='pick')return $('reports-picker').click();if(cmd==='inspect')return inspectReport(Number(arg));if(cmd==='remove'){state.reports.splice(Number(arg),1);save();return render()}if(cmd==='backup'){const blob=new Blob([JSON.stringify({type:'midir-companion-backup',data:state},null,2)],{type:'application/json'});download(blob,'midir-companion-backup.json');return}if(cmd==='restore')return $('backup-picker').click();if(cmd==='pos'){runtime.position=+arg;return render()}if(cmd==='shape'){runtime.attack=arg;return render()}if(cmd==='position-commit'){const el=$('position-feedback');if(el)el.textContent=arg==='attack'?'You committed to immediate execution. Reflect: how much damage opportunity would movement have cost?':'You committed to improving position. Reflect: do the extra potential targets justify the travel?';return}if(cmd==='as-start')return startAS();if(cmd==='as-stop')return stopAS();if(cmd==='as-config'){for(const input of document.querySelectorAll('[data-sk]')){const id=input.dataset.sk,key=input.dataset.field;state.asSkillSettings[id]??={};state.asSkillSettings[id][key]=key==='key'?input.value:Number(input.value)||0}save();return render()}if(cmd==='as-pattern'){const pattern=D.arcana.as.patterns[Number(arg)];state.asSequence=pattern.steps.map(id=>{const skill=D.arcana.as.skills.find(s=>s.id===id);return state.asSkillSettings[id]?.key||skill.key}).join(' ');save();return render()}if(cmd==='acad-mode'){academyUI.mode=arg;academyUI.answer=null;academyUI.missingSelected=[];academyUI.shown=false;if(arg==='flash')startFlashDeck();if(arg==='missing'&&!missingPractice.current)generateMissingScenario();return render()}if(cmd==='acad-prev'){academyUI.lesson=Math.max(0,academyUI.lesson-1);return render()}if(cmd==='acad-next'){academyUI.lesson=Math.min(debuffTracks.length-1,academyUI.lesson+1);return render()}if(cmd==='acad-reviewed'){state.academyHistory.push({kind:'review',lesson:academyUI.lesson,date:Date.now()});save();return message('Practice noted.')}if(cmd==='acad-card'){academyUI.card=+arg;return render()}if(cmd==='acad-flash-card'){academyUI.card=+arg;academyUI.flip=false;academyUI.mode='flash';startFlashDeck(debuffCards[academyUI.card]?.id);return render()}if(cmd==='acad-flip'){academyUI.flip=!academyUI.flip;return render()}if(cmd==='acad-flash-next'){nextFlashCard();return render()}if(cmd==='acad-shuffle'){resetFlashRound(currentFlashId());return render()}if(cmd==='acad-set-aside'){setAsideFlashCard();return render()}if(cmd==='acad-restore'){restoreFlashCard(arg);return render()}if(cmd==='acad-restore-all'){state.academySetAside=[];save();resetFlashRound(currentFlashId());return render()}if(cmd==='acad-source'){const v=new Set(academyUI.missingSelected||[]);v.has(arg)?v.delete(arg):v.add(arg);academyUI.missingSelected=[...v];academyUI.shown=false;return render()}if(cmd==='acad-source-clear'){academyUI.missingSelected=[];academyUI.shown=false;return render()}if(cmd==='acad-explain'){academyUI.shown=true;return render()}if(cmd==='acad-missing-next'){academyUI.question++;generateMissingScenario();academyUI.missingSelected=[];academyUI.shown=false;return render()}if(cmd==='acad-reflect'){state.academyHistory.push({kind:'missing-debuff',question:academyUI.question,selectedSources:[...academyUI.missingSelected],missingGroups:[...missingScenario().missing],date:Date.now()});save();return message('Practice reflection saved without a grade.')}if(cmd==='debuff-prev'){runtime.academy=Math.max(0,runtime.academy-1);return render()}if(cmd==='debuff-next'){runtime.academy=Math.min(D.debuffLessons.length-1,runtime.academy+1);return render()}if(cmd==='debuff-mark'){state.academyHistory.push({kind:'review',lesson:runtime.academy,date:Date.now()});save();return render()}if(cmd==='debuff-choice'){runtime.academyChoice=+arg;runtime.academyReveal=false;return render()}if(cmd==='debuff-reveal'){runtime.academyReveal=true;return render()}if(cmd==='debuff-scenario-next'){runtime.scenario=(runtime.scenario+1)%D.debuffScenarios.length;runtime.academyChoice=null;runtime.academyReveal=false;return render()}if(cmd==='debuff-save'){state.academyHistory.push({kind:'scenario',scenario:runtime.scenario,choice:runtime.academyChoice,date:Date.now()});save();return message('Reflection saved without a grade.')}if(cmd==='encounter')return $('encounter-extra').innerHTML=pane('Encounter focus',`<h3>${esc(D.encounters[+arg].name)}</h3><p>${esc(D.encounters[+arg].description)}</p><p>Discuss the decision you would make when the phase begins. For repeated-critical phases, rehearse the same decision several times.</p>`);if(cmd==='evidence')return evidence(arg);if(cmd==='milestone-save'){const input=$('milestone');if(input.value.trim()){state.marks.push({text:input.value.trim().slice(0,240),date:Date.now()});save();render()}return}}
+function action(s){let [cmd,arg]=s.split(':');if(cmd==='page')return page(arg);if(cmd==='acad-card-home'){academyUI.card=Math.max(0,Math.min(debuffCards.length-1,Number(arg)||0));return render()}if(cmd==='acad-lesson'){academyUI.lesson=Math.max(0,Math.min(debuffTracks.length-1,Number(arg)||0));return render()}if(cmd==='pick')return $('reports-picker').click();if(cmd==='inspect')return inspectReport(Number(arg));if(cmd==='remove'){state.reports.splice(Number(arg),1);save();return render()}if(cmd==='backup'){const blob=new Blob([JSON.stringify({type:'midir-companion-backup',data:state},null,2)],{type:'application/json'});download(blob,'midir-companion-backup.json');return}if(cmd==='restore')return $('backup-picker').click();if(cmd==='pos'){runtime.position=+arg;return render()}if(cmd==='shape'){runtime.attack=arg;return render()}if(cmd==='position-commit'){const el=$('position-feedback');if(el)el.textContent=arg==='attack'?'You committed to immediate execution. Reflect: how much damage opportunity would movement have cost?':'You committed to improving position. Reflect: do the extra potential targets justify the travel?';return}if(cmd==='as-start')return startAS();if(cmd==='as-stop')return stopAS();if(cmd==='as-config'){for(const input of document.querySelectorAll('[data-sk]')){const id=input.dataset.sk,key=input.dataset.field;state.asSkillSettings[id]??={};state.asSkillSettings[id][key]=key==='key'?input.value:Number(input.value)||0}save();return render()}if(cmd==='as-pattern'){const pattern=D.arcana.as.patterns[Number(arg)];state.asSequence=pattern.steps.map(id=>{const skill=D.arcana.as.skills.find(s=>s.id===id);return state.asSkillSettings[id]?.key||skill.key}).join(' ');save();return render()}if(cmd==='acad-mode'){academyUI.mode=arg;academyUI.answer=null;academyUI.missingSelected=[];academyUI.shown=false;if(arg==='flash')startFlashDeck();if(arg==='missing'&&!missingPractice.current)generateMissingScenario();return render()}if(cmd==='acad-prev'){academyUI.lesson=Math.max(0,academyUI.lesson-1);return render()}if(cmd==='acad-next'){academyUI.lesson=Math.min(debuffTracks.length-1,academyUI.lesson+1);return render()}if(cmd==='acad-reviewed'){state.academyHistory.push({kind:'review',lesson:academyUI.lesson,date:Date.now()});save();return message('Practice noted.')}if(cmd==='acad-card'){academyUI.card=+arg;return render()}if(cmd==='acad-flash-card'){academyUI.card=+arg;academyUI.flip=false;academyUI.mode='flash';startFlashDeck(debuffCards[academyUI.card]?.id);return render()}if(cmd==='acad-flip'){academyUI.flip=!academyUI.flip;return render()}if(cmd==='acad-flash-next'){nextFlashCard();return render()}if(cmd==='acad-shuffle'){resetFlashRound(currentFlashId());return render()}if(cmd==='acad-set-aside'){setAsideFlashCard();return render()}if(cmd==='acad-restore'){restoreFlashCard(arg);return render()}if(cmd==='acad-restore-all'){state.academySetAside=[];save();resetFlashRound(currentFlashId());return render()}if(cmd==='acad-source'){const v=new Set(academyUI.missingSelected||[]);v.has(arg)?v.delete(arg):v.add(arg);academyUI.missingSelected=[...v];academyUI.shown=false;return render()}if(cmd==='acad-source-clear'){academyUI.missingSelected=[];academyUI.shown=false;return render()}if(cmd==='acad-explain'){const q=missingScenario();if(!q.achievementChecked){q.achievementChecked=true;const m=state.academyMastery||={correct:0,streak:0,bestStreak:0,groups:[]},covered=missingCovered(academyUI.missingSelected||[]);if(q.missing.every(g=>covered.has(g))&&(academyUI.missingSelected||[]).every(id=>MISSING_SOURCES.find(x=>x.id===id)?.groups.some(g=>q.missing.includes(g)))){m.correct++;m.streak++;m.bestStreak=Math.max(m.bestStreak,m.streak);m.groups=[...new Set([...m.groups,...q.missing])];}else m.streak=0;save();}academyUI.shown=true;return render()}if(cmd==='acad-missing-next'){academyUI.question++;generateMissingScenario();academyUI.missingSelected=[];academyUI.shown=false;return render()}if(cmd==='acad-reflect'){state.academyHistory.push({kind:'missing-debuff',question:academyUI.question,selectedSources:[...academyUI.missingSelected],missingGroups:[...missingScenario().missing],date:Date.now()});save();return message('Practice reflection saved without a grade.')}if(cmd==='debuff-prev'){runtime.academy=Math.max(0,runtime.academy-1);return render()}if(cmd==='debuff-next'){runtime.academy=Math.min(D.debuffLessons.length-1,runtime.academy+1);return render()}if(cmd==='debuff-mark'){state.academyHistory.push({kind:'review',lesson:runtime.academy,date:Date.now()});save();return render()}if(cmd==='debuff-choice'){runtime.academyChoice=+arg;runtime.academyReveal=false;return render()}if(cmd==='debuff-reveal'){runtime.academyReveal=true;return render()}if(cmd==='debuff-scenario-next'){runtime.scenario=(runtime.scenario+1)%D.debuffScenarios.length;runtime.academyChoice=null;runtime.academyReveal=false;return render()}if(cmd==='debuff-save'){state.academyHistory.push({kind:'scenario',scenario:runtime.scenario,choice:runtime.academyChoice,date:Date.now()});save();return message('Reflection saved without a grade.')}if(cmd==='encounter')return $('encounter-extra').innerHTML=pane('Encounter focus',`<h3>${esc(D.encounters[+arg].name)}</h3><p>${esc(D.encounters[+arg].description)}</p><p>Discuss the decision you would make when the phase begins. For repeated-critical phases, rehearse the same decision several times.</p>`);if(cmd==='evidence')return evidence(arg);if(cmd==='milestone-save'){const input=$('milestone');if(input.value.trim()){state.marks.push({text:input.value.trim().slice(0,240),date:Date.now()});save();render()}return}}
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}$('reports-picker').addEventListener('change',e=>{filesSelected([...e.target.files]);e.target.value='' });document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>page(b.dataset.page)));document.addEventListener('keydown',asKey);document.addEventListener('change',async e=>{if(e.target.id!=='backup-picker'||!e.target.files[0])return;const f=e.target.files[0];e.target.value='';await restoreProfileBackup(f);});
 async function restoreProfileBackup(f){
  const advancedAtRestore=companionPrefs().secretSauce;if(backupBusy||bundleImportBusy||bundleSelectionBusy||archiveBusy){backupFeedbackUpdate('Finish the current operation before restoring.');return false;}
@@ -340,6 +341,7 @@ async function restoreProfileBackup(f){
   if(trainingExtras?.herbs)window.MIDIR_HERBS?.importState(trainingExtras.herbs);
   if(trainingExtras?.pig)window.MIDIR_PIG?.importState(trainingExtras.pig);
   if(trainingExtras?.mpRhythm)window.MIDIR_MP_RHYTHM?.importState(trainingExtras.mpRhythm);
+  if(trainingExtras?.frames)window.MIDIR_FRAMES?.importState?.(trainingExtras.frames);
   if(trainingExtras?.reforge)window.MIDIR_REFORGE?.importState(trainingExtras.reforge);
   if(trainingExtras?.erg)window.MIDIR_ERG?.importState?.(trainingExtras.erg);if(trainingExtras?.specialUpgrade)window.MIDIR_SPECIAL_UPGRADE?.importState?.(trainingExtras.specialUpgrade);
   if(trainingExtras?.bb)window.MIDIR_BB?.importState(trainingExtras.bb);
@@ -435,7 +437,7 @@ async function prepareProfileBackup(mode,migration){
  try{
   await backupWait(reportStorageReady);if(reportStorageBlocked)throw Error('Local report storage needs recovery. Your saved data has not been changed.');
   const L=MIDIR_PROFILE_BACKUP.limits,source=state.reports.slice();
-  const data={type:'midir-companion-backup',version:3,mode,data:JSON.parse(JSON.stringify({...state,reports:[]})),trainingExtras:{specialUpgrade:window.MIDIR_SPECIAL_UPGRADE?.exportState(),herbs:window.MIDIR_HERBS?.exportState(),pig:window.MIDIR_PIG?.exportState(),reforge:window.MIDIR_REFORGE?.exportState(),erg:window.MIDIR_ERG?.exportState?.(),bb:window.MIDIR_BB?.exportState(),mpRhythm:window.MIDIR_MP_RHYTHM?.exportState(),evTower:window.MIDIR_EV_DEFENSE?.exportState?.(),theta:window.MIDIR_THETA?.exportState?.(),vertrag:window.MIDIR_VERTRAG?.exportState?.(),sgOath:window.MIDIR_SG_OATH?.exportState?.(),asInvaders:window.MIDIR_AS_INVADERS?.exportState?.(),asBonuses:window.MIDIR_AS_INVADERS?.bonuses?.(),language:window.MIDIR_I18N?.language?.(),movement:window.MIDIR_MOBILE_MOVE?.current?.()}};
+  const data={type:'midir-companion-backup',version:3,mode,data:JSON.parse(JSON.stringify({...state,reports:[]})),trainingExtras:{specialUpgrade:window.MIDIR_SPECIAL_UPGRADE?.exportState(),herbs:window.MIDIR_HERBS?.exportState(),pig:window.MIDIR_PIG?.exportState(),reforge:window.MIDIR_REFORGE?.exportState(),erg:window.MIDIR_ERG?.exportState?.(),bb:window.MIDIR_BB?.exportState(),mpRhythm:window.MIDIR_MP_RHYTHM?.exportState(),frames:window.MIDIR_FRAMES?.exportState?.(),evTower:window.MIDIR_EV_DEFENSE?.exportState?.(),theta:window.MIDIR_THETA?.exportState?.(),vertrag:window.MIDIR_VERTRAG?.exportState?.(),sgOath:window.MIDIR_SG_OATH?.exportState?.(),asInvaders:window.MIDIR_AS_INVADERS?.exportState?.(),asBonuses:window.MIDIR_AS_INVADERS?.bonuses?.(),language:window.MIDIR_I18N?.language?.(),movement:window.MIDIR_MOBILE_MOVE?.current?.()}};
   data.trainingExtras=JSON.parse(JSON.stringify(data.trainingExtras));
   const comparisons=data.data.burstComparisons||[];
   if(source.length>L.reports||(data.data.metricMilestones||[]).length>L.milestones||(data.data.marks||[]).length>L.marks||new Blob([JSON.stringify(data.trainingExtras)]).size>L.extras||comparisons.length>20)throw Error('Profile exceeds backup restore safety limits.');
@@ -444,7 +446,7 @@ async function prepareProfileBackup(mode,migration){
    // Compute summaries and bank credits only on a detached profile, never on live records.
    for(const r of source){let compact;if(r.archiveCompact){compact={...r,htmlSaved:false};}else{
     const digest=r.archiveDigest||await MIDIR_BUNDLE.sha(JSON.stringify(archiveIdentityPayload(r)));const original=state;let summary;
-    try{state={...data.data,reports:[r]};summary=r.archiveSummary||archiveExtract(r);}finally{state=original}
+    try{state={...data.data,reports:[r]};summary=r.archiveSummary?{...r.archiveSummary,tuanEvidence:achTuanArchiveEvidence(r)}:archiveExtract(r);}finally{state=original}
     compact={...reportIndexEntry(r),bundleHistory:r.bundleHistory||[],archived:true,archiveCompact:true,archiveReason:'standard-backup',archiveSummary:summary,archiveDigest:digest,htmlSaved:false};}
     data.data.reports.push(compact);const original=state;try{state=data.data;archiveCredit(compact);state.metricMilestones=(state.metricMilestones||[]).filter(e=>e.reportId!==compact.id)}finally{state=original}await MIDIR_BUNDLE.pause();}
    comparisons.forEach(c=>c.backupFileOmitted=true);data.archivedHtml={};blob=new Blob([JSON.stringify(data)],{type:'application/json'});if(blob.size>L.legacy)throw Error('Standard backup exceeds 200 MiB.');backupName=companionPrefs().secretSauce?'Companion-Standard-Backup.json':'Companion-Backup.json';
@@ -643,7 +645,7 @@ function vaultEventsForImport(r){
  }
  return events;
 }
-function celebration(events){if(!events.length)return;document.querySelectorAll('.vault-modal').forEach(e=>e.remove());const best=[...events].sort((a,b)=>b.magnitude-a.magnitude)[0];const modal=document.createElement('div');modal.className='vault-modal';modal.innerHTML=`<div class="vault-modal-inner" role="dialog" aria-modal="true" aria-label="New achievement"><span class="vault-sparkle">✦ ★ ✦</span><h2>${esc(best.title)}</h2><p>${esc(best.detail)}</p><p class="hint">${events.length>1?`${events.length-1} other milestone(s) quietly saved in your Vault.`:'Saved to milestones.'}</p><button id="vault-dismiss" class="primary">Wonderful!</button></div>`;document.body.appendChild(modal);modal.querySelector('button').addEventListener('click',()=>modal.remove());}
+function celebration(events){if(!companionPrefs().secretSauce)events=events.filter(e=>achPublicKinds().some(k=>k.id===e.type));if(!events.length)return;document.querySelectorAll('.vault-modal').forEach(e=>e.remove());const best=[...events].sort((a,b)=>b.magnitude-a.magnitude)[0];const modal=document.createElement('div');modal.className='vault-modal';modal.innerHTML=`<div class="vault-modal-inner" role="dialog" aria-modal="true" aria-label="New achievement"><span class="vault-sparkle">✦ ★ ✦</span><h2>${esc(best.title)}</h2><p>${esc(best.detail)}</p><p class="hint">${events.length>1?`${events.length-1} other milestone(s) quietly saved in your Vault.`:'Saved to milestones.'}</p><button id="vault-dismiss" class="primary">Wonderful!</button></div>`;document.body.appendChild(modal);modal.querySelector('button').addEventListener('click',()=>modal.remove());}
 let vaultViewerId=null;
 function isolatedReportHtml(html){const policy='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src \'none\'; object-src \'none\'; frame-src \'none\'; base-uri \'none\'; form-action \'none\'">';const prefix=/^(?:\uFEFF)?\s*(?:<!doctype\s+html[^>]*>\s*)?(?:<html\b[^>]*>\s*)?<head\b[^>]*>/i.exec(html);if(prefix)return html.slice(0,prefix[0].length)+policy+html.slice(prefix[0].length);const doctype=/^(?:\uFEFF)?\s*<!doctype\s+html[^>]*>/i.exec(html);return doctype?html.slice(0,doctype[0].length)+policy+html.slice(doctype[0].length):policy+html;}
 async function viewReportInline(id){
@@ -935,10 +937,10 @@ const achievementKinds=[
  {id:'pig-runs-3',name:'Pig Pursuit ×3',description:'Complete 3 Pig Pursuit runs.',icon:'🐷'},
  {id:'pig-runs-5',name:'Pig Pursuit ×5',description:'Complete 5 Pig Pursuit runs.',icon:'🐷'},
  {id:'pig-runs-10',name:'Pig Pursuit ×10',description:'Complete 10 Pig Pursuit runs.',icon:'🐷'},
- {id:'pig-time-15',name:'Pig Pursuit: 15s',description:'Finish Pig Pursuit in 15 seconds or less.',icon:'⏱'},
- {id:'pig-time-30',name:'Pig Pursuit: 30s',description:'Finish Pig Pursuit in 30 seconds or less.',icon:'⏱'},
- {id:'pig-time-60',name:'Pig Pursuit: 60s',description:'Finish Pig Pursuit in 60 seconds or less.',icon:'⏱'},
- {id:'pig-time-90',name:'Pig Pursuit: 90s',description:'Finish Pig Pursuit in 90 seconds or less.',icon:'⏱'},
+ {id:'pig-time-15',name:'Pig Pursuit: 15s',description:'Survive at least 15 seconds in Pig Pursuit.',icon:'⏱'},
+ {id:'pig-time-30',name:'Pig Pursuit: 30s',description:'Survive at least 30 seconds in Pig Pursuit.',icon:'⏱'},
+ {id:'pig-time-60',name:'Pig Pursuit: 60s',description:'Survive at least 60 seconds in Pig Pursuit.',icon:'⏱'},
+ {id:'pig-time-90',name:'Pig Pursuit: 90s',description:'Survive at least 90 seconds in Pig Pursuit.',icon:'⏱'},
  {id:'bandit-streak-5',name:'Bandit Streak 5',description:'Reach a Bandit Hunt streak of 5.',icon:'🎭'},
  {id:'bandit-streak-10',name:'Bandit Streak 10',description:'Reach a Bandit Hunt streak of 10.',icon:'🎭'},
  {id:'bandit-streak-20',name:'Bandit Streak 20',description:'Reach a Bandit Hunt streak of 20.',icon:'🎭'},
@@ -972,6 +974,211 @@ const achievementKinds=[
  {id:'oath-sequence',name:'Oath Rehearsal',description:'Complete an Oath snapshot sequence.',icon:'🛡'},
  {id:'oath-memory',name:'From Memory',description:'Complete an Oath snapshot sequence with steps hidden.',icon:'🧠'},
  {id:'oath-memory-five',name:'Oath Memorized',description:'Complete five Oath sequences from memory.',icon:'👑'},
+ {"id": "bandit-map-1", "name": "Beyond Camp", "description": "Discover 1 unique regions beyond Camp in one hunt.", "icon": "🗺"},
+ {"id": "bandit-map-5", "name": "Wanderer", "description": "Discover 5 unique regions beyond Camp in one hunt.", "icon": "🗺"},
+ {"id": "bandit-map-10", "name": "Trailblazer", "description": "Discover 10 unique regions beyond Camp in one hunt.", "icon": "🗺"},
+ {"id": "bandit-map-25", "name": "Beyond the Horizon", "description": "Discover 25 unique regions beyond Camp in one hunt.", "icon": "🗺"},
+ {"id": "bandit-map-50", "name": "The Long Road", "description": "Discover 50 unique regions beyond Camp in one hunt.", "icon": "🗺"},
+ {"id": "bandit-lifetime-100", "name": "Cartographer", "description": "Discover 100 regions across all hunts (no revisits).", "icon": "🧭"},
+ {"id": "bandit-lifetime-250", "name": "World Atlas", "description": "Discover 250 regions across all hunts (no revisits).", "icon": "🧭"},
+ {"id": "bandit-lifetime-500", "name": "Roads Untraveled", "description": "Discover 500 regions across all hunts (no revisits).", "icon": "🧭"},
+ {"id": "bandit-clear-one", "name": "No Stone Unturned", "description": "Fully resolve all 25 locations in one region without stolen or failed tiles.", "icon": "🗺"},
+ {"id": "bandit-clear-five", "name": "Thorough Explorer", "description": "Fully resolve five regions in one hunt.", "icon": "🗺"},
+ {"id": "bandit-safe", "name": "Safe Travels", "description": "Discover ten regions beyond Camp without a failed encounter.", "icon": "🗺"},
+ {"id": "bandit-return", "name": "There and Back Again", "description": "Discover ten regions beyond Camp and return to Camp.", "icon": "🗺"},
+ {"id": "herb-life-5000", "name": "Herbalist · 5,000", "description": "Gather 5,000 herbs over your lifetime, regardless of spending.", "icon": "🌿"},
+ {"id": "herb-life-10000", "name": "Herbalist · 10,000", "description": "Gather 10,000 herbs over your lifetime, regardless of spending.", "icon": "🌿"},
+ {"id": "herb-life-25000", "name": "Herbalist · 25,000", "description": "Gather 25,000 herbs over your lifetime, regardless of spending.", "icon": "🌿"},
+ {"id": "herb-life-50000", "name": "Herbalist · 50,000", "description": "Gather 50,000 herbs over your lifetime, regardless of spending.", "icon": "🌿"},
+ {"id": "herb-life-100000", "name": "Herbalist · 100,000", "description": "Gather 100,000 herbs over your lifetime, regardless of spending.", "icon": "🌿"},
+ {"id": "herb-variety-1", "name": "Every Leaf · 1", "description": "Gather at least 1 of each of the eight herb types.", "icon": "🍃"},
+ {"id": "herb-variety-25", "name": "Every Leaf · 25", "description": "Gather at least 25 of each of the eight herb types.", "icon": "🍃"},
+ {"id": "herb-variety-100", "name": "Every Leaf · 100", "description": "Gather at least 100 of each of the eight herb types.", "icon": "🍃"},
+ {"id": "herb-variety-500", "name": "Every Leaf · 500", "description": "Gather at least 500 of each of the eight herb types.", "icon": "🍃"},
+ {"id": "herb-variety-1000", "name": "Every Leaf · 1000", "description": "Gather at least 1000 of each of the eight herb types.", "icon": "🍃"},
+ {"id": "herb-sprint-30-25", "name": "Harvest 30s · 25", "description": "Pick 25 herbs in one completed 30-second Precision Harvest sprint.", "icon": "⏱"},
+ {"id": "herb-sprint-30-40", "name": "Harvest 30s · 40", "description": "Pick 40 herbs in one completed 30-second Precision Harvest sprint.", "icon": "⏱"},
+ {"id": "herb-sprint-30-60", "name": "Harvest 30s · 60", "description": "Pick 60 herbs in one completed 30-second Precision Harvest sprint.", "icon": "⏱"},
+ {"id": "herb-sprint-30-80", "name": "Harvest 30s · 80", "description": "Pick 80 herbs in one completed 30-second Precision Harvest sprint.", "icon": "⏱"},
+ {"id": "herb-sprint-30-100", "name": "Harvest 30s · 100", "description": "Pick 100 herbs in one completed 30-second Precision Harvest sprint.", "icon": "⏱"},
+ {"id": "herb-sprint-60-50", "name": "Harvest 60s · 50", "description": "Pick 50 herbs in one completed 60-second Precision Harvest sprint.", "icon": "⏱"},
+ {"id": "herb-sprint-60-75", "name": "Harvest 60s · 75", "description": "Pick 75 herbs in one completed 60-second Precision Harvest sprint.", "icon": "⏱"},
+ {"id": "herb-sprint-60-100", "name": "Harvest 60s · 100", "description": "Pick 100 herbs in one completed 60-second Precision Harvest sprint.", "icon": "⏱"},
+ {"id": "herb-sprint-60-150", "name": "Harvest 60s · 150", "description": "Pick 150 herbs in one completed 60-second Precision Harvest sprint.", "icon": "⏱"},
+ {"id": "herb-sprint-60-200", "name": "Harvest 60s · 200", "description": "Pick 200 herbs in one completed 60-second Precision Harvest sprint.", "icon": "⏱"},
+ {"id": "herb-perfect-30", "name": "Perfect Harvest · 30s", "description": "Finish a 30-second sprint with 20 or more picks, zero misses and zero expirations.", "icon": "🎯"},
+ {"id": "herb-perfect-60", "name": "Perfect Harvest · 60s", "description": "Finish a 60-second sprint with 40 or more picks, zero misses and zero expirations.", "icon": "🎯"},
+ {"id": "herb-runs-10", "name": "Field Regular · 10", "description": "Complete 10 Precision Harvest sprints.", "icon": "🌱"},
+ {"id": "herb-runs-50", "name": "Field Regular · 50", "description": "Complete 50 Precision Harvest sprints.", "icon": "🌱"},
+ {"id": "herb-runs-100", "name": "Field Regular · 100", "description": "Complete 100 Precision Harvest sprints.", "icon": "🌱"},
+ {"id": "herb-huge-1", "name": "Huge Lucky Harvest · 1", "description": "Find 1 Huge Lucky ×20 harvests.", "icon": "🍀"},
+ {"id": "herb-huge-10", "name": "Huge Lucky Harvest · 10", "description": "Find 10 Huge Lucky ×20 harvests.", "icon": "🍀"},
+ {"id": "herb-huge-50", "name": "Huge Lucky Harvest · 50", "description": "Find 50 Huge Lucky ×20 harvests.", "icon": "🍀"},
+ {"id": "ogham-first", "name": "Rune Apprentice", "description": "Successfully perform a simulated Rune reroll.", "icon": "💎"},
+ {"id": "ogham-10", "name": "Rune Collector", "description": "Keep ten simulated Runes.", "icon": "💎"},
+ {"id": "ogham-alphabet", "name": "Ancient Alphabet", "description": "Keep all 26 distinct simulated Rune words.", "icon": "💎"},
+ {"id": "ogham-masterwork", "name": "Masterwork", "description": "Roll three maximum-level effects on a simulated Masterwork Rune.", "icon": "💎"},
+ {"id": "ogham-synergy", "name": "Runic Resonance", "description": "Equip an active Rune synergy using only simulated Runes.", "icon": "💎"},
+ {"id": "ogham-five", "name": "Fully Inscribed", "description": "Fill five unlocked sockets for one Arcana with simulated Runes.", "icon": "💎"},
+ {"id": "ogham-all", "name": "Rune Master", "description": "Fill five unlocked sockets for all ten Arcana with simulated Runes.", "icon": "💎"},
+ {"id": "ogham-roll-100", "name": "Practice Makes Perfect", "description": "Perform 100 successful simulated Rune rerolls.", "icon": "💎"},
+ {"id": "ogham-disassemble", "name": "Nothing Goes to Waste", "description": "Disassemble a simulated Rune and recover materials.", "icon": "💎"},
+ {"id": "ogham-refund", "name": "Master Recycler", "description": "Recover the maximum 10% disassembly refund.", "icon": "💎"},
+ {"id": "ogham-roll-500", "name": "Runic Persistence · 500", "description": "Perform 500 successful simulated Rune rerolls.", "icon": "🎲"},
+ {"id": "ogham-roll-1000", "name": "Runic Persistence · 1,000", "description": "Perform 1,000 successful simulated Rune rerolls.", "icon": "🎲"},
+ {"id": "ogham-roll-5000", "name": "Runic Persistence · 5,000", "description": "Perform 5,000 successful simulated Rune rerolls.", "icon": "🎲"},
+ {"id": "oath-stat-hp-50", "name": "Oath · Maximum HP 50%", "description": "Reach 50% of the Maximum HP Oath cap from confirmed self-reported stats without added preparation.", "icon": "🛡"},
+ {"id": "oath-stat-hp-75", "name": "Oath · Maximum HP 75%", "description": "Reach 75% of the Maximum HP Oath cap from confirmed self-reported stats without added preparation.", "icon": "🛡"},
+ {"id": "oath-stat-hp-100", "name": "Oath · Maximum HP 100%", "description": "Reach 100% of the Maximum HP Oath cap from confirmed self-reported stats without added preparation.", "icon": "🛡"},
+ {"id": "oath-stat-def-50", "name": "Oath · Defense 50%", "description": "Reach 50% of the Defense Oath cap from confirmed self-reported stats without added preparation.", "icon": "🛡"},
+ {"id": "oath-stat-def-75", "name": "Oath · Defense 75%", "description": "Reach 75% of the Defense Oath cap from confirmed self-reported stats without added preparation.", "icon": "🛡"},
+ {"id": "oath-stat-def-100", "name": "Oath · Defense 100%", "description": "Reach 100% of the Defense Oath cap from confirmed self-reported stats without added preparation.", "icon": "🛡"},
+ {"id": "oath-stat-prot-50", "name": "Oath · Protection 50%", "description": "Reach 50% of the Protection Oath cap from confirmed self-reported stats without added preparation.", "icon": "🛡"},
+ {"id": "oath-stat-prot-75", "name": "Oath · Protection 75%", "description": "Reach 75% of the Protection Oath cap from confirmed self-reported stats without added preparation.", "icon": "🛡"},
+ {"id": "oath-stat-prot-100", "name": "Oath · Protection 100%", "description": "Reach 100% of the Protection Oath cap from confirmed self-reported stats without added preparation.", "icon": "🛡"},
+ {"id": "oath-stat-mdef-50", "name": "Oath · Magic Defense 50%", "description": "Reach 50% of the Magic Defense Oath cap from confirmed self-reported stats without added preparation.", "icon": "🛡"},
+ {"id": "oath-stat-mdef-75", "name": "Oath · Magic Defense 75%", "description": "Reach 75% of the Magic Defense Oath cap from confirmed self-reported stats without added preparation.", "icon": "🛡"},
+ {"id": "oath-stat-mdef-100", "name": "Oath · Magic Defense 100%", "description": "Reach 100% of the Magic Defense Oath cap from confirmed self-reported stats without added preparation.", "icon": "🛡"},
+ {"id": "oath-stat-mprot-50", "name": "Oath · Magic Protection 50%", "description": "Reach 50% of the Magic Protection Oath cap from confirmed self-reported stats without added preparation.", "icon": "🛡"},
+ {"id": "oath-stat-mprot-75", "name": "Oath · Magic Protection 75%", "description": "Reach 75% of the Magic Protection Oath cap from confirmed self-reported stats without added preparation.", "icon": "🛡"},
+ {"id": "oath-stat-mprot-100", "name": "Oath · Magic Protection 100%", "description": "Reach 100% of the Magic Protection Oath cap from confirmed self-reported stats without added preparation.", "icon": "🛡"},
+ {"id": "oath-all-caps", "name": "Virtuous Perfection", "description": "Reach all five modeled Oath caps with your confirmed profile and selected preparation.", "icon": "🛡"},
+ {"id": "oath-unbuffed", "name": "Born Ready", "description": "Reach all five Oath caps before preparation.", "icon": "🛡"},
+ {"id": "oath-skip-one", "name": "One Less Thing", "description": "After confirming an updated profile, newly make one selected preparation step redundant while keeping all five caps.", "icon": "🛡"},
+ {"id": "oath-skip-two", "name": "Two Less Things", "description": "After confirming an updated profile, newly make two selected preparation steps jointly redundant while keeping all five caps.", "icon": "🛡"},
+ {"id": "vertrag-dodge-25", "name": "Giant Footwork · 25", "description": "Avoid 25 stomps in Vertrag Survival.", "icon": "👣"},
+ {"id": "vertrag-dodge-100", "name": "Giant Footwork · 100", "description": "Avoid 100 stomps in Vertrag Survival.", "icon": "👣"},
+ {"id": "vertrag-dodge-500", "name": "Giant Footwork · 500", "description": "Avoid 500 stomps in Vertrag Survival.", "icon": "👣"},
+ {"id": "vertrag-dodge-1000", "name": "Giant Footwork · 1000", "description": "Avoid 1000 stomps in Vertrag Survival.", "icon": "👣"},
+ {"id": "vertrag-perfect-1", "name": "Untouched · 1", "description": "Complete 1 perfect Vertrag Survival runs.", "icon": "🛡"},
+ {"id": "vertrag-perfect-5", "name": "Untouched · 5", "description": "Complete 5 perfect Vertrag Survival runs.", "icon": "🛡"},
+ {"id": "vertrag-perfect-25", "name": "Untouched · 25", "description": "Complete 25 perfect Vertrag Survival runs.", "icon": "🛡"},
+ {"id": "oath-primary-str-2450", "name": "Oath Profile · Strength 2,450", "description": "Confirm self-reported Strength of at least 2,450 in the Oath Workshop (modeled breakpoint).", "icon": "🛡"},
+ {"id": "oath-primary-str-2750", "name": "Oath Profile · Strength 2,750", "description": "Confirm self-reported Strength of at least 2,750 in the Oath Workshop (modeled breakpoint).", "icon": "🛡"},
+ {"id": "oath-primary-will-2450", "name": "Oath Profile · Will 2,450", "description": "Confirm self-reported Will of at least 2,450 in the Oath Workshop (modeled breakpoint).", "icon": "🛡"},
+ {"id": "oath-primary-will-2750", "name": "Oath Profile · Will 2,750", "description": "Confirm self-reported Will of at least 2,750 in the Oath Workshop (modeled breakpoint).", "icon": "🛡"},
+ {"id": "oath-primary-int-2450", "name": "Oath Profile · Intelligence 2,450", "description": "Confirm self-reported Intelligence of at least 2,450 in the Oath Workshop (modeled breakpoint).", "icon": "🛡"},
+ {"id": "oath-primary-int-2750", "name": "Oath Profile · Intelligence 2,750", "description": "Confirm self-reported Intelligence of at least 2,750 in the Oath Workshop (modeled breakpoint).", "icon": "🛡"},
+ {"id": "oath-primary-dex-2450", "name": "Oath Profile · Dexterity 2,450", "description": "Confirm self-reported Dexterity of at least 2,450 in the Oath Workshop (modeled breakpoint).", "icon": "🛡"},
+ {"id": "oath-primary-dex-2750", "name": "Oath Profile · Dexterity 2,750", "description": "Confirm self-reported Dexterity of at least 2,750 in the Oath Workshop (modeled breakpoint).", "icon": "🛡"},
+ {"id": "vertrag-four-60", "name": "Four Giants · 60s", "description": "Survive 60 seconds in Endless Survival with four active giants.", "icon": "👣"},
+ {"id": "vertrag-four-120", "name": "Four Giants · 120s", "description": "Survive 120 seconds in Endless Survival with four active giants.", "icon": "👣"},
+ {"id": "vertrag-four-180", "name": "Four Giants · 180s", "description": "Survive 180 seconds in Endless Survival with four active giants.", "icon": "👣"},
+ {"id": "vertrag-trial-four", "name": "Against the Giants", "description": "Clear a Vertrag time trial with four active giants.", "icon": "🏆"},
+ {"id": "rhythm-first", "name": "Finding the Beat", "description": "Finish a full Cutting Chorus session.", "icon": "🏆"},
+ {"id": "rhythm-chorus", "name": "Cutting Edge", "description": "Hit 10 Cutting Chorus notes in one full session.", "icon": "🏆"},
+ {"id": "rhythm-90", "name": "In Rhythm", "description": "Achieve 90% accuracy in a full rhythm session.", "icon": "🏆"},
+ {"id": "rhythm-95", "name": "Virtuoso", "description": "Achieve 95% accuracy in a full rhythm session.", "icon": "🏆"},
+ {"id": "rhythm-perfect", "name": "Perfect Performance", "description": "Finish a full rhythm session without missing a note.", "icon": "🏆"},
+ {"id": "rhythm-combo", "name": "Don’t Stop Me Now", "description": "Reach a 50-note combo in a full session.", "icon": "🏆"},
+ {"id": "rhythm-hard", "name": "Master of Puppets", "description": "Complete Hard mode without missing a note.", "icon": "🏆"},
+ {"id": "rhythm-100", "name": "Pulling the Strings", "description": "Complete 100 full rhythm sessions.", "icon": "🏆"},
+ {"id": "frames-strike", "name": "Strike!", "description": "Clear a frame in one shot.", "icon": "🏆"},
+ {"id": "frames-spare", "name": "Spare", "description": "Clear a frame in exactly two shots.", "icon": "🏆"},
+ {"id": "frames-turkey", "name": "Turkey", "description": "Clear three consecutive frames in one shot each.", "icon": "🏆"},
+ {"id": "frames-clean", "name": "Clean Sheet", "description": "Clear all ten regular frames in one game.", "icon": "🏆"},
+ {"id": "frames-eleven", "name": "Going to Eleven", "description": "Unlock the eleventh bonus frame.", "icon": "🏆"},
+ {"id": "frames-perfect", "name": "Perfect Game", "description": "Clear all ten regular frames in one shot each.", "icon": "🏆"},
+ {"id": "frames-chain", "name": "Chain Reaction", "description": "Clear ten targets using one AG field-chain attack.", "icon": "🏆"},
+ {"id": "frames-both", "name": "Crossfire Champion", "description": "Complete perfect games in both AS and AG.", "icon": "🏆"},
+ {"id": "pig-120", "name": "When Pigs Fly", "description": "Survive 120 seconds in Pig Pursuit.", "icon": "🏆"},
+ {"id": "pig-180", "name": "Hog Wild", "description": "Survive 180 seconds in Pig Pursuit.", "icon": "🏆"},
+ {"id": "pig-hard-60", "name": "Road Hog", "description": "Survive 60 seconds on Hard mode.", "icon": "🏆"},
+ {"id": "pig-hard-120", "name": "Mission Imporkable", "description": "Survive 120 seconds on Hard mode.", "icon": "🏆"},
+ {"id": "pig-hard-180", "name": "The Fast and the Furriest", "description": "Survive 180 seconds on Hard mode.", "icon": "🏆"},
+ {"id": "pig-loot-100", "name": "Goodie Connoisseur", "description": "Collect 100 loot bags in completed Pig Pursuit runs.", "icon": "🏆"},
+ {"id": "pig-dodge-1000", "name": "Bringing Home the Bacon", "description": "Dodge 1,000 obstacles in completed runs.", "icon": "🏆"},
+ {"id": "cross-rhythm", "name": "Rhythm Nation", "description": "Complete Theta Containment and a perfect Cutting Chorus session.", "icon": "🏆"},
+ {"id": "cross-bullet", "name": "Bullet Heaven", "description": "Clear Crom Bás Invaders and reach Tower Range Lab wave 50.", "icon": "🏆"},
+ {"id": "cross-aim", "name": "Aim for Perfection", "description": "Defeat all Crom Bás boss variants and complete perfect AS Frame Bowling.", "icon": "🏆"},
+ {"id": "cross-unbreakable", "name": "Unbreakable", "description": "Cap all five Oath contributions and complete an untouched four-giant trial.", "icon": "🏆"},
+ {"id": "cross-outdoors", "name": "The Great Outdoors", "description": "Gather 10,000 herbs, discover 100 Bandit regions and survive 120 seconds in Pig Pursuit.", "icon": "🏆"},
+ {"id": "cross-farm", "name": "From Farm to Forge", "description": "Gather 25,000 herbs and perform 500 reforges.", "icon": "🏆"},
+ {"id": "cross-botany", "name": "Botanical Alchemy", "description": "Gather 500 of every herb type and perform 500 Rune rerolls.", "icon": "🏆"},
+ {"id": "cross-industry", "name": "The Industrial Revolution", "description": "Reach Erg S50, Special Upgrade Step 8 and three Limit Break reforges.", "icon": "🏆"},
+ {"id": "cross-equipped", "name": "Fully Equipped", "description": "Complete a simulated five-Rune loadout, reach S50 and roll a Limit Break.", "icon": "🏆"},
+ {"id": "cross-millionaire", "name": "Self-Made Millionaire", "description": "Earn a million ducats and a billion simulated auction gold.", "icon": "🏆"},
+ {"id": "cross-jack", "name": "Jack of All Trades", "description": "Earn a performance milestone in each of the ten tracked minigame challenges.", "icon": "🏆"},
+ {"id": "cross-master", "name": "Master of All Trades", "description": "Earn advanced performance milestones in all ten tracked minigame challenges.", "icon": "🏆"},
+ {"id": "cross-completion-50", "name": "Completionist I", "description": "Earn 50% of non-meta local achievements.", "icon": "🏆"},
+ {"id": "cross-completion-75", "name": "Completionist II", "description": "Earn 75% of non-meta local achievements.", "icon": "🏆"},
+ {"id": "achievement-150", "name": "The Collector", "description": "Collect 150 different non-meta achievements.", "icon": "👑"},
+ {"id": "achievement-200", "name": "Professional Overachiever", "description": "Collect 200 different non-meta achievements.", "icon": "👑"},
+ {"id": "achievement-250", "name": "Certified Milletian", "description": "Collect 250 different non-meta achievements.", "icon": "👑"},
+ {"id": "achievement-300", "name": "Living Legend", "description": "Collect 300 different non-meta achievements.", "icon": "👑"},
+ {"id": "achievement-400", "name": "Touch Grass", "description": "Collect 400 different non-meta achievements.", "icon": "👑"},
+ {"id": "achievement-425", "name": "Eternally Accomplished", "description": "Collect 425 different non-meta achievements.", "icon": "👑"},
+ {"id": "secret-bandit-recovery", "name": "Task Failed Successfully", "description": "After a failed encounter, fully resolve a different Bandit region.", "icon": "✦", "hidden": true},
+ {"id": "secret-rune-roll", "name": "Just One More Roll", "description": "Reroll a single simulated Rune 100 times.", "icon": "✦", "hidden": true},
+ {"id": "secret-rune-spend", "name": "Financially Irresponsible", "description": "Spend one billion gold rerolling one simulated Rune.", "icon": "✦", "hidden": true},
+ {"id": "secret-upgrade-fails", "name": "The House Always Wins", "description": "Fail 20 consecutive Special Upgrades.", "icon": "✦", "hidden": true},
+ {"id": "secret-upgrade-recover", "name": "Gambler’s Fallacy", "description": "Succeed at a Special Upgrade after ten consecutive failures.", "icon": "✦", "hidden": true},
+ {"id": "secret-herb-lucky", "name": "What Are the Odds?", "description": "Gather two Huge Lucky harvests consecutively.", "icon": "✦", "hidden": true},
+ {"id": "secret-rune-replace", "name": "Suffering from Success", "description": "Reroll a Masterwork Rune that already has three maximum-level effects, changing its effects.", "icon": "✦", "hidden": true},
+ {"id": "secret-frame-clutch", "name": "Calculated.", "description": "Clear all ten regular frames with the final target defeated on the third shot of frame ten.", "icon": "✦", "hidden": true},
+ {"id": "secret-theta-recover", "name": "Panic at the Disco", "description": "Recover from four overheat stacks and complete a Theta protocol.", "icon": "✦", "hidden": true},
+ {"id": "secret-pig-clean", "name": "The Floor Is Lava", "description": "Complete a Pig Pursuit run lasting at least 60 seconds without touching an obstacle.", "icon": "✦", "hidden": true},
+ {"id": "secret-bandit-loss", "name": "I Meant to Do That", "description": "Lose carried ducats in a hunt and still finish with a new personal earnings record.", "icon": "✦", "hidden": true},
+ {"id": "secret-vertrag-close", "name": "Not Even Close", "description": "Clear a Vertrag trial with positive HP below 1%.", "icon": "✦", "hidden": true},
+ {"id": "secret-vertrag-veteran", "name": "Too Angry to Die", "description": "Clear a four-giant Veteran trial with positive HP below 10%.", "icon": "✦", "hidden": true},
+ {"id": "ev-minimalist", "name": "Minimalist", "description": "Clear wave 10 or later with at most three towers present throughout that wave.", "icon": "🏆"},
+ {"id": "ev-solo", "name": "The Last Line of Defense", "description": "Clear a wave using only one tower throughout.", "icon": "🏆"},
+ {"id": "ev-clear-all-maps", "name": "Home Turf Advantage", "description": "Clear wave 50 or later on all six Tower Range map types.", "icon": "🏆"},
+ {"id": "as-magnum-boss", "name": "Magnum Opus", "description": "Defeat a Crom boss using Magnum Shot for its HP damage. Required Glas mechanic targets are exempt.", "icon": "🏆"},
+ {"id": "as-irusan-ten", "name": "The Cat Came Back", "description": "Defeat Irusan ten times.", "icon": "🏆"},
+ {"id": "vertrag-veteran-four", "name": "Four Against One", "description": "Clear a Veteran four-giant time trial.", "icon": "🏆"},
+ {"id": "bandit-directions", "name": "Around the World", "description": "Discover regions in all four cardinal directions from Camp in one hunt.", "icon": "🏆"},
+ {"id": "bandit-distance", "name": "Far From Home", "description": "Discover a region at least ten map steps from Camp.", "icon": "🏆"},
+ {"id": "bandit-pacifist", "name": "Pacifist", "description": "Successfully wait out 25 wildlife encounters.", "icon": "🏆"},
+ {"id": "herb-perfect-ten", "name": "Perfect Ten", "description": "Complete ten consecutive nonempty Precision Harvest sprints without mistakes.", "icon": "🏆"},
+ {"id": "frames-bonus-clear", "name": "The Extra Mile", "description": "Clear the bonus frame.", "icon": "🏆"},
+ {"id": "rhythm-perfect-ten", "name": "No Strings Attached", "description": "Complete ten consecutive perfect Cutting Chorus sessions.", "icon": "🏆"},
+ {"id": "academy-missing-ten", "name": "New Debuff, Who This?", "description": "Cover every missing group on the first reveal in ten practice scenarios.", "icon": "🏆"},
+ {"id": "academy-streak-25", "name": "Debuff Detective", "description": "Correctly cover the missing groups on 25 consecutive first reveals.", "icon": "🏆"},
+ {"id": "academy-all-groups", "name": "Know Your Enemy", "description": "Correctly cover every group in the missing-debuff practice pool.", "icon": "🏆"},
+ {"id": "craft-first", "name": "Free Flow", "description": "Record an accepted skill activation in Rotation Crafter practice.", "icon": "🏆"},
+ {"id": "craft-all-arcana", "name": "A Different Approach", "description": "Practice accepted skill activations with all ten Arcana.", "icon": "🏆"},
+ {"id": "craft-100-practices", "name": "One With the Weapon", "description": "Record skill actions in 100 practice visits with one Arcana.", "icon": "🏆"},
+ {"id": "craft-10000-actions", "name": "Ten Thousand Hours", "description": "Perform 10,000 accepted sandbox skill activations.", "icon": "🏆"},
+ {"id": "music-sets-three", "name": "The Right Tool for the Job", "description": "Configure three distinct saved music gear sets.", "icon": "🏆"},
+ {"id": "music-modeled-damage-50", "name": "Battle Bard · 50%", "description": "Model an inspiring Battlefield Overture or Vivace damage bonus of at least 50%.", "icon": "🏆"},
+ {"id": "music-modeled-damage-70", "name": "Battle Bard · 70%", "description": "Model an inspiring Battlefield Overture or Vivace damage bonus of at least 70%.", "icon": "🏆"},
+ {"id": "music-modeled-damage-90", "name": "Battle Bard · 90%", "description": "Model an inspiring Battlefield Overture or Vivace damage bonus of at least 90%.", "icon": "🏆"},
+ {"id": "music-modeled-damage-100", "name": "Battle Bard · 100%", "description": "Model an inspiring Battlefield Overture or Vivace damage bonus of at least 100%.", "icon": "🏆"},
+ {"id": "music-modeled-march-50", "name": "Deja Vu · 50%", "description": "Model an inspiring March Song ally speed bonus of at least 50%.", "icon": "🏆"},
+ {"id": "music-modeled-march-75", "name": "Deja Vu · 75%", "description": "Model an inspiring March Song ally speed bonus of at least 75%.", "icon": "🏆"},
+ {"id": "music-modeled-march-100", "name": "Deja Vu · 100%", "description": "Model an inspiring March Song ally speed bonus of at least 100%.", "icon": "🏆"},
+ {"id": "music-modeled-defense-30", "name": "A Most Powerful Melody · Defense 30", "description": "Model an inspiring Enduring Melody defense bonus of at least 30.", "icon": "🏆"},
+ {"id": "music-modeled-defense-50", "name": "A Most Powerful Melody · Defense 50", "description": "Model an inspiring Enduring Melody defense bonus of at least 50.", "icon": "🏆"},
+ {"id": "music-modeled-defense-75", "name": "A Most Powerful Melody · Defense 75", "description": "Model an inspiring Enduring Melody defense bonus of at least 75.", "icon": "🏆"},
+ {"id": "music-modeled-protection-15", "name": "A Most Powerful Melody · Protection 15", "description": "Model an inspiring Enduring Melody protection bonus of at least 15.", "icon": "🏆"},
+ {"id": "music-modeled-protection-25", "name": "A Most Powerful Melody · Protection 25", "description": "Model an inspiring Enduring Melody protection bonus of at least 25.", "icon": "🏆"},
+ {"id": "music-modeled-protection-40", "name": "A Most Powerful Melody · Protection 40", "description": "Model an inspiring Enduring Melody protection bonus of at least 40.", "icon": "🏆"},
+ {"id": "herb-meme-69420", "name": "Touch Grass, Literally", "description": "Gather 69,420 herbs.", "icon": "🏆"},
+ {"id": "ogham-nice-portfolio", "name": "Nice Portfolio", "description": "Keep 69 simulated Rune stones.", "icon": "🏆"},
+ {"id": "auction-ten-billion", "name": "The 1%", "description": "Earn ten billion gold from simulated Auction House sales.", "icon": "🏆"},
+ {"id": "cross-honest-work", "name": "It’s Not Much, But It’s Honest Work", "description": "Gather 100,000 herbs and earn one million ducats.", "icon": "🏆"},
+ {"id": "ogham-all-grades", "name": "Gotta Catch ’Em All", "description": "Collect every Rune word in every grade available for that word.", "icon": "🏆"},
+ {"id": "chapter-herb", "name": "Master Botanist", "description": "Earn all ordinary herb achievements in the current collection.", "icon": "🏆"},
+ {"id": "chapter-bandit", "name": "The Last Frontier", "description": "Earn all ordinary bandit achievements in the current collection.", "icon": "🏆"},
+ {"id": "chapter-ogham", "name": "Lord of the Runes", "description": "Earn all ordinary ogham achievements in the current collection.", "icon": "🏆"},
+ {"id": "chapter-sacred", "name": "The Sacred Guardian", "description": "Earn all ordinary Oath Workshop and Vertrag Survival achievements.", "icon": "🏆"},
+ {"id": "chapter-completionist", "name": "The Completionist", "description": "Earn every ordinary non-meta local achievement in the current collection.", "icon": "🏆"},
+ {"id": "hidden-hunt-1", "name": "Something Between the Pages", "description": "Discover a hidden achievement. There may be more.", "icon": "🏆"},
+ {"id": "hidden-hunt-2", "name": "A Curious Collection", "description": "Find a handful of hidden achievements. You have barely scratched the surface.", "icon": "🏆"},
+ {"id": "hidden-hunt-3", "name": "Secrets Within Secrets", "description": "Discover 12 hidden achievements. Only a few remain.", "icon": "🏆"},
+ {"id": "hidden-hunt-4", "name": "Nothing Left to Hide", "description": "Discover all 15 hidden achievements.", "icon": "🏆"},
+ {"id": "secret-erg-rare", "name": "Against All RNG", "description": "Succeed at an Erg upgrade with a displayed success rate of 1% or less.", "icon": "✦", "hidden": true},
+ {"id": "secret-crom-nohit", "name": "One Does Not Simply Walk into Crom", "description": "Clear a 50-wave Crom Bás Invaders cycle without taking damage.", "icon": "✦", "hidden": true},
+ {"id": "as-budget", "name": "Budget Build", "description": "Clear a 50-wave Crom Bás cycle without combat stat upgrades.", "icon": "🏆"},
+ {"id": "craft-active-hour", "name": "Training Montage", "description": "Accumulate one hour of input-paced sandbox practice (idle gaps over 15 seconds do not count).", "icon": "🏆"},
+ {"id": "academy-review-all", "name": "Class Dismissed", "description": "Review every Debuff Academy lesson.", "icon": "🏆"},
+ {"id": "music-modeled-healing-200", "name": "Healing · 200", "description": "Reach modeled maximum Healing recovery of 200 in the Litany lab.", "icon": "🏆"},
+ {"id": "music-modeled-healing-500", "name": "Healing · 500", "description": "Reach modeled maximum Healing recovery of 500 in the Litany lab.", "icon": "🏆"},
+ {"id": "music-modeled-healing-1000", "name": "Healing · 1000", "description": "Reach modeled maximum Healing recovery of 1000 in the Litany lab.", "icon": "🏆"},
+ {"id": "music-modeled-party-healing-500", "name": "Party Healing · 500", "description": "Reach modeled maximum Party Healing recovery of 500 in the Litany lab.", "icon": "🏆"},
+ {"id": "music-modeled-party-healing-1000", "name": "Party Healing · 1000", "description": "Reach modeled maximum Party Healing recovery of 1000 in the Litany lab.", "icon": "🏆"},
+ {"id": "music-modeled-party-healing-2000", "name": "Party Healing · 2000", "description": "Reach modeled maximum Party Healing recovery of 2000 in the Litany lab.", "icon": "🏆"},
  {id:'first-clear',name:'First Boss Clear',description:'Your first verified clear of an encounter with this character in the Vault.',icon:'🏆'},
  {id:'debuff-variety',name:'Versatile Support',description:'Contribute at least two distinct tracked debuff groups in one attempt, with recorded or uniquely correlated evidence.',icon:'✺'},
  {id:'attempt-damage',name:'Attempt Damage Breakthrough',description:'Increase observed personal damage in a matched encounter attempt by at least 20%. Not boss-only or normalized for duration.',icon:'⬆'},
@@ -1001,8 +1208,322 @@ const achievementKinds=[
  {id:'skill-specialist',name:'Skill Specialist',description:'New recorded single-hit peaks from multiple distinct skills.',icon:'⚔'},
  {id:'debuff-regular',name:'Debuff Regular',description:'Contribute observable debuffs in multiple comparable attempts.',icon:'✳'},
  {id:'the-comeback',name:'The Comeback',description:'Follow a difficult attempt with a verified deathless clear.',icon:'↗'},
- {id:'speedrunner-journey',name:'Speedrunner’s Journey',description:'Verified boss combat personal best progression.',icon:'⏱'}
+ {id:'speedrunner-journey',name:'Speedrunner’s Journey',description:'Verified boss combat personal best progression.',icon:'⏱'},
+ {"id": "rh-dps-best-30000", "name": "Feth Fiada: One Zombie · Recorded Peak", "description": "Reach 30,000 normalized DPS in a Recorded Peak 10-, 30- or 60-second Rotation Highlight.", "icon": "💥"},
+ {"id": "rh-dps-best-42000", "name": "The Answer to Everything · Recorded Peak", "description": "Reach 42,000 normalized DPS in a Recorded Peak 10-, 30- or 60-second Rotation Highlight.", "icon": "💥"},
+ {"id": "rh-dps-best-60000", "name": "Double Trouble · Recorded Peak", "description": "Reach 60,000 normalized DPS in a Recorded Peak 10-, 30- or 60-second Rotation Highlight.", "icon": "💥"},
+ {"id": "rh-dps-best-69000", "name": "Nice · Recorded Peak", "description": "Reach 69,000 normalized DPS in a Recorded Peak 10-, 30- or 60-second Rotation Highlight.", "icon": "💥"},
+ {"id": "rh-dps-best-90000", "name": "Triple Threat · Recorded Peak", "description": "Reach 90,000 normalized DPS in a Recorded Peak 10-, 30- or 60-second Rotation Highlight.", "icon": "💥"},
+ {"id": "rh-dps-best-180000", "name": "Hallway in One Shot · Recorded Peak", "description": "Reach 180,000 normalized DPS in a Recorded Peak 10-, 30- or 60-second Rotation Highlight.", "icon": "💥"},
+ {"id": "rh-dps-best-300000", "name": "Ten Zombies · Recorded Peak", "description": "Reach 300,000 normalized DPS in a Recorded Peak 10-, 30- or 60-second Rotation Highlight.", "icon": "💥"},
+ {"id": "rh-dps-best-420000", "name": "420 · Recorded Peak", "description": "Reach 420,000 normalized DPS in a Recorded Peak 10-, 30- or 60-second Rotation Highlight.", "icon": "💥"},
+ {"id": "rh-dps-best-500000", "name": "Half a Million · Recorded Peak", "description": "Reach 500,000 normalized DPS in a Recorded Peak 10-, 30- or 60-second Rotation Highlight.", "icon": "💥"},
+ {"id": "rh-dps-best-666000", "name": "Number of the Beast · Recorded Peak", "description": "Reach 666,000 normalized DPS in a Recorded Peak 10-, 30- or 60-second Rotation Highlight.", "icon": "💥"},
+ {"id": "rh-dps-best-700000", "name": "Lucky Seven · Recorded Peak", "description": "Reach 700,000 normalized DPS in a Recorded Peak 10-, 30- or 60-second Rotation Highlight.", "icon": "💥"},
+ {"id": "rh-dps-best-900000", "name": "Almost a Million · Recorded Peak", "description": "Reach 900,000 normalized DPS in a Recorded Peak 10-, 30- or 60-second Rotation Highlight.", "icon": "💥"},
+ {"id": "rh-dps-best-1000000", "name": "Millionaire · Recorded Peak", "description": "Reach 1,000,000 normalized DPS in a Recorded Peak 10-, 30- or 60-second Rotation Highlight.", "icon": "💥"},
+ {"id": "rh-dps-best-1210000", "name": "1.21 Gigawatts · Recorded Peak", "description": "Reach 1,210,000 normalized DPS in a Recorded Peak 10-, 30- or 60-second Rotation Highlight.", "icon": "💥"},
+ {"id": "rh-dps-best-1337000", "name": "1337 · Recorded Peak", "description": "Reach 1,337,000 normalized DPS in a Recorded Peak 10-, 30- or 60-second Rotation Highlight.", "icon": "💥"},
+ {"id": "rh-dps-best-3000000", "name": "Three Million · Recorded Peak", "description": "Reach 3,000,000 normalized DPS in a Recorded Peak 10-, 30- or 60-second Rotation Highlight.", "icon": "💥"},
+ {"id": "rh-dps-best-5000000", "name": "Five Million · Recorded Peak", "description": "Reach 5,000,000 normalized DPS in a Recorded Peak 10-, 30- or 60-second Rotation Highlight.", "icon": "💥"},
+ {"id": "rh-dps-best-6900000", "name": "Nice, Again · Recorded Peak", "description": "Reach 6,900,000 normalized DPS in a Recorded Peak 10-, 30- or 60-second Rotation Highlight.", "icon": "💥"},
+ {"id": "rh-dps-best-7000000", "name": "Seven Million · Recorded Peak", "description": "Reach 7,000,000 normalized DPS in a Recorded Peak 10-, 30- or 60-second Rotation Highlight.", "icon": "💥"},
+ {"id": "rh-dps-best-9000000", "name": "Over 9000! · Recorded Peak", "description": "Reach 9,000,000 normalized DPS in a Recorded Peak 10-, 30- or 60-second Rotation Highlight.", "icon": "💥"},
+ {"id": "rh-dps-best-10000000", "name": "Ten Million · Recorded Peak", "description": "Reach 10,000,000 normalized DPS in a Recorded Peak 10-, 30- or 60-second Rotation Highlight.", "icon": "💥"},
+ {"id": "rh-dps-repeatable-30000", "name": "Feth Fiada: One Zombie · Cooldown Aware", "description": "Reach 30,000 normalized DPS in a Cooldown Aware 10-, 30- or 60-second Rotation Highlight.", "icon": "💥"},
+ {"id": "rh-dps-repeatable-42000", "name": "The Answer to Everything · Cooldown Aware", "description": "Reach 42,000 normalized DPS in a Cooldown Aware 10-, 30- or 60-second Rotation Highlight.", "icon": "💥"},
+ {"id": "rh-dps-repeatable-60000", "name": "Double Trouble · Cooldown Aware", "description": "Reach 60,000 normalized DPS in a Cooldown Aware 10-, 30- or 60-second Rotation Highlight.", "icon": "💥"},
+ {"id": "rh-dps-repeatable-69000", "name": "Nice · Cooldown Aware", "description": "Reach 69,000 normalized DPS in a Cooldown Aware 10-, 30- or 60-second Rotation Highlight.", "icon": "💥"},
+ {"id": "rh-dps-repeatable-90000", "name": "Triple Threat · Cooldown Aware", "description": "Reach 90,000 normalized DPS in a Cooldown Aware 10-, 30- or 60-second Rotation Highlight.", "icon": "💥"},
+ {"id": "rh-dps-repeatable-180000", "name": "Hallway in One Shot · Cooldown Aware", "description": "Reach 180,000 normalized DPS in a Cooldown Aware 10-, 30- or 60-second Rotation Highlight.", "icon": "💥"},
+ {"id": "rh-dps-repeatable-300000", "name": "Ten Zombies · Cooldown Aware", "description": "Reach 300,000 normalized DPS in a Cooldown Aware 10-, 30- or 60-second Rotation Highlight.", "icon": "💥"},
+ {"id": "rh-dps-repeatable-420000", "name": "420 · Cooldown Aware", "description": "Reach 420,000 normalized DPS in a Cooldown Aware 10-, 30- or 60-second Rotation Highlight.", "icon": "💥"},
+ {"id": "rh-dps-repeatable-500000", "name": "Half a Million · Cooldown Aware", "description": "Reach 500,000 normalized DPS in a Cooldown Aware 10-, 30- or 60-second Rotation Highlight.", "icon": "💥"},
+ {"id": "rh-dps-repeatable-666000", "name": "Number of the Beast · Cooldown Aware", "description": "Reach 666,000 normalized DPS in a Cooldown Aware 10-, 30- or 60-second Rotation Highlight.", "icon": "💥"},
+ {"id": "rh-dps-repeatable-700000", "name": "Lucky Seven · Cooldown Aware", "description": "Reach 700,000 normalized DPS in a Cooldown Aware 10-, 30- or 60-second Rotation Highlight.", "icon": "💥"},
+ {"id": "rh-dps-repeatable-900000", "name": "Almost a Million · Cooldown Aware", "description": "Reach 900,000 normalized DPS in a Cooldown Aware 10-, 30- or 60-second Rotation Highlight.", "icon": "💥"},
+ {"id": "rh-dps-repeatable-1000000", "name": "Millionaire · Cooldown Aware", "description": "Reach 1,000,000 normalized DPS in a Cooldown Aware 10-, 30- or 60-second Rotation Highlight.", "icon": "💥"},
+ {"id": "rh-dps-repeatable-1210000", "name": "1.21 Gigawatts · Cooldown Aware", "description": "Reach 1,210,000 normalized DPS in a Cooldown Aware 10-, 30- or 60-second Rotation Highlight.", "icon": "💥"},
+ {"id": "rh-dps-repeatable-1337000", "name": "1337 · Cooldown Aware", "description": "Reach 1,337,000 normalized DPS in a Cooldown Aware 10-, 30- or 60-second Rotation Highlight.", "icon": "💥"},
+ {"id": "rh-dps-repeatable-3000000", "name": "Three Million · Cooldown Aware", "description": "Reach 3,000,000 normalized DPS in a Cooldown Aware 10-, 30- or 60-second Rotation Highlight.", "icon": "💥"},
+ {"id": "rh-dps-repeatable-5000000", "name": "Five Million · Cooldown Aware", "description": "Reach 5,000,000 normalized DPS in a Cooldown Aware 10-, 30- or 60-second Rotation Highlight.", "icon": "💥"},
+ {"id": "rh-dps-repeatable-6900000", "name": "Nice, Again · Cooldown Aware", "description": "Reach 6,900,000 normalized DPS in a Cooldown Aware 10-, 30- or 60-second Rotation Highlight.", "icon": "💥"},
+ {"id": "rh-dps-repeatable-7000000", "name": "Seven Million · Cooldown Aware", "description": "Reach 7,000,000 normalized DPS in a Cooldown Aware 10-, 30- or 60-second Rotation Highlight.", "icon": "💥"},
+ {"id": "rh-dps-repeatable-9000000", "name": "Over 9000! · Cooldown Aware", "description": "Reach 9,000,000 normalized DPS in a Cooldown Aware 10-, 30- or 60-second Rotation Highlight.", "icon": "💥"},
+ {"id": "rh-dps-repeatable-10000000", "name": "Ten Million · Cooldown Aware", "description": "Reach 10,000,000 normalized DPS in a Cooldown Aware 10-, 30- or 60-second Rotation Highlight.", "icon": "💥"},
+ {"id": "rh-repeat-10", "name": "By the Book", "description": "Establish a cooldown-aware 10-second Rotation Highlight.", "icon": "⚔"},
+ {"id": "rh-repeat-30", "name": "Sustained Pressure", "description": "Establish a cooldown-aware 30-second Rotation Highlight.", "icon": "⚔"},
+ {"id": "rh-repeat-60", "name": "Clockwork Rotation", "description": "Establish a cooldown-aware 60-second Rotation Highlight.", "icon": "⚔"},
+ {"id": "rh-all-peaks", "name": "Power in Motion", "description": "Establish Recorded Peaks in all three durations for one Arcana.", "icon": "⚔"},
+ {"id": "rh-ratio", "name": "Perfect Execution", "description": "Reach at least 95% of Recorded Peak in a matching cooldown-aware duration and Arcana, on the same current baseline.", "icon": "⚔"},
+ {"id": "rh-adept", "name": "Arcana Adept", "description": "Establish cooldown-aware highlights in three Arcana.", "icon": "⚔"},
+ {"id": "rh-specialist", "name": "Arcana Specialist", "description": "Establish all three cooldown-aware durations in five Arcana.", "icon": "⚔"},
+ {"id": "rh-master", "name": "Master of the Arcana", "description": "Establish all three cooldown-aware durations in all ten Arcana.", "icon": "⚔"},
+ {"id": "rh-refined", "name": "Refined Technique", "description": "Improve a prior cooldown-aware personal record by at least 10% in the same Arcana and duration using one shared damage baseline.", "icon": "⚔"},
+ {"id": "coord-ts", "name": "Borrowed Time", "description": "Deal boss damage during your recorded Time Shift.", "icon": "⏳"},
+ {"id": "coord-pall", "name": "Moment of Ruination", "description": "Deal boss damage during the target’s Pall of Ruination.", "icon": "⏳"},
+ {"id": "coord-both", "name": "Perfect Timing", "description": "Deal boss damage during overlapping Time Shift and Pall of Ruination.", "icon": "⏳"},
+ {"id": "coord-five", "name": "In Perfect Harmony", "description": "Deal boss damage within at least five continuous seconds of overlapping Time Shift and Pall of Ruination.", "icon": "⏳"},
+ {"id": "coord-ten", "name": "Time and Ruin", "description": "Deal boss damage within at least ten continuous seconds of overlapping Time Shift and Pall of Ruination.", "icon": "⏳"},
+ {"id": "coord-full", "name": "Not a Second Wasted", "description": "Cover a complete observed Pall of Ruination interval with your Time Shift and deal boss damage during it.", "icon": "⏳"},
+ {"id": "coord-ten-enc", "name": "Coordinated Assault", "description": "Damage the boss during overlapping Time Shift and Pall in ten separate encounters.", "icon": "⏳"},
+ {"id": "coord-peak", "name": "Grand Crescendo", "description": "Establish a recorded ten-second peak wholly inside overlapping Time Shift and Pall on a boss.", "icon": "⏳"},
+ {"id": "coord-music", "name": "Symphony of Destruction", "description": "Deal boss damage under Battlefield Overture or Vivace, Time Shift and Pall of Ruination simultaneously.", "icon": "🎵"},
+ {"id": "music-97", "name": "The Show Must Go On", "description": "Receive Battlefield Overture or Vivace for at least 97% of a verified boss clear.", "icon": "🎵"},
+ {"id": "music-perfect", "name": "Never Miss a Beat", "description": "Receive Battlefield Overture or Vivace continuously throughout a verified boss clear.", "icon": "🎵"},
+ {"id": "music-march", "name": "Well Orchestrated", "description": "Receive Battlefield Overture or Vivace together with March Song for five continuous minutes.", "icon": "🎵"},
+ {"id": "music-strength-50", "name": "Music to My Ears", "description": "Receive a documented 50% or stronger Battlefield Overture or Vivace damage buff.", "icon": "🎵"},
+ {"id": "music-strength-70", "name": "Inspiring Performance", "description": "Receive a documented 70% or stronger Battlefield Overture or Vivace damage buff.", "icon": "🎵"},
+ {"id": "music-strength-90", "name": "Legendary Performance", "description": "Receive a documented 90% or stronger Battlefield Overture or Vivace damage buff.", "icon": "🎵"},
+ {"id": "music-strength-100", "name": "Beyond the Encore", "description": "Receive a documented 100% or stronger Battlefield Overture or Vivace damage buff.", "icon": "🎵"},
+ {"id": "burst-ts-1m", "name": "Time Well Spent", "description": "Deal 1 million recorded boss damage during one Time Shift window.", "icon": "💥"},
+ {"id": "burst-ts-3m", "name": "Second Chances", "description": "Deal 3 million recorded boss damage during one Time Shift window.", "icon": "💥"},
+ {"id": "burst-ts-5m", "name": "Against the Clock", "description": "Deal 5 million recorded boss damage during one Time Shift window.", "icon": "💥"},
+ {"id": "burst-ts-10m", "name": "Time Bandit", "description": "Deal 10 million recorded boss damage during one Time Shift window.", "icon": "💥"},
+ {"id": "burst-ts-20m", "name": "Temporal Terror", "description": "Deal 20 million recorded boss damage during one Time Shift window.", "icon": "💥"},
+ {"id": "burst-ts-30m", "name": "Time Lord", "description": "Deal 30 million recorded boss damage during one Time Shift window.", "icon": "💥"},
+ {"id": "burst-ts-50m", "name": "Breaking the Timeline", "description": "Deal 50 million recorded boss damage during one Time Shift window.", "icon": "💥"},
+ {"id": "burst-ts-69m", "name": "Nice Timing", "description": "Deal 69 million recorded boss damage during one Time Shift window.", "icon": "💥"},
+ {"id": "burst-ts-70m", "name": "Temporal Collapse", "description": "Deal 70 million recorded boss damage during one Time Shift window.", "icon": "💥"},
+ {"id": "burst-ts-90m", "name": "Beyond Time", "description": "Deal 90 million recorded boss damage during one Time Shift window.", "icon": "💥"},
+ {"id": "burst-ts-100m", "name": "Time Is an Illusion", "description": "Deal 100 million recorded boss damage during one Time Shift window.", "icon": "💥"},
+ {"id": "burst-ts-150m", "name": "Timeline Annihilator", "description": "Deal 150 million recorded boss damage during one Time Shift window.", "icon": "💥"},
+ {"id": "burst-ts-200m", "name": "Doctor Who?", "description": "Deal 200 million recorded boss damage during one Time Shift window.", "icon": "💥"},
+ {"id": "burst-pall-1m", "name": "Taste of Ruin", "description": "Deal 1 million recorded boss damage during one Pall of Ruination window.", "icon": "💥"},
+ {"id": "burst-pall-3m", "name": "A Little Destruction", "description": "Deal 3 million recorded boss damage during one Pall of Ruination window.", "icon": "💥"},
+ {"id": "burst-pall-5m", "name": "Cracks in the Armor", "description": "Deal 5 million recorded boss damage during one Pall of Ruination window.", "icon": "💥"},
+ {"id": "burst-pall-10m", "name": "Ruinous Intent", "description": "Deal 10 million recorded boss damage during one Pall of Ruination window.", "icon": "💥"},
+ {"id": "burst-pall-20m", "name": "Harbinger of Ruin", "description": "Deal 20 million recorded boss damage during one Pall of Ruination window.", "icon": "💥"},
+ {"id": "burst-pall-30m", "name": "Utter Devastation", "description": "Deal 30 million recorded boss damage during one Pall of Ruination window.", "icon": "💥"},
+ {"id": "burst-pall-50m", "name": "Agent of Ruination", "description": "Deal 50 million recorded boss damage during one Pall of Ruination window.", "icon": "💥"},
+ {"id": "burst-pall-69m", "name": "Nice and Ruined", "description": "Deal 69 million recorded boss damage during one Pall of Ruination window.", "icon": "💥"},
+ {"id": "burst-pall-70m", "name": "World Breaker", "description": "Deal 70 million recorded boss damage during one Pall of Ruination window.", "icon": "💥"},
+ {"id": "burst-pall-90m", "name": "Total Ruination", "description": "Deal 90 million recorded boss damage during one Pall of Ruination window.", "icon": "💥"},
+ {"id": "burst-pall-100m", "name": "No Mercy", "description": "Deal 100 million recorded boss damage during one Pall of Ruination window.", "icon": "💥"},
+ {"id": "burst-pall-150m", "name": "Beyond Ruination", "description": "Deal 150 million recorded boss damage during one Pall of Ruination window.", "icon": "💥"},
+ {"id": "burst-pall-200m", "name": "Absolute Destruction", "description": "Deal 200 million recorded boss damage during one Pall of Ruination window.", "icon": "💥"},
+ {"id": "burst-both-1m", "name": "Synchronized", "description": "Deal 1 million recorded boss damage during one Time Shift & Pall overlap window.", "icon": "💥"},
+ {"id": "burst-both-3m", "name": "A Coordinated Strike", "description": "Deal 3 million recorded boss damage during one Time Shift & Pall overlap window.", "icon": "💥"},
+ {"id": "burst-both-5m", "name": "Deadly Duo", "description": "Deal 5 million recorded boss damage during one Time Shift & Pall overlap window.", "icon": "💥"},
+ {"id": "burst-both-10m", "name": "Perfect Opportunity", "description": "Deal 10 million recorded boss damage during one Time Shift & Pall overlap window.", "icon": "💥"},
+ {"id": "burst-both-20m", "name": "Beautiful Disaster", "description": "Deal 20 million recorded boss damage during one Time Shift & Pall overlap window.", "icon": "💥"},
+ {"id": "burst-both-30m", "name": "Borrowed Destruction", "description": "Deal 30 million recorded boss damage during one Time Shift & Pall overlap window.", "icon": "💥"},
+ {"id": "burst-both-50m", "name": "Cataclysm", "description": "Deal 50 million recorded boss damage during one Time Shift & Pall overlap window.", "icon": "💥"},
+ {"id": "burst-both-69m", "name": "Nice Synergy", "description": "Deal 69 million recorded boss damage during one Time Shift & Pall overlap window.", "icon": "💥"},
+ {"id": "burst-both-70m", "name": "Convergence", "description": "Deal 70 million recorded boss damage during one Time Shift & Pall overlap window.", "icon": "💥"},
+ {"id": "burst-both-90m", "name": "Apocalypse", "description": "Deal 90 million recorded boss damage during one Time Shift & Pall overlap window.", "icon": "💥"},
+ {"id": "burst-both-100m", "name": "The End of Everything", "description": "Deal 100 million recorded boss damage during one Time Shift & Pall overlap window.", "icon": "💥"},
+ {"id": "burst-both-150m", "name": "Reality Check", "description": "Deal 150 million recorded boss damage during one Time Shift & Pall overlap window.", "icon": "💥"},
+ {"id": "burst-both-200m", "name": "Universe Reset", "description": "Deal 200 million recorded boss damage during one Time Shift & Pall overlap window.", "icon": "💥"},
+ {"id": "burst-partyPall-50m", "name": "Party Pall of Ruination · 50M", "description": "With a full-party report, deal 50 million combined observed boss damage in one Pall of Ruination window; participate personally.", "icon": "⚔"},
+ {"id": "burst-partyPall-100m", "name": "Party Pall of Ruination · 100M", "description": "With a full-party report, deal 100 million combined observed boss damage in one Pall of Ruination window; participate personally.", "icon": "⚔"},
+ {"id": "burst-partyPall-200m", "name": "Party Pall of Ruination · 200M", "description": "With a full-party report, deal 200 million combined observed boss damage in one Pall of Ruination window; participate personally.", "icon": "⚔"},
+ {"id": "burst-partyPall-300m", "name": "Party Pall of Ruination · 300M", "description": "With a full-party report, deal 300 million combined observed boss damage in one Pall of Ruination window; participate personally.", "icon": "⚔"},
+ {"id": "burst-partyPall-500m", "name": "Party Pall of Ruination · 500M", "description": "With a full-party report, deal 500 million combined observed boss damage in one Pall of Ruination window; participate personally.", "icon": "⚔"},
+ {"id": "burst-partyPall-700m", "name": "Party Pall of Ruination · 700M", "description": "With a full-party report, deal 700 million combined observed boss damage in one Pall of Ruination window; participate personally.", "icon": "⚔"},
+ {"id": "burst-partyPall-900m", "name": "Party Pall of Ruination · 900M", "description": "With a full-party report, deal 900 million combined observed boss damage in one Pall of Ruination window; participate personally.", "icon": "⚔"},
+ {"id": "burst-partyPall-1000m", "name": "Party Pall of Ruination · 1000M", "description": "With a full-party report, deal 1000 million combined observed boss damage in one Pall of Ruination window; participate personally.", "icon": "⚔"},
+ {"id": "burst-partyPall-1500m", "name": "Party Pall of Ruination · 1500M", "description": "With a full-party report, deal 1500 million combined observed boss damage in one Pall of Ruination window; participate personally.", "icon": "⚔"},
+ {"id": "burst-partyPall-2000m", "name": "Party Pall of Ruination · 2000M", "description": "With a full-party report, deal 2000 million combined observed boss damage in one Pall of Ruination window; participate personally.", "icon": "⚔"},
+ {"id": "burst-partyBoth-50m", "name": "Party Pall with each attacker’s own Time Shift active · 50M", "description": "With a full-party report, deal 50 million combined observed boss damage in one Pall with each attacker’s own Time Shift active window; participate personally.", "icon": "⚔"},
+ {"id": "burst-partyBoth-100m", "name": "Party Pall with each attacker’s own Time Shift active · 100M", "description": "With a full-party report, deal 100 million combined observed boss damage in one Pall with each attacker’s own Time Shift active window; participate personally.", "icon": "⚔"},
+ {"id": "burst-partyBoth-200m", "name": "Party Pall with each attacker’s own Time Shift active · 200M", "description": "With a full-party report, deal 200 million combined observed boss damage in one Pall with each attacker’s own Time Shift active window; participate personally.", "icon": "⚔"},
+ {"id": "burst-partyBoth-300m", "name": "Party Pall with each attacker’s own Time Shift active · 300M", "description": "With a full-party report, deal 300 million combined observed boss damage in one Pall with each attacker’s own Time Shift active window; participate personally.", "icon": "⚔"},
+ {"id": "burst-partyBoth-500m", "name": "Party Pall with each attacker’s own Time Shift active · 500M", "description": "With a full-party report, deal 500 million combined observed boss damage in one Pall with each attacker’s own Time Shift active window; participate personally.", "icon": "⚔"},
+ {"id": "burst-partyBoth-700m", "name": "Party Pall with each attacker’s own Time Shift active · 700M", "description": "With a full-party report, deal 700 million combined observed boss damage in one Pall with each attacker’s own Time Shift active window; participate personally.", "icon": "⚔"},
+ {"id": "burst-partyBoth-900m", "name": "Party Pall with each attacker’s own Time Shift active · 900M", "description": "With a full-party report, deal 900 million combined observed boss damage in one Pall with each attacker’s own Time Shift active window; participate personally.", "icon": "⚔"},
+ {"id": "burst-partyBoth-1000m", "name": "Party Pall with each attacker’s own Time Shift active · 1000M", "description": "With a full-party report, deal 1000 million combined observed boss damage in one Pall with each attacker’s own Time Shift active window; participate personally.", "icon": "⚔"},
+ {"id": "burst-partyBoth-1500m", "name": "Party Pall with each attacker’s own Time Shift active · 1500M", "description": "With a full-party report, deal 1500 million combined observed boss damage in one Pall with each attacker’s own Time Shift active window; participate personally.", "icon": "⚔"},
+ {"id": "burst-partyBoth-2000m", "name": "Party Pall with each attacker’s own Time Shift active · 2000M", "description": "With a full-party report, deal 2000 million combined observed boss damage in one Pall with each attacker’s own Time Shift active window; participate personally.", "icon": "⚔"},
+ {"id": "tuan-encore", "name": "Encore!", "description": "Receive an observed Tuan extension of Overture or Vivace in a session report.", "icon": "🎵"},
+ {"id": "tuan-march", "name": "The Long March", "description": "Receive an observed Tuan extension of March Song in a session report.", "icon": "🎵"},
+ {"id": "tuan-triple", "name": "Triple Duration", "description": "Receive an observed Tuan music extension (explicit marker or qualifying duration pattern).", "icon": "🎵"},
+ {"id": "tuan-double", "name": "Double Encore", "description": "Observe both categories of Tuan renewal in one encounter.", "icon": "🎵"},
+ {"id": "tuan-10", "name": "The Show Never Ends", "description": "Observe ten qualifying Tuan renewals.", "icon": "🎵"},
+ {"id": "tuan-50", "name": "Tuan and Only", "description": "Observe fifty qualifying Tuan renewals.", "icon": "🎵"},
+ {"id": "tuan-music-300", "name": "Extended Play", "description": "Observe a qualifying renewed damage music buff lasting 5 minutes.", "icon": "🎵"},
+ {"id": "tuan-music-600", "name": "Eternal Symphony", "description": "Observe a qualifying renewed damage music buff lasting 10 minutes.", "icon": "🎵"},
+ {"id": "tuan-march-600", "name": "A March to Remember", "description": "Observe a qualifying renewed March Song lasting 10 minutes.", "icon": "🎵"},
+ {"id": "tuan-tour", "name": "Tour Manager", "description": "Observe both categories of Tuan renewal in 25 separate encounters.", "icon": "🎵"},
+ {"id": "walk-1-70", "name": "Walking with Giants", "description": "Clear Gate 1 after an observed 70% phase without March Song.", "icon": "👣"},
+ {"id": "walk-1-25", "name": "Heavy Footsteps", "description": "Clear Gate 1 after an observed 25% phase without March Song.", "icon": "👣"},
+ {"id": "walk-2-50", "name": "Walk, Don’t Run", "description": "Clear Gate 2 after an observed 50% phase without March Song.", "icon": "👣"},
+ {"id": "walk-3-80", "name": "Taking It Slow", "description": "Clear Gate 3 after an observed 80% phase without March Song.", "icon": "👣"},
+ {"id": "walk-3-40", "name": "Halo on Foot", "description": "Clear Gate 3 after an observed 40% phase without March Song.", "icon": "👣"},
+ {"id": "walk-g1-both", "name": "No Giant Steps", "description": "Clear Gate 1 with neither HP phase covered by March Song.", "icon": "👣"},
+ {"id": "walk-g3-both", "name": "Slow and Steady", "description": "Clear Gate 3 with neither HP phase covered by March Song.", "icon": "👣"},
+ {"id": "walk-all-phases", "name": "Where’s the Bard?", "description": "Clear all five observed Bri Leith HP phases without March Song in one report.", "icon": "👣"},
+ {"id": "walk-g2-clear", "name": "A Casual Stroll", "description": "Clear Gate 2 without March Song throughout the observed encounter.", "icon": "👣"},
+ {"id": "walk-unaccompanied", "name": "Unaccompanied", "description": "Clear a boss without Overture or Vivace with complete condition observation.", "icon": "👣"},
+ {"id": "walk-silence", "name": "Musical Silence", "description": "Clear a boss without Overture, Vivace or March Song with complete condition observation.", "icon": "👣"},
+ {"id": "walk-route", "name": "The Scenic Route", "description": "Clear all three Bri Leith gates without March Song in one report.", "icon": "👣"},
+ {"id": "walk-ten", "name": "Walking Simulator", "description": "Clear ten distinct observed Gate 2 50% phases without March Song.", "icon": "👣"},
+ {"id": "walk-current", "name": "Against the Current", "description": "Survive an observed Gate 2 50% phase without March Song or a recorded death, then clear.", "icon": "👣"},
+ {"id": "combat-impact-10", "name": "One Punch Milletian", "description": "Deal 10M in one boss skill hit, including only confidently linked triggered damage.", "icon": "🏆"},
+ {"id": "combat-impact-50", "name": "That’s a Lot of Damage", "description": "Deal 50M in one boss skill hit, including only confidently linked triggered damage.", "icon": "🏆"},
+ {"id": "combat-impact-100", "name": "LIMIT BREAKER", "description": "Deal 100M in one boss skill hit, including only confidently linked triggered damage.", "icon": "🏆"},
+ {"id": "combat-thousand-hits", "name": "Death by a Thousand Cuts", "description": "Record 1,000 personal boss hits in one encounter.", "icon": "🏆"},
+ {"id": "combat-billion", "name": "The Billion Damage Club", "description": "Deal one billion personal boss damage in one encounter.", "icon": "🏆"},
+ {"id": "combat-lifetime-100m", "name": "Lifetime Boss Damage · 100M", "description": "Accumulate 100M observed personal boss damage across unique full recordings.", "icon": "🏆"},
+ {"id": "combat-lifetime-500m", "name": "Lifetime Boss Damage · 500M", "description": "Accumulate 500M observed personal boss damage across unique full recordings.", "icon": "🏆"},
+ {"id": "combat-lifetime-1b", "name": "Lifetime Boss Damage · 1B", "description": "Accumulate 1B observed personal boss damage across unique full recordings.", "icon": "🏆"},
+ {"id": "combat-lifetime-5b", "name": "Lifetime Boss Damage · 5B", "description": "Accumulate 5B observed personal boss damage across unique full recordings.", "icon": "🏆"},
+ {"id": "combat-lifetime-10b", "name": "Lifetime Boss Damage · 10B", "description": "Accumulate 10B observed personal boss damage across unique full recordings.", "icon": "🏆"},
+ {"id": "combat-lifetime-50b", "name": "Lifetime Boss Damage · 50B", "description": "Accumulate 50B observed personal boss damage across unique full recordings.", "icon": "🏆"},
+ {"id": "combat-lifetime-100b", "name": "Lifetime Boss Damage · 100B", "description": "Accumulate 100B observed personal boss damage across unique full recordings.", "icon": "🏆"},
+ {"id": "combat-lifetime-500b", "name": "Lifetime Boss Damage · 500B", "description": "Accumulate 500B observed personal boss damage across unique full recordings.", "icon": "🏆"},
+ {"id": "combat-lifetime-1t", "name": "Trillionaire", "description": "Accumulate 1T observed personal boss damage across unique full recordings.", "icon": "🏆"},
+ {"id": "combat-oath-prep", "name": "Ready for the Oath", "description": "Observe personal Oath or Fateweaver evidence in an encounter-identified Sacred Guardian rotation or its preparation. Invisible steps are not verified.", "icon": "🏆"},
+ {"id": "combat-oath-chain", "name": "Snapshot in Motion", "description": "Observe a personal Fateweaver activation followed by Virtuous Oath in a Sacred Guardian encounter or its preparation.", "icon": "🏆"},
+ {"id": "combat-pall-opening", "name": "Immediate Ruination", "description": "Deal boss damage within the first second of a recorded Pall application.", "icon": "🏆"},
+ {"id": "combat-nine-opening", "name": "The Perfect Opening", "description": "Observe all nine debuff slots simultaneously within 15 seconds of boss appearance.", "icon": "🏆"},
+ {"id": "combat-perfect-burst", "name": "Perfectly Dressed for the Occasion", "description": "Deal 50M boss damage in one continuous overlap of Time Shift, Pall and all nine debuff slots.", "icon": "🏆"},
+ {"id": "combat-party-deathless", "name": "Everybody Lives", "description": "Complete all three Bri Leith gates in one full four-player recording without any recorded party deaths.", "icon": "🏆"},
+ {"id": "combat-perfect-day", "name": "A Perfect Day", "description": "Complete all three gates deathless as a party with at least 97% personal Overture or Vivace coverage in each gate.", "icon": "🏆"},
+ {"id": "combat-roster-25", "name": "The Fellowship", "description": "Complete 25 verified full Bri Leith runs with the same four-player roster.", "icon": "🏆"},
+ {"id": "combat-roster-100", "name": "The Usual Suspects", "description": "Complete 100 verified full Bri Leith runs with the same four-player roster.", "icon": "🏆"},
+ {"id": "combat-arcana-100", "name": "Ol’ Reliable", "description": "Complete 100 verified boss clears with the same encounter-identified Arcana.", "icon": "🏆"},
+ {"id": "combat-academy-practice", "name": "Theory into Practice", "description": "Cover all missing-debuff groups in Academy practice and earn Versatile Support.", "icon": "🏆"}
 ];
+// Achievement evidence is deliberately separate from traditional report awards and archive medians.
+function achIntervals(rows,ids,start=-Infinity,end=Infinity){
+ const out=[];for(const c of rows||[]){if(!ids.includes(Number(c.conditionId))||c.start==null||c.end==null||c.start===''||c.end==='')continue;const a=Math.max(start,Number(c.start)),b=Math.min(end,Number(c.end));if(Number.isFinite(a)&&Number.isFinite(b)&&b>a)out.push([a,b]);}
+ out.sort((a,b)=>a[0]-b[0]);const merged=[];for(const x of out){const p=merged.at(-1);if(p&&x[0]<=p[1])p[1]=Math.max(p[1],x[1]);else merged.push(x.slice());}return merged;
+}
+function achIntersect(a,b){const out=[];let i=0,j=0;while(i<a.length&&j<b.length){const s=Math.max(a[i][0],b[j][0]),e=Math.min(a[i][1],b[j][1]);if(e>s)out.push([s,e]);if(a[i][1]<b[j][1])i++;else j++;}return out;}
+function achContains(rows,t){return rows.some(([a,b])=>a<=t&&t<b)}
+function achMusicStrength(rows){let best=0;for(const m of rows||[]){for(const x of m.metrics||[]){const damage=Number(m.id)===680&&x.key==='MCMBAMAX'||Number(m.id)===192&&['LSMA','MFCP'].includes(x.key);if(damage&&Number(x.coveredMs)>0&&Number.isFinite(Number(x.max)))best=Math.max(best,Number(x.max));}}return best;}
+
+// Mastery awards use observed, unnormalized boss hits. Interval endpoints are half-open.
+// Keep individual activation boundaries even if two applications touch.
+function achApplications(rows,id){const seen=new Set(),out=[];for(const c of rows||[]){if(Number(c.conditionId)!==id||c.start==null||c.end==null||c.start===''||c.end==='')continue;const a=Number(c.start),b=Number(c.end),key=a+':'+b;if(Number.isFinite(a)&&Number.isFinite(b)&&b>a&&!seen.has(key)){seen.add(key);out.push([a,b]);}}return out.sort((a,b)=>a[0]-b[0]);}
+function achClipApplications(rows,bounds){return rows.flatMap(x=>achIntersect([x],bounds));}
+function achOverlapApplications(a,b){return a.flatMap(x=>b.flatMap(y=>achIntersect([x],[y])));}
+function achMaxDamage(hits,spans){let best=0;for(const [a,b] of spans){let sum=0;for(const h of hits)if(h.t>=a&&h.t<b)sum+=h.damage;best=Math.max(best,sum)}return best;}
+function achNewCoord(){return {damage:{ts:0,pall:0,both:0,partyPall:0,partyBoth:0},tuan:{music:0,march:0,total:0,both:0,musicBest:0,marchBest:0},walk:{phases:new Set(),g1Both:false,g3Both:false,allPhases:false,g2Clear:false,noDamageMusic:false,silence:false,route:false,g2Count:0,g2Alive:false}};}
+function achReportIdentity(r){return String(r.sessionStart??r.bundleIdentity?.id??r.archiveDigest??r.id);}
+// Full-session recipient evidence only. MCABTE is the observed extension flag;
+// an explicitly marked interval need not last three times the previous buff.
+// Never infer renewal from recording-wide auxiliary Tuan data in a burst export.
+function achTuanRenewals(p,r){
+ if(r.provenance!=='companion-v1'||r.burstWindow||r.archiveCompact||!p?.entityId)return [];
+ const limit=Number(r.duration);if(!(limit>0&&Number.isFinite(limit)))return [];
+ const rows=(p.conditions||[]).filter(c=>c.start!=null&&c.end!=null&&c.start!==''&&c.end!==''&&Number.isFinite(Number(c.start))&&Number.isFinite(Number(c.end))&&Number(c.end)>Number(c.start)&&Number(c.start)>=0&&Number(c.start)<limit);
+ const tuan=achIntervals(rows,[1124]),out=[];
+ const marker=c=>typeof c.metadata==='string'?c.metadata.split(';').filter(x=>x.startsWith('MCABTE:')):[];
+ for(const id of [680,192,193]){const spans=rows.filter(c=>Number(c.conditionId)===id).map(c=>({start:Number(c.start),end:Math.min(limit,Number(c.end)),raw:c})).sort((a,b)=>a.start-b.start||a.end-b.end);
+  for(let i=0;i<spans.length;i++){const b=spans[i],a=spans[i-1],duration=b.end-b.start,flags=marker(b.raw);if(!(b.start>0&&duration>0))continue;
+   const explicit=flags.length>0&&flags.every(x=>x==='MCABTE:b:true');
+   if(flags.length&&!explicit)continue; // explicit false or malformed/contradictory flag is not an extension
+   if(!explicit){if(!a)continue;const prior=a.end-a.start;if(a.start<=0||b.end>=limit||prior<10||Math.abs(b.start-a.end)>1||b.start<=a.start||Math.abs(duration-3*prior)>4||!achContains(tuan,a.end))continue;
+    if(a.raw.endReason&&a.raw.endReason!=='expired'||b.raw.startReason&&b.raw.startReason!=='tuan-extension')continue;
+    if(a.raw.attackerId!=null&&b.raw.attackerId!=null&&String(a.raw.attackerId)!==String(b.raw.attackerId))continue;
+    const caster=b.raw.attackerId??a.raw.attackerId;
+    if((r.skillUseEvents||[]).some(u=>(caster==null||u.playerId==null||String(u.playerId)===String(caster))&&Math.abs(Number(u.relativeMs)/1000-b.start)<=2&&([53101,53103,53106].includes(Number(u.skillId))||/^(battlefield overture|vivace|march song)$/i.test(String(u.skillName||'')))))continue;
+   }
+   out.push({id,start:b.start,duration,recipientId:String(p.entityId),casterId:b.raw.attackerId==null?null:String(b.raw.attackerId),evidence:explicit?'extension-marker':'duration-pattern'});
+  }
+ }return out;}
+// Keep compact per-recipient evidence in archived reports, including unfinished
+// lifetime ladders. Full reports and their compact copies share the same keys.
+function achTuanEvidence(p,r,encounters=window.MIDIR_ANALYSIS?.encounters(r)||[]){
+ const renewals=achTuanRenewals(p,r),dualEncounters=[];
+ if(renewals.length)for(const a of encounters){const within=renewals.filter(u=>a.start<=u.start&&u.start<a.end);if(within.some(u=>u.id===193)&&within.some(u=>u.id!==193))dualEncounters.push([a.start,a.end]);}
+ return {name:String(p.name||''),recipientId:String(p.entityId),renewals,dualEncounters};
+}
+function achTuanApply(r,evidence,coord,seen){
+ const identity=achReportIdentity(r),recipientId=String(evidence.recipientId||'');if(!recipientId)return;
+ for(const u of evidence.renewals||[]){if(![680,192,193].includes(u.id)||u.recipientId!==recipientId||!Number.isFinite(u.start)||!Number.isFinite(u.duration)||u.start<=0||u.duration<=0||!['extension-marker','duration-pattern'].includes(u.evidence))continue;
+  const key=JSON.stringify([identity,recipientId,u.id,u.start]),k=u.id===193?'march':'music';coord.tuan[k+'Best']=Math.max(coord.tuan[k+'Best'],u.duration);if(seen.renewals.has(key))continue;seen.renewals.add(key);coord.tuan[k]++;coord.tuan.total++;
+ }
+ for(const a of evidence.dualEncounters||[]){if(!Array.isArray(a)||!Number.isFinite(a[0])||!Number.isFinite(a[1])||a[1]<=a[0])continue;const within=(evidence.renewals||[]).filter(u=>u.recipientId===recipientId&&a[0]<=u.start&&u.start<a[1]);if(!within.some(u=>u.id===193)||!within.some(u=>[680,192].includes(u.id)))continue;const key=JSON.stringify([identity,recipientId,a[0],a[1]]);if(!seen.tuanBoth.has(key)){seen.tuanBoth.add(key);coord.tuan.both++;}}
+}
+function achTuanArchiveEvidence(r){if(r.provenance!=='companion-v1'||r.burstWindow||r.archiveCompact)return [];const encounters=window.MIDIR_ANALYSIS?.encounters(r)||[];return (r.players||[]).filter(p=>p.entityId).map(p=>achTuanEvidence(p,r,encounters)).filter(e=>e.renewals.length);}
+// Explicit producer coverage contract; absence of rows is never proof of absence.
+// conditionCoverage is a list of fully observed player-condition spans (relative seconds),
+// not buff uptime. Only spans explicitly marked complete may certify negative evidence.
+function achCoverage(p){return achIntervals((Array.isArray(p.conditionCoverage)?p.conditionCoverage:[]).filter(x=>x?.complete===true).map(x=>({...x,conditionId:1})),[1]);}
+function achAbsent(p,ids,spans){return spans.length>0&&spans.every(([a,b])=>b>a&&achCoverage(p).some(([s,e])=>s<=a&&e>=b)&&!achIntersect(achIntervals(p.conditions,ids),[[a,b]]).length&&!(p.conditions||[]).some(c=>ids.includes(Number(c.conditionId))&&(c.start==null||c.end==null||c.start===''||c.end===''||!Number.isFinite(Number(c.start))||!Number.isFinite(Number(c.end))||Number(c.end)<Number(c.start)||Number(c.start)===Number(c.end)&&a<=Number(c.start)&&Number(c.start)<b)));}
+function achMasteryReport(r,p,coord,seen){if(r.provenance!=='companion-v1'||r.burstWindow||r.archiveCompact||!Array.isArray(r.damageHitEvents))return;const pid=String(p.entityId),allHits=(r.damageHitEvents||[]).filter(h=>h.playerId!=null&&h.targetId!=null&&Number(h.damage)>0&&Number.isFinite(Number(h.relativeMs))).map(h=>({pid:String(h.playerId),tid:String(h.targetId),t:Number(h.relativeMs)/1000,damage:Number(h.damage)}));const own=allHits.filter(h=>h.pid===pid),ts=achApplications(p.conditions,487);
+ const scope=r.bundleIdentity?.scope,fullParty=(r.playerScope==='all'||(!r.playerScope&&scope&&Object.hasOwn(scope,'playerId')&&scope.playerId===null&&!scope.playerIds))&&!(scope?.playerId!=null||scope?.playerIds?.length);const partyIds=new Set((r.players||[]).map(x=>String(x.entityId)));const activeByPlayer=new Map((r.players||[]).map(q=>[String(q.entityId),achIntervals(q.conditions,[487])]));
+ for(const w of window.MIDIR_ANALYSIS?.encounters(r)||[]){for(const t of r.targets||[]){if(!w.targetIds.map(String).includes(String(t.entityId)))continue;const bounds=[[w.start,w.end]],hits=own.filter(h=>h.tid===String(t.entityId)),pall=achClipApplications(achApplications(t.conditions,803),bounds),shift=achClipApplications(ts,bounds),both=achOverlapApplications(shift,pall);for(const [k,spans] of [['ts',shift],['pall',pall],['both',both]])coord.damage[k]=Math.max(coord.damage[k],achMaxDamage(hits,spans));
+  if(fullParty){const party=allHits.filter(h=>h.tid===String(t.entityId)&&partyIds.has(h.pid)),shifted=party.filter(h=>achContains(activeByPlayer.get(h.pid)||[],h.t));for(const span of pall){if(achMaxDamage(hits,[span])>0)coord.damage.partyPall=Math.max(coord.damage.partyPall,achMaxDamage(party,[span]));if(achMaxDamage(hits,both.filter(([a,b])=>a<span[1]&&b>span[0]))>0)coord.damage.partyBoth=Math.max(coord.damage.partyBoth,achMaxDamage(shifted,[span]));}}
+ }}
+ const identity=achReportIdentity(r),encounters=window.MIDIR_ANALYSIS?.encounters(r)||[],gates=new Set(),phases=new Set();
+ achTuanApply(r,achTuanEvidence(p,r,encounters),coord,seen);
+ for(const a of encounters){const key=JSON.stringify([identity,a.start,a.end]);
+  if(!a.clear||!a.spawnObserved||!(a.end>a.start)||!own.some(h=>a.targetIds.map(String).includes(h.tid)&&a.start<=h.t&&h.t<a.end))continue;
+  const gate=Number(/^bri-g([123])$/.exec(a.group)?.[1]||0),bounds=[[a.start,a.end]],noMarch=achAbsent(p,[193],bounds),noMusic=achAbsent(p,[680,192],bounds);if(noMarch&&gate)gates.add(gate);if(gate===2&&noMarch)coord.walk.g2Clear=true;coord.walk.noDamageMusic||=noMusic;coord.walk.silence||=noMusic&&noMarch;
+  const ts=(r.targets||[]).filter(t=>a.targetIds.map(String).includes(String(t.entityId))),specs=gate===1?[[7600,70],[7601,25]]:gate===2?[[7602,50]]:gate===3?[[7603,80],[7603,40]]:[],qualified=[];
+  for(const [race,pct] of specs){const target=ts.find(t=>Number(t.raceId)===race),one=gate===1?gate1PhaseWindow(target,pct):null,spans=gate===1?(one?[one]:null):hpIntervals(target,pct);if(!spans||!spans.every(([s,e])=>s>=a.start&&e<=a.end)||!achAbsent(p,[193],spans))continue;const tag=gate+'-'+pct;qualified.push(tag);phases.add(tag);coord.walk.phases.add(tag);if(gate===2){seen.walkG2.add(key);if(Array.isArray(p.deathTimes)&&!p.deathTimes.some(t=>spans.some(([s,e])=>s<=t&&t<=e)))coord.walk.g2Alive=true;}}
+  if(gate===1&&qualified.length===2)coord.walk.g1Both=true;if(gate===3&&qualified.length===2)coord.walk.g3Both=true;
+ }
+ coord.walk.g2Count=seen.walkG2.size;coord.walk.allPhases||=phases.size===5;coord.walk.route||=gates.size===3;
+}
+
+// Actual event attribution is separate from Rotation Highlights. One-second
+// preceding window: real 49.b reports show exact Flare/RO matches at 0.5–1s.
+// Never hardcode maximum Stardust progression or RO gear multipliers.
+function achLinkedImpact(rows,diagnostics){
+ const proc=new Set(['58009','58100','58101','58104']),groups=new Map();let best=0;
+ for(const h of rows||[]){if(h.playerId==null||h.targetId==null||h.skillId==null||h.relativeMs==null||!Number.isFinite(Number(h.relativeMs))||!(Number(h.damage)>0)||!Number.isFinite(Number(h.damage)))continue;const key=JSON.stringify([String(h.playerId),String(h.targetId)]);if(!groups.has(key))groups.set(key,[]);groups.get(key).push({id:String(h.skillId),t:Number(h.relativeMs),d:Number(h.damage)});}
+ const samples=new Map(),events=[],tol=(d)=>Math.max(1.5,d*.0002),matches=(h,b,r)=>Math.abs(h.d-b.d*r)<=tol(h.d);
+ for(const [key,list] of groups){list.sort((a,b)=>a.t-b.t);const bases=list.filter(h=>!proc.has(h.id)&&/^\d+$/.test(h.id)&&h.id!=='0'&&h.id!=='9999');for(const h of bases){h.total=h.d;best=Math.max(best,h.d);}let lo=0,hi=0;for(const h of list){if(!proc.has(h.id)||h.id==='58104')continue;while(lo<bases.length&&bases[lo].t<h.t-1000)lo++;hi=Math.max(hi,lo);while(hi<bases.length&&bases[hi].t<=h.t)hi++;const candidates=bases.slice(lo,hi).filter(b=>h.id!=='58009'||h.d>=2*b.d-tol(h.d));const player=JSON.parse(key)[0],k=JSON.stringify([player,h.id]);events.push({h,candidates,k});
+  // Vote once per event and ratio bucket; ambiguous same-ratio parents give no vote.
+  const votes=new Map();for(const b of candidates){const ratio=h.d/b.d,bin=Math.round(ratio*1000);if(!Number.isSafeInteger(bin)||bin<=0||!matches(h,b,bin/1000))continue;const a=votes.get(bin)||[];a.push({ratio,b});votes.set(bin,a);}if(!samples.has(k))samples.set(k,new Map());const pool=samples.get(k);for(const [bin,a] of votes){if(a.length!==1)continue;const v=pool.get(bin)||[];v.push({...a[0],h});pool.set(bin,v);}
+ }}
+ const ratios=new Map();for(const [k,pool] of samples){const supported=[];for(const [bin,a] of pool){if(new Set(a.map(x=>x.b)).size<3)continue;const ordered=a.map(x=>x.ratio).sort((a,b)=>a-b),mid=ordered[Math.floor(ordered.length/2)];const good=a.filter(x=>matches(x.h,x.b,mid));const n=new Set(good.map(x=>x.b)).size;if(n>=3)supported.push({ratio:mid,n});}const max=Math.max(0,...supported.map(x=>x.n));ratios.set(k,supported.filter(x=>x.n>=Math.max(3,max*.25)).map(x=>x.ratio));}
+ // Multiple supported gear/progression ratios may coexist. Prefer a unique
+ // corroborated ratio. RO alone may fall back to one possible >=2x parent.
+ // Reject duplicate same-type claims and all ambiguous parents; never chain procs.
+ const links=new Map();for(const {h,candidates,k} of events){const learned=ratios.get(k)||[],matched=candidates.filter(b=>learned.some(r=>matches(h,b,r)));const possible=matched.length?matched:h.id==='58009'?candidates:[];if(possible.length!==1)continue;const b=possible[0];if(!links.has(b))links.set(b,new Map());const m=links.get(b),a=m.get(h.id)||[];a.push(h);m.set(h.id,a);}
+ for(const [b,m] of links){for(const [id,a] of m)if(a.length===1){b.total+=a[0].d;if(diagnostics)diagnostics[id]=(diagnostics[id]||0)+1;}best=Math.max(best,b.total);}return best;
+}
+function achAllNine(target,A,start,end){let span=[[start,end]];if(A?.fullCoverageSlots?.length!==9)return [];for(const slot of A.fullCoverageSlots){const parts=[];for(const id of slot.any){const c=A.categories.find(x=>x.id===id);if(!c)continue;let intervals=c.all?[[start,end]]:[];if(c.all){for(const sid of c.statuses)intervals=achIntersect(intervals,achIntervals(target.conditions,[sid],start,end));}else intervals=achIntervals(target.conditions,c.statuses,start,end);parts.push(...intervals);}const union=achIntervals(parts.map(([start,end])=>({conditionId:1,start,end})),[1]);span=achIntersect(span,union);if(!span.length)break;}return span;}
+function achModeledMusic(){const out={sets:0,damage:0,march:0,defense:0,protection:0};if(typeof musicCalcForKey!=='function')return out;const g=state.musicBuffLab?.gearTabs;if(!Array.isArray(g?.tabs)||!g.items)return out;const configurations=new Set();for(const tab of g.tabs){const items=Object.entries(tab.slots||{}).map(([slot,id])=>[slot,g.items[id]||{}]);const meaningful=items.some(([slot,item])=>item.setEffect||item.prefix?.name||item.suffix?.name||item.reforges?.some(r=>r.key&&Number(r.level)>0)||Object.values(item.stats||{}).some(n=>Number(n)>0)||Number(item.muriasWater)>0||Number(item.enchantOverride)>0)||Object.values(tab.unassigned||{}).some(n=>Number(n)>0)||Number(tab.legacySetEffect)>0||Number(tab.enchantOverride)>0||Number(tab.muriasOverride)>0;if(!meaningful)continue;configurations.add(JSON.stringify([items.map(([slot,i])=>[slot,i.prefix,i.suffix,i.reforges,i.setEffect,i.stats,i.muriasWater,i.enchantOverride]),tab.unassigned,tab.legacySetEffect,tab.enchantOverride,tab.muriasOverride]));for(const [k,key,mult] of [['damage','bo_damage',100],['march','march_ally',100],['defense','enduring_def',1],['protection','enduring_prot',1]])out[k]=Math.max(out[k],musicCalcForKey(key,tab.id).inspiring*mult);}out.sets=configurations.size;return out;}
+function achExtraReport(r,p){const A=window.MIDIR_ANALYSIS,rows=r.damageHitEvents||[],pid=String(p.entityId),out={impact:0,hits:0,bossDamage:0,lifetime:0,oath:false,oathChain:false,pallOpening:false,nineOpening:false,nineBurst:0,deathless:false,perfectDay:false,roster:null,arcs:{}};if(r.provenance!=='companion-v1'||r.archiveCompact||!Array.isArray(r.damageHitEvents))return out;const seen=new Set(),gates=new Map(),arcKeys=new Set(),all=(r.players||[]),scope=r.bundleIdentity?.scope,full=(r.playerScope==='all'||(!r.playerScope&&scope&&Object.hasOwn(scope,'playerId')&&scope.playerId===null&&!scope.playerIds))&&!(scope?.playerId!=null||scope?.playerIds?.length),music=achIntervals(p.conditions,[680,192]),ts=achIntervals(p.conditions,[487]);
+ const uses=[...(r.skillUseEvents||[]),...(r.skillObservations||[]).filter(u=>u.actorVerified===true)].filter(u=>String(u.playerId)===pid&&u.relativeMs!=null&&Number.isFinite(Number(u.relativeMs))).map(u=>({id:String(u.skillId||u.candidateSkillId),t:Number(u.relativeMs)/1000}));const oathIntervals=achIntervals(p.conditions,[1179]);const checklist=window.MIDIR_SG_OATH?.exportState?.()?.checklist?.order;const steps=checklist?[...(checklist.full||[]),...(checklist.quick||[])]:['f1','o1'];const expectsFate=steps.some(k=>/^(f[123]|em-f-\d+)$/.test(k)),expectsOath=steps.some(k=>/^(o[123]|em-o-\d+)$/.test(k));let lastEnd=0;
+ for(const w of [...(A?.encounters(r)||[])].sort((a,b)=>a.start-b.start)){const ids=new Set(w.targetIds.map(String)),own=rows.filter(h=>String(h.playerId)===pid&&ids.has(String(h.targetId))&&Number(h.damage)>0&&Number(h.relativeMs)/1000>=w.start&&Number(h.relativeMs)/1000<w.end);if(!own.length){lastEnd=Math.max(lastEnd,w.end);continue;}const damage=own.reduce((n,h)=>n+Number(h.damage),0);for(const h of own)seen.add(h);out.impact=Math.max(out.impact,achLinkedImpact(own));out.hits=Math.max(out.hits,own.length);out.bossDamage=Math.max(out.bossDamage,damage);const evidence=typeof rhEncounterArcana==='function'?rhEncounterArcana(r,p,w):null;
+  if(evidence?.arc==='sg'&&evidence.evidence==='encounter-skill'){const start=Math.max(0,lastEnd,w.start-300),end=w.end,within=uses.filter(u=>u.t>=start&&u.t<end),fate=within.filter(u=>u.id==='58011'),oath=within.filter(u=>u.id==='59088').map(u=>u.t).concat(oathIntervals.filter(([a,b])=>a>=start&&a<end).map(x=>x[0]));out.oath||=expectsFate&&fate.length>0||expectsOath&&(oath.length>0||achIntersect(oathIntervals,[[w.start,w.end]]).length>0);out.oathChain||=expectsFate&&expectsOath&&fate.some(u=>oath.some(t=>t>=u.t));}
+  lastEnd=Math.max(lastEnd,w.end);if(w.clear&&w.spawnObserved){if(evidence?.arc&&evidence.evidence==='encounter-skill'){const k=JSON.stringify([w.group,w.start,w.end]);if(!arcKeys.has(k)){arcKeys.add(k);out.arcs[evidence.arc]=(out.arcs[evidence.arc]||0)+1;}}if(/^bri-g[123]$/.test(w.group))gates.set(w.group,w);}
+  for(const target of r.targets||[]){if(!ids.has(String(target.entityId)))continue;const hits=own.filter(h=>String(h.targetId)===String(target.entityId)).map(h=>({t:Number(h.relativeMs)/1000,damage:Number(h.damage)}));if(!hits.length)continue;const pall=achClipApplications(achApplications(target.conditions,803),[[w.start,w.end]]),nine=achAllNine(target,A,w.start,w.end);out.pallOpening||=achApplications(target.conditions,803).some(([a,b])=>a>=w.start&&hits.some(h=>h.t>=a&&h.t<Math.min(a+1,b)));out.nineOpening||=w.spawnObserved&&nine.some(([a,b])=>a<w.spawnAt+15&&b>w.spawnAt);out.nineBurst=Math.max(out.nineBurst,achMaxDamage(hits,achIntersect(achIntersect(ts,pall),nine)));}
+ }
+ out.lifetime=[...seen].reduce((n,h)=>n+Number(h.damage),0);
+ if(full&&gates.size===3&&all.length===4&&new Set(all.map(q=>String(q.name||'').trim().toLowerCase()).filter(Boolean)).size===4){const windows=[...gates.values()],first=Math.min(...windows.map(w=>w.start)),last=Math.max(...windows.map(w=>w.end));const allParticipate=all.every(q=>windows.every(w=>rows.some(h=>String(h.playerId)===String(q.entityId)&&w.targetIds.map(String).includes(String(h.targetId))&&Number(h.damage)>0&&Number(h.relativeMs)/1000>=w.start&&Number(h.relativeMs)/1000<w.end)));if(allParticipate){out.roster=JSON.stringify(all.map(q=>String(q.name).trim().toLowerCase()).sort());out.deathless=all.every(q=>Array.isArray(q.deathTimes)&&!q.deathTimes.some(t=>Number(t)>=first&&Number(t)<=last));out.perfectDay=out.deathless&&windows.every(w=>achIntersect(music,[[w.start,w.end]]).reduce((n,[a,b])=>n+b-a,0)>=.97*(w.end-w.start));}}
+ return out;}
+// Persist summary facts once per recording/character. Never add different copies of one recording.
+const achExtraReportCache=new WeakMap();
+function achStoreExtra(r,p){const id=r.sessionStart??r.bundleIdentity?.id??r.sourceFingerprint??r.archiveDigest;if(id==null||id==='')return achExtraReport(r,p);const name=String(p.name||'').trim().toLowerCase();if(!name)return achExtraReport(r,p);const facts=state.achievementCombatFacts||={},key=JSON.stringify([name,String(id)]),cacheKey=JSON.stringify([name,r.damageHitEvents?.length,r.skillUseEvents?.length,r.skillObservations?.length,window.MIDIR_SG_OATH?.exportState?.()?.checklist?.order]),cached=achExtraReportCache.get(r),next=cached?.key===cacheKey?JSON.parse(JSON.stringify(cached.value)):achExtraReport(r,p),old=facts[key];if(cached?.key!==cacheKey)achExtraReportCache.set(r,{key:cacheKey,value:JSON.parse(JSON.stringify(next))});if(old){for(const k of ['impact','hits','bossDamage','lifetime','nineBurst'])next[k]=Math.max(Number(old[k])||0,next[k]);for(const k of ['oath','oathChain','pallOpening','nineOpening','deathless','perfectDay'])next[k]||=!!old[k];next.roster=next.roster||old.roster;for(const [k,n] of Object.entries(old.arcs||{}))next.arcs[k]=Math.max(next.arcs[k]||0,n);}facts[key]=next;return next;}
+function achExtraCombat(){const out={impact:0,hits:0,bossDamage:0,lifetime:0,oath:false,oathChain:false,pallOpening:false,nineOpening:false,nineBurst:0,deathless:false,perfectDay:false,roster:0,arcana:0},name=String(state.characterName||'').trim().toLowerCase();if(!name)return out;const before=JSON.stringify(state.achievementCombatFacts||{});const unkeyed=[];for(const r of state.reports||[]){if(r.archiveCompact)continue;const p=chosenPlayer(r);if(!p)continue;const next=achStoreExtra(r,p);if(!(r.sessionStart??r.bundleIdentity?.id??r.sourceFingerprint??r.archiveDigest))unkeyed.push(next);}const arcTotals={},rosters={};for(const [key,value] of Object.entries(state.achievementCombatFacts||{}).filter(([key])=>{try{return JSON.parse(key)[0]===name}catch{return false}})){if(!value)continue;out.lifetime+=Number(value.lifetime)||0;if(value.roster)rosters[value.roster]=(rosters[value.roster]||0)+1;for(const [k,n] of Object.entries(value.arcs||{}))arcTotals[k]=(arcTotals[k]||0)+Number(n||0);unkeyed.push(value);}for(const v of unkeyed){for(const k of ['impact','hits','bossDamage','nineBurst'])out[k]=Math.max(out[k],Number(v[k])||0);for(const k of ['oath','oathChain','pallOpening','nineOpening','deathless','perfectDay'])out[k]||=!!v[k];}out.roster=Math.max(0,...Object.values(rosters));out.arcana=Math.max(0,...Object.values(arcTotals));for(const entry of state.burstComparisons||[]){if(entry.backupFileOmitted)continue;for(const p of window.MIDIR_BURST_COMPARISON?.windows(window.MIDIR_BURST_COMPARISON.cache.get(entry.id))||[]){if(String(p.name).trim().toLowerCase()!==name||p.targets?.length!==1||p.targets[0].raceId==null)continue;out.impact=Math.max(out.impact,achLinkedImpact(p.hits.map(h=>({...h,playerId:name,targetId:'single-boss',relativeMs:h.t}))));}}if(JSON.stringify(state.achievementCombatFacts||{})!==before)save();return out;}
+
+let achievementCombatCache=null;
+function achCombat(){
+ const name=String(state.characterName||'').trim().toLowerCase(),reports=state.reports||[],comparisons=state.burstComparisons||[];
+ const key=JSON.stringify([name,reports.map(r=>[r.id,r.archiveCompact,r.archiveDigest,r.damageHitEvents?.length,r.players?.length]),comparisons.map(r=>[r.id,r.backupFileOmitted]),window.MIDIR_BURST_COMPARISON?.cache?.size]);
+ const refs=[state,...reports,...comparisons.map(x=>window.MIDIR_BURST_COMPARISON?.cache?.get(x.id))];
+ if(achievementCombatCache?.key===key&&refs.length===achievementCombatCache.refs.length&&refs.every((r,i)=>r===achievementCombatCache.refs[i]))return achievementCombatCache.value;
+ const rhRows=[],rhDps={best:0,repeatable:0},coord={...achNewCoord(),ts:false,pall:false,both:false,overlap:0,full:false,encounters:0,peak:false,music:false,uptime:0,march:0,strength:0};
+ if(!name)return {rhRows,rhDps,coord};
+ const original=state.arcana;
+ try{for(const arc of Object.keys(RH_ARCANA)){state.arcana=arc;if(!rhEligible(arc).length)continue;const x=rhBuild(true,true);rhRows.push(x);for(const mode of ['best','repeatable'])for(const d of [10,30,60]){const w=x[mode][d];if(w?.precise&&w.score>0)rhDps[mode]=Math.max(rhDps[mode],w.score/d);}}}finally{state.arcana=original;}
+ const encounterKeys=new Set(), masterySeen={renewals:new Set(),tuanBoth:new Set(),walkG2:new Set()};
+ for(const r of reports){if(r.archiveCompact){if(r.provenance==='companion-v1'&&!r.burstWindow)for(const evidence of r.archiveSummary?.tuanEvidence||[])if(String(evidence.name||'').trim().toLowerCase()===name)achTuanApply(r,evidence,coord,masterySeen);continue;}const p=chosenPlayer(r);if(!p)continue;achMasteryReport(r,p,coord,masterySeen);const ts=achIntervals(p.conditions,[487]),music=achIntervals(p.conditions,[680,192]),march=achIntervals(p.conditions,[193]);coord.march=Math.max(coord.march,...achIntersect(music,march).map(([a,b])=>b-a));
+  for(const a of window.MIDIR_ANALYSIS?.encounters(r)||[]){if(!a.clear||!a.spawnObserved||!(a.end>a.start)||!(r.damageHitEvents||[]).some(h=>String(h.playerId)===String(p.entityId)&&a.targetIds.map(String).includes(String(h.targetId))&&h.relativeMs/1000>=a.start&&h.relativeMs/1000<a.end&&Number(h.damage)>0))continue;const coverage=achIntersect(music,[[a.start,a.end]]),covered=coverage.reduce((n,[s,e])=>n+e-s,0);coord.uptime=Math.max(coord.uptime,coverage.length===1&&coverage[0][0]===a.start&&coverage[0][1]===a.end?1:Math.min(.999999999,covered/(a.end-a.start)));}
+  for(const w of rhEncounter({r,p})){const bounds=[[w.start,w.end]];
+   for(const target of r.targets||[]){if(!w.targetIds.map(String).includes(String(target.entityId)))continue;const hits=(r.damageHitEvents||[]).filter(h=>String(h.playerId)===String(p.entityId)&&String(h.targetId)===String(target.entityId)&&Number(h.damage)>0).map(h=>Number(h.relativeMs)/1000).filter(t=>t>=w.start&&t<w.end);if(!hits.length)continue;
+    const pall=achIntersect(achIntervals(target.conditions,[803]),bounds),both=achIntersect(achIntersect(ts,pall),bounds),hitIn=rows=>hits.some(t=>achContains(rows,t));
+    coord.ts ||= hitIn(ts);coord.pall ||= hitIn(pall);coord.both ||= hitIn(both);coord.music ||= hitIn(achIntersect(both,music));
+    for(const span of both)if(hitIn([span])){coord.overlap=Math.max(coord.overlap,span[1]-span[0]);encounterKeys.add(JSON.stringify([r.sessionStart||r.bundleIdentity?.id||r.archiveDigest||r.id,w.start,w.end]));}
+    for(const [a,b] of achIntervals(target.conditions,[803]))if(a>=w.start&&b<=w.end&&ts.some(([s,e])=>s<=a&&e>=b)&&hitIn([[a,b]]))coord.full=true;
+    for(const x of rhRows){const peak=x.best[10];if(peak?.r?.id===r.id&&!peak.r.burstWindow&&peak.precise&&peak.targetIds?.length===1&&peak.targetIds.map(String).includes(String(target.entityId))&&both.some(([a,b])=>a<=peak.start&&b>=peak.start+10)&&peak.details.some(h=>hits.includes(h.time)))coord.peak=true;}
+   }
+  }
+ }
+ coord.encounters=encounterKeys.size;
+ // A timed burst can certify recipient strength and a Time Shift hit, but aggregate Pall uptime cannot establish an overlap.
+ for(const entry of comparisons){if(entry.backupFileOmitted)continue;const data=window.MIDIR_BURST_COMPARISON?.cache?.get(entry.id);if(!data)continue;for(const p of window.MIDIR_BURST_COMPARISON.windows(data)){if(String(p.name).trim().toLowerCase()!==name)continue;coord.strength=Math.max(coord.strength,achMusicStrength(p.music));const start=Number(p.startAtMs);if(p.startAtMs!=null&&Number.isFinite(start)&&p.targets?.length===1&&p.targets[0].raceId!=null){const hits=(p.hits||[]).map(h=>({t:h.t,damage:h.damage}));const spans=(p.timeShift?.conditionIntervals||[]).map(([a,b])=>[Math.max(0,a-start),Math.min((p.windowSeconds||30)*1000,b-start)]).filter(([a,b])=>b>a);coord.damage.ts=Math.max(coord.damage.ts,achMaxDamage(hits,spans));}if(p.startAtMs!=null&&Number.isFinite(start)&&p.hits?.some(h=>Number(h.damage)>0&&p.timeShift?.conditionIntervals?.some(([a,b])=>a<=start+h.t&&b>start+h.t)))coord.ts=true;}}
+ const value={rhRows,rhDps,coord};achievementCombatCache={key,refs,value};return value;
+}
 function minigameAwards(){
  const awards=[],when=Date.now(),add=(id,title,detail)=>awards.push({id:'minigame:'+id,type:id,title,detail,date:when,encounter:'Arcana Minigames',player:state.characterName||'Player'});
  const thetaAwards=window.MIDIR_THETA?.achievements?.()||[];for(const award of thetaAwards){if(award.unlocked)add('theta-'+award.id,award.title,'Earned in Dark Diviner: Subject Theta Containment.');}
@@ -1030,9 +1551,9 @@ function minigameAwards(){
 
  if(ev&&Number(ev.wave)>=1)add('ev-first-wave','First Defense','Started a campaign and reached at least wave 1 in EV Tower Range Lab.');
  if(ev&&Number(ev.best)>=10)add('ev-ten-waves','Ten-Wave Defender','Reached wave 10 in EV Tower Range Lab.');
- const pig=window.MIDIR_PIG?.exportState?.();if(pig&&Array.isArray(pig.runs)&&pig.runs.length)add('pig-first-run','Pig Pursuit Participant','Completed a Pig Pursuit run.');
+ const pig=window.MIDIR_PIG?.exportState?.();if(pig&&(pig.completed??pig.runs?.length??0)>0)add('pig-first-run','Pig Pursuit Participant','Completed a Pig Pursuit run.');
  const bb=window.MIDIR_BB?.exportState?.();if(bb&&Number(bb.bestStreak)>=3)add('bandit-streak','Bandit Hunt Streak','Achieved a streak of at least 3 in Bandit Hunt.');
- const herbs=window.MIDIR_HERBS?.exportState?.();if(herbs&&Number(herbs.chest?.total)>=25)add('herb-gatherer','Herb Gatherer','Collected at least 25 herbs.');
+ const herbs=window.MIDIR_HERBS?.exportState?.();const herbCounts=herbs?.chest?.gathered||herbs?.chest?.counts||{},herbTotal=Object.values(herbCounts).reduce((a,n)=>a+(Number(n)||0),0),herbVariety=['base','mana','mandrake','sunlight','bloody','poison','white','golden'].reduce((a,k)=>Math.min(a,Number(herbCounts[k])||0),Infinity);if(herbs&&herbTotal>=25)add('herb-gatherer','Herb Gatherer','Collected at least 25 herbs.');
 
  const su=window.MIDIR_SPECIAL_UPGRADE?.exportState?.();if(su?.stats?.bricked)add('special-bricked','Oops, That Hurt','Bricked a weapon with a failed Special Upgrade.');if(su?.stats?.essencesBought)add('special-essence-buy','Second Chance','Bought a Special Upgrade Recovery Essence.');if(su?.stats?.essencesUsed)add('special-essence-use','Back in Business','Recovered a locked weapon.');if(su?.stats?.step8)add('special-step8','Eighth Wonder','Reached Special Upgrade Step 8.');
  const rf=window.MIDIR_REFORGE?.exportState?.(),erg=window.MIDIR_ERG?.exportState?.(),oath=window.MIDIR_SG_OATH?.exportState?.();
@@ -1046,13 +1567,13 @@ function minigameAwards(){
  if(ev&&Number(ev.weapon)>=4)add('ev-weapon-5','Legendary Lance','Reach the final lance tier in Tower Range Lab.');
  if(ev&&Number(ev.linkLevel)>=5)add('ev-link-5','Arcana Linked','Reach Arcana Link V in Tower Range Lab.');
  if(ev&&Number(ev.linkLevel)>=10)add('ev-link-10','Full Link','Reach Arcana Link X in Tower Range Lab.');
- if(pig&&pig.runs?.length>=3)add('pig-runs-3','Pig Pursuit ×3','Complete 3 Pig Pursuit runs.');
- if(pig&&pig.runs?.length>=5)add('pig-runs-5','Pig Pursuit ×5','Complete 5 Pig Pursuit runs.');
- if(pig&&pig.runs?.length>=10)add('pig-runs-10','Pig Pursuit ×10','Complete 10 Pig Pursuit runs.');
- if(pig&&pig.runs?.some(r=>Number(r.time)>=15))add('pig-time-15','Pig Pursuit: 15s','Finish Pig Pursuit in 15 seconds or less.');
- if(pig&&pig.runs?.some(r=>Number(r.time)>=30))add('pig-time-30','Pig Pursuit: 30s','Finish Pig Pursuit in 30 seconds or less.');
- if(pig&&pig.runs?.some(r=>Number(r.time)>=60))add('pig-time-60','Pig Pursuit: 60s','Finish Pig Pursuit in 60 seconds or less.');
- if(pig&&pig.runs?.some(r=>Number(r.time)>=90))add('pig-time-90','Pig Pursuit: 90s','Finish Pig Pursuit in 90 seconds or less.');
+ if(pig&&(pig.completed??pig.runs?.length??0)>=3)add('pig-runs-3','Pig Pursuit ×3','Complete 3 Pig Pursuit runs.');
+ if(pig&&(pig.completed??pig.runs?.length??0)>=5)add('pig-runs-5','Pig Pursuit ×5','Complete 5 Pig Pursuit runs.');
+ if(pig&&(pig.completed??pig.runs?.length??0)>=10)add('pig-runs-10','Pig Pursuit ×10','Complete 10 Pig Pursuit runs.');
+ if(pig&&Number(pig.best)>=15)add('pig-time-15','Pig Pursuit: 15s','Survive at least 15 seconds in Pig Pursuit.');
+ if(pig&&Number(pig.best)>=30)add('pig-time-30','Pig Pursuit: 30s','Survive at least 30 seconds in Pig Pursuit.');
+ if(pig&&Number(pig.best)>=60)add('pig-time-60','Pig Pursuit: 60s','Survive at least 60 seconds in Pig Pursuit.');
+ if(pig&&Number(pig.best)>=90)add('pig-time-90','Pig Pursuit: 90s','Survive at least 90 seconds in Pig Pursuit.');
  if(bb&&Number(bb.bestStreak)>=5)add('bandit-streak-5','Bandit Streak 5','Reach a Bandit Hunt streak of 5.');
  if(bb&&Number(bb.bestStreak)>=10)add('bandit-streak-10','Bandit Streak 10','Reach a Bandit Hunt streak of 10.');
  if(bb&&Number(bb.bestStreak)>=20)add('bandit-streak-20','Bandit Streak 20','Reach a Bandit Hunt streak of 20.');
@@ -1061,13 +1582,13 @@ function minigameAwards(){
  if(bb&&Number(bb.totalDucatsEarned)>=10000)add('bandit-ducats-10000','Ducat Hunter 10,000','Earn 10,000 total ducats in Bandit Hunt.');
  if(bb&&Number(bb.totalDucatsEarned)>=50000)add('bandit-ducats-50000','Ducat Hunter 50,000','Earn 50,000 total ducats in Bandit Hunt.');
  if(bb&&Number(bb.totalDucatsEarned)>=100000)add('bandit-ducats-100000','Ducat Hunter 100,000','Earn 100,000 total ducats in Bandit Hunt.');
- if(herbs&&Number(herbs.chest?.total)>=50)add('herb-total-50','Herb Basket 50','Collect 50 herbs.');
- if(herbs&&Number(herbs.chest?.total)>=100)add('herb-total-100','Herb Basket 100','Collect 100 herbs.');
- if(herbs&&Number(herbs.chest?.total)>=250)add('herb-total-250','Herb Basket 250','Collect 250 herbs.');
- if(herbs&&Number(herbs.chest?.total)>=500)add('herb-total-500','Herb Basket 500','Collect 500 herbs.');
- if(herbs&&herbs.challenge?.runs?.some(r=>Number(r.collected)>=10))add('herb-challenge-10','Herb Sprint 10','Collect 10 herbs in one timed challenge.');
- if(herbs&&herbs.challenge?.runs?.some(r=>Number(r.collected)>=20))add('herb-challenge-20','Herb Sprint 20','Collect 20 herbs in one timed challenge.');
- if(herbs&&herbs.challenge?.runs?.some(r=>Number(r.collected)>=40))add('herb-challenge-40','Herb Sprint 40','Collect 40 herbs in one timed challenge.');
+ if(herbs&&herbTotal>=50)add('herb-total-50','Herb Basket 50','Collect 50 herbs.');
+ if(herbs&&herbTotal>=100)add('herb-total-100','Herb Basket 100','Collect 100 herbs.');
+ if(herbs&&herbTotal>=250)add('herb-total-250','Herb Basket 250','Collect 250 herbs.');
+ if(herbs&&herbTotal>=500)add('herb-total-500','Herb Basket 500','Collect 500 herbs.');
+ if(herbs&&Math.max(Number(herbs.challenge?.best?.[30])||0,Number(herbs.challenge?.best?.[60])||0)>=10)add('herb-challenge-10','Herb Sprint 10','Collect 10 herbs in one timed challenge.');
+ if(herbs&&Math.max(Number(herbs.challenge?.best?.[30])||0,Number(herbs.challenge?.best?.[60])||0)>=20)add('herb-challenge-20','Herb Sprint 20','Collect 20 herbs in one timed challenge.');
+ if(herbs&&Math.max(Number(herbs.challenge?.best?.[30])||0,Number(herbs.challenge?.best?.[60])||0)>=40)add('herb-challenge-40','Herb Sprint 40','Collect 40 herbs in one timed challenge.');
  if(erg&&erg.weapons?.some(w=>({"B":0,"A":1,"S":2}[w.route]>{"B":0,"A":1,"S":2}["B"]||w.route==="B"&&Number(w.level)>=20)))add('erg-b20','Erg B20','Reach Erg B20 on a weapon.');
  if(erg&&erg.weapons?.some(w=>({"B":0,"A":1,"S":2}[w.route]>{"B":0,"A":1,"S":2}["B"]||w.route==="B"&&Number(w.level)>=50)))add('erg-b50','Erg B50','Reach Erg B50 on a weapon.');
  if(erg&&erg.weapons?.some(w=>({"B":0,"A":1,"S":2}[w.route]>{"B":0,"A":1,"S":2}["A"]||w.route==="A"&&Number(w.level)>=30)))add('erg-a30','Erg A30','Reach Erg A30 on a weapon.');
@@ -1127,28 +1648,426 @@ function minigameAwards(){
  reward('oath-memory-ten',Number(oath?.achievementStats?.memoryCompletions)>=10);
  reward('oath-memory-25',Number(oath?.achievementStats?.memoryCompletions)>=25);
  reward('oath-sequences-ten',Number(oath?.achievementStats?.sequenceCompletions)>=10);
- reward('pig-runs-25',(pig?.runs?.length||0)>=25);reward('pig-runs-50',(pig?.runs?.length||0)>=50);
+ reward('pig-runs-25',(pig?.completed??pig?.runs?.length??0)>=25);reward('pig-runs-50',(pig?.completed??pig?.runs?.length??0)>=50);
  reward('bandit-streak-75',Number(bb?.bestStreak)>=75);
  reward('bandit-ducats-million',Number(bb?.totalDucatsEarned)>=1000000);
- reward('herb-total-1000',Number(herbs?.chest?.total)>=1000);
- reward('herb-total-2500',Number(herbs?.chest?.total)>=2500);
+ reward('herb-total-1000',herbTotal>=1000);
+ reward('herb-total-2500',herbTotal>=2500);
  reward('ev-wave-100',Number(ev?.best)>=100);reward('ev-wave-150',Number(ev?.best)>=150);
  reward('ev-ten-towers',(ev?.towers?.length||0)>=10);
  reward('ev-all-maps',Object.keys(ev?.visitedMaps||{}).length>=6);
  reward('cross-erg-reforge',weapons.some(w=>w.route==='S'&&Number(w.level)>=50)&&Number(rf?.achievementStats?.limitBreaks)>=1);
  reward('cross-oath-ev',Number(oath?.achievementStats?.memoryCompletions)>=1&&Number(ev?.best)>=10);
- reward('cross-pig-bandit',(pig?.runs?.length||0)>=10&&Number(bb?.bestStreak)>=10);
- reward('cross-herb-erg',Number(herbs?.chest?.total)>=500&&weapons.some(w=>w.route==='S'&&Number(w.level)>=40));
+ reward('cross-pig-bandit',(pig?.completed??pig?.runs?.length??0)>=10&&Number(bb?.bestStreak)>=10);
+ reward('cross-herb-erg',herbTotal>=500&&weapons.some(w=>w.route==='S'&&Number(w.level)>=40));
  reward('cross-collector',(rf?.chest?.length||0)>=5&&weapons.length>=5);
+ const og=state.ogham||{},ogApi=window.MIDIR_OGHAM,ogRunes=og.simulatedRunes||[],ogStats=og.achievementStats||{},ogWords=new Set(ogRunes.map(r=>r.word).filter(w=>ogApi?.WORDS.includes(w))),ogIds=new Set(ogRunes.map(r=>r.id));
+ const ogRolls=Math.max(Number(ogStats.rolls)||0,ogRunes.reduce((n,r)=>n+(Number(r.rerollCount)||0),0)+Math.max(0,(Number(og.sim?.attempts)||0)-(Number(og.sim?.baseAttempts)||0)));
+ const ogCatalog=new Map((ogApi?.activeEffects(og)||[]).map(e=>[e.id,e])),ogMax=ogRunes.some(r=>r.grade==='masterwork'&&r.lines?.length===3&&r.lines.every(l=>ogCatalog.has(l.id)&&l.level===ogApi.maxEffectLevel(ogCatalog.get(l.id))));
+ let ogFull=0,ogSynergy=false;if(ogApi)for(const [arc] of ogApi.ARCANA){const ids=ogApi.idsFor(og,arc).map(id=>ogIds.has(id)?id:null);if(ids.every(Boolean))ogFull++;if(ogApi.synergiesForIds(og,arc,ids).some(x=>x.active))ogSynergy=true;}
+ const oathStats=oath?.achievementStats||{},oathCaps={};if(oath?.playerStats?.status==='complete')for(const k of SG_STATS){const n=Math.max(Number(oath.playerStats.base?.[k])||0,Number(oathStats.statPeak?.[k])||0);oathCaps[k]=100*sgOathBonus(k,n)/SG_CAPS[k];}
+ const vt=window.MIDIR_VERTRAG?.exportState?.();
+ reward("bandit-map-1",bb?.exploration?.bestRegions>=1);
+ reward("bandit-map-5",bb?.exploration?.bestRegions>=5);
+ reward("bandit-map-10",bb?.exploration?.bestRegions>=10);
+ reward("bandit-map-25",bb?.exploration?.bestRegions>=25);
+ reward("bandit-map-50",bb?.exploration?.bestRegions>=50);
+ reward("bandit-lifetime-100",bb?.exploration?.totalRegions>=100);
+ reward("bandit-lifetime-250",bb?.exploration?.totalRegions>=250);
+ reward("bandit-lifetime-500",bb?.exploration?.totalRegions>=500);
+ reward("bandit-clear-one",bb?.exploration?.bestClearedRegions>=1);
+ reward("bandit-clear-five",bb?.exploration?.bestClearedRegions>=5);
+ reward("bandit-safe",bb?.exploration?.bestCleanRegions>=10);
+ reward("bandit-return",bb?.exploration?.returnedRegions>=10);
+ reward("herb-life-5000",herbTotal>=5000);
+ reward("herb-life-10000",herbTotal>=10000);
+ reward("herb-life-25000",herbTotal>=25000);
+ reward("herb-life-50000",herbTotal>=50000);
+ reward("herb-life-100000",herbTotal>=100000);
+ reward("herb-variety-1",herbVariety>=1);
+ reward("herb-variety-25",herbVariety>=25);
+ reward("herb-variety-100",herbVariety>=100);
+ reward("herb-variety-500",herbVariety>=500);
+ reward("herb-variety-1000",herbVariety>=1000);
+ reward("herb-sprint-30-25",herbs?.challenge?.best?.[30]>=25);
+ reward("herb-sprint-30-40",herbs?.challenge?.best?.[30]>=40);
+ reward("herb-sprint-30-60",herbs?.challenge?.best?.[30]>=60);
+ reward("herb-sprint-30-80",herbs?.challenge?.best?.[30]>=80);
+ reward("herb-sprint-30-100",herbs?.challenge?.best?.[30]>=100);
+ reward("herb-sprint-60-50",herbs?.challenge?.best?.[60]>=50);
+ reward("herb-sprint-60-75",herbs?.challenge?.best?.[60]>=75);
+ reward("herb-sprint-60-100",herbs?.challenge?.best?.[60]>=100);
+ reward("herb-sprint-60-150",herbs?.challenge?.best?.[60]>=150);
+ reward("herb-sprint-60-200",herbs?.challenge?.best?.[60]>=200);
+ reward("herb-perfect-30",herbs?.challenge?.perfectBest?.[30]>=20);
+ reward("herb-perfect-60",herbs?.challenge?.perfectBest?.[60]>=40);
+ reward("herb-runs-10",herbs?.challenge?.completed>=10);
+ reward("herb-runs-50",herbs?.challenge?.completed>=50);
+ reward("herb-runs-100",herbs?.challenge?.completed>=100);
+ reward("herb-huge-1",herbs?.chest?.huge>=1);
+ reward("herb-huge-10",herbs?.chest?.huge>=10);
+ reward("herb-huge-50",herbs?.chest?.huge>=50);
+ reward("ogham-first",ogRolls>=1);
+ reward("ogham-10",ogRunes.length>=10);
+ reward("ogham-alphabet",ogWords.size>=26);
+ reward("ogham-masterwork",ogStats.masterwork===true||ogMax);
+ reward("ogham-synergy",ogSynergy);
+ reward("ogham-five",ogFull>=1);
+ reward("ogham-all",ogFull>=10);
+ reward("ogham-roll-100",ogRolls>=100);
+ reward("ogham-disassemble",ogStats.disassembled>=1);
+ reward("ogham-refund",ogStats.maxRefund>=10);
+ reward("ogham-roll-500",ogRolls>=500);
+ reward("ogham-roll-1000",ogRolls>=1000);
+ reward("ogham-roll-5000",ogRolls>=5000);
+ reward("oath-stat-hp-50",oathCaps.hp>=50);
+ reward("oath-stat-hp-75",oathCaps.hp>=75);
+ reward("oath-stat-hp-100",oathCaps.hp>=100);
+ reward("oath-stat-def-50",oathCaps.def>=50);
+ reward("oath-stat-def-75",oathCaps.def>=75);
+ reward("oath-stat-def-100",oathCaps.def>=100);
+ reward("oath-stat-prot-50",oathCaps.prot>=50);
+ reward("oath-stat-prot-75",oathCaps.prot>=75);
+ reward("oath-stat-prot-100",oathCaps.prot>=100);
+ reward("oath-stat-mdef-50",oathCaps.mdef>=50);
+ reward("oath-stat-mdef-75",oathCaps.mdef>=75);
+ reward("oath-stat-mdef-100",oathCaps.mdef>=100);
+ reward("oath-stat-mprot-50",oathCaps.mprot>=50);
+ reward("oath-stat-mprot-75",oathCaps.mprot>=75);
+ reward("oath-stat-mprot-100",oathCaps.mprot>=100);
+ reward("oath-all-caps",oathStats.allCaps===true);
+ reward("oath-unbuffed",oathStats.unbuffed===true||oath?.playerStats?.status==='complete'&&SG_STATS.every(k=>sgOathBonus(k,oath.playerStats.base?.[k])>=SG_CAPS[k]));
+ reward("oath-skip-one",oathStats.savedSteps>=1);
+ reward("oath-skip-two",oathStats.savedSteps>=2);
+ reward("vertrag-dodge-25",vt?.stompsAvoided>=25);
+ reward("vertrag-dodge-100",vt?.stompsAvoided>=100);
+ reward("vertrag-dodge-500",vt?.stompsAvoided>=500);
+ reward("vertrag-dodge-1000",vt?.stompsAvoided>=1000);
+ reward("vertrag-perfect-1",vt?.perfect>=1);
+ reward("vertrag-perfect-5",vt?.perfect>=5);
+ reward("vertrag-perfect-25",vt?.perfect>=25);
+ reward("oath-primary-str-2450",oath?.playerStats?.status==='complete'&&Math.max(Number(oath.playerStats.base?.str)||0,Number(oathStats.statPeak?.str)||0)>=2450);
+ reward("oath-primary-str-2750",oath?.playerStats?.status==='complete'&&Math.max(Number(oath.playerStats.base?.str)||0,Number(oathStats.statPeak?.str)||0)>=2750);
+ reward("oath-primary-will-2450",oath?.playerStats?.status==='complete'&&Math.max(Number(oath.playerStats.base?.will)||0,Number(oathStats.statPeak?.will)||0)>=2450);
+ reward("oath-primary-will-2750",oath?.playerStats?.status==='complete'&&Math.max(Number(oath.playerStats.base?.will)||0,Number(oathStats.statPeak?.will)||0)>=2750);
+ reward("oath-primary-int-2450",oath?.playerStats?.status==='complete'&&Math.max(Number(oath.playerStats.base?.int)||0,Number(oathStats.statPeak?.int)||0)>=2450);
+ reward("oath-primary-int-2750",oath?.playerStats?.status==='complete'&&Math.max(Number(oath.playerStats.base?.int)||0,Number(oathStats.statPeak?.int)||0)>=2750);
+ reward("oath-primary-dex-2450",oath?.playerStats?.status==='complete'&&Math.max(Number(oath.playerStats.base?.dex)||0,Number(oathStats.statPeak?.dex)||0)>=2450);
+ reward("oath-primary-dex-2750",oath?.playerStats?.status==='complete'&&Math.max(Number(oath.playerStats.base?.dex)||0,Number(oathStats.statPeak?.dex)||0)>=2750);
+ reward("vertrag-four-60",Object.entries(vt?.survivalBests||{}).some(([k,v])=>k.startsWith('endless · 4 giants · ')&&Number(v)>=60));
+ reward("vertrag-four-120",Object.entries(vt?.survivalBests||{}).some(([k,v])=>k.startsWith('endless · 4 giants · ')&&Number(v)>=120));
+ reward("vertrag-four-180",Object.entries(vt?.survivalBests||{}).some(([k,v])=>k.startsWith('endless · 4 giants · ')&&Number(v)>=180));
+ reward("vertrag-trial-four",Object.entries(vt?.trialBests||{}).some(([k,v])=>k.startsWith('4 stomping giants · ')&&Number(v)>0));
+ const mp=window.MIDIR_MP_RHYTHM?.exportState?.()?.records||{},frames=window.MIDIR_FRAMES?.exportState?.()||{},frameRows=[frames.as||{},frames.ag||{}];
+ const has=id=>awards.some(a=>a.type===id)||(state.minigameUnlocked||[]).some(a=>a.type===id);
+ const thetaCleared=thetaAwards.some(a=>a.unlocked&&a.id==='full'),thetaMaster=thetaAwards.some(a=>a.unlocked&&a.id==='pro');
+ const basicMastery=['as-wave-10','ev-ten-waves','pig-time-30','bandit-streak-5','herb-challenge-20','rhythm-first','vertrag-perfect-1'];
+ const advancedMastery=['as-wave-50','ev-wave-100','pig-hard-120','bandit-streak-40','herb-perfect-60','rhythm-hard','vertrag-perfect-5'];
+ const localFraction=()=>{const eligible=achPublicKinds().filter(x=>!x.planned&&!x.hidden&&!achMeta(x.id));return eligible.filter(x=>has(x.id)).length/Math.max(1,eligible.length)};
+ reward("rhythm-first", mp.completed>=1);
+ reward("rhythm-chorus", mp.chorus>=10);
+ reward("rhythm-90", mp.accuracy>=.9);
+ reward("rhythm-95", mp.accuracy>=.95);
+ reward("rhythm-perfect", mp.perfect>=1);
+ reward("rhythm-combo", mp.combo>=50);
+ reward("rhythm-hard", mp.hardPerfect>=1);
+ reward("rhythm-100", mp.completed>=100);
+ reward("frames-strike", frameRows.some(x=>x.strikes>=1));
+ reward("frames-spare", frameRows.some(x=>x.spares>=1));
+ reward("frames-turkey", frameRows.some(x=>x.streak>=3));
+ reward("frames-clean", frameRows.some(x=>x.clean>=1));
+ reward("frames-eleven", frameRows.some(x=>x.bonus>=1));
+ reward("frames-perfect", frameRows.some(x=>x.perfect>=1));
+ reward("frames-chain", frames.ag?.chain>=10);
+ reward("frames-both", frames.as?.perfect>=1&&frames.ag?.perfect>=1);
+ reward("pig-120", pig?.best>=120);
+ reward("pig-180", pig?.best>=180);
+ reward("pig-hard-60", pig?.bestHard>=60);
+ reward("pig-hard-120", pig?.bestHard>=120);
+ reward("pig-hard-180", pig?.bestHard>=180);
+ reward("pig-loot-100", pig?.loot>=100);
+ reward("pig-dodge-1000", pig?.dodged>=1000);
+ reward("cross-rhythm", thetaCleared&&mp.perfect>=1);
+ reward("cross-bullet", asGame?.clears>=1&&ev?.best>=50);
+ reward("cross-aim", has("as-boss-hunter")&&frames.as?.perfect>=1);
+ reward("cross-unbreakable", has("oath-all-caps")&&vt?.perfectFourTrial>=1);
+ reward("cross-outdoors", has("herb-life-10000")&&has("bandit-lifetime-100")&&has("pig-120"));
+ reward("cross-farm", has("herb-life-25000")&&has("reforge-attempt-500"));
+ reward("cross-botany", has("herb-variety-500")&&has("ogham-roll-500"));
+ reward("cross-industry", has("erg-s50")&&(has("special-red8")||has("special-blue8"))&&has("reforge-limit-break-three"));
+ reward("cross-equipped", has("ogham-five")&&has("erg-s50")&&has("reforge-limit-break"));
+ reward("cross-millionaire", has("bandit-ducats-million")&&has("auction-lifetime-billion"));
+ reward("cross-jack", basicMastery.every(has)&&thetaCleared&&frames.as?.strikes>=1&&frames.ag?.strikes>=1);
+ reward("cross-master", advancedMastery.every(has)&&thetaMaster&&frames.as?.perfect>=1&&frames.ag?.perfect>=1);
+
+ const chapterComplete=prefix=>{const rows=achPublicKinds().filter(k=>k.id.startsWith(prefix)&&!k.planned&&!k.hidden&&!achMeta(k.id));return rows.length>0&&rows.every(k=>has(k.id));};
+ const musicMastery=achModeledMusic();
+ reward("secret-bandit-recovery",bb?.exploration?.recovery);
+ reward("secret-rune-roll",ogStats.maxAttempts>=100);
+ reward("secret-rune-spend",ogStats.maxSpend>=1e9);
+ reward("secret-upgrade-fails",su?.stats?.bestFailStreak>=20);
+ reward("secret-upgrade-recover",su?.stats?.recoveredStreak);
+ reward("secret-herb-lucky",herbs?.chest?.hugeBestStreak>=2);
+ reward("secret-rune-replace",ogStats.replacedMasterwork);
+ reward("secret-frame-clutch",frameRows.some(x=>x.clutch>=1));
+ reward("secret-theta-recover",window.MIDIR_THETA?.exportState?.()?.stats?.recoveredOverheat);
+ reward("secret-pig-clean",pig?.cleanBest>=60);
+ reward("secret-bandit-loss",bb?.exploration?.lossRecord);
+ reward("secret-vertrag-close",vt?.closeTrial);
+ reward("secret-vertrag-veteran",vt?.closeVeteran);
+ reward("ev-minimalist",ev?.challengeRecords?.minimal>=10);
+ reward("ev-solo",ev?.challengeRecords?.solo>=1);
+ reward("ev-clear-all-maps",["classic","slalom","straight","fork","spiral","random"].every(k=>ev?.challengeRecords?.maps?.[k]>=50));
+ reward("as-magnum-boss",asGame?.magnumBoss);
+ reward("as-irusan-ten",asGame?.bossWins?.Irusan>=10);
+ reward("vertrag-veteran-four",vt?.trialBests?.["4 stomping giants · fragile"]>0);
+ reward("bandit-directions",bb?.exploration?.allDirections);
+ reward("bandit-distance",bb?.exploration?.distance>=10);
+ reward("bandit-pacifist",bb?.exploration?.wildlife>=25);
+ reward("herb-perfect-ten",herbs?.challenge?.bestPerfectStreak>=10);
+ reward("frames-bonus-clear",frameRows.some(x=>x.bonusCleared>=1));
+ reward("rhythm-perfect-ten",mp.bestPerfectStreak>=10);
+ reward("academy-missing-ten",state.academyMastery?.correct>=10);
+ reward("academy-streak-25",state.academyMastery?.bestStreak>=25);
+ reward("academy-all-groups",typeof MISSING_POOL!=="undefined"&&MISSING_POOL.every(k=>state.academyMastery?.groups?.includes(k)));
+ reward("craft-first",Object.values(state.sandboxPractice||{}).some(x=>x.actions>0));
+ reward("craft-all-arcana",Object.keys(RH_ARCANA).every(k=>state.sandboxPractice?.[k]?.actions>0));
+ reward("craft-100-practices",Object.values(state.sandboxPractice||{}).some(x=>x.sessions>=100));
+ reward("craft-10000-actions",Object.values(state.sandboxPractice||{}).reduce((n,x)=>n+(Number(x.actions)||0),0)>=10000);
+ reward("music-sets-three",musicMastery.sets>=3);
+ reward("music-modeled-damage-50",musicMastery.damage>=50);
+ reward("music-modeled-damage-70",musicMastery.damage>=70);
+ reward("music-modeled-damage-90",musicMastery.damage>=90);
+ reward("music-modeled-damage-100",musicMastery.damage>=100);
+ reward("music-modeled-march-50",musicMastery.march>=50);
+ reward("music-modeled-march-75",musicMastery.march>=75);
+ reward("music-modeled-march-100",musicMastery.march>=100);
+ reward("music-modeled-defense-30",musicMastery.defense>=30);
+ reward("music-modeled-defense-50",musicMastery.defense>=50);
+ reward("music-modeled-defense-75",musicMastery.defense>=75);
+ reward("music-modeled-protection-15",musicMastery.protection>=15);
+ reward("music-modeled-protection-25",musicMastery.protection>=25);
+ reward("music-modeled-protection-40",musicMastery.protection>=40);
+ reward("herb-meme-69420",herbTotal>=69420);
+ reward("ogham-nice-portfolio",ogRunes.length>=69);
+ reward("auction-ten-billion",sales.reduce((n,x)=>n+(Number(x.payout)||0),0)>=1e10);
+ reward("cross-honest-work",herbTotal>=100000&&has("bandit-ducats-million"));
+ reward("ogham-all-grades",ogApi?.WORDS?.every(w=>(["Beithe","Fearn","Nin","Luis","Sail"].includes(w)?["masterwork"]:["fine","exquisite","masterwork"]).every(g=>ogRunes.some(r=>r.word===w&&r.grade===g))));
+ reward("chapter-herb",chapterComplete("herb-"));
+ reward("chapter-bandit",chapterComplete("bandit-"));
+ reward("chapter-ogham",chapterComplete("ogham-"));
+ reward("chapter-sacred",chapterComplete("oath-")&&chapterComplete("vertrag-"));
+ reward("chapter-completionist",localFraction()>=1);
+ reward("secret-erg-rare",erg?.rareSuccess);
+ reward("secret-crom-nohit",asGame?.untouchedCycle);
+ reward("as-budget",asGame?.budgetCycle);
+ reward("craft-active-hour",Object.values(state.sandboxPractice||{}).reduce((n,x)=>n+(Number(x.activeSeconds)||0),0)>=3600);
+ reward("academy-review-all",typeof debuffTracks!=="undefined"&&debuffTracks.length>0&&new Set((state.academyHistory||[]).filter(x=>x.kind==='review').map(x=>x.lesson)).size>=debuffTracks.length);
+ if(state.hsLitanyLab&&window.MIDIR_HS_LITANY?.calc){const model=window.MIDIR_HS_LITANY.calc(state.hsLitanyLab);for(const n of [200,500,1000])reward('music-modeled-healing-'+n,model.healing?.[1]>=n);for(const n of [500,1000,2000])reward('music-modeled-party-healing-'+n,model.party?.[1]>=n);}
+ const hiddenFound=achPublicKinds().filter(k=>k.hidden&&has(k.id)).length;
+ reward("hidden-hunt-1",hiddenFound>=1);
+ reward("hidden-hunt-2",hiddenFound>=4);
+ reward("hidden-hunt-3",hiddenFound>=12);
+ reward("hidden-hunt-4",hiddenFound>=15);
+ reward("cross-completion-50", localFraction()>=.5);
+ reward("cross-completion-75", localFraction()>=.75);
+ if(companionPrefs().secretSauce){const {rhRows,rhDps,coord}=achCombat();const extra=achExtraCombat();
+ reward("combat-impact-10",extra.impact>=10e6);
+ reward("combat-impact-50",extra.impact>=50e6);
+ reward("combat-impact-100",extra.impact>=100e6);
+ reward("combat-thousand-hits",extra.hits>=1000);
+ reward("combat-billion",extra.bossDamage>=1e9);
+ reward("combat-lifetime-100m",extra.lifetime>=100000000);
+ reward("combat-lifetime-500m",extra.lifetime>=500000000);
+ reward("combat-lifetime-1b",extra.lifetime>=1000000000);
+ reward("combat-lifetime-5b",extra.lifetime>=5000000000);
+ reward("combat-lifetime-10b",extra.lifetime>=10000000000);
+ reward("combat-lifetime-50b",extra.lifetime>=50000000000);
+ reward("combat-lifetime-100b",extra.lifetime>=100000000000);
+ reward("combat-lifetime-500b",extra.lifetime>=500000000000);
+ reward("combat-lifetime-1t",extra.lifetime>=1000000000000);
+ reward("combat-oath-prep",extra.oath);
+ reward("combat-oath-chain",extra.oathChain);
+ reward("combat-pall-opening",extra.pallOpening);
+ reward("combat-nine-opening",extra.nineOpening);
+ reward("combat-perfect-burst",extra.nineBurst>=50e6);
+ reward("combat-party-deathless",extra.deathless);
+ reward("combat-perfect-day",extra.perfectDay);
+ reward("combat-roster-25",extra.roster>=25);
+ reward("combat-roster-100",extra.roster>=100);
+ reward("combat-arcana-100",extra.arcana>=100);
+ reward("combat-academy-practice",has("academy-all-groups")&&((state.metricMilestones||[]).some(x=>x.type==="debuff-variety")||state.archiveLedger?.awards?.["debuff-variety"]));
+
+ reward("burst-ts-1m", coord.damage.ts>=1e6);
+ reward("burst-ts-3m", coord.damage.ts>=3e6);
+ reward("burst-ts-5m", coord.damage.ts>=5e6);
+ reward("burst-ts-10m", coord.damage.ts>=10e6);
+ reward("burst-ts-20m", coord.damage.ts>=20e6);
+ reward("burst-ts-30m", coord.damage.ts>=30e6);
+ reward("burst-ts-50m", coord.damage.ts>=50e6);
+ reward("burst-ts-69m", coord.damage.ts>=69e6);
+ reward("burst-ts-70m", coord.damage.ts>=70e6);
+ reward("burst-ts-90m", coord.damage.ts>=90e6);
+ reward("burst-ts-100m", coord.damage.ts>=100e6);
+ reward("burst-ts-150m", coord.damage.ts>=150e6);
+ reward("burst-ts-200m", coord.damage.ts>=200e6);
+ reward("burst-pall-1m", coord.damage.pall>=1e6);
+ reward("burst-pall-3m", coord.damage.pall>=3e6);
+ reward("burst-pall-5m", coord.damage.pall>=5e6);
+ reward("burst-pall-10m", coord.damage.pall>=10e6);
+ reward("burst-pall-20m", coord.damage.pall>=20e6);
+ reward("burst-pall-30m", coord.damage.pall>=30e6);
+ reward("burst-pall-50m", coord.damage.pall>=50e6);
+ reward("burst-pall-69m", coord.damage.pall>=69e6);
+ reward("burst-pall-70m", coord.damage.pall>=70e6);
+ reward("burst-pall-90m", coord.damage.pall>=90e6);
+ reward("burst-pall-100m", coord.damage.pall>=100e6);
+ reward("burst-pall-150m", coord.damage.pall>=150e6);
+ reward("burst-pall-200m", coord.damage.pall>=200e6);
+ reward("burst-both-1m", coord.damage.both>=1e6);
+ reward("burst-both-3m", coord.damage.both>=3e6);
+ reward("burst-both-5m", coord.damage.both>=5e6);
+ reward("burst-both-10m", coord.damage.both>=10e6);
+ reward("burst-both-20m", coord.damage.both>=20e6);
+ reward("burst-both-30m", coord.damage.both>=30e6);
+ reward("burst-both-50m", coord.damage.both>=50e6);
+ reward("burst-both-69m", coord.damage.both>=69e6);
+ reward("burst-both-70m", coord.damage.both>=70e6);
+ reward("burst-both-90m", coord.damage.both>=90e6);
+ reward("burst-both-100m", coord.damage.both>=100e6);
+ reward("burst-both-150m", coord.damage.both>=150e6);
+ reward("burst-both-200m", coord.damage.both>=200e6);
+ reward("burst-partyPall-50m", coord.damage.partyPall>=50e6);
+ reward("burst-partyPall-100m", coord.damage.partyPall>=100e6);
+ reward("burst-partyPall-200m", coord.damage.partyPall>=200e6);
+ reward("burst-partyPall-300m", coord.damage.partyPall>=300e6);
+ reward("burst-partyPall-500m", coord.damage.partyPall>=500e6);
+ reward("burst-partyPall-700m", coord.damage.partyPall>=700e6);
+ reward("burst-partyPall-900m", coord.damage.partyPall>=900e6);
+ reward("burst-partyPall-1000m", coord.damage.partyPall>=1000e6);
+ reward("burst-partyPall-1500m", coord.damage.partyPall>=1500e6);
+ reward("burst-partyPall-2000m", coord.damage.partyPall>=2000e6);
+ reward("burst-partyBoth-50m", coord.damage.partyBoth>=50e6);
+ reward("burst-partyBoth-100m", coord.damage.partyBoth>=100e6);
+ reward("burst-partyBoth-200m", coord.damage.partyBoth>=200e6);
+ reward("burst-partyBoth-300m", coord.damage.partyBoth>=300e6);
+ reward("burst-partyBoth-500m", coord.damage.partyBoth>=500e6);
+ reward("burst-partyBoth-700m", coord.damage.partyBoth>=700e6);
+ reward("burst-partyBoth-900m", coord.damage.partyBoth>=900e6);
+ reward("burst-partyBoth-1000m", coord.damage.partyBoth>=1000e6);
+ reward("burst-partyBoth-1500m", coord.damage.partyBoth>=1500e6);
+ reward("burst-partyBoth-2000m", coord.damage.partyBoth>=2000e6);
+ reward("tuan-encore", coord.tuan.music>=1);
+ reward("tuan-march", coord.tuan.march>=1);
+ reward("tuan-triple", coord.tuan.total>=1);
+ reward("tuan-double", coord.tuan.both>=1);
+ reward("tuan-10", coord.tuan.total>=10);
+ reward("tuan-50", coord.tuan.total>=50);
+ reward("tuan-music-300", coord.tuan.musicBest>=300);
+ reward("tuan-music-600", coord.tuan.musicBest>=600);
+ reward("tuan-march-600", coord.tuan.marchBest>=600);
+ reward("tuan-tour", coord.tuan.both>=25);
+ reward("walk-1-70", coord.walk.phases.has("1-70"));
+ reward("walk-1-25", coord.walk.phases.has("1-25"));
+ reward("walk-2-50", coord.walk.phases.has("2-50"));
+ reward("walk-3-80", coord.walk.phases.has("3-80"));
+ reward("walk-3-40", coord.walk.phases.has("3-40"));
+ reward("walk-g1-both", coord.walk.g1Both);
+ reward("walk-g3-both", coord.walk.g3Both);
+ reward("walk-all-phases", coord.walk.allPhases);
+ reward("walk-g2-clear", coord.walk.g2Clear);
+ reward("walk-unaccompanied", coord.walk.noDamageMusic);
+ reward("walk-silence", coord.walk.silence);
+ reward("walk-route", coord.walk.route);
+ reward("walk-ten", coord.walk.g2Count>=10);
+ reward("walk-current", coord.walk.g2Alive);
+ reward("rh-dps-best-30000",rhDps.best>=30000);
+ reward("rh-dps-best-42000",rhDps.best>=42000);
+ reward("rh-dps-best-60000",rhDps.best>=60000);
+ reward("rh-dps-best-69000",rhDps.best>=69000);
+ reward("rh-dps-best-90000",rhDps.best>=90000);
+ reward("rh-dps-best-180000",rhDps.best>=180000);
+ reward("rh-dps-best-300000",rhDps.best>=300000);
+ reward("rh-dps-best-420000",rhDps.best>=420000);
+ reward("rh-dps-best-500000",rhDps.best>=500000);
+ reward("rh-dps-best-666000",rhDps.best>=666000);
+ reward("rh-dps-best-700000",rhDps.best>=700000);
+ reward("rh-dps-best-900000",rhDps.best>=900000);
+ reward("rh-dps-best-1000000",rhDps.best>=1000000);
+ reward("rh-dps-best-1210000",rhDps.best>=1210000);
+ reward("rh-dps-best-1337000",rhDps.best>=1337000);
+ reward("rh-dps-best-3000000",rhDps.best>=3000000);
+ reward("rh-dps-best-5000000",rhDps.best>=5000000);
+ reward("rh-dps-best-6900000",rhDps.best>=6900000);
+ reward("rh-dps-best-7000000",rhDps.best>=7000000);
+ reward("rh-dps-best-9000000",rhDps.best>=9000000);
+ reward("rh-dps-best-10000000",rhDps.best>=10000000);
+ reward("rh-dps-repeatable-30000",rhDps.repeatable>=30000);
+ reward("rh-dps-repeatable-42000",rhDps.repeatable>=42000);
+ reward("rh-dps-repeatable-60000",rhDps.repeatable>=60000);
+ reward("rh-dps-repeatable-69000",rhDps.repeatable>=69000);
+ reward("rh-dps-repeatable-90000",rhDps.repeatable>=90000);
+ reward("rh-dps-repeatable-180000",rhDps.repeatable>=180000);
+ reward("rh-dps-repeatable-300000",rhDps.repeatable>=300000);
+ reward("rh-dps-repeatable-420000",rhDps.repeatable>=420000);
+ reward("rh-dps-repeatable-500000",rhDps.repeatable>=500000);
+ reward("rh-dps-repeatable-666000",rhDps.repeatable>=666000);
+ reward("rh-dps-repeatable-700000",rhDps.repeatable>=700000);
+ reward("rh-dps-repeatable-900000",rhDps.repeatable>=900000);
+ reward("rh-dps-repeatable-1000000",rhDps.repeatable>=1000000);
+ reward("rh-dps-repeatable-1210000",rhDps.repeatable>=1210000);
+ reward("rh-dps-repeatable-1337000",rhDps.repeatable>=1337000);
+ reward("rh-dps-repeatable-3000000",rhDps.repeatable>=3000000);
+ reward("rh-dps-repeatable-5000000",rhDps.repeatable>=5000000);
+ reward("rh-dps-repeatable-6900000",rhDps.repeatable>=6900000);
+ reward("rh-dps-repeatable-7000000",rhDps.repeatable>=7000000);
+ reward("rh-dps-repeatable-9000000",rhDps.repeatable>=9000000);
+ reward("rh-dps-repeatable-10000000",rhDps.repeatable>=10000000);
+ reward("rh-repeat-10",rhRows.some(x=>x.repeatable[10]?.score>0));
+ reward("rh-repeat-30",rhRows.some(x=>x.repeatable[30]?.score>0));
+ reward("rh-repeat-60",rhRows.some(x=>x.repeatable[60]?.score>0));
+ reward("rh-all-peaks",rhRows.some(x=>[10,30,60].every(d=>x.best[d]?.score>0)));
+ reward("rh-ratio",rhRows.some(x=>[10,30,60].some(d=>x.best[d]?.score>0&&x.repeatable[d]?.score>=.95*x.best[d].score)));
+ reward("rh-adept",rhRows.filter(x=>[10,30,60].some(d=>x.repeatable[d]?.score>0)).length>=3);
+ reward("rh-specialist",rhRows.filter(x=>[10,30,60].every(d=>x.repeatable[d]?.score>0)).length>=5);
+ reward("rh-master",rhRows.filter(x=>[10,30,60].every(d=>x.repeatable[d]?.score>0)).length>=10);
+ reward("rh-refined",rhRows.some(x=>x.improved));
+ reward("coord-ts",coord.ts);
+ reward("coord-pall",coord.pall);
+ reward("coord-both",coord.both);
+ reward("coord-five",coord.overlap>=5);
+ reward("coord-ten",coord.overlap>=10);
+ reward("coord-full",coord.full);
+ reward("coord-ten-enc",coord.encounters>=10);
+ reward("coord-peak",coord.peak);
+ reward("coord-music",coord.music);
+ reward("music-97",coord.uptime>=.97);
+ reward("music-perfect",coord.uptime>=1);
+ reward("music-march",coord.march>=300);
+ reward("music-strength-50",coord.strength>=50);
+ reward("music-strength-70",coord.strength>=70);
+ reward("music-strength-90",coord.strength>=90);
+ reward("music-strength-100",coord.strength>=100);
+ }
  // Collection awards only count underlying achievements, avoiding self-unlock loops.
- const distinct=new Set([...(state.metricMilestones||[]).map(x=>x.type),...(state.minigameUnlocked||[]).map(x=>x.type),...awards.map(x=>x.type)]);
- for(const [id,n] of [['achievement-25',25],['achievement-50',50],['achievement-100',100]])reward(id,distinct.size>=n);
- const history=Array.isArray(state.minigameUnlocked)?state.minigameUnlocked:[];
+ const distinct=new Set([...(state.metricMilestones||[]).map(x=>x.type),...Object.keys(state.archiveLedger?.awards||{}),...(state.minigameUnlocked||[]).map(x=>x.type),...awards.map(x=>x.type)] .filter(id=>!achMeta(id)&&(companionPrefs().secretSauce?achievementKinds:achPublicKinds()).some(k=>k.id===id&&!k.planned)));
+ for(const [id,n] of [['achievement-25',25],['achievement-50',50],['achievement-100',100],['achievement-150',150],['achievement-200',200],['achievement-250',250],['achievement-300',300],['achievement-400',400],['achievement-425',425]])reward(id,distinct.size>=n);
+ let correctedPig=false;const history=Array.isArray(state.minigameUnlocked)?state.minigameUnlocked.map(x=>{const match=/^pig-time-(15|30|60|90)$/.exec(x.type);if(match&&/or less/i.test(x.detail||'')){correctedPig=true;return {...x,detail:`Survive at least ${match[1]} seconds in Pig Pursuit.`};}return x;}):[];
  const existing=new Set(history.map(x=>x.type));const fresh=awards.filter(x=>!existing.has(x.type));
- if(fresh.length){state.minigameUnlocked=[...history,...fresh.map(x=>({...x,id:x.id,date:Date.now()}))];save();}
- return state.minigameUnlocked||awards;
+ if(fresh.length||correctedPig){state.minigameUnlocked=[...history,...fresh.map(x=>({...x,id:x.id,date:Date.now()}))];save();}
+ const result=state.minigameUnlocked||awards;return companionPrefs().secretSauce?result:result.filter(e=>achPublicKinds().some(k=>k.id===e.type)&&(!/^achievement-\d+$/.test(e.type)||Number(e.type.split("-")[1])<=distinct.size));
 }
 const ACH_BOOK_GROUPS=[
+ {name:'Burst Damage',detail:'Recorded boss damage during observed effects',match:id=>id.startsWith('burst-')},
+ {name:'Tuan & Phase Challenges',detail:'Observed renewal and complete condition coverage',match:id=>/^(tuan-|walk-)/.test(id)},
+ {name:'Cutting Chorus Rhythm',detail:'Complete sessions and accuracy',match:id=>id.startsWith('rhythm-')},
+ {name:'Frame Bowling',detail:'Target frames and field chains',match:id=>id.startsWith('frames-')},
+ {name:"Recorded Peak · DPS",detail:"Crit-neutral personal damage milestones",match:id=>id.startsWith("rh-dps-best-")},
+ {name:"Cooldown Aware · DPS",detail:"Crit-neutral personal damage milestones",match:id=>id.startsWith("rh-dps-repeatable-")},
+ {name:"Rotation Highlights",detail:"Personal rotation records",match:id=>id.startsWith("rh-")},
+ {name:"Combat Coordination & Music",detail:"Observed player and boss effects",match:id=>/^(coord-|music-)/.test(id)&&!id.startsWith("music-modeled-")&&id!=="music-sets-three"&& !id.startsWith("music-healing-")},
+ {name:"Ogham",detail:"Rune practice and collections",match:id=>id.startsWith("ogham-")},
+ {name:"Vertrag Survival",detail:"Practice and footwork",match:id=>id.startsWith("vertrag-")},
  {name:'The Vault',detail:'Moments from your recorded adventures',match:id=>achievementKinds.findIndex(k=>k.id===id)>=achievementKinds.findIndex(k=>k.id==='first-clear')},
  {name:'Exploration & Collections',detail:'Discover the Companion and collect awards',match:id=>/^(tour-|arcana-|achievement-|cross-)/.test(id)},
  {name:'Crom Bás Invaders',detail:'Waves, bosses, and Dark Erg',match:id=>id.startsWith('as-')},
@@ -1160,12 +2079,19 @@ const ACH_BOOK_GROUPS=[
  {name:'Reforge & Auction House',detail:'Roll, trade, repeat',match:id=>/^(reforge-|auction-)/.test(id)},
  {name:'Special Upgrade',detail:'Stones and the anvil',match:id=>id.startsWith('special-')},
  {name:'Oath Workshop',detail:'Remember your oath',match:id=>id.startsWith('oath-')},
+ {name:'Discovered Secrets',detail:'Unexpected discoveries',match:id=>id.startsWith('secret-')},
+ {name:'Debuff Academy',detail:'Learn the effects',match:id=>id.startsWith('academy-')},
+ {name:'Sandbox Practice',detail:'Practice at your own pace',match:id=>id.startsWith('craft-')},
+ {name:'Music Gear',detail:'Modeled performance',match:id=>id.startsWith('music-modeled-')||id==='music-sets-three'||id.startsWith('music-healing-')},
  {name:'Other Achievements',detail:'More to discover',match:id=>true}
 ];
 let achievementBookPage=0,achievementBookOpen=false;
 // Midir-import-derived achievements begin with first-clear and are hidden in game-only mode.
 // The underlying records are retained so enabling Secret Sauce restores the full collection.
-function visibleAchievementKinds(){const kinds=achievementKinds;return companionPrefs().secretSauce?kinds:kinds.filter(k=>kinds.indexOf(k)<kinds.findIndex(x=>x.id==='first-clear'));}
+function achPublicKinds(){return achievementKinds.slice(0,achievementKinds.findIndex(x=>x.id==='first-clear'));}
+function achMeta(id){return /^(achievement-|cross-completion-|chapter-|hidden-hunt-)/.test(id);}
+function achOwnedIds(){return new Set([...(state.metricMilestones||[]).map(x=>x.type),...Object.keys(state.archiveLedger?.awards||{}),...(state.minigameUnlocked||[]).map(x=>x.type)]);}
+function visibleAchievementKinds(){const secret=companionPrefs().secretSauce,owned=achOwnedIds(),pool=secret?achievementKinds:achPublicKinds(),ordinary=pool.filter(k=>!k.planned&&!achMeta(k.id)&&(!k.hidden||owned.has(k.id))).length;return pool.filter(k=>{if(k.hidden&&!owned.has(k.id))return false;const stage=/^hidden-hunt-(\d+)$/.exec(k.id);if(stage&&Number(stage[1])>1&&!owned.has('hidden-hunt-'+(Number(stage[1])-1)))return false;const count=/^achievement-(\d+)$/.exec(k.id);return !count||Number(count[1])<=ordinary||secret;});}
 
 function achievementBookPages(){
  const assigned=new Set(),result=[];
@@ -1177,18 +2103,18 @@ function achievementBookPages(){
 }
 function achievementCatalogHtml(){
  const banked=Object.entries(archiveLedger().awards).map(([type,v])=>({type,title:v.title||type,detail:'Banked lifetime archive achievement · '+v.count+' qualified credits',evidence:'archived-session-credit'}));const owned=[...(state.metricMilestones||[]),...banked,...minigameAwards()];
- const earned=new Map();for(const e of owned){if(!earned.has(e.type))earned.set(e.type,[]);earned.get(e.type).push(e)}
+ const publicCount=achPublicKinds().filter(k=>!k.planned&&!achMeta(k.id)&&owned.some(e=>e.type===k.id)).length;const eligibleOwned=owned.filter(e=>companionPrefs().secretSauce||!/^achievement-\d+$/.test(e.type)||Number(e.type.split("-")[1])<=publicCount);const earned=new Map();for(const e of eligibleOwned){if(!earned.has(e.type))earned.set(e.type,[]);earned.get(e.type).push(e)}
  const available=visibleAchievementKinds();
  const total=available.filter(k=>!k.planned).length;
  const count=available.filter(k=>!k.planned&&earned.has(k.id)).length;
- const recent=owned.filter(e=>available.some(k=>k.id===e.type&&!k.planned)).slice().sort((a,b)=>(Number(b.date)||0)-(Number(a.date)||0)).slice(0,5);
+ const recent=eligibleOwned.filter(e=>available.some(k=>k.id===e.type&&!k.planned)).slice().sort((a,b)=>(Number(b.date)||0)-(Number(a.date)||0)).slice(0,5);
  const latest=recent.length?recent.map(e=>{const k=achievementKinds.find(x=>x.id===e.type);return `<div class="achievement-recent-card"><span class="achievement-recent-icon" aria-hidden="true">${k.icon}</span><span class="achievement-recent-copy"><strong>${esc(k.name)}</strong><small>${esc(e.title&&e.title!==k.name?e.title:k.description)}</small></span></div>`}).join(''):'<span class="hint">Your latest achievements will appear here.</span>';
  const pages=achievementBookPages();achievementBookPage=Math.max(0,Math.min(achievementBookPage,pages.length-1));const pg=pages[achievementBookPage];const selected=visibleAchievementKinds().find(k=>k.id===catalogOpenId&&pg.entries.some(e=>e.id===k.id));const matches=selected?earned.get(selected.id)||[]:[];
  const contents=pg.entries.map(k=>{const records=earned.get(k.id)||[];return `<button class="achievement-book-entry ${records.length?'catalog-earned':'catalog-locked'} ${selected?.id===k.id?'catalog-selected':''}" data-act="catalog-details:${k.id}" aria-label="${esc(k.name)}. ${records.length?'Earned':'Not yet earned'}"><span class="achievement-book-entry-icon" aria-hidden="true">${k.icon}</span><strong>${esc(k.name)}</strong><small>${records.length?'Earned ✓':k.planned?'Coming soon':'Not yet'}</small></button>`}).join('');
  return `<div class="catalog-summary"><span><strong>${count} / ${total}</strong> achievements discovered</span></div>
  <div class="achievement-recent"><strong>Latest achievements</strong><div class="achievement-recent-strip">${latest}</div></div>
  <button class="achievement-book-launch" data-act="achievement-book-open"><span aria-hidden="true">📖</span><span>Open Achievement Book <small>${count}/${total} discovered</small></span></button>
- ${achievementBookOpen?`<div class="achievement-book-overlay" role="presentation"><div class="achievement-book-dialog" role="dialog" aria-modal="true" aria-label="Achievement Book" tabindex="-1"><div class="achievement-book-head"><strong>📖 Achievement Book</strong><button class="achievement-book-close" data-act="achievement-book-close" aria-label="Close Achievement Book">✕</button></div><div class="achievement-book-spread"><div class="achievement-book-page"><div class="achievement-book-page-title"><span>${esc(pg.name)}</span><small>${pg.parts>1?'Part '+pg.part+' of '+pg.parts+' · ':''}${esc(pg.detail)}</small></div><div class="achievement-book-grid">${contents}</div></div><div class="achievement-book-page achievement-book-detail-page">${selected?`<div class="achievement-book-detail-icon">${selected.icon}</div><h3>${esc(selected.name)}</h3><p>${esc(selected.description)}</p><strong>${matches.length?'Unlocked':'Not yet unlocked'}</strong>${matches.length?`<div class="achievement-book-unlocks">${matches.slice(-3).reverse().map(e=>`<small>${esc(e.detail||e.title||'Award earned')}${e.date?' · '+new Date(e.date).toLocaleDateString():''}</small>`).join('')}</div>`:''}`:`<div class="achievement-book-placeholder"><span aria-hidden="true">✦</span><h3>${esc(pg.name)}</h3><p>Choose an achievement to see its story.</p><strong>${pg.entries.filter(k=>earned.has(k.id)).length} / ${pg.entries.filter(k=>!k.planned).length} discovered on this page</strong></div>`}</div></div><div class="achievement-book-footer"><button data-act="achievement-book-prev" ${achievementBookPage===0?'disabled':''}>← Previous</button><span>Page ${achievementBookPage+1} of ${pages.length}</span><button data-act="achievement-book-next" ${achievementBookPage===pages.length-1?'disabled':''}>Next →</button></div></div></div>`:''}`;
+ ${achievementBookOpen?`<div class="achievement-book-overlay" role="presentation"><div class="achievement-book-dialog" role="dialog" aria-modal="true" aria-label="Achievement Book" tabindex="-1"><div class="achievement-book-head"><strong>📖 Achievement Book</strong><button class="achievement-book-close" data-act="achievement-book-close" aria-label="Close Achievement Book">✕</button></div><div class="achievement-book-spread"><div class="achievement-book-page"><div class="achievement-book-page-title"><label class="achievement-book-chapter"><span>Jump to chapter</span><select id="achievement-book-jump" aria-label="Jump to chapter">${pages.map((p,i)=>`<option value="${i}" ${i===achievementBookPage?'selected':''}>${esc(window.MIDIR_I18N?.t(p.name)||p.name)}${p.parts>1?' · '+p.part+'/'+p.parts:''}</option>`).join('')}</select></label><span>${esc(pg.name)}</span><small>${pg.parts>1?'Part '+pg.part+' of '+pg.parts+' · ':''}${esc(pg.detail)}</small></div><div class="achievement-book-grid">${contents}</div></div><div class="achievement-book-page achievement-book-detail-page">${selected?`<div class="achievement-book-detail-icon">${selected.icon}</div><h3>${esc(selected.name)}</h3><p>${esc(selected.description)}</p><strong>${matches.length?'Unlocked':'Not yet unlocked'}</strong>${matches.length?`<div class="achievement-book-unlocks">${matches.slice(-3).reverse().map(e=>`<small>${esc(e.detail||e.title||'Award earned')}${e.date?' · '+new Date(e.date).toLocaleDateString():''}</small>`).join('')}</div>`:''}`:`<div class="achievement-book-placeholder"><span aria-hidden="true">✦</span><h3>${esc(pg.name)}</h3><p>Choose an achievement to see its story.</p><strong>${pg.entries.filter(k=>earned.has(k.id)).length} / ${pg.entries.filter(k=>!k.planned).length} discovered on this page</strong></div>`}</div></div><div class="achievement-book-footer"><button data-act="achievement-book-prev" ${achievementBookPage===0?'disabled':''}>← Previous</button><span>Page ${achievementBookPage+1} of ${pages.length}</span><button data-act="achievement-book-next" ${achievementBookPage===pages.length-1?'disabled':''}>Next →</button></div></div></div>`:''}`;
 }
 let catalogOpenId=null;
 function encounterRecordsHtml(){
@@ -1694,7 +2620,19 @@ function sgOathImport(data){if(!data||typeof data!=='object'||Array.isArray(data
  sg.mode=sg.page==='quick'?'quick':'full';sg.prep=sgPrepByMode[sg.mode];
  sgSavePlayerStats();sgSaveEmergency();sgChecklistStore();return true;
 }
-function sgOathSave(){try{localStorage.setItem(SG_OATH_SAVE_KEY,JSON.stringify(sgOathExport()))}catch(e){}}
+function sgTrackConfirmedUpdate(previous){
+ if(sgStatsWizard.status!=='complete')return;
+ const now={...sgPlanner.base},enabled=new Set(sgPrepByMode[sg.page]||sgPlanner.enabled),gear=sgGearBonusState().components;
+ const capped=(base,steps)=>{const keep=sgPlanner.base;try{sgPlanner.base=base;return SG_STATS.every(k=>sgProjected(steps,gear).remaining[k]<=1e-8)}finally{sgPlanner.base=keep}};
+ if(capped(now,enabled))sgAchievementStats.allCaps=true;
+ if(previous&&capped(previous,enabled)&&capped(now,enabled)&&SG_PLAYER_FIELDS.some(k=>previous[k]!==now[k])){
+  const steps=[...enabled],newlyRedundant=steps.filter(k=>{const s=new Set(steps.filter(x=>x!==k));return !capped(previous,s)&&capped(now,s)});
+  if(newlyRedundant.length)sgAchievementStats.savedSteps=Math.max(Number(sgAchievementStats.savedSteps)||0,1);
+  if(newlyRedundant.some((k,i)=>newlyRedundant.slice(i+1).some(l=>capped(now,new Set(steps.filter(x=>x!==k&&x!==l))))))sgAchievementStats.savedSteps=2;
+ }
+ sgOathSave();
+}
+function sgOathSave(){try{if(sgStatsWizard.status==='complete'){sgAchievementStats.statPeak??={};for(const k of SG_PLAYER_FIELDS){const n=sgPlanner.base[k];if(sgPrimaryKnown(n))sgAchievementStats.statPeak[k]=Math.max(Number(sgAchievementStats.statPeak[k])||0,n);}if(SG_STATS.every(k=>sgProjected(sgPrepByMode[sg.page]||sgPlanner.enabled).remaining[k]<=1e-8))sgAchievementStats.allCaps=true;if(SG_STATS.every(k=>sgOathBonus(k,sgPlanner.base[k])>=SG_CAPS[k]))sgAchievementStats.unbuffed=true;}localStorage.setItem(SG_OATH_SAVE_KEY,JSON.stringify(sgOathExport()))}catch(e){}}
 try{const old=JSON.parse(localStorage.getItem(SG_OATH_SAVE_KEY)||'null');if(old)sgOathImport(old);}catch(e){}
 window.MIDIR_SG_OATH={exportState:sgOathExport,importState(data){const ok=sgOathImport(data);if(ok){sgOathSave();}return ok}};
 function sgChecklistView(){const mode=sg.checkMode,order=sgChecklistVisible(mode),done=sgChecklist.done[mode];const items=Object.fromEntries([...SG_CHECKLIST_ITEMS,...sgEmergencyChainItems()].map(x=>[x[0],x]));const renderItem=(id,i)=>{const it=items[id],iconName=SG_CHECKLIST_ICONS[id]||it[5]||it[1],source=window.MIDIR_ROTATION_ICONS?.[iconName]||({yip:'assets/icons/skills/GUI_icon_skill_004_7_15.png',link:'assets/icons/skills/gui_icon_skill_003_5_10.png',shield:'assets/icons/skills/gui_icon_skill_003_5_5.png',pulse:'assets/icons/skills/gui_icon_skill_005_3_11.png'})[id]||it[3]||(id==='w'?'assets/golden-magic-wool-user.png':id==='relic'?'assets/oath/little-fury-sword-relic.png':id==='persona'?'assets/oath/ophelias-tears-persona.png':'');return `<div class="sg-check-item ${done.has(id)?'sg-check-done':''}" draggable="true" data-sg-drag="${id}" tabindex="0" aria-label="Drag to reorder ${esc(it[1])}"><span class="sg-check-number">${i+1}</span><span class="sg-drag-handle" title="Drag to reorder">⠿</span><input type="checkbox" aria-label="Completed ${esc(it[1])}" data-sg-done="${id}" ${done.has(id)?'checked':''}><span class="sg-check-icon">${source?`<img src="${esc(source)}" alt="">`:'✦'}</span><span class="sg-check-copy"><strong>${esc(it[1])}</strong><small>${esc(it[2])}</small></span></div>`};return `<section class="sg-visual-checklist" aria-label="Oath preparation checklist"><div class="sg-check-head"><div><h3>Oath checklist</h3><p class="hint">Drag to reorder. Check off each step.</p></div><div class="sg-mode-row sg-check-modes"><button type="button" class="${mode==='full'?'primary':''}" data-act="sg-check-mode:full">Full Oath</button><button type="button" class="${mode==='quick'?'primary':''}" data-act="sg-check-mode:quick">Emergency Oath</button></div></div><details class="sg-check-drawer"><summary>Suggested rotation <span>›</span></summary><ol>${order.map(id=>`<li>${esc(items[id][1])}</li>`).join('')}</ol></details><div class="sg-check-topline"><span>${order.filter(id=>done.has(id)).length} checked · ${order.length} steps</span><button type="button" data-act="sg-check-reset">Reset order</button><button type="button" data-act="sg-check-clear">Clear checks</button></div><div class="sg-check-list" id="sg-check-list">${order.map(renderItem).join('')}</div><p class="hint">Cloud/Yip before Divine Link; prepare longer buffs early and short buffs near your first snapshot. </p></section>`}
@@ -1769,7 +2707,7 @@ bind=function(){sgOriginalBind();if(state.arcana!=='sg'||state.page!=='rotation'
   sgOathSave();sgRestoreAfterRender();
  }));
  let wasPersonaActive=sgPersonaActive();const sgTimer=sgGearTimer=setInterval(()=>{if(state.arcana!=='sg'||state.page!=='rotation'){clearInterval(sgTimer);return}const now=Date.now(),active=sgPersonaActive(now);if(active!==wasPersonaActive){clearInterval(sgTimer);sgOathSave();return render()}const label=document.querySelector('.sg-extra-boost[data-sg-extra-card="persona"] .sg-extra-status');if(label)label.textContent=active?sgTr('Active')+' · '+sgClockLabel(sgGear.persona.activeUntil-now):sgGear.persona.sharedReadyAt>now?sgTr('Cooldown')+' · '+sgClockLabel(sgGear.persona.sharedReadyAt-now):sgTr('Ready to activate');const modalLabel=document.querySelector('.sg-persona-status');if(modalLabel)modalLabel.textContent=label?.textContent||sgTr('Ready to activate');if(!active&&now>=sgGear.persona.sharedReadyAt&&document.querySelector('[data-sg-extra-toggle="persona"]:disabled')){clearInterval(sgTimer);return render()}},1000);
- document.querySelector('.sg-emergency-editor')?.addEventListener('toggle',e=>{sgEmergencyEditorOpen=e.target.open});document.getElementById('sg-bonus-form')?.addEventListener('submit',e=>{e.preventDefault();const field=document.getElementById('sg-bonus-entry'),id=sgBonusWizard.id;if(!field||!field.checkValidity()||!id)return;sgPlanner.dynamic[id]??={};sgPlanner.dynamic[id][sgEditableBonusStats(id)[sgBonusWizard.step]]=['str','will','int'].includes(sgEditableBonusStats(id)[sgBonusWizard.step])?sgSignedNumber(field.value):sgN(field.value);sgBonusWizard.step++;if(sgBonusWizard.step>=sgEditableBonusStats(id).length)sgBonusWizard.id=null;render()});document.getElementById('sg-stat-form')?.addEventListener('submit',e=>{e.preventDefault();const field=document.getElementById('sg-stat-entry');if(!field||!field.checkValidity())return;const key=SG_PLAYER_FIELDS[sgStatsWizard.step];sgStatsWizard.draft??={...sgPlanner.base};sgStatsWizard.draft[key]=SG_OBSERVED_PRIMARY.includes(key)&&field.value===''?null:sgN(field.value);sgStatsWizard.step++;if(sgStatsWizard.step>=SG_PLAYER_FIELDS.length){sgPlanner.base=sgStatsWizard.draft;sgStatsWizard.draft=null;sgStatsWizard.status='complete';sgEchoReset();sgSavePlayerStats()}render()});document.querySelectorAll('[data-sg-prep]').forEach(el=>el.addEventListener('change',()=>{if(el.checked){sgPrepByMode[sg.page].add(el.dataset.sgPrep);sgPlanner.enabled.add(el.dataset.sgPrep)}else {sgPrepByMode[sg.page].delete(el.dataset.sgPrep);sgPlanner.enabled.delete(el.dataset.sgPrep)}sg.prep=sgPrepByMode[sg.page];render()}));document.querySelectorAll('[data-sg-plan-edit]').forEach(el=>el.addEventListener('change',()=>{sgPlanEdits[el.dataset.sgPlanEdit]=el.value}));document.querySelectorAll('[data-sg-calc-check]').forEach(el=>el.addEventListener('change',()=>{const id=el.dataset.sgCalcCheck;if(el.checked){sgPlanner.enabled.add(id);sgPrepByMode[sg.page]?.add(id)}else {sgPlanner.enabled.delete(id);sgPrepByMode[sg.page]?.delete(id)}render()}));document.querySelectorAll('[data-sg-option]').forEach(el=>el.addEventListener('change',()=>{if(el.dataset.sgOption==='wool'){sg.availableWool=el.checked;sgReset()}if(el.dataset.sgOption==='hide')sg.hide=el.checked;render()}))};
+ document.querySelector('.sg-emergency-editor')?.addEventListener('toggle',e=>{sgEmergencyEditorOpen=e.target.open});document.getElementById('sg-bonus-form')?.addEventListener('submit',e=>{e.preventDefault();const field=document.getElementById('sg-bonus-entry'),id=sgBonusWizard.id;if(!field||!field.checkValidity()||!id)return;sgPlanner.dynamic[id]??={};sgPlanner.dynamic[id][sgEditableBonusStats(id)[sgBonusWizard.step]]=['str','will','int'].includes(sgEditableBonusStats(id)[sgBonusWizard.step])?sgSignedNumber(field.value):sgN(field.value);sgBonusWizard.step++;if(sgBonusWizard.step>=sgEditableBonusStats(id).length)sgBonusWizard.id=null;render()});document.getElementById('sg-stat-form')?.addEventListener('submit',e=>{e.preventDefault();const field=document.getElementById('sg-stat-entry');if(!field||!field.checkValidity())return;const key=SG_PLAYER_FIELDS[sgStatsWizard.step];sgStatsWizard.draft??={...sgPlanner.base};sgStatsWizard.draft[key]=SG_OBSERVED_PRIMARY.includes(key)&&field.value===''?null:sgN(field.value);sgStatsWizard.step++;if(sgStatsWizard.step>=SG_PLAYER_FIELDS.length){const previous=sgStatsWizard.previousStatus==='complete'?{...sgPlanner.base}:null;sgPlanner.base=sgStatsWizard.draft;sgStatsWizard.draft=null;sgStatsWizard.status='complete';sgEchoReset();sgSavePlayerStats();sgTrackConfirmedUpdate(previous)}render()});document.querySelectorAll('[data-sg-prep]').forEach(el=>el.addEventListener('change',()=>{if(el.checked){sgPrepByMode[sg.page].add(el.dataset.sgPrep);sgPlanner.enabled.add(el.dataset.sgPrep)}else {sgPrepByMode[sg.page].delete(el.dataset.sgPrep);sgPlanner.enabled.delete(el.dataset.sgPrep)}sg.prep=sgPrepByMode[sg.page];render()}));document.querySelectorAll('[data-sg-plan-edit]').forEach(el=>el.addEventListener('change',()=>{sgPlanEdits[el.dataset.sgPlanEdit]=el.value}));document.querySelectorAll('[data-sg-calc-check]').forEach(el=>el.addEventListener('change',()=>{const id=el.dataset.sgCalcCheck;if(el.checked){sgPlanner.enabled.add(id);sgPrepByMode[sg.page]?.add(id)}else {sgPlanner.enabled.delete(id);sgPrepByMode[sg.page]?.delete(id)}render()}));document.querySelectorAll('[data-sg-option]').forEach(el=>el.addEventListener('change',()=>{if(el.dataset.sgOption==='wool'){sg.availableWool=el.checked;sgReset()}if(el.dataset.sgOption==='hide')sg.hide=el.checked;render()}))};
 
 const arcOriginalAction=action;
 action=function(s){let [cmd,arg]=s.split(':');
@@ -2103,7 +3041,7 @@ function bbPummelBegin(key){if(!craftSession)return;const now=performance.now();
 function bbPummelTick(){const p=craftSession?.bbPummel;if(!p)return;const remaining=Math.max(0,(p.end-performance.now())/1000);const el=$('bb-pummel-time');if(el)el.textContent=remaining.toFixed(1)+'s remaining';if(remaining<=0){const total=p.count;craftSession.bbPummel=null;$('bb-pummel-panel')?.remove();craftMessage('Pummel complete · '+total+'/10 rapid inputs.')}}
 function bbChainInput(index){if(state.arcana!=='bb'||!craftSession||!craftSession.bbComboStage)return;const session=craftSession,stage=session.bbComboStage+1,skill=bbChainSkill(stage,index);if(!skill)return;if(bbChainCooldown(skill.id)>0){craftMessage(skill.name+' is cooling down.');return;}const actions=session.actions.length;craftFire(skill);if(craftSession!==session||session.actions.length===actions)return;session.bbComboStage=stage===3?0:stage;bbChainUpdate();if(skill.id==='pummel')bbPummelBegin(String(index+1))}
 function craftNextMarkup(){const seq=craftSession?.sequence||craftProfile().sequence;const idx=craftSession?.index||0;if(seq.length){const key=seq[idx%seq.length],skill=craftSkill(craftProfile().slots[key]);return `<div class="craft-next-card">${skill?craftIcon(skill):''}<div><strong>${esc(skill?.name||key)}</strong><small>Next expected key: ${esc(key)}</small></div></div>`}return 'Free practice · no required rotation'}
-function craftView(){const meta=craftMeta();const profile=craftProfile();return `<h2>${esc(meta.name)} · Rotation Crafter</h2><div class="craft-layout"><section class="craft-primary">${craftSequenceEditor()}<div class="craft-bar-head"><strong>Skill Bar</strong><button id="craft-drawer-toggle" aria-expanded="${craftDrawer}" aria-controls="craft-drawer">${craftDrawer?'Close skills':'Skills ☷'}</button></div><div class="craft-hotbar"><div class="craft-hotbar-row">${craftKeys.slice(12).map(craftSlot).join('')}</div><div class="craft-hotbar-row">${craftKeys.slice(0,12).map(craftSlot).join('')}</div></div><p id="craft-assignment-help" class="hint">Drag or tap a skill, then choose a slot. During practice, tap or hold an assigned hotkey to cast. Right-click or long-press a slot to clear it.</p>${craftDamagePanel()}<div class="craft-stage">${['as','fa'].includes(state.arcana)?`<div class="craft-orbs" id="craft-orbs" aria-label="Alchemy orbs">${craftOrbMarkup()}</div>${state.arcana==='fa'?'<p class="hint craft-fa-orb-note">Practice-only orb estimates. Elemental attacks build their matching orb; Serpentcall spends all four.</p>':''}`:''}<div id="craft-next" class="craft-next">${craftNextMarkup()}</div>${state.arcana==='ag'?'<div class="ag-energy-panel"><strong>Transmutation Energy</strong><div class="ag-energy-bullets" id="craft-ag-energy" aria-live="polite"></div><small id="craft-ag-status">Each bullet holds 100 energy. Gold means ready to spend. Hold Fatal Scope to aim; press its key again for additional re-aim shots.</small></div>':''}${state.arcana==='ek'?'<div id="craft-bash-count">Bash stacks: 0/5</div>':''}${state.arcana==='sg'?'<div id="craft-sg-warning" class="craft-sg-warning" aria-live="polite">Watch the dummy; use your assigned Rend Armor hotkey during the parry window.</div><div id="craft-virtue" aria-live="polite">Virtue: 0 / 100</div><div id="craft-pledge">Pledge inactive</div>':''}${state.arcana==='bb'?bbChainMarkup():''}${craftScene()}<div id="craft-charge-meter" class="craft-charge-meter" hidden><div id="craft-charge-fill"></div><span id="craft-charge-label">Charging…</span></div><p class="hint" id="craft-feedback" aria-live="polite">Assign your skills, then Begin. Hold Bullet Barrage for up to 3 seconds to gain energy; release after at least 0.5s. Focused Fist also supports charging; Pummel needs ten rapid presses.</p></div><div class="craft-bottom"><label>Duration <select id="craft-duration"><option value="30" ${state.settings.craftDuration===30?'selected':''}>30 sec</option><option value="60" ${state.settings.craftDuration===60?'selected':''}>60 sec</option><option value="120" ${state.settings.craftDuration===120?'selected':''}>2 min</option><option value="300" ${state.settings.craftDuration===300?'selected':''}>5 min</option></select></label><button class="primary" id="craft-begin" ${craftSession?'hidden':''}>Begin</button><button id="craft-finish" ${craftSession?'':'hidden'}>Finish</button><span class="hint" id="craft-timer"></span></div></section>${craftDrawerContent()}</div>`}
+function craftView(){const meta=craftMeta();const profile=craftProfile();return `<h2>${esc(meta.name)} · Rotation Crafter</h2><div class="craft-layout"><section class="craft-primary">${craftSequenceEditor()}<div class="craft-bar-head"><strong>Skill Bar</strong><button id="craft-drawer-toggle" aria-expanded="${craftDrawer}" aria-controls="craft-drawer">${craftDrawer?'Close skills':'Skills ☷'}</button></div><div class="craft-hotbar"><div class="craft-hotbar-row">${craftKeys.slice(12).map(craftSlot).join('')}</div><div class="craft-hotbar-row">${craftKeys.slice(0,12).map(craftSlot).join('')}</div></div><p id="craft-assignment-help" class="hint">Drag or tap a skill, then choose a slot. During practice, tap or hold an assigned hotkey to cast. Right-click or long-press a slot to clear it.</p>${craftDamagePanel()}<div class="craft-stage">${['as','fa'].includes(state.arcana)?`<div class="craft-orbs" id="craft-orbs" aria-label="Alchemy orbs">${craftOrbMarkup()}</div>${state.arcana==='fa'?'<p class="hint craft-fa-orb-note">Practice-only orb estimates. Elemental attacks build their matching orb; Serpentcall spends all four.</p>':''}`:''}<div id="craft-next" class="craft-next">${craftNextMarkup()}</div>${state.arcana==='ag'?'<div class="ag-energy-panel"><strong>Transmutation Energy</strong><div class="ag-energy-bullets" id="craft-ag-energy" aria-live="polite"></div><small id="craft-ag-status">Each bullet holds 100 energy. Gold means ready to spend. Hold Fatal Scope to aim; press its key again for additional re-aim shots.</small></div>':''}${state.arcana==='ek'?'<div id="craft-bash-count">Bash stacks: 0/5</div>':''}${state.arcana==='sg'?'<div id="craft-sg-warning" class="craft-sg-warning" aria-live="polite">Watch the dummy; use your assigned Rend Armor hotkey during the parry window.</div><div id="craft-virtue" aria-live="polite">Virtue: 0 / 100</div><div id="craft-pledge">Pledge inactive</div>':''}${state.arcana==='bb'?bbChainMarkup():''}${craftScene()}<div id="craft-charge-meter" class="craft-charge-meter" hidden><div id="craft-charge-fill"></div><span id="craft-charge-label">Charging…</span></div><p class="hint" id="craft-feedback" aria-live="polite">Assign your skills, then Begin. Hold Bullet Barrage for up to 3 seconds to gain energy; release after at least 0.5s. Focused Fist also supports charging; Pummel needs ten rapid presses.</p></div><div class="craft-bottom"><button class="primary" id="craft-begin" ${craftSession?'hidden':''}>Begin</button><button id="craft-finish" ${craftSession?'':'hidden'}>Finish</button><span class="hint" id="craft-timer"></span></div></section>${craftDrawerContent()}</div>`}
 function craftMessage(msg){const node=$('craft-feedback');if(node)node.textContent=msg}
 function craftRandomSaintTargets(){const count=1+Math.floor(Math.random()*3),pool=[...saintTargetRoster].sort(()=>Math.random()-.5).slice(0,count);return pool.map(p=>({...p,hp:60+Math.floor(Math.random()*31),drainRate:1.15+Math.random()*1.1}))}
 // Cosmetic support pressure only: allies never die or disappear when their HP reaches zero.
@@ -2130,9 +3068,9 @@ function craftStateTick(now){const s=craftSession;if(!s)return;
  }
  const bash=$('craft-bash-count');if(bash)bash.textContent='Bash stacks: '+(s.bashStacks||0)+'/5'+(s.bashStacks?' · next decay '+(Math.max(0,s.bashExpires-now)/1000).toFixed(1)+'s':'');
 }
-function craftUpdate(){const frameNow=performance.now();craftStateTick(frameNow);craftSaintHealthTick(frameNow);if(craftSession&&state.arcana==='sg'){craftSgEnemyUpdate(performance.now());craftSgEnemyVisual(craftSession.sgEnemy.phase);const now=performance.now(),g=craftProfile().gear||{},dt=Math.max(0,now-(craftSession.lastVirtueTick||now))/1000;craftSession.lastVirtueTick=now;if(craftSession.oathActive)craftSession.virtue=Math.min(100,craftSession.virtue+dt*Math.max(0,Number(g.sgOathVirtue??0.5))*(1+Math.max(0,Number(g.sgRelic)||0)/100));if(craftSession.pledgeUntil>now)craftSession.virtue=Math.min(100,craftSession.virtue+dt/1.5);const readout=$('craft-virtue');if(readout)readout.textContent='Virtue: '+craftSession.virtue.toFixed(1)+' / 100 · Oath '+(craftSession.oathActive?'active':'inactive')}if(state.page!=='rotation'||rotationView!=='craft')return;if(['as','fa'].includes(state.arcana))craftUpdateOrbs();const beginControl=$('craft-begin'),finishControl=$('craft-finish');if(beginControl)beginControl.hidden=!!craftSession;if(finishControl)finishControl.hidden=!craftSession;if(state.arcana==='ag')craftAgEnergyPaint();if(state.arcana==='bb'){bbChainCooldownTick();bbPummelTick();}const profile=craftProfile();for(const k of craftKeys){const el=document.querySelector(`[data-craft-cool="${CSS.escape(k)}"]`);if(!el)continue;const sk=craftSkill(profile.slots[k]);const left=sk&&craftSession?Math.max(0,(craftSession.ready[sk.id]||0)-performance.now())/1000:0;el.textContent=left?left.toFixed(1)+'s':'';el.closest('.craft-slot')?.classList.toggle('cooling',left>0)}const next=$('craft-next');if(next)next.innerHTML=craftNextMarkup();craftDamageUpdate();if(craftSession){const timer=$('craft-timer');if(timer)timer.textContent=Math.max(0,(craftSession.end-performance.now())/1000).toFixed(0)+'s';if(performance.now()>=craftSession.end)craftEnd()}}
-function craftBegin(){if(craftSession)craftEnd();const seconds=Number($('craft-duration')?.value)||60;state.settings.craftDuration=seconds;save();const profile=craftProfile();craftSession={start:performance.now(),end:performance.now()+seconds*1000,ready:{},busyUntil:0,orbs:{fire:0,water:0,wind:0,earth:0},triBusy:false,triTimers:[],actions:[],damageReference:craftDamageReference(),sequence:profile.sequence.filter(k=>craftSkill(profile.slots[k])),index:0,hand:'left',saintTargets:state.arcana==='hs'?craftRandomSaintTargets():[],saintHealthTick:performance.now(),virtue:0,pledgeUntil:0,zealousStage:1,bashStacks:0,bashExpires:0,oathActive:state.arcana==='sg'&&!!profile.gear?.sgOathStart,lastVirtueTick:performance.now(),transmutation:0,agMarks:0,agCrestUntil:0,agTracerUntil:0,agFieldUntil:0,agFatalReaim:false,agFatalKey:null,bbComboStage:0,bbPummel:null,sgEnemy:state.arcana==='sg'?{phase:'idle',next:performance.now()+craftSgDelay(),parried:false}:null};$('craft-begin').hidden=true;$('craft-finish').hidden=false;if(state.arcana==='hs')craftUpdateSaintDom();craftMessage('Ready. Use your assigned keys.');craftSession.clock=setInterval(craftUpdate,85);bbChainUpdate();craftUpdate()}
-function craftEnd(){if(!craftSession)return;const s=craftSession;clearInterval(s.clock);(s.triTimers||[]).forEach(clearTimeout);craftSession=null;craftCharge=null;craftSgEnemyVisual('idle');state.drillHistory.push({type:'craft-'+state.arcana,date:Date.now(),actions:s.actions.length,seconds:Math.max(1,(performance.now()-s.start)/1000),sequence:s.sequence.join(' ')});save();if($('craft-begin'))$('craft-begin').hidden=false;if($('craft-finish'))$('craft-finish').hidden=true;$('craft-charge-meter')?.setAttribute('hidden','');craftDamageCompleted(s);craftMessage('Finished · '+s.actions.length+' accepted skill actions.');if(state.arcana==='hs')craftUpdateSaintDom();craftUpdate()}
+function craftUpdate(){const frameNow=performance.now();craftStateTick(frameNow);craftSaintHealthTick(frameNow);if(craftSession&&state.arcana==='sg'){craftSgEnemyUpdate(performance.now());craftSgEnemyVisual(craftSession.sgEnemy.phase);const now=performance.now(),g=craftProfile().gear||{},dt=Math.max(0,now-(craftSession.lastVirtueTick||now))/1000;craftSession.lastVirtueTick=now;if(craftSession.oathActive)craftSession.virtue=Math.min(100,craftSession.virtue+dt*Math.max(0,Number(g.sgOathVirtue??0.5))*(1+Math.max(0,Number(g.sgRelic)||0)/100));if(craftSession.pledgeUntil>now)craftSession.virtue=Math.min(100,craftSession.virtue+dt/1.5);const readout=$('craft-virtue');if(readout)readout.textContent='Virtue: '+craftSession.virtue.toFixed(1)+' / 100 · Oath '+(craftSession.oathActive?'active':'inactive')}if(state.page!=='rotation'||rotationView!=='craft')return;if(['as','fa'].includes(state.arcana))craftUpdateOrbs();const beginControl=$('craft-begin'),finishControl=$('craft-finish');if(beginControl)beginControl.hidden=!!craftSession;if(finishControl)finishControl.hidden=!craftSession;if(state.arcana==='ag')craftAgEnergyPaint();if(state.arcana==='bb'){bbChainCooldownTick();bbPummelTick();}const profile=craftProfile();for(const k of craftKeys){const el=document.querySelector(`[data-craft-cool="${CSS.escape(k)}"]`);if(!el)continue;const sk=craftSkill(profile.slots[k]);const left=sk&&craftSession?Math.max(0,(craftSession.ready[sk.id]||0)-performance.now())/1000:0;el.textContent=left?left.toFixed(1)+'s':'';el.closest('.craft-slot')?.classList.toggle('cooling',left>0)}const next=$('craft-next');if(next)next.innerHTML=craftNextMarkup();craftDamageUpdate();if(craftSession){const timer=$('craft-timer');if(timer)timer.textContent=''}}
+function craftBegin(){if(craftSession)craftEnd();const profile=craftProfile();craftSession={start:performance.now(),ready:{},busyUntil:0,orbs:{fire:0,water:0,wind:0,earth:0},triBusy:false,triTimers:[],actions:[],damageReference:craftDamageReference(),sequence:profile.sequence.filter(k=>craftSkill(profile.slots[k])),index:0,hand:'left',saintTargets:state.arcana==='hs'?craftRandomSaintTargets():[],saintHealthTick:performance.now(),virtue:0,pledgeUntil:0,zealousStage:1,bashStacks:0,bashExpires:0,oathActive:state.arcana==='sg'&&!!profile.gear?.sgOathStart,lastVirtueTick:performance.now(),transmutation:0,agMarks:0,agCrestUntil:0,agTracerUntil:0,agFieldUntil:0,agFatalReaim:false,agFatalKey:null,bbComboStage:0,bbPummel:null,sgEnemy:state.arcana==='sg'?{phase:'idle',next:performance.now()+craftSgDelay(),parried:false}:null};$('craft-begin').hidden=true;$('craft-finish').hidden=false;if(state.arcana==='hs')craftUpdateSaintDom();craftMessage('Ready. Use your assigned keys.');craftSession.clock=setInterval(craftUpdate,85);bbChainUpdate();craftUpdate()}
+function craftEnd(){if(!craftSession)return;const s=craftSession;clearInterval(s.clock);(s.triTimers||[]).forEach(clearTimeout);craftSession=null;craftCharge=null;craftSgEnemyVisual('idle');if(s.actions.length){const practice=state.sandboxPractice||={};const stat=practice[state.arcana]||={sessions:0,actions:0,activeSeconds:0};stat.sessions=(Number(stat.sessions)||0)+1;stat.actions=(Number(stat.actions)||0)+s.actions.length;const times=s.actions.map(a=>Number(a.time)).filter(Number.isFinite).sort((a,b)=>a-b);stat.activeSeconds=(Number(stat.activeSeconds)||0)+times.slice(1).reduce((n,t,i)=>n+(t-times[i]<=15?Math.max(0,t-times[i]):0),0);}if(s.actions.length)state.drillHistory.push({type:'craft-'+state.arcana,date:Date.now(),actions:s.actions.length,seconds:Math.max(1,(performance.now()-s.start)/1000),sequence:s.sequence.join(' ')});save();if($('craft-begin'))$('craft-begin').hidden=false;if($('craft-finish'))$('craft-finish').hidden=true;$('craft-charge-meter')?.setAttribute('hidden','');craftDamageCompleted(s);craftMessage('Finished · '+s.actions.length+' accepted skill actions.');if(state.arcana==='hs')craftUpdateSaintDom();craftUpdate()}
 function craftProjectileHue(skill){if(state.arcana==='fa'){const cycle=['dust','fire','wind','water'];const idx=((craftSession?.actions?.length||0)-1)%cycle.length;return cycle[idx]}return ''}
 function craftAnimateAction(skill,{celebrate=false}={}){const stage=$('craft-animation');if(!stage)return;const hand=craftSession?craftSession.hand=(craftSession.hand==='left'?'right':'left'):'right';stage.dataset.hand=hand;stage.dataset.effect=craftProjectileHue(skill);stage.classList.remove('acting','projectile','melee','left','right');void stage.offsetWidth;const scene=craftMeta().scene;const projectileScenes=new Set(['archer','mage','guns','alch']);const type=scene==='puppet'?'strings':scene==='guardian'?'block':scene==='brawler'?'punch':scene==='lance'?'thrust':scene==='dual'?'slash':scene==='guns'?'firearms':scene==='alch'?'alchemy':scene==='mage'?'cast':'bow';stage.dataset.attackStyle=type;stage.classList.add('acting',projectileScenes.has(scene)?'projectile':'melee',hand);if(celebrate)craftCelebrate();setTimeout(()=>{if(stage.isConnected)stage.classList.remove('acting','projectile','melee','left','right')},430)}
 function craftApplySaintHeal(skill){if(state.arcana!=='hs'||!craftSession)return;const party=craftSession.saintTargets;const multi=['partyheal','blessing','echoes','hymn','pall','pulse','voice'].includes(skill.id);const targets=multi?party.map((_,i)=>i):party.length?[Math.floor(Math.random()*party.length)]:[];for(const i of targets){const t=party[i];if(!t)continue;t.hp=Math.min(100,t.hp+(skill.id==='heal'||skill.id==='hand'?26:18));const card=document.querySelector(`[data-heal-target="${i}"]`);if(card){card.classList.remove('heal-pop');void card.offsetWidth;card.classList.add('heal-pop');const bar=card.querySelector('.ally-health span');if(bar)bar.style.width=t.hp+'%';}}setTimeout(()=>document.querySelectorAll('.craft-ally-card.heal-pop').forEach(el=>el.classList.remove('heal-pop')),650)}
@@ -2627,7 +3565,7 @@ function musicSpecificFieldPanel(){return musicGearPanel()}
 function musicBuffResultPanel(){const selected=musicInputs().musicSkillBaseEffectKey||'bo_damage';const calc=musicCalcForKey(selected);return `<section class="card music-calc-card music-result-dock" aria-label="Live music buff bonuses"><div class="music-result-heading"><label><span>Buff preview · ${esc(musicGearTab().name)}</span><select data-music-input="musicSkillBaseEffectKey" aria-label="Music skill to calculate">${Object.entries(musicBaseEffects).map(([k,v])=>`<option value="${k}" ${selected===k?'selected':''}>${esc(v.label)}</option>`).join('')}</select></label></div><div class="music-result-strip"><div><small>Total Music Buff Effect</small><strong>${musicFormat(calc.totalStat,'enduring_def').replace('.0','')}</strong></div><div><small>Normal</small><strong>${musicFormat(calc.normal,selected)}</strong></div><div><small>Excellent</small><strong>${musicFormat(calc.excellent,selected)}</strong></div><div><small>Inspiring</small><strong>${musicFormat(calc.inspiring,selected)}</strong></div></div><div class="music-gear-tier-values">${[['musicNormalEffect','Normal'],['musicExcellentEffect','Excellent'],['musicInspiringEffect','Inspiring']].map(([k,label])=>`<span>${label} reforge <strong>+${musicValue(k)}</strong></span>`).join('')}<span>Murias Water <strong>+${musicGearMuriasApplied()}</strong>${musicGearTab().muriasOverride===null||musicGearTab().muriasOverride===undefined?'':' (manual)'}</span></div></section>`}
 
 function musicSimScene(){return `<div class="music-stage" id="music-stage"><div class="music-bard" id="music-bard"><div class="music-bard-head"></div><div class="music-bard-hair"></div><div class="music-bard-body"></div><div class="music-bard-arm left"></div><div class="music-bard-arm right"></div><div class="music-bard-leg left"></div><div class="music-bard-leg right"></div><div class="music-bard-instrument"></div><div class="music-notes"><span>♪</span><span>♫</span><span>♬</span></div></div><div class="music-overlay" id="music-overlay" aria-live="polite"></div></div>`}
-function musicBuffLabView(){const profile=state.musicBuffLab;return `<h2>Harmonic Saint · Rate isn't a Lie</h2><p class="muted">Fine-tune your music buffs, then take the stage and bring them to life.</p><p class="hint sim-rate-disclaimer">Any similarities to in game rates are purely an accident.</p><div class="music-lab"><details class="music-calculator-details" id="music-calculator" ${(companionMobileMode()||profile.calculatorOpen)?'open':''}><summary>Music Buff Effect Calculator</summary><div class="music-calculator-body music-compact-workspace">${musicBuffResultPanel()}${musicSpecificFieldPanel()}${musicBuffSections()}</div></details><section class="card music-sim-card"><h3>Buff Simulator</h3><p class="hint">Assign Bard skills to your hotbar, press Begin, then tap a hotkey or use your keyboard. This simulator shows the current haunting / inspiring buff text using your calculator values.</p><div class="craft-layout music-sim-layout"><section class="craft-primary"><div class="craft-bar-head"><strong>Skill Bar</strong><button id="music-drawer-toggle" aria-expanded="${musicBuffDrawer}" aria-controls="music-drawer">${musicBuffDrawer?'Close skills':'Skills ☷'}</button></div><div class="craft-hotbar"><div class="craft-hotbar-row">${craftKeys.slice(12).map(musicLabSlot).join('')}</div><div class="craft-hotbar-row">${craftKeys.slice(0,12).map(musicLabSlot).join('')}</div></div><p class="hint">Drag or tap Bard skills to assign them. During a performance, tap a hotkey to play. Long-press or right-click a slot to clear it during setup.</p>${musicSimScene()}<div class="craft-bottom"><label>Duration <select id="music-duration"><option value="30" ${profile.duration===30?'selected':''}>30 sec</option><option value="60" ${profile.duration===60?'selected':''}>60 sec</option><option value="120" ${profile.duration===120?'selected':''}>2 min</option><option value="300" ${profile.duration===300?'selected':''}>5 min</option></select></label><button class="primary" id="music-begin">Begin</button><button id="music-finish" hidden>Finish</button><span class="hint" id="music-timer"></span></div></section><aside class="craft-drawer ${musicBuffDrawer?'open':''}" id="music-drawer" ${musicBuffDrawer?'':'hidden'}><div class="craft-drawer-head"><strong>Bard skills</strong><button id="music-drawer-close" aria-label="Close skill drawer">×</button></div><p class="hint">Drag a skill onto a slot, or tap a skill and then its slot.</p><div class="craft-drawer-list">${musicSimSkills.map(skill=>`<div class="craft-skill-pick ${musicBuffSelected===skill.id?'selected':''}" draggable="true" data-music-skill="${skill.id}" tabindex="0" role="button">${musicSkillIcon(skill)}<div><strong>${esc(skill.name)}</strong><small>${skill.cd}s cooldown · ${esc(skill.shape)}</small><span class="hint">${esc(skill.note)}</span></div></div>`).join('')}</div></aside></div></section></div>`}
+function musicBuffLabView(){const profile=state.musicBuffLab;return `<h2>Harmonic Saint · Rate isn't a Lie</h2><p class="muted">Fine-tune your music buffs, then take the stage and bring them to life.</p><p class="hint sim-rate-disclaimer">Any similarities to in game rates are purely an accident.</p><div class="music-lab"><details class="music-calculator-details" id="music-calculator" ${(companionMobileMode()||profile.calculatorOpen)?'open':''}><summary>Music Buff Effect Calculator</summary><div class="music-calculator-body music-compact-workspace">${musicBuffResultPanel()}${musicSpecificFieldPanel()}${musicBuffSections()}</div></details><section class="card music-sim-card"><h3>Buff Simulator</h3><p class="hint">Assign Bard skills to your hotbar, press Begin, then tap a hotkey or use your keyboard. This simulator shows the current haunting / inspiring buff text using your calculator values.</p><div class="craft-layout music-sim-layout"><section class="craft-primary"><div class="craft-bar-head"><strong>Skill Bar</strong><button id="music-drawer-toggle" aria-expanded="${musicBuffDrawer}" aria-controls="music-drawer">${musicBuffDrawer?'Close skills':'Skills ☷'}</button></div><div class="craft-hotbar"><div class="craft-hotbar-row">${craftKeys.slice(12).map(musicLabSlot).join('')}</div><div class="craft-hotbar-row">${craftKeys.slice(0,12).map(musicLabSlot).join('')}</div></div><p class="hint">Drag or tap Bard skills to assign them. During a performance, tap a hotkey to play. Long-press or right-click a slot to clear it during setup.</p>${musicSimScene()}<div class="craft-bottom"><button class="primary" id="music-begin">Begin</button><button id="music-finish" hidden>Finish</button><span class="hint" id="music-timer"></span></div></section><aside class="craft-drawer ${musicBuffDrawer?'open':''}" id="music-drawer" ${musicBuffDrawer?'':'hidden'}><div class="craft-drawer-head"><strong>Bard skills</strong><button id="music-drawer-close" aria-label="Close skill drawer">×</button></div><p class="hint">Drag a skill onto a slot, or tap a skill and then its slot.</p><div class="craft-drawer-list">${musicSimSkills.map(skill=>`<div class="craft-skill-pick ${musicBuffSelected===skill.id?'selected':''}" draggable="true" data-music-skill="${skill.id}" tabindex="0" role="button">${musicSkillIcon(skill)}<div><strong>${esc(skill.name)}</strong><small>${skill.cd}s cooldown · ${esc(skill.shape)}</small><span class="hint">${esc(skill.note)}</span></div></div>`).join('')}</div></aside></div></section></div>`}
 function musicBuffOverlay(skillId){const owner=musicPossessive();const line=(text)=>`<div>${esc(text)}</div>`;const calcMarch=musicCalcForKey('march_ally'),calcDef=musicCalcForKey('enduring_def'),calcProt=musicCalcForKey('enduring_prot'),calcRec=musicCalcForKey('enduring_recovery'),calcStamina=musicCalcForKey('enduring_stamina_recovery'),calcDmg=musicCalcForKey('bo_damage'),calcCrit=musicCalcForKey('bo_crit'),calcViv=musicCalcForKey('vivace_speed'),calcVivMagic=musicCalcForKey('vivace_magic'),calcVivAlchemy=musicCalcForKey('vivace_alchemy'),calcHarvest=musicCalcForKey('harvest_party'),calcLullaby=musicCalcForKey('lullaby_damage');
  const box=(body)=>`<div class="music-overlay-block">${body}</div>`;
  switch(skillId){
@@ -2647,8 +3585,8 @@ function musicBuffOverlay(skillId){const owner=musicPossessive();const line=(tex
   default: return box(`<div>${esc(`The haunting sound of ${owner} performance fills the air.`)}</div>`);
  }
 }
-function musicBuffUpdate(){if(state.page!=='rotation'||rotationView!=='music-lie')return;for(const k of craftKeys){const el=document.querySelector(`[data-music-cool="${CSS.escape(k)}"]`);if(!el)continue;const skill=musicSimSkills.find(s=>s.id===state.musicBuffLab.slots?.[k]);const left=skill&&musicBuffSession?Math.max(0,(musicBuffSession.ready[skill.id]||0)-performance.now())/1000:0;el.textContent=left?left.toFixed(1)+'s':'';el.closest('.craft-slot')?.classList.toggle('cooling',left>0)}if(musicBuffSession&&$('music-timer'))$('music-timer').textContent=Math.max(0,(musicBuffSession.end-performance.now())/1000).toFixed(0)+'s';if(musicBuffSession&&performance.now()>=musicBuffSession.end)musicBuffEnd()}
-function musicBuffBegin(){if(musicBuffSession)musicBuffEnd();state.musicBuffLab.duration=Number($('music-duration')?.value)||60;save();musicBuffSession={start:performance.now(),end:performance.now()+state.musicBuffLab.duration*1000,ready:{},clock:setInterval(musicBuffUpdate,100)};$('music-begin').hidden=true;$('music-finish').hidden=false;musicBuffUpdate()}
+function musicBuffUpdate(){if(state.page!=='rotation'||rotationView!=='music-lie')return;for(const k of craftKeys){const el=document.querySelector(`[data-music-cool="${CSS.escape(k)}"]`);if(!el)continue;const skill=musicSimSkills.find(s=>s.id===state.musicBuffLab.slots?.[k]);const left=skill&&musicBuffSession?Math.max(0,(musicBuffSession.ready[skill.id]||0)-performance.now())/1000:0;el.textContent=left?left.toFixed(1)+'s':'';el.closest('.craft-slot')?.classList.toggle('cooling',left>0)}}
+function musicBuffBegin(){if(musicBuffSession)musicBuffEnd();musicBuffSession={start:performance.now(),ready:{},clock:setInterval(musicBuffUpdate,100)};$('music-begin').hidden=true;$('music-finish').hidden=false;musicBuffUpdate()}
 function musicBuffEnd(){if(!musicBuffSession)return;clearInterval(musicBuffSession.clock);musicBuffSession=null;if($('music-begin'))$('music-begin').hidden=false;if($('music-finish'))$('music-finish').hidden=true;if($('music-timer'))$('music-timer').textContent='';const overlay=$('music-overlay');if(overlay)overlay.innerHTML='';musicBuffStopPerformance();save()}
 function musicBuffStopPerformance(){const stage=$('music-stage'),overlay=$('music-overlay');if(stage)stage.classList.remove('pulse','acting','hop','spin','riff','performing');if(overlay)overlay.innerHTML='';if(musicBuffSession)musicBuffSession.playing=null}
 function musicBuffPulse(skillId){const overlay=$('music-overlay'),stage=$('music-stage');if(!overlay||!stage)return;musicBuffStopPerformance();overlay.innerHTML=musicBuffOverlay(skillId);const move=['hop','spin','riff'][Math.floor(Math.random()*3)];void stage.offsetWidth;stage.classList.add('pulse','acting','performing',move);if(musicBuffSession)musicBuffSession.playing=skillId}
@@ -2807,8 +3745,8 @@ function archiveCandidate(w,arc,mode,seconds){
  return hits.length?{arc,mode,seconds,hits,source:String(w.r?.id||''),title:String(w.r?.title||w.r?.name||''),gate:w.gate||null,...(mode==='repeatable'&&[1,2,3].includes(w.timeShiftPolicy)?{timeShiftPolicy:w.timeShiftPolicy}:{})}:null;
 }
 function archiveExtract(r){
- const summary={version:1,dps:null,awards:[],collectibles:{},rotations:[],medians:{},playerNames:[],createdAt:Date.now()};
- const p=chosenPlayer(r);if(p){summary.playerNames.push(p.name);summary.dps=participantStats(r,p).dps;summary.arcanaByEncounter=rhEncounterArcanaLabel(r,p);}
+ const summary={version:1,dps:null,awards:[],collectibles:{},rotations:[],medians:{},playerNames:[],createdAt:Date.now(),tuanEvidence:achTuanArchiveEvidence(r)};
+ const p=chosenPlayer(r);if(p&&typeof achStoreExtra==='function')try{achStoreExtra(r,p)}catch(error){console.warn('Additional achievement evidence could not be retained',error)}if(p){summary.playerNames.push(p.name);summary.dps=participantStats(r,p).dps;summary.arcanaByEncounter=rhEncounterArcanaLabel(r,p);}
  const seenAwards=new Set(),awardCounts=new Map();const addAward=(e,key)=>{if(seenAwards.has(key))return;seenAwards.add(key);const type=String(e.type);const old=awardCounts.get(type)||{type,title:String(e.title||type),count:0};old.count++;awardCounts.set(type,old)};
  // Existing saved milestone events are authoritative and are banked once per report.
  for(const e of state.metricMilestones||[]){if(e.reportId!==r.id||!e.type)continue;const key=String(e.id||[e.type,e.attemptKey||'',e.encounter||''].join('|'));addAward(e,key);}
@@ -3164,7 +4102,7 @@ function rhCrossesReset(resets,start,end){
  // End is exclusive; an onset at the start belongs to the new epoch.
  return resets.some(t=>t>start&&t<end);
 }
-function rhBuild(includeBursts=true){
+function rhBuild(includeBursts=true,collectAchievementComparisons=false){
  const eligible=rhEligible(state.arcana,includeBursts),pieces=[];
  for(const x of eligible)for(const win of rhEncounter(x)){
   if(rhEncounterArcana(x.r,x.p,win).arc!==state.arcana)continue;
@@ -3294,7 +4232,7 @@ function rhBuild(includeBursts=true){
   }
   return false;
  }
- const best={10:null,30:null,60:null},repeatable={10:null,30:null,60:null};
+ const best={10:null,30:null,60:null},repeatable={10:null,30:null,60:null},achievementRecords=new Map();
  const overrideFiltered={10:0,30:0,60:0},uncertainFiltered={10:0,30:0,60:0};
  for(const part of selected){part.cooldownEvidence=rhCooldownEvidence(part,skillNames,state.arcana,rhRule,strikes);
   part.skillNameById=Object.fromEntries(skillNames);
@@ -3353,12 +4291,14 @@ function rhBuild(includeBursts=true){
    const unresolvedUse=t=>!win.overrideIntervals.some(c=>c.end>c.start&&t>=c.start-1&&t<c.end);
    const hasOverride=overrides.some(u=>(String(u.skillId)==='58005'||exceptions.test(String(u.skillName||skillNames.get(String(u.skillId))||'')))&&unresolvedUse(u.time)&&u.time>=start-60&&u.time<start+seconds)||
     win.timeShiftUses.some(t=>unresolvedUse(t)&&t>=start-60&&t<start+seconds);
+   if(collectAchievementComparisons&&!hasOverride&&repeatScore>0&&win.precise){const stamp=win.r.burstWindow?Number(win.r.burstIdentity):Number(win.r.sessionStart)*1000;if(Number.isFinite(stamp)&&stamp>1e12){const a=achievementRecords.get(stamp)||{};a[seconds]=Math.max(a[seconds]||0,repeatScore);achievementRecords.set(stamp,a);}}
    if(!hasOverride&&repeatScore>0&&(!repeatable[seconds]||repeatScore>repeatable[seconds].score))
     repeatable[seconds]={...win,useEvents:win.cooldownUseEvents,start,seconds,score:repeatScore,details:repeatDetails,
      unscoredHits,hasEstimate:repeatEstimate,timeShiftPolicy:3,evidenceTier:'hit-inferred-cooldown-budget'};
   }
  }
- return {best,repeatable,bossOnly,gate2,eligible:eligible.length,encounters:selected.length,baseline,overrideFiltered,uncertainFiltered};
+ let improved=false;const prior={};for(const [,row] of [...achievementRecords].sort((a,b)=>a[0]-b[0]))for(const seconds of [10,30,60]){if(prior[seconds]>0&&row[seconds]>=1.1*prior[seconds])improved=true;prior[seconds]=Math.max(prior[seconds]||0,row[seconds]||0);}
+ return {best,repeatable,bossOnly,gate2,eligible:eligible.length,encounters:selected.length,baseline,overrideFiltered,uncertainFiltered,improved};
 }
 // The exporter labels Wireless Puppet activations with an " AI" suffix.
 // For Melodic Puppeteer these are active Acts, not passive procs. Preserve
@@ -3418,7 +4358,7 @@ function rotationHighlightsView(){const result=rhBuild(),key=state.arcana;
   const omitted=new Map();for(const e of excluded)omitted.set(e.name,(omitted.get(e.name)||0)+1);
   const excludedNotice=mode==='repeatable'?`<p class="hint">Skill cooldowns and maximum hits per use are applied. Default rules: 0s cooldown, 1 hit per use.${omitted.size?' Hits above a skill limit: '+esc([...omitted].map(([name,count])=>name+' ('+count+')').join(', '))+'.':''}</p>`:'';
   const actionPanel=actions.length?`<details class="rh-actions"><summary>Skill Uses · ${actions.length}</summary><div class="rh-sequence">${actionRows}</div></details>`:'';
-  return `<section class="card"><h3>${esc(window.MIDIR_I18N?.t(`${seconds}-second ${seconds<=30?'Burst':'Rotation'} · ${mode==='repeatable'?'Cooldown-aware':'Recorded peak'}`)||`${seconds}-second ${seconds<=30?'Burst':'Rotation'} · ${mode==='repeatable'?'Cooldown-aware':'Recorded peak'}`)}</h3><div class="rh-metric"><strong>${fmt(Math.round(w.score))}</strong><span>Boss Damage Score</span></div><p>${esc(w.target)} · Gate ${w.gate||'—'} · ${rhClock(w.start)}–${rhClock(w.start+seconds)}</p><p class="hint">${esc(w.r.name)}${w.r.burstWindow?` · ${esc(window.MIDIR_I18N?.t("Exported 30s window · limited history")||"Exported 30s window · limited history")}`:""} · ${w.details.length} recorded boss-hit events${w.hasEstimate?' · includes estimated non-critical averages':''}</p>${excludedNotice}${visualTimeline}${actionPanel}<details><summary>Damage Timeline</summary><div class="rh-sequence">${details}</div></details></section>`;
+  return `<section class="card"><h3>${esc(window.MIDIR_I18N?.t(`${seconds}-second ${seconds<=30?'Burst':'Rotation'} · ${mode==='repeatable'?'Cooldown-aware':'Recorded peak'}`)||`${seconds}-second ${seconds<=30?'Burst':'Rotation'} · ${mode==='repeatable'?'Cooldown-aware':'Recorded peak'}`)}</h3><div class="rh-metric"><strong>${fmt(Math.round(w.score))}</strong><span>Boss Damage Score</span></div><p>${esc(w.target)} · Gate ${w.gate||'—'} · ${rhClock(w.start)}–${rhClock(w.start+seconds)}</p><p class="hint">${esc(w.r.name)}${w.r.burstWindow?` · ${esc((window.MIDIR_I18N?.t("Exported window · limited history")||"Exported window · limited history")+` (${w.r.burstSeconds||30}s)`)}`:""} · ${w.details.length} recorded boss-hit events${w.hasEstimate?' · includes estimated non-critical averages':''}</p>${excludedNotice}${visualTimeline}${actionPanel}<details><summary>Damage Timeline</summary><div class="rh-sequence">${details}</div></details></section>`;
  };
  return `<h2>${esc(RH_ARCANA[key]||key)} · Rotation Highlights</h2><p class="muted">Your strongest recorded boss-hit sequences, with per-skill cooldown and hit-count rules. Skill resets and temporary cooldown overrides may affect these windows. Using a shared non-critical damage baseline across eligible runs of ${esc(state.characterName||'your character')} as this Arcana.</p><p class="hint">${result.eligible} imported player evidence source(s) · ${result.encounters} qualifying boss interval(s) · ${result.bossOnly?'Boss-only hit evidence prioritized':result.gate2?'Boss-only hits unavailable; Gate 2 prioritized':'Boss-only hits and Gate 2 unavailable; using other encounter windows'}. ${key==='bb'?'Blazing Brawler preserves all registered hits and marks critical hits; cooldown anomalies are not rejected.':'Single-target-equivalent strikes use conservative caps; recorded hits are scored without assuming general skill cooldowns.'} Boss-target hits are used when available. Skill Uses include skills without damage when their identifying signatures are available. Rules can be tuned as more recordings become available.</p><div class="rh-results">${panel(10)}${panel(30)}${panel(60)}</div><h3>Cooldown-aware Rotation Highlights</h3><p class="hint">Time Shift windows are excluded. Bachram Boost resets cooldowns once; windows may begin or end at that reset, but cannot cross it. Other cooldowns and hit limits use current skill rules. Missing condition evidence does not prove either effect was absent.</p><p class="hint">Burst exports provide only 30 seconds of evidence; unresolved override timing prevents cooldown-aware scoring.</p><div class="rh-results">${panel(10,"repeatable")}${panel(30,"repeatable")}${panel(60,"repeatable")}</div><p class="hint">Midir 45 records are filtered to observed boss target IDs. When precise hits are absent, results are approximate one-second hit sequences and may include other targets.</p>`;
 }
@@ -3566,6 +4506,7 @@ action=function(code){
 const companionPreviousBind=bind;
 bind=function(){
  companionPreviousBind();
+ $('achievement-book-jump')?.addEventListener('change',e=>{achievementBookPage=Math.max(0,Math.min(achievementBookPages().length-1,Number(e.target.value)||0));catalogOpenId=null;render();$('achievement-book-jump')?.focus({preventScroll:true});});
  if(state.page==='settings'){
   document.querySelectorAll('[data-setting]').forEach(el=>el.addEventListener('change',()=>companionSettingsChange(el.dataset.setting,el)));
  }
@@ -3648,39 +4589,41 @@ render=function(){
 if(!Array.isArray(state.burstComparisons))state.burstComparisons=[];
 async function hydrateBurstRotationEvidence(){const cache=window.MIDIR_BURST_COMPARISON.cache;cache.clear();for(const entry of state.burstComparisons||[]){if(entry.backupFileOmitted)continue;try{const raw=await readHtml(entry.id);const parsed=JSON.parse(raw);if(parsed?.kind==='midir-burst-comparison'&&Array.isArray(parsed.players))cache.set(entry.id,parsed);}catch(e){console.warn('Burst evidence unavailable',e)}}}
 
-let burstViewId=null,burstViewPlayer=0;
+let burstViewId=null,burstViewPlayer=0,burstViewDuration=30;
 const burstLabels={
  en:{title:'30s Boss Burst Comparisons',empty:'No comparisons imported.',partial:'Independent 30-second boss windows; not a complete encounter or all-time 10-second record.',view:'Inspect comparison',remove:'Remove comparison',player:'Player',arcana:'Arcana',rank:'Rank',session:'Source session',recorded:'Exported 30s',within:'Best 10s Within Exported 30s',hit:'Recorded hits',uses:'Observed uses',skills:'Skill damage in 10s',skills30:'Original 30s · skill breakdown',time:'Window',timeline:'30-second timeline',not60:'60s unavailable: import an ordinary combat report.',mismatch:'Exported comparison total may omit passive damage; personal hit totals include the supplied events.',none:'No events in this selection.',prefix:'Damage hits',suffix:'Observed skill-use markers',skill:'Skill',damage:'Damage',total:'total',inside:'within 10s',markers:'markers shown'},
  ko:{title:'30초 보스 폭딜 비교',empty:'가져온 비교 파일이 없습니다.',partial:'각각 별개의 30초 보스 구간입니다. 전체 전투나 개인 최고 10초 기록은 아닙니다.',view:'비교 보기',remove:'비교 삭제',player:'플레이어',arcana:'아르카나',rank:'순위',session:'출처 세션',recorded:'내보낸 30초',within:'내보낸 30초 내 최고 10초',hit:'기록된 타격',uses:'관측된 스킬 사용',skills:'10초 스킬별 피해량',skills30:'원본 30초 · 스킬별 피해량',time:'구간',timeline:'30초 타임라인',not60:'60초는 계산할 수 없습니다. 일반 전투 보고서를 가져오세요.',mismatch:'비교용 총합은 패시브 피해를 제외할 수 있습니다. 개인 타격 합계는 제공된 이벤트를 포함합니다.',none:'해당 구간에 이벤트가 없습니다.',prefix:'피해 타격',suffix:'관측된 스킬 사용 표시',skill:'스킬',damage:'피해량',total:'전체',inside:'10초 구간',markers:'개 표시됨'},
  es:{title:'Comparaciones de ráfagas de jefe de 30 s',empty:'No se han importado comparaciones.',partial:'Ventanas de jefe independientes de 30 s; no son un combate completo ni un récord absoluto de 10 s.',view:'Ver comparación',remove:'Eliminar comparación',player:'Jugador',arcana:'Arcana',rank:'Puesto',session:'Sesión de origen',recorded:'30 s exportados',within:'Mejores 10 s dentro de los 30 s exportados',hit:'Impactos registrados',uses:'Usos observados',skills:'Daño por habilidad en 10 s',skills30:'30 s originales · daño por habilidad',time:'Ventana',timeline:'Línea de 30 segundos',not60:'60 s no disponibles: importa un informe normal.',mismatch:'El total comparativo puede omitir daño pasivo; el total personal incluye los eventos suministrados.',none:'Sin eventos en la selección.',prefix:'Impactos de daño',suffix:'Marcadores de uso observado',skill:'Habilidad',damage:'Daño',total:'en total',inside:'en 10 s',markers:'marcadores mostrados'}};
-function bt(id){return (burstLabels[window.MIDIR_I18N?.language?.()]||burstLabels.en)[id]||id}
+const burstDurationLabels={en:{title:'Boss Burst Comparisons',partial:'Independent boss windows, not complete encounters.',recorded:'Exported window',within:'Best 10s within exported window',skills30:'Original window · skill breakdown',timeline:'Exported window timeline',not60:'Only supplied durations and shorter windows can be scored.',duration:'Duration',record:'Record'},ko:{title:'보스 폭딜 비교',partial:'독립적인 보스 구간이며 전체 전투가 아닙니다.',recorded:'내보낸 구간',within:'내보낸 구간 내 최고 10초',skills30:'원본 구간 · 스킬별 피해량',timeline:'내보낸 구간 타임라인',not60:'제공된 길이 이하의 구간만 평가할 수 있습니다.',duration:'길이',record:'기록'},es:{title:'Comparaciones de ráfagas de jefe',partial:'Ventanas de jefe independientes, no combates completos.',recorded:'Ventana exportada',within:'Mejores 10 s de la ventana exportada',skills30:'Ventana original · daño por habilidad',timeline:'Cronología de la ventana exportada',not60:'Solo se evalúan las duraciones disponibles o inferiores.',duration:'Duración',record:'Registro'}};
+function bt(id){const lang=window.MIDIR_I18N?.language?.()||'en';const updated=burstDurationLabels[lang]?.[id];if(updated)return updated;return (burstLabels[window.MIDIR_I18N?.language?.()]||burstLabels.en)[id]||id}
 function burstComparisonMarkup(){if(!companionPrefs().secretSauce)return '';
  const entries=state.burstComparisons.map(b=>`<div class="burst-entry"><div><strong>${esc(b.name)}</strong><small>${esc(b.arcana||'')} · ${fmt(b.playerCount)} ${bt('player').toLowerCase()}</small></div><div class="button-row"><button data-act="burst-open:${esc(b.id)}">${bt('view')}</button><button class="danger" data-act="burst-remove:${esc(b.id)}">${bt('remove')}</button></div></div>`).join('');
  return `<section class="vault-section burst-comparisons" aria-labelledby="burst-section-title"><h2 id="burst-section-title">${bt('title')}</h2><p class="hint">${bt('partial')}</p><p class="hint">${bt('not60')}</p>${entries||`<p class="hint">${bt('empty')}</p>`}<div id="burst-comparison-detail"></div></section>`;
 }
 const vaultWithoutBurst=vault;vault=function(){return vaultWithoutBurst()+burstComparisonMarkup()};
-function burstTimeline(p,window10){const scale=t=>Math.max(0,Math.min(100,t/300));let hits='';const bins=new Map();for(const h of p.hits){const bin=Math.min(149,Math.floor(h.t/200));const prev=bins.get(bin)||0;bins.set(bin,prev+h.damage)}const max=Math.max(1,...bins.values());for(const [bin,value] of bins)hits+=`<i style="left:${(bin/150*100).toFixed(3)}%;height:${Math.max(12,value/max*100).toFixed(1)}%" title="${(bin*.2).toFixed(1)}s · ${fmt(value)}"></i>`;
+function burstTimeline(p,window10){const seconds=p.windowSeconds||30,binsCount=seconds*5,scale=t=>Math.max(0,Math.min(100,t/(seconds*10)));let hits='';const bins=new Map();for(const h of p.hits){const bin=Math.min(binsCount-1,Math.floor(h.t/200));const prev=bins.get(bin)||0;bins.set(bin,prev+h.damage)}const max=Math.max(1,...bins.values());for(const [bin,value] of bins)hits+=`<i style="left:${(bin/binsCount*100).toFixed(3)}%;height:${Math.max(12,value/max*100).toFixed(1)}%" title="${(bin*.2).toFixed(1)}s · ${fmt(value)}"></i>`;
  const markers=p.uses.slice(0,1500).map(e=>`<b style="left:${scale(e.t).toFixed(3)}%" title="${esc(e.skillName||e.skillId)} · ${(e.t/1000).toFixed(3)}s"></b>`).join('');
- return `<div class="burst-visual" role="img" aria-label="${bt('timeline')}"><div class="burst-window" style="left:${scale(window10.start).toFixed(3)}%;width:33.333%"></div><div class="burst-hit-track" title="${bt('prefix')}">${hits}</div><div class="burst-use-track" title="${bt('suffix')}">${markers}</div></div><div class="burst-axis"><span>0s</span><span>10s</span><span>20s</span><span>30s</span></div><div class="hint">${bt('prefix')} · ${bt('suffix')}</div>`;
+ return `<div class="burst-visual" role="img" aria-label="${bt('timeline')}"><div class="burst-window" style="left:${scale(window10.start).toFixed(3)}%;width:${1000/seconds}%"></div><div class="burst-hit-track" title="${bt('prefix')}">${hits}</div><div class="burst-use-track" title="${bt('suffix')}">${markers}</div></div><div class="burst-axis">${[0,seconds/3,seconds*2/3,seconds].map(t=>`<span>${Number(t.toFixed(1))}s</span>`).join('')}</div><div class="hint">${bt('prefix')} · ${bt('suffix')}</div>`;
 }
-function renderBurstComparison(c){const selected=Math.min(Math.max(0,burstViewPlayer),c.players.length-1),p=c.players[selected],w=p.best10;
- const select=c.players.map((x,i)=>`<option value="${i}" ${i===selected?'selected':''}>${esc(x.name)}${x.rank!=null?' · #'+x.rank:''}</option>`).join('');
+function renderBurstComparison(c){const durations=[10,30,60].filter(d=>d===30?c.players.length:c.durationWindows?.[d]?.length);if(!durations.includes(burstViewDuration))burstViewDuration=durations[0]||30;const rows=burstViewDuration===30?c.players:c.durationWindows[burstViewDuration];const selected=Math.min(Math.max(0,burstViewPlayer),rows.length-1),p=rows[selected],w=p.best10;
+ const durationSelect=`<label>${bt('duration')} <select id="burst-duration">${durations.map(d=>`<option value="${d}" ${d===burstViewDuration?'selected':''}>${d}s</option>`).join('')}</select></label>`;
+ const select=rows.map((x,i)=>`<option value="${i}" ${i===selected?'selected':''}>${esc(x.name)}${x.rank!=null?' · #'+x.rank:''}</option>`).join('');
  const uses=p.uses.filter(u=>u.t>=w.start&&u.t<w.end),skillNames=new Map(p.skillStats.map(s=>[s.skillId,s.name]));
  const grouped=w.skills.map(s=>`<tr><td>${esc(s.name||skillNames.get(s.skillId)||s.skillId)}</td><td>${fmt(s.hits)}</td><td>${fmt(s.damage)}</td></tr>`).join('');
  const markers=uses.slice(0,150).map(u=>`<span class="burst-use-marker"><time>${(u.t/1000).toFixed(3)}s</time> ${esc(u.skillName||skillNames.get(u.skillId)||u.skillId)}</span>`).join('');
  const perSkillUses=new Map();for(const u of p.uses)perSkillUses.set(u.skillId,(perSkillUses.get(u.skillId)||0)+1);
  const all30Rows=p.skillStats.map(s=>`<tr><td>${esc(s.name||s.skillId)}</td><td>${fmt(s.hits)}</td><td>${fmt(s.damage)}</td><td>${fmt(perSkillUses.get(s.skillId)||0)}</td></tr>`).join('');
- return `<div class="card"><div class="row between"><h3>${bt('title')}</h3><button data-act="burst-close">✕</button></div><div class="row"><label>${bt('player')} <select id="burst-player">${select}</select></label><span class="hint">${bt('arcana')}: ${esc(p.arcana||c.arcana||'—')}</span>${p.sourceSession?`<span class="hint">${bt('session')}: ${esc(p.sourceSession)}</span>`:''}</div><div class="burst-summary"><div><small>${bt('recorded')}</small><strong>${fmt(p.recordedTotal??p.derivedTotal)}</strong><small>${fmt(p.hits.length)} ${bt('hit').toLowerCase()}</small></div><div><small>${bt('within')}</small><strong>${fmt(w.damage)}</strong><small>${(w.start/1000).toFixed(3)}–${(w.end/1000).toFixed(3)}s · ${fmt(w.hits)} ${bt('hit').toLowerCase()}</small></div></div>${p.recordedTotal!==null&&Math.abs(p.recordedTotal-p.derivedTotal)>.001?`<p class="hint">${bt('mismatch')}</p>`:''}${burstTimeline(p,w)}<h4>${bt('skills')}</h4><div class="scroll"><table><thead><tr><th>${bt('skill')}</th><th>${bt('hit')}</th><th>${bt('damage')}</th></tr></thead><tbody>${grouped||`<tr><td colspan="3">${bt('none')}</td></tr>`}</tbody></table></div><details class="burst-full-30"><summary>${bt('skills30')}</summary><div class="scroll"><table><thead><tr><th>${bt('skill')}</th><th>${bt('hit')}</th><th>${bt('damage')}</th><th>${bt('uses')}</th></tr></thead><tbody>${all30Rows||`<tr><td colspan="4">${bt('none')}</td></tr>`}</tbody></table></div></details><details><summary>${bt('uses')} (${fmt(p.uses.length)} ${bt('total')} · ${fmt(uses.length)} ${bt('inside')})</summary><div class="burst-use-list">${markers||bt('none')}</div>${uses.length>150?`<small>150 ${bt('markers')}</small>`:''}</details><p class="hint">${bt('partial')} ${bt('not60')}</p></div>`;
+ return `<div class="card"><div class="row between"><h3>${bt('title')}</h3><button data-act="burst-close">✕</button></div><div class="row">${durationSelect}<label>${bt(c.personalComparison?'record':'player')} <select id="burst-player">${select}</select></label><span class="hint">${bt('arcana')}: ${esc(p.arcana||c.arcana||'—')}</span>${p.sourceSession?`<span class="hint">${bt('session')}: ${esc(p.sourceSession)}</span>`:''}</div><div class="burst-summary"><div><small>${bt('recorded')} · ${p.windowSeconds||30}s</small><strong>${fmt(p.recordedTotal??p.derivedTotal)}</strong><small>${fmt(p.hits.length)} ${bt('hit').toLowerCase()}</small></div><div><small>${bt('within')}</small><strong>${fmt(w.damage)}</strong><small>${(w.start/1000).toFixed(3)}–${(w.end/1000).toFixed(3)}s · ${fmt(w.hits)} ${bt('hit').toLowerCase()}</small></div></div>${p.recordedTotal!==null&&Math.abs(p.recordedTotal-p.derivedTotal)>.001?`<p class="hint">${bt('mismatch')}</p>`:''}${burstTimeline(p,w)}<h4>${bt('skills')}</h4><div class="scroll"><table><thead><tr><th>${bt('skill')}</th><th>${bt('hit')}</th><th>${bt('damage')}</th></tr></thead><tbody>${grouped||`<tr><td colspan="3">${bt('none')}</td></tr>`}</tbody></table></div><details class="burst-full-30"><summary>${bt('skills30')}</summary><div class="scroll"><table><thead><tr><th>${bt('skill')}</th><th>${bt('hit')}</th><th>${bt('damage')}</th><th>${bt('uses')}</th></tr></thead><tbody>${all30Rows||`<tr><td colspan="4">${bt('none')}</td></tr>`}</tbody></table></div></details><details><summary>${bt('uses')} (${fmt(p.uses.length)} ${bt('total')} · ${fmt(uses.length)} ${bt('inside')})</summary><div class="burst-use-list">${markers||bt('none')}</div>${uses.length>150?`<small>150 ${bt('markers')}</small>`:''}</details><p class="hint">${bt('partial')} ${bt('not60')}</p></div>`;
 }
 async function openBurst(id){const host=$('burst-comparison-detail');if(!host)return;host.textContent='…';try{const raw=await readHtml(id);if(!raw)throw Error('Comparison evidence unavailable. Re-import original file.');const data=JSON.parse(raw);if(data.kind!=='midir-burst-comparison')throw Error('Unexpected comparison evidence format');burstViewId=id;
- const draw=()=>{if(!host.isConnected)return;host.innerHTML=renderBurstComparison(data);host.querySelector('#burst-player')?.addEventListener('change',e=>{burstViewPlayer=Number(e.target.value)||0;draw()})};draw();
+ const draw=()=>{if(!host.isConnected)return;host.innerHTML=renderBurstComparison(data);host.querySelector('#burst-duration')?.addEventListener('change',e=>{burstViewDuration=Number(e.target.value)||30;burstViewPlayer=0;draw()});host.querySelector('#burst-player')?.addEventListener('change',e=>{burstViewPlayer=Number(e.target.value)||0;draw()})};draw();
  }catch(e){host.textContent=e.message}}
-async function importBurst(file,text){if(file.size>90*1024*1024)throw Error('Comparison file exceeds the import safety limit');if(!(await companionMobileImportCheck([file],'comparisons')))throw Error('Import cancelled');const parsed=window.MIDIR_BURST_COMPARISON.read(text,file.name);const id='burst-'+hash(text.slice(0,8192)+'|'+file.size+'|'+text.slice(-8192));const existing=state.burstComparisons.find(b=>b.id===id);if(existing){if(!existing.backupFileOmitted&&window.MIDIR_BURST_COMPARISON.cache.get(id)?.rotationEvidenceVersion)throw Error('Comparison already imported');await storeHtml(id,JSON.stringify(parsed));window.MIDIR_BURST_COMPARISON.cache.set(id,parsed);existing.backupFileOmitted=false;save();return parsed.players.length;}if(state.burstComparisons.length>=20)throw Error('Maximum 20 saved comparisons; remove an older comparison first');await storeHtml(id,JSON.stringify(parsed));state.burstComparisons.push({id,name:file.name,arcana:parsed.arcana,playerCount:parsed.players.length,importedAt:Date.now()});if(!save()){state.burstComparisons.pop();await removeHtml(id);throw Error('Could not save comparison index')}window.MIDIR_BURST_COMPARISON.cache.set(id,parsed);return parsed.players.length}
+async function importBurst(file,text){if(file.size>90*1024*1024)throw Error('Comparison file exceeds the import safety limit');if(!(await companionMobileImportCheck([file],'comparisons')))throw Error('Import cancelled');const parsed=window.MIDIR_BURST_COMPARISON.read(text,file.name);const id='burst-'+hash(text.slice(0,8192)+'|'+file.size+'|'+text.slice(-8192));const existing=state.burstComparisons.find(b=>b.id===id);if(existing){if(!existing.backupFileOmitted&&window.MIDIR_BURST_COMPARISON.cache.get(id)?.rotationEvidenceVersion&&window.MIDIR_BURST_COMPARISON.cache.get(id)?.musicEvidenceVersion&&window.MIDIR_BURST_COMPARISON.cache.get(id)?.durationEvidenceVersion)throw Error('Comparison already imported');await storeHtml(id,JSON.stringify(parsed));window.MIDIR_BURST_COMPARISON.cache.set(id,parsed);existing.backupFileOmitted=false;existing.playerCount=new Set(window.MIDIR_BURST_COMPARISON.windows(parsed).map(p=>p.name.trim().toLowerCase())).size;save();return existing.playerCount;}if(state.burstComparisons.length>=20)throw Error('Maximum 20 saved comparisons; remove an older comparison first');await storeHtml(id,JSON.stringify(parsed));state.burstComparisons.push({id,name:file.name,arcana:parsed.arcana,playerCount:new Set(window.MIDIR_BURST_COMPARISON.windows(parsed).map(p=>p.name.trim().toLowerCase())).size,importedAt:Date.now()});if(!save()){state.burstComparisons.pop();await removeHtml(id);throw Error('Could not save comparison index')}window.MIDIR_BURST_COMPARISON.cache.set(id,parsed);return new Set(window.MIDIR_BURST_COMPARISON.windows(parsed).map(p=>p.name.trim().toLowerCase())).size}
 const previousVaultFileSelection=filesSelectedVault;
 let bundleSelectionBusy=false;
 filesSelectedVault=async function(files){if(!companionPrefs().secretSauce)return;if(backupBusy){bundleMessage('Finish preparing the profile backup before importing.');return}if(bundleSelectionBusy){bundleMessage('An import is already in progress.');return}bundleSelectionBusy=true;try{await reportStorageReady;const normal=[],failure=[];let imported=0;for(const file of files){if(!/\.html?$/i.test(file.name)){normal.push(file);continue}try{const preview=await file.slice(0,Math.min(file.size,512*1024)).text();if(!window.MIDIR_BURST_COMPARISON?.isComparison(preview)){normal.push(file);continue}imported+=await importBurst(file,await file.text());}catch(e){failure.push(file.name+': '+e.message)}}if(normal.length){const result=await previousVaultFileSelection(normal);if(failure.length||imported)bundleMessage(bundleStatus(result||bundleCounts())+' · '+(imported?`${imported} comparison player(s) imported. `:'')+failure.join(' · '));return result;}else if(imported||failure.length){render();bundleMessage(`${imported} comparison player(s) imported. ${failure.join(' · ')}`)}}finally{bundleSelectionBusy=false}};
 filesSelected=filesSelectedVault;
-const actionBeforeBurst=action;action=function(s){if(s==='burst-close'){burstViewId=null;$('burst-comparison-detail')?.replaceChildren();return}if(s.startsWith('burst-open:')){burstViewPlayer=0;return openBurst(s.slice(11))}if(s.startsWith('burst-remove:')){if(backupBusy)return message('Finish preparing the profile backup first.');const id=s.slice(13);state.burstComparisons=state.burstComparisons.filter(x=>x.id!==id);window.MIDIR_BURST_COMPARISON.cache.delete(id);save();removeHtml(id);render();return}return actionBeforeBurst(s)};
+const actionBeforeBurst=action;action=function(s){if(s==='burst-close'){burstViewId=null;$('burst-comparison-detail')?.replaceChildren();return}if(s.startsWith('burst-open:')){burstViewPlayer=0;burstViewDuration=30;return openBurst(s.slice(11))}if(s.startsWith('burst-remove:')){if(backupBusy)return message('Finish preparing the profile backup first.');const id=s.slice(13);state.burstComparisons=state.burstComparisons.filter(x=>x.id!==id);window.MIDIR_BURST_COMPARISON.cache.delete(id);save();removeHtml(id);render();return}return actionBeforeBurst(s)};
 
 // 0.3.12e Ogham draft: inventory is part of the normal profile and full backup.
 // Reroll practice is in the existing EV Reforge Simulator, never mutates inventory.

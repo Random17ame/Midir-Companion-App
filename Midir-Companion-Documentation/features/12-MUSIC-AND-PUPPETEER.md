@@ -1,6 +1,6 @@
 ## Music Calculator — 0.3.12c live rules and input stability
 
-**Applies to:** Midir Companion 0.3.19a.
+**Applies to:** Midir Companion 0.3.22d.
 
 **2026 instrument enchant values:** The instrument Prefix **Polyphony** offers **+6 to +9 Music Buff Effect** (formerly +4 to +7), and the Suffix **Tempo** offers **+4 to +5** (formerly +2 to +3). The instrument slot rolls are selectable from those updated ranges; existing gear-library instruments using these named enchants migrate their saved rolls **+2 once per physical item** as the live-game update applies to already-enchanted gear. Shared gear tabs remain shared; per-item and per-set manual enchant overrides are never rewritten. [1] `Companion Files/app.js` (`MUSIC_ENCHANT_CATALOG`, `musicUpgradeInstrumentEnchantRolls`, `musicGearState`); [2] Nexon *Renovation: Season 8 Update*, September 10, 2026, https://www.nexon.com/mabinogi/news/ (detailed notes mirrored at https://test.labanyu.com/global-official/notice/14279?page=1).
 
@@ -10,7 +10,7 @@
 
 # Music Lab and Melodic Puppeteer
 
-**Applies to:** Midir Companion 0.3.19a.
+**Applies to:** Midir Companion 0.3.22d.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [`CHANGELOG.md`](../CHANGELOG.md).
 
@@ -26,6 +26,10 @@ A separate compact Healing/Party Healing and Dissonance calculator appears in th
 ## Rhythm practice
 
 - Melodic Puppeteer Cutting Chorus practice works on desktop using separate mouse aiming and keyboard activation, and has implemented touch-aim pointer plus distinct skill trigger buttons. The activity is accessible through the mobile Arcana hub, with separate touch aiming and skill triggers. Saved records use the Companion’s existing profile integrations.
+
+## Music achievements
+
+Battlefield Overture (680) and Vivace (192) are alternatives throughout new combat achievements: union timed intervals, never sum overlapping coverage. March Song (193) and Pall of Ruination (803) remain separate effects. Numeric recipient milestones use explicitly covered MCMBAMAX (Overture), LSMA or MFCP (Vivace) measurements from comparison exports; no caster-strength inference. Full-report numeric strength and caster-specific awards await verified evidence.
 
 ## Source references
 
@@ -69,3 +73,12 @@ Changing an enchant, reforge, roll, item value or equipment toggle preserves the
 ## Harmonic Saint sibling calculator — draft only
 
 The Harmonic Saint Arcana hub now also offers a separate [Resonant Litany / Dissonance preview](20-HARMONIC-SAINT-LITANY-DRAFT.md). It uses Healing/Party Healing recovery, **not Music Buff Effect**; no instrument, Song, Echostone music state or music equipment definitions are changed by it. The reforge/Echostone accessory-total comparison is documented as a different interpretation from this page’s existing per-line music precedence.
+
+## Mastery records and evidence
+
+Cutting Chorus now records completed sessions, best accuracy, best combo and chorus hits, perfect and Hard perfect sessions. Stopping early does not count. Tuan renewal pattern awards use separate same-ID intervals and condition 1124; damage music alternatives remain Overture/Vivace. See the [achievement evidence rules](11-ACHIEVEMENTS-AND-RECORDS.md).
+
+
+## 0.3.22a current behavior
+
+Rate Isn't a Lie is untimed practice with in-activity Begin/Finish controls and real simulated cooldowns. Music gear achievements recognize meaningful distinct saved gear sets and modeled buff values, rather than requiring a separate instrument for each buff.

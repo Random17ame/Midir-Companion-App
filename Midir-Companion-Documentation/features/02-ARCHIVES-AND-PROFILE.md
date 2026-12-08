@@ -1,6 +1,6 @@
 # Archives, profiles and backup
 
-**Applies to:** Midir Companion 0.3.19a.
+**Applies to:** Midir Companion 0.3.22d.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [`CHANGELOG.md`](../CHANGELOG.md).
 
@@ -26,6 +26,10 @@
 - Limits: Standard/legacy JSON 200 MiB; Transfer 384 MiB compressed, 512 MiB uncompressed aggregate, 90 MiB per ZIP entry; 5,000 reports, 100,000 milestone records, 50,000 notes, 16 MiB supplemental training data, 20 comparisons. Actual browser RAM, IndexedDB and localStorage quotas may be lower. Transfer is bounded but not fully streaming on restore; do not assume the maximum fits a phone.
 - Desktop and mobile are separate browser storage environments. GitHub Pages is static hosting, **not a synchronization service**. The native picker browses files selected by the user; Companion cannot scan the device filesystem. Keep external backups and original reports.
 
+## Expanded achievement persistence
+
+Keep existing achievement ledger identifiers and additive game counters through Standard/Transfer backups. Newly evaluated combat awards require available timed evidence; an old compact summary alone is not a new qualifying rotation or interval. Banked awards remain even if their source is removed; reattach original evidence or reimport comparisons to recover missing fields.
+
 ## Source references
 
 1. Storage, backup and archive operations: [`app.js`](../../Companion%20Files/app.js).
@@ -37,3 +41,11 @@
 ### Desktop migration
 
 The portable desktop Install Companion flow prepares a full Transfer ZIP, even with advanced tools hidden, and optionally hands it to the official hosted PWA in memory. Restore uses the same confirmation and validation as ordinary backups. The local profile remains separate and unchanged; retain the downloaded ZIP until hosted progress is verified. The hosted iPhone/iPad install guide also permits optional full Transfer preparation with advanced tools hidden, using the same writer. Restore into the installed profile only if needed; preserve the browser profile and ZIP. See [Settings and application](16-SETTINGS-AND-APPLICATION.md).
+
+## Mastery records and evidence
+
+Backup extras now include optional `frames`, extended Pig Pursuit lifetime statistics, Cutting Chorus completed session records and Vertrag untouched four-giant trial count. No existing backup version or storage key is changed. Old backups lacking the new counters cannot reconstruct past play.
+
+### Music renewal evidence retention
+
+New compact archive summaries retain observed Tuan renewal facts by recipient, condition and onset plus dual-category encounter bounds. These preserve unfinished lifetime progress, not just earned awards. Full and compact copies of the same recording deduplicate. Old compact archives without these facts cannot reconstruct them; reselect the verified original report if available. Standard backups include the additive summary field; Transfer backups preserve full records. End-to-end backup/restore verification for this field remains outstanding.

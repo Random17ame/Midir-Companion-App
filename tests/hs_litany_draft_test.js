@@ -3,7 +3,7 @@ const assert=require('assert'),fs=require('fs'),vm=require('vm');
 const root=process.argv[2]||'.';const ctx={window:{MIDIR_I18N:{language:()=> 'en'}},document:{}};vm.createContext(ctx);
 for(const file of ['reforge-data.js','hs-litany-lab.js'])vm.runInContext(fs.readFileSync(`${root}/Companion Files/${file}`,'utf8'),ctx);
 const api=ctx.window.MIDIR_HS_LITANY;const init=api.initial();
-assert.deepEqual(Array.from(api.calc(init).healing),[97,106]);assert.deepEqual(Array.from(api.calc(init).party),[205,227]);assert.equal(api.calc(init).protEach,.01);
+assert.deepEqual(Array.from(api.calc(init).healing),[97,106]);assert.deepEqual(Array.from(api.calc(init).party),[205,227]);assert(Math.abs(api.calc(init).protEach-.666)<1e-9);assert.equal(api.calc({...init,mode:"manual"}).protEach,.01);
 for(const [tier,pct] of [['common',12],['sturdy',30],['fine',48],['exquisite',66],['masterwork',84]])assert.equal(api.calc({...init,wandType:'nightbringer',gradeTier:tier}).grade.used,pct);
 assert.equal(api.calc({...init,wandType:'soul'}).grade.used,112);assert.equal(api.calc({...init,wandType:'soul',gradeTier:'fine'}).grade.used,112);
 assert.equal(api.calc({...init,wandType:'soul',gradeOverride:95}).grade.used,95);

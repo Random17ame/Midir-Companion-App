@@ -1,3 +1,48 @@
+## 0.3.22d — Music extension evidence (2026-12-08)
+
+1. Recognize full-session `MCABTE:b:true` recipient extension evidence independently of observed duration, retain conservative marker-absent inference, isolate caster/recipient and exclude leaderboard auxiliary data. [1] `Companion Files/app.js`; [2] `tests/tuan0322d_evidence_test.js`.
+2. Retain deduplicated per-recipient renewal and dual-encounter facts through new compact archive summaries, with existing earned awards and archive policy unchanged. [1]; [2].
+3. Update EN/KO/ES descriptions, current evidence guides, version and offline cache IDs. [3] `Companion Files/i18n.js`; [4] `service-worker.js`; [5] `tests/localization0310_vm_test.js`.
+
+## 0.3.22c — Extended leaderboard compatibility (2026-12-08)
+
+1. Normalize independent 10/30/60s scoringVersion 7 records and top-five personal comparisons, retain Song of Tuan recording-player intervals and context, reconcile same-recording Time Shift evidence and deduplicate reference hits. [1] `Companion Files/burst-comparison.js`; [2] `Companion Files/app.js`.
+2. Add duration/record inspection, actual source labels, localized UI, all-record eligible achievement evidence and backward-compatible reimport. No full-report/party credits or new cooldown rules. [2]; [3] `Companion Files/i18n.js`.
+3. Synchronize current documentation, version and caches; regress legacy and new exports. [4] `tests/burst0322c_durations_test.js`; [5] `tests/burst0322c_browser_test.py`; [6] `service-worker.js`.
+
+## 0.3.22b — Litany estimate refinement (2026-12-08)
+
+1. Reduce provisional recovery coefficients to 0.01 defense / 0.002 protection per stack, informed by Korean player observations; preserve original manual, proportional and 0.3.22a estimates. Direct Soul bonuses and recovery math unchanged. [1] `Companion Files/hs-litany-lab.js`; [2] `features/20-HARMONIC-SAINT-LITANY-DRAFT.md` (sources 15–20).
+2. Synchronize localized version and cache IDs; update targeted tests and current documentation. [3] `tests/hs_litany_0322b_test.js`; [4] `Companion Files/i18n.js`; [5] `service-worker.js`.
+
+## 0.3.22a — Provisional Litany and impact recognition (2026-12-08)
+
+1. Default to explicitly hypothetical flat Dissonance coefficients (combined maximum recovery × 0.05 defense / 0.01 protection), retain both prior modes and custom calibration, localize estimate notice, and preserve ongoing Korean formula verification follow-up. [1] `Companion Files/hs-litany-lab.js`; [2] `features/20-HARMONIC-SAINT-LITANY-DRAFT.md`.
+2. Extend impact attribution to 1000 ms, learn actor/proc-specific ratios with rounding, unique parents and independent support; permit gear-modified RO and lower Stardust progression without fixed multipliers. No Rotation Highlights changes. [3] `Companion Files/app.js`; [4] `tests/impact0322a_litany_test.js`.
+3. Synchronize version, EN/KO/ES and caches. [5] `Companion Files/i18n.js`; [6] `service-worker.js`.
+
+## 0.3.22 — Secrets & Mastery (2026-12-08)
+
+1. Add 96 discovery, challenge, sandbox, modeled gear and combat achievement definitions; exclude unrevealed and disabled entries from visible totals and chapters. [1] `Companion Files/app.js`; [2] `Companion Files/i18n.js`.
+2. Track actual challenge outcomes and new persistent counters across existing minigames; untimed Crafter/music practice, revised Litany uncertainty labels, checklist proxy and linked single-impact evidence. [1]; [3] minigame modules; [4] `Companion Files/hs-litany-lab.js`.
+3. Synchronize cumulative version and caches; add focused regression and current-state guide. [5] `tests/achievements0322_test.js`; [6] `service-worker.js`.
+
+## 0.3.21 — Mastery & Coordination (2026-12-08)
+
+1. Add 126 achievements: individual and full-party single-effect damage, Tuan renewal patterns, explicit-coverage music-free clears, rhythm, frame, Pig Pursuit, cross-game mastery and non-meta collection milestones. Preserve existing normalized DPS and cooldown rules. [1] `Companion Files/app.js`.
+2. Add lifetime Pig Pursuit, completed rhythm, separate AS/AG frame and untouched four-giant trial records; retain legacy lower bounds, correct survival descriptions, preserve profile history and additive backup extras. [1]; [2] `Companion Files/ek-pig-pursuit.js`; [3] `Companion Files/mp-rhythm.js`; [4] `Companion Files/frame-bowling.js`; [5] `Companion Files/vertrag-survival.js`.
+3. Localize new catalog entries/chapters and synchronize current documentation, badge and cache namespaces. Verify evidence boundaries, counter persistence and responsive book. [6] `Companion Files/i18n.js`; [7] `service-worker.js`; [8] `tests/achievements0321_test.js`; [9] `tests/achievement0321_browser_test.py`.
+
+## 0.3.20 — Achievement expansion (2026-12-08)
+
+1. Add 158 achievement definitions, two 21-tier normalized DPS ladders, Rotation Highlights mastery and precise coordination/music evidence; preserve current Time Shift/Bachram rules and ordinary report-award separation. [1] `Companion Files/app.js`; [2] `Companion Files/burst-comparison.js`.
+2. Track unique Bandit discoveries and lifetime herb gathering/sprints; Ogham practice, Oath confirmed profile caps/efficiency and Vertrag progression. Additive saves and existing backup paths. [1]; [3] `Companion Files/bb-bandit-flip.js`; [4] `Companion Files/herb-collection.js`; [5] `Companion Files/ogham-runes.js`.
+3. Chapter jump, EN/KO/ES labels and cache/version synchronization. [1]; [6] `Companion Files/i18n.js`; [7] `Companion Files/styles.css`; [8] `service-worker.js`; [9] `tests/achievements0320_test.js`; [10] `tests/achievement0320_browser_test.py`.
+
+## 0.3.19b — Version label cleanup (2026-12-08)
+
+1. Remove Draft from the current release identifier and move Offline before Companion in the EN/KO/ES badge; synchronize current documentation and both cache IDs. No behavior, profile schema or installation changes. [1] `Midir Companion.html`; [2] `Companion Files/i18n.js`; [3] `service-worker.js`; [4] `tests/localization0310_vm_test.js`.
+
 ## 0.3.19a — Contextual desktop and mobile installation (2026-12-08)
 
 1. Extend the single Install Companion header control to secure hosted desktop and mobile browsers; native prompt when available, contextual browser-menu fallback, iPhone/iPad browser Share-menu guidance, installed-mode hiding. Remove the superseded mobile install slot. Preserve desktop portable migration and manifest identity. [1] `Companion Files/pwa.js`; [2] `Companion Files/app.js`; [3] `Companion Files/styles.css`.

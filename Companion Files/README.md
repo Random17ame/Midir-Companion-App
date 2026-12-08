@@ -1,8 +1,8 @@
-# Midir Companion — Application Files (0.3.19a Draft)
+# Midir Companion — Application Files (0.3.22d)
 
 This directory contains the scripts, CSS, icons, sprites, and other assets used by Midir Companion. The app is launched through `../index.html` for HTTPS hosting or `../Midir Companion.html` for local desktop use. Keep its directory name and asset structure unchanged.
 
-**Application version:** 0.3.19a Draft. New features increment the numeric patch version and reset the letter (0.3.19a → 0.3.20); minor adjustments, fixes and visual changes increment the letter (0.3.19a → 0.3.19b). Historical release and test identifiers remain stable.
+**Application version:** 0.3.22d. New features increment the numeric patch version and reset the letter (0.3.22d → 0.3.23); minor adjustments, fixes and visual changes increment the letter (0.3.22d → 0.3.22e). Historical release and test identifiers remain stable.
 
 ## Desktop and mobile installation
 
@@ -50,7 +50,7 @@ Litany Murias Water now selects integer Healing Potency 1–10% only; ordinary e
 
 ### 0.3.18 burst rotation evidence
 
-`burst-comparison.js` normalizes and caches 30-second player evidence; `app.js` consumes it for 10/30s highlights without creating combat reports or archive awards. Player 487 intervals use exact relative boundaries. Older cached comparisons require original re-import for cooldown-aware evaluation.
+`burst-comparison.js` normalizes and caches independent 10/30/60-second player evidence; `app.js` consumes it for bounded 10/30/60s highlights without creating combat reports or archive awards. Player 487 intervals use exact relative boundaries. Older cached comparisons require original re-import for cooldown-aware evaluation.
 
 ### 0.3.12c Music Buff and real 46.b comparison
 

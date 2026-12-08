@@ -1,6 +1,6 @@
 # Positioning, frame challenges and chase games
 
-**Applies to:** Midir Companion 0.3.19a.
+**Applies to:** Midir Companion 0.3.22d.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [`CHANGELOG.md`](../CHANGELOG.md).
 
@@ -19,6 +19,10 @@
 ## Records and rewards
 
 - Progress and supported rewards connect to the Companion’s locally saved achievements/economy. The games do not send live game commands or perform real inventory changes.
+
+## Bandit exploration records
+
+Count unique discovered regions excluding Camp within each hunt; revisiting a region does not increase the total. Track lifetime discoveries across hunts, best clean exploration before any failure, fully resolved regions (no stolen/failed tiles), and number of discoveries upon returning to Camp. Existing completed hunts without discovery counters cannot receive historical exploration credit.
 
 ## Source references
 
@@ -48,3 +52,7 @@ Arsenal Gunner places its Detonation Field and Heavy Artillery touch selectors a
 - Help and records are collapsible. The current hunt map is not included in persistent profile backups; existing lifetime records and balances remain compatible.
 
 Sources: [1] `Companion Files/bb-bandit-flip.js`; [2] `Companion Files/reforge-simulator.js`; [3] `Companion Files/styles.css`; [4] `tests/bandit0315_map_browser_test.py`.
+
+## Mastery records and evidence
+
+Pig Pursuit persists lifetime completed runs, dodges, loot bags and best Hard survival separately from its twelve recent runs. Existing data supplies only a lower bound. AS/AG Frame Bowling persist independent strike, spare, streak, clean/bonus/perfect game and AG propagated field-chain records. See [achievement rules](11-ACHIEVEMENTS-AND-RECORDS.md).

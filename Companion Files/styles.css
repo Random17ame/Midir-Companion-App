@@ -2280,3 +2280,6 @@ html[data-rune-orientation="vertical"] .ogham-system .ogham-rune-art .ogham-word
 .desktop-migration-actions a{display:block;text-align:center;padding:8px;border:1px solid var(--line);border-radius:8px;color:var(--accent);overflow-wrap:anywhere}
 
 @media(max-width:760px){#midir-desktop-install{max-width:100%;white-space:normal;min-height:44px;line-height:1.2;padding:6px 9px;overflow-wrap:anywhere}}
+
+/* 0.3.20: direct chapter navigation keeps the expanded book reachable on narrow screens. */
+.achievement-book-chapter{display:flex;flex-direction:column;gap:4px;margin-bottom:10px;min-width:0}.achievement-book-chapter span{font-size:.75rem;font-weight:600}.achievement-book-chapter select{width:100%;max-width:100%;min-width:0;min-height:38px;font-size:.85rem}.achievement-book-page-title .achievement-book-chapter span{font-size:.75rem;}

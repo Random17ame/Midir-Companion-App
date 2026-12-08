@@ -37,7 +37,7 @@ with sync_playwright() as pw:
   page.wait_for_selector('.rh-results');assert page.locator('.rh-results .card').count()==6
   assert page.locator('.rh-results').first.locator('.rh-metric').count()==2
   assert page.locator('.rh-results').last.locator('.rh-metric').count()==1
-  assert 'Exported 30s window' in page.locator('.rh-results').first.inner_text()
+  assert 'Exported window · limited history (30s)' in page.locator('.rh-results').first.inner_text()
   assert page.evaluate('document.documentElement.scrollWidth<=window.innerWidth+2')
   for lang,word in [('ko','30초'),('es','30 s'),('en','30-second')]:
    page.locator('#companion-language').select_option(lang);assert word in page.locator('.rh-results').first.inner_text()

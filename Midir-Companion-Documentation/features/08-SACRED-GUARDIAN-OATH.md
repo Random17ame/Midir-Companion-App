@@ -1,6 +1,6 @@
 # Sacred Guardian — Oath Workshop
 
-**Applies to:** Midir Companion 0.3.19a.
+**Applies to:** Midir Companion 0.3.22d.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [`CHANGELOG.md`](../CHANGELOG.md).
 
@@ -45,6 +45,10 @@ All equipment changes persist through the existing SG Oath local save and suppor
 - Defensive conversion retains fractional internal values (10 STR/WILL or 20 INT per defensive point). Display player stats and frozen bonuses as nearest integers, including 404.5 → 405 and 404.4 → 404; Oath calculations use unrounded values. This is a working display convention, not certified game rounding. Existing frozen snapshots remain unchanged. Existing manual Enduring Melody precision is retained.
 - The equipment baseline, available rolls, reservations and exact recorded values persist in existing SG local save and full-profile state; old profiles infer minima without changing their observed stats.
 
+## Confirmed profile achievements
+
+The self-reported confirmed base stats qualify for 50/75/100% of each modeled Oath contribution cap; primary stat breakpoints 2,450 and 2,750; all five prepared caps and all five unbuffed caps. Saved peaks and completion flags persist. The one/two-step efficiency milestones require a previous confirmed base and an updated base, both capping all five Oath contributions with the same selected preparation and equipment. Removed steps must have been necessary before and jointly redundant afterward. These are calculator milestones, not verified live-game measurements.
+
 ## Source references
 
 1. Oath controls, equipment/card state, and calculations: [`app.js`](../../Companion%20Files/app.js).
@@ -59,3 +63,8 @@ All equipment changes persist through the existing SG Oath local save and suppor
 7. Echostone baseline, delta, recommendation and reset regression: [`sg0314_echostone_browser_test.py`](../../tests/sg0314_echostone_browser_test.py).
 
 - Presentation regression: [`sg0316b_copy_browser_test.py`](../../tests/sg0316b_copy_browser_test.py).
+
+
+## 0.3.22a current behavior
+
+Optional encounter preparation awards use actor-attributed Oath/Fateweaver evidence and a matching configured checklist, not proof of invisible equipment or item steps.

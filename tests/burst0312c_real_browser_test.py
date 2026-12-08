@@ -48,9 +48,9 @@ with sync_playwright() as pw:
   assert page.locator('.burst-use-track b').count()==25
   assert page.locator('.burst-use-list').count()==1 if page.locator('.burst-use-list').count() else True
   assert 'Aqua Volley' in page.locator('#burst-comparison-detail').inner_text()
-  page.locator('#companion-language').select_option('ko');assert '30초' in page.locator('#burst-section-title').inner_text()
+  page.locator('#companion-language').select_option('ko');assert '보스 폭딜 비교' in page.locator('#burst-section-title').inner_text()
   page.locator('#companion-language').select_option('es');assert 'Comparaciones' in page.locator('#burst-section-title').inner_text()
-  page.locator('#companion-language').select_option('en');assert '30s Boss Burst Comparisons' in page.locator('#burst-section-title').inner_text()
+  page.locator('#companion-language').select_option('en');assert 'Boss Burst Comparisons' in page.locator('#burst-section-title').inner_text()
   assert not errors,errors[:5]
   print('PASS genuine Midir-46.b leaderboard import/view on',w,'5 players / named skills / 25 use markers / EN-KO-ES / combat reports unchanged')
   page.close()
