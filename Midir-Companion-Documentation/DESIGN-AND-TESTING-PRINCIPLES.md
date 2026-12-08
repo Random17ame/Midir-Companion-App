@@ -1,4 +1,4 @@
-# Current design and verification principles — 0.3.23
+# Current design and verification principles — 0.3.23c
 
 ## Product and evidence contract
 
@@ -13,8 +13,14 @@
 
 ## Release versioning
 
-- New features increment the numeric patch and reset the letter (0.3.23 → 0.3.24). Minor adjustments, fixes, visual and compatibility updates increment the letter (0.3.23 → 0.3.23a).
+- New features increment the numeric patch and reset the letter (0.3.23c → 0.3.24). Minor adjustments, fixes, visual and compatibility updates increment the letter (0.3.23c → 0.3.23d).
 - Each completed cumulative release updates the visible version, archive name, shell/art cache IDs, current guide/index headers, versioned release notes, numbered-source changelog and verification record. Keep historical release/test identifiers and persisted schema versions intact.
+
+## Documentation contract
+
+- Keep the root and application READMEs concise launch, data-safety and source-navigation entry points; do not duplicate release history there. The documentation home indexes all existing release records; the feature map links all 23 numbered guides in one uninterrupted table.
+- Living guides use one H1, a single current Applies to line and scope statement, topic-based headings and a final numbered source reference section. Preserve stable links, historical schema/test names and evidence provenance. Keep developer catalog spoilers out of the public-facing README and public release summaries.
+- Keep the changelog concise, newest entries first, with numbered source references; never retroactively relabel past results. Verification distinguishes new execution, inherited results, limitations and failed or untested checks. Run the [documentation regression](../tests/documentation0323b_test.py) and [current-state contract checks](../tests/documentation0323c_contract_test.js) for every release. When changing evidence scope, duration, formulas, visibility or persistence, reconcile all affected guides and source-backed counts, not just version headers.
 
 ## Acceptance checks
 
@@ -37,7 +43,6 @@
 ## Achievement evidence
 
 Do not equate recipient strength with caster identity or aggregated buff uptime with overlapping timelines. Use union for equivalent music conditions. Keep normalized DPS thresholds distinct from raw damage. Self-reported Oath values are explicitly modeled, not independently verified. Preserve earned achievements and do not invent missing historical counters.
-
 
 - Unrevealed secret achievements and disabled optional-feature achievements are absent from all player-facing counts and chapter navigation. Do not invent complete preparation or damage attribution from weak evidence. Sandbox activity is not a pass/fail test.
 

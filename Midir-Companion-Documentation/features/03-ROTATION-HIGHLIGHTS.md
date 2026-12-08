@@ -1,8 +1,8 @@
 # Rotation Highlights
 
-**Applies to:** Midir Companion 0.3.23.
+**Applies to:** Midir Companion 0.3.23c.
 
-**Scope:** Current implemented behavior only. Historical changes are recorded in [`CHANGELOG.md`](../CHANGELOG.md).
+**Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
 ## Recorded Peak
 
@@ -43,14 +43,7 @@
 
 ## Achievement eligibility
 
-Two 21-tier DPS ladders use crit-neutral normalized score divided by the actual 10/30/60s duration. Exact boss-target hit evidence is required for DPS thresholds. Recorded Peak includes Time Shift-assisted results; Cooldown Aware obeys existing condition-487 overlap screening and condition-428 onset resets. Burst evidence may earn personal highlights but cannot establish a 60s record. Relative improvement compares independently recorded sessions on the same live pooled baseline, not saved scores from incompatible reference damage.
-
-## Source references
-
-1. Rotation calculations: [`analysis.js`](../../Companion%20Files/analysis.js), [`rotation-reference.js`](../../Companion%20Files/rotation-reference.js).
-2. Use and actor-evidence rules: [`skill-evidence.js`](../../Companion%20Files/skill-evidence.js), [`skill-use-rules.js`](../../Companion%20Files/skill-use-rules.js).
-3. Vault interface and cooldown/shape maps: [`app.js`](../../Companion%20Files/app.js) (`RH_MIN_COOLDOWNS`, `RH_EXTRA_COOLDOWNS`, `RH_SKILL_SHAPES`).
-
+Two 21-tier DPS ladders use crit-neutral normalized score divided by the actual 10/30/60s duration. Exact boss-target hit evidence is required for DPS thresholds. Recorded Peak includes Time Shift-assisted results; Cooldown Aware obeys existing condition-487 overlap screening and condition-428 onset resets. Burst evidence may earn personal highlights for any duration no longer than its supplied window, including 60s from a 60s record; shorter windows cannot establish a 60s record. Relative improvement compares independently recorded sessions on the same live pooled baseline, not saved scores from incompatible reference damage.
 
 ## Imported independent burst evidence
 
@@ -63,3 +56,10 @@ See [Leaderboard Burst Comparisons](21-LEADERBOARD-BURST-COMPARISONS.md).
 ### Evidence boundary
 
 Leaderboard evidence is restricted to the individual exported windows, including for related achievements. Recording-wide auxiliary Song of Tuan data does not establish a music renewal or full-encounter achievement. Full-session evidence remains separate even when a recording ID and burst timestamps match. See [Achievement evidence](11-ACHIEVEMENTS-AND-RECORDS.md). Rotation scoring is unchanged.
+
+## Source references
+
+1. Rotation calculations: [`analysis.js`](../../Companion%20Files/analysis.js), [`rotation-reference.js`](../../Companion%20Files/rotation-reference.js).
+2. Use and actor-evidence rules: [`skill-evidence.js`](../../Companion%20Files/skill-evidence.js), [`skill-use-rules.js`](../../Companion%20Files/skill-use-rules.js).
+3. Vault interface and cooldown/shape maps: [`app.js`](../../Companion%20Files/app.js) (`RH_MIN_COOLDOWNS`, `RH_EXTRA_COOLDOWNS`, `RH_SKILL_SHAPES`).
+4. [Duration and independent-record regression](../../tests/burst0322c_durations_test.js).

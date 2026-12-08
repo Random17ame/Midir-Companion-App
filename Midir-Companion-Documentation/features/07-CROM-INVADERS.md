@@ -1,8 +1,8 @@
 # Crom Bás Invaders
 
-**Applies to:** Midir Companion 0.3.23.
+**Applies to:** Midir Companion 0.3.23c.
 
-**Scope:** Current implemented behavior only. Historical changes are recorded in [`CHANGELOG.md`](../CHANGELOG.md).
+**Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
 ## Gameplay
 
@@ -17,12 +17,6 @@
 ## Interpretation
 
 - Enemy behavior, skill damage and reward pacing are custom arcade rules. Artwork atlases are indexed by fixed cell coordinates and should not be trimmed as if they were independently exported frames.
-
-## Source references
-
-1. Gameplay and mobile controls: [`as-chicken-invaders.js`](../../Companion%20Files/as-chicken-invaders.js).
-2. Shared progression: [`app.js`](../../Companion%20Files/app.js).
-
 
 ## Mobile controls, shield behavior and defensive fire
 
@@ -41,9 +35,13 @@
 
 ## Mobile movement selection
 
-The mobile movement pad can switch between analog and D-pad, sharing its saved device preference with Vertrag survival. Diagonal D-pad input is supported; Irusan struggle receives horizontal motion from either control. See `18-MOBILE-FEATURES.md`.
+The mobile movement pad can switch between analog and D-pad, sharing its saved device preference with Vertrag survival. Diagonal D-pad input is supported; Irusan struggle receives horizontal motion from either control. See [Mobile features](18-MOBILE-FEATURES.md).
 
-
-## 0.3.22a current behavior
+## Challenge records
 
 New actual-cycle challenge records: untouched clear and budget build; Magnum-only boss HP damage permits mandatory elemental damage to separate Glas mechanic targets. Irusan lifetime wins use the existing boss counters.
+
+## Source references
+
+1. Gameplay and mobile controls: [`as-chicken-invaders.js`](../../Companion%20Files/as-chicken-invaders.js).
+2. Shared progression: [`app.js`](../../Companion%20Files/app.js).

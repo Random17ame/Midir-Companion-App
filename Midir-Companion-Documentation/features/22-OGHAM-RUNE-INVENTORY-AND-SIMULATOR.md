@@ -1,4 +1,8 @@
-# Ogham Runes — Inventory, Five-Socket Arcana Loadouts and Practice Rerolls (0.3.23)
+# Ogham Runes — Inventory, Five-Socket Arcana Loadouts and Practice Rerolls
+
+**Applies to:** Midir Companion 0.3.23c.
+
+**Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
 **Implementation:** `Companion Files/ogham-runes.js`, `Companion Files/ogham-effect-levels.js`, `Companion Files/app.js`, `Companion Files/styles.css`. Ogham data is stored under the existing `state.ogham` profile field and travels with normal profile backups. It is not applied automatically to damage, Rotation Highlights, healing or Oath math. Owned inventory does not qualify for simulated progression achievements.
 
@@ -14,8 +18,7 @@
 
 The rule database includes **26 rune words and 30 three-word recipes** (10 Arcana × 3, including Korean-live/December NA planning recipes). The key word must be a Masterwork special rune worth 3 points; two other required words contribute Fine 1, Exquisite 2 or Masterwork 3 points. The required three give **5–9 points**. Two extra equipped runes do not raise that recipe's points. The expandable **Combinations ⓘ** and **Recommended equip ⓘ** sections give discreet hints about activation and missing words rather than filling the equipment board with details. Numeric damage/skill-shape changes from synergized combinations are *not* applied to other Companion calculations.
 
-
-## Persistent rune collections and organization (0.3.12k)
+## Persistent rune collections and organization
 
 The tracker has **two separate, always visible collections** using different stable instance IDs:
 
@@ -30,7 +33,7 @@ The search field matches rune word, grade, older saved nickname/notes, optional 
 
 **Compact inventory (0.3.12r):** Each collection uses a dense grid of Rune artwork, word/name, and a small equipped-slot marker. Grade and attribute information remain available in the editor and the compact frame color (Fine blue, Exquisite purple, Masterwork gold, ungraded gray); effect search still highlights matching lines. The star, pencil and × are favorite, edit and remove; simulated tiles also retain an icon to load for reroll. Drag the stone to a center to group or to an edge to reorder; drag group handles to move groups. The visible ordering arrows are removed. In Custom order, Alt + Up/Down on an ungrouped rune or group handle is the keyboard alternative. On touch, swipe the label or non-artwork area to scroll; drag from the stone. Tracked and simulated collections scroll independently as needed, with desktop right column capped at 590px, and each collection and inline compare chooser capped at 282px (260px at phone widths). Selection, edit and favorites preserve internal scroll offsets; searching starts at the top. No stored identity or equipment rules change.
 
-### Arcana color tags and rune orientation (0.3.17)
+### Arcana color tags and rune orientation
 
 In **Add Rune** or **Edit**, select an **Arcana color tag** and Save. A small colored dot appears next to the rune name in the inventory and comparison views, and in selected socket details. Hover for the Arcana name; on touch, the editor shows the selected name and color. **No tag** clears it. Cancel preserves the saved tag. Fine/Exquisite/Masterwork borders keep their grade meaning. Tags are optional, shared across Arcana views, and do not equip a rune or restrict what it can be used for. Both tracked and simulated instances can be tagged. Updating an existing saved simulated rune retains its tag; a new instance starts untagged. Search supports Arcana names and IDs; sorting by **Arcana tag** places tagged entries alphabetically by Arcana name, with untagged entries last, within the existing group/container structure. Existing sorting and drag/drop grouping are unchanged.
 
@@ -49,7 +52,7 @@ In **Add Rune** or **Edit**, select an **Arcana color tag** and Save. A small co
 
 Open **Settings → Appearance → Rune orientation** to choose **Horizontal (game)** or **Vertical (traditional)**. Vertical rotates all stone images 90° counterclockwise, placing the formerly left-to-right stem bottom-to-top, without mirroring markings or rotating borders and text. The orientation applies to inventory, picker, sockets, compare, selected details and EV Rune practice. Both modes use identical transparent 80×80 source images and retain their centered proportions. Tags and orientation are retained in Standard and Transfer profile backups. Old profiles remain horizontal and untagged by default. This is a display and organization preference, not an additional game mechanic.
 
-## Equipped effects and non-destructive Set A / Set B comparison (0.3.12k)
+## Equipped effects and non-destructive Set A / Set B comparison
 
 The expandable **Equipped Effects** panel aggregates every currently slotted rune line for the selected Arcana. It groups the same effect ID and bonus unit, adds the discrete-level values, and separately lists completed recipes with grade points and region/availability status. Unknown values are explicitly marked, not converted to zero bonuses silently. These are reported attribute line totals, **not** predicted final combat damage or healing.
 
@@ -84,14 +87,13 @@ Fine has one effect and no locks, Exquisite has two effects and at most one lock
 
 These herbal recipes are **Companion practice substitutions**, not actual in-game materials (the game uses Ogham Fragments and Threads). The official Gold tiers and effect-roll mechanics remain independent of the illustrative herbal charges.
 
-### Per-rune history and Disassemble (0.3.12l)
+### Per-rune history and Disassemble
 
 Each practice rune records its own **reroll count**, cumulative Gold and per-herb spending; the old simulator-wide total is no longer used as the cost/refund ledger. **Save as New** creates a simulated inventory copy with its own ledger. Loading a saved simulated rune for more rolls does not silently overwrite it; **Update Saved Rune** commits the changes, while Disassemble can use the current uncommitted spending when the loaded rune is disassembled. Tracked/manual runes cannot be disassembled using this practice-refund action.
 
 The **Disassemble** action requires confirmation and credits a practice refund of **1–10% of that rune's own cumulative paid reroll spending**; the percentage increases with spending according to the modeled practice scale. Gold and Herb refunds are rounded up to whole units when nonzero; an unused rune with zero spending returns zero. Disassembling a saved simulated rune removes that instance from the simulated inventory and clears its equipment/compare references, leaving all other runes unchanged. An unsaved active rune with paid rerolls may also be disassembled. **Disassemble is a Companion practice mechanic, not a claim about real game refunds.**
 
 The effect JSON uploader, debug catalog status, and Prilus development link have been removed from the player-facing Rune reroll screen. The 97-effect bundled catalog still loads offline; existing profile imports are read to preserve saved data, but future catalog corrections should be made in the source.
-
 
 ## Language and appearance
 
@@ -113,20 +115,19 @@ Controls, word-picker headings and socket instructions are localized separately 
 - Game stone image normalization: `tests/ogham0312h_glyph_balance_browser_test.py` checks 26 image slots (26 reference, zero provisional); `tests/ogham0312l_inventory_ev_browser_test.py` checks that all 26 local images load and center in the actual picker. `tests/ogham0312i_word_picker_browser_test.py` exercises all 26 choice tiles, image loading, new/edit word selection, cancel-safe drafts, grade constraints, touch input and two-tap socket behavior at 1200/390/320px. The new local PNGs do not depend on an installed Ogham font.
 - Physical iOS/Android, deployed PWA cache refresh and native touch drag across apps remain separate validation steps. Exact Prilus intermediate values and confirmed regional names remain open.
 
-## Sources
+**Current presentation:** New group uses a simple plus and text; the simulated reroll-load, edit and group drag-handle controls use consistent inline vector icons with existing accessible labels. No inventory behavior changes.
 
-1. <https://www.nexon.com/mabinogi/news/47371/arcana-new-awakening-part-1-update> — NA 2026 Ogham effect names, min/max, grades, recipes and roll rules.
-2. <https://prilus.gitlab.io/en/ogham> — public Ogham planner and reroll interface.
-3. <https://gitlab.com/prilus/prilus.gitlab.io> — source implementation of effect eligibility, uniformly sampled levels and locking.
-4. <https://mabinogi.nexon.com/m/news/notice_view.asp?id=4893714> — Korean third combinations.
-5. `Companion Files/ogham-runes.js`, `ogham-effect-levels.js`, `styles.css`, `app.js`, `service-worker.js` — implementation including dual collections and Set A/B difference logic.
-6. `tests/ogham0312i_word_picker_browser_test.py`, `tests/ogham0312h_glyph_balance_browser_test.py`, `tests/ogham0312g_pentagon_browser_test.py`, `tests/ogham0312g_levels_browser_test.py` — UI/artwork/equipment verification.
-
-**0.3.15a presentation:** New group uses a simple plus and text; the simulated reroll-load, edit and group drag-handle controls use consistent inline vector icons with existing accessible labels. No inventory behavior changes.
-
-**0.3.15b navigation:** The Available pages shortcut uses the localized Ogham Rune Inventory title without a prefixed glyph. Inventory controls are unchanged.
+**Navigation label:** The Available pages shortcut uses the localized Ogham Rune Inventory title without a prefixed glyph. Inventory controls are unchanged.
 
 ## Simulation achievements
 
 Track successful simulated rerolls, maximum-level three-line Masterwork results, simulated disassembly and highest refund rate. Check saved simulated Rune collection, all 26 words, simulated-only synergy and five-slot Arcana loadouts for collection milestones. Manual owned inventory does not qualify. Older saved reroll totals supply only a lower bound; not all past disassembled runes can be recovered.
 
+## Source references
+
+1. <https://www.nexon.com/mabinogi/news/47371/arcana-new-awakening-part-1-update> — NA 2026 Ogham effect names, min/max, grades, recipes and roll rules.
+2. <https://prilus.gitlab.io/en/ogham> — public Ogham planner and reroll interface.
+3. <https://gitlab.com/prilus/prilus.gitlab.io> — source implementation of effect eligibility, uniformly sampled levels and locking.
+4. <https://mabinogi.nexon.com/m/news/notice_view.asp?id=4893714> — Korean third combinations.
+5. [`Companion Files/ogham-runes.js`](../../Companion%20Files/ogham-runes.js), [`ogham-effect-levels.js`](../../Companion%20Files/ogham-effect-levels.js), [`styles.css`](../../Companion%20Files/styles.css), [`app.js`](../../Companion%20Files/app.js), [`service-worker.js`](../../service-worker.js) — implementation including dual collections and Set A/B difference logic.
+6. [`tests/ogham0312i_word_picker_browser_test.py`](../../tests/ogham0312i_word_picker_browser_test.py), [`tests/ogham0312h_glyph_balance_browser_test.py`](../../tests/ogham0312h_glyph_balance_browser_test.py), [`tests/ogham0312g_pentagon_browser_test.py`](../../tests/ogham0312g_pentagon_browser_test.py), [`tests/ogham0312g_levels_browser_test.py`](../../tests/ogham0312g_levels_browser_test.py) — UI/artwork/equipment verification.

@@ -2283,3 +2283,24 @@ html[data-rune-orientation="vertical"] .ogham-system .ogham-rune-art .ogham-word
 
 /* 0.3.20: direct chapter navigation keeps the expanded book reachable on narrow screens. */
 .achievement-book-chapter{display:flex;flex-direction:column;gap:4px;margin-bottom:10px;min-width:0}.achievement-book-chapter span{font-size:.75rem;font-weight:600}.achievement-book-chapter select{width:100%;max-width:100%;min-width:0;min-height:38px;font-size:.85rem}.achievement-book-page-title .achievement-book-chapter span{font-size:.75rem;}
+
+/* 0.3.23a: book pages must grow with their contents, never share a compressed portrait grid track. */
+.achievement-book-spread{flex:1 1 auto;min-height:0;align-content:start;grid-template-columns:repeat(2,minmax(0,1fr));overflow:auto;overscroll-behavior:contain}
+.achievement-book-head,.achievement-book-footer{flex:0 0 auto;min-width:0}
+.achievement-book-page{overflow-wrap:anywhere}
+.achievement-book-chapter span,.achievement-book-unlocks small{color:#6b5846}
+.achievement-book-detail-page>*{max-width:100%;flex-shrink:0}
+.achievement-book-unlocks{min-width:0;max-height:none;overflow:visible}
+.achievement-book-entry.catalog-locked{opacity:1;background:#eee5d2;color:#62594b;filter:grayscale(.7)}
+.achievement-book-entry:focus-visible{outline:2px solid #83552f;outline-offset:2px}
+@media(max-width:680px){
+ .achievement-book-spread{display:block;overflow-x:hidden;overflow-y:auto}
+ .achievement-book-page{min-height:0;height:auto}
+ .achievement-book-detail-page{min-height:180px;border-top:2px solid #96744d;justify-content:flex-start;padding:18px 12px}
+ .achievement-book-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:auto}
+ .achievement-book-entry{height:auto;white-space:normal;overflow-wrap:anywhere}
+ .achievement-book-footer button{min-width:0;white-space:normal;padding:8px 4px}
+ .achievement-book-footer span{white-space:normal;text-align:center;flex:0 1 auto}
+}
+@media(max-width:360px){.achievement-book-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-height:480px) and (max-width:1000px){.achievement-book-overlay{padding:4px}.achievement-book-dialog{max-height:calc(100dvh - 8px)}.achievement-book-head,.achievement-book-footer{padding:5px 9px}}

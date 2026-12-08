@@ -1,3 +1,20 @@
+# Historical changelog
+
+## 0.3.23c — Current-state feature audit (2026-12-08)
+
+1. Reconcile 34 releases from 0.3.13a through 0.3.23b with current guides and major source paths; correct superseded duration, visibility/count, backup, marker, preparation and version contracts. [1] `Midir-Companion-Documentation/CURRENT-STATE-AUDIT-0313A-0323B.md`; [2] `features/`, `CURRENT-FEATURES.md`, `COMPANION-REFERENCE.md`.
+2. Add source-backed documentation sentinels; retain historical release records and gameplay/assets/persistence unchanged; update release and cache labels. [3] `tests/documentation0323c_contract_test.js`; [4] `DESIGN-AND-TESTING-PRINCIPLES.md`; [5] `service-worker.js`.
+
+## 0.3.23b — Documentation standards (2026-12-08)
+
+1. Consolidate launch and documentation entry points; restore complete feature and release indexes, normalize guide headings, scope and source references, and retain historical records. [1] `README.md`; [2] `Midir-Companion-Documentation/README.md`, `CURRENT-FEATURES.md`, `features/`.
+2. Codify documentation acceptance rules and add repeatable structural regression; update version and both cache namespaces only. [3] `Midir-Companion-Documentation/DESIGN-AND-TESTING-PRINCIPLES.md`; [4] `tests/documentation0323b_test.py`; [5] `service-worker.js`.
+
+## 0.3.23a — Responsive Achievement Book (2026-12-08)
+
+1. Fix portrait book page overlap, wrapping, contrast and scroll/focus behavior. [1] `Companion Files/styles.css`; [2] `Companion Files/app.js`.
+2. Add responsive geometry regression and refresh version/cache IDs. [3] `tests/book0323a_layout_test.py`; [4] `service-worker.js`.
+
 ## 0.3.23 — Lossless icon packaging (2026-12-08)
 
 1. Consolidate 1,085 static skill and condition icons into six padded lossless RGBA pages; reconstruct exact independent PNGs at their original dimensions. Preserve logical IDs and existing image/canvas layout; leave all animated sprites untouched. [1] `Companion Files/icon-atlas-data.js`; [2] `Companion Files/icon-atlas.js`; [3] `tools/build_icon_atlas.py`.

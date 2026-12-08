@@ -1,6 +1,6 @@
-# Architecture, import and persistence reference — 0.3.23
+# Architecture, import and persistence reference — 0.3.23c
 
-The accompanying **0.3.23** cumulative source is authoritative for this reference. Historical implementation changes are documented in [CHANGELOG.md](CHANGELOG.md).
+The accompanying **0.3.23c** cumulative source is authoritative for this reference. Historical implementation changes are documented in [CHANGELOG.md](CHANGELOG.md).
 
 ## Static application and runtime
 
@@ -29,7 +29,7 @@ The accompanying **0.3.23** cumulative source is authoritative for this referenc
 - User preferences, gameplay state and simulated inventories use application/local-module browser storage; report HTML and archive-related records use IndexedDB where available.
 - Portable backup v3 uses `type: "midir-companion-backup"`, `version: 3` and `mode: "standard"` or `"transfer"`. Standard is JSON with compact report records and no original report files. Transfer is a classic ZIP with `profile.json` (ordered report IDs and file IDs), `details/<index>.json` and `files/<index>.txt` (stored original HTML or comparison evidence). The ZIP reader validates directory paths, CRC, declared/actual entry sizes, manifest membership and IDs. STORE and native raw DEFLATE are supported. Old JSON backups are accepted. No network is used.
 - Standard builds archive summaries/credits in a detached snapshot; the live profile is not compacted. Verified matching original reports can reattach without another recording or lifetime award. Previously compacted data cannot be manufactured by Transfer. Restoration validates before the IndexedDB details/files transaction and attempts to roll back the profile index on transaction failure. Supplemental module saves retain their existing separate localStorage behavior; crash-proof cross-store atomicity is not claimed.
-- Backup preparation waits for report hydration, validates stored evidence and restore limits, and exposes a temporary local blob download link until another export or page reload. The backup format changes, not the persistent profile schema. In 0.3.18 ordinary mode presents Standard as Export, disables report selection, hides Transfer and uses progress-only help. Restore accepts existing formats without enabling Secret Sauce when currently off. Mode changes revoke prepared download URLs and rebuild the option controls.
+- Backup preparation waits for report hydration, validates stored evidence and restore limits, and exposes a temporary local blob download link until another export or page reload. The backup format changes, not the persistent profile schema. Ordinary mode presents Standard as Export, disables report selection, hides Transfer and uses progress-only help. Restore accepts existing formats without enabling Secret Sauce when currently off. Mode changes revoke prepared download URLs and rebuild the option controls.
 - Desktop supports up to 30 active detailed reports; the mobile policy defaults to 10. Never treat a GitHub repository as a private user-data store. Back up before browser resets, origin changes or migration between desktop and phone.
 
 ## Ogham inventory metadata and appearance
@@ -44,7 +44,29 @@ The accompanying **0.3.23** cumulative source is authoritative for this referenc
 
 ## Achievement counters and evidence
 
-The achievement book evaluates `minigameAwards()` and `achCombat()` in `app.js`; chapter definitions are localized. Bandit `exploration`, Herb `chest.gathered`/`huge` and challenge records, Ogham `achievementStats` and Oath `achievementStats` are additive fields in existing save/export shapes. `burst-comparison.js` adds `musicEvidenceVersion: 1` independently of rotation evidence. No persisted key or archive policy identifier changes. See the [Achievement guide](features/11-ACHIEVEMENTS-AND-RECORDS.md).
+The achievement book evaluates `minigameAwards()` and `achCombat()` in `app.js`; chapter definitions are localized. Bandit `exploration`, Herb `chest.gathered`/`huge` and challenge records, Ogham `achievementStats` and Oath `achievementStats` are additive fields in existing save/export shapes. `burst-comparison.js` adds `musicEvidenceVersion: 1` independently of rotation evidence. No new persisted key or archive policy identifier is required for these additions; the existing Rotation Highlights archive policy remains 3. See the [Achievement guide](features/11-ACHIEVEMENTS-AND-RECORDS.md).
+
+## Sacred Guardian Echostone state
+
+The existing SG workshop state v1 stores `playerStats.echo` (`confirmed`, `rolls`, `available`, `reserved`) and optional `dex` alongside exact `base` stats. This is additive; legacy profiles have no confirmed equipment and derive minimum rolls from above-cap observed primary stats. A Confirm is descriptive, an Apply is a delta, and a Reset or completed fresh stat disclosure clears confirmation without retroactively modifying snapshots. See [Oath guide](features/08-SACRED-GUARDIAN-OATH.md).
+
+## Timed achievement evidence and archive retention
+
+`app.js` reads individual timed boss hits for activation and intersection damage; full party awards require explicit all-player scope and a shared target/window, never independently aligned burstboards. `player.conditionCoverage` accepts explicit complete `{start,end,complete:true}` spans (relative seconds) for negative-condition proofs. The producer contract is provisional until a real export confirms it; missing coverage is unknown. Tuan uses unmerged recipient condition rows: exact semicolon-delimited `MCABTE:b:true` is direct extension evidence (680/192/193); a conservative measured renewal pattern is the fallback. `attackerId` remains caster attribution, distinct from recipient `entityId`. Burst evidence cannot enter this path. New archive summaries optionally include `tuanEvidence` with recipient name/ID, renewal condition/onset/observed duration/caster/evidence kind and dual-category encounter bounds. No schema bump. Older compact summaries lack these facts. Pig, rhythm, frame and Vertrag counters use existing local backup extras, with new optional `frames`; old backups do not require it. See [Achievement Book](features/11-ACHIEVEMENTS-AND-RECORDS.md).
+
+## Achievement state and persistence
+
+`achievementCombatFacts`, `sandboxPractice`, `academyMastery` and per-game additive challenge records retain achievements without new storage keys. The existing profile and module export/import paths are used. Full round-trip testing for every new counter is outstanding. Hidden eligibility derives from banked IDs, not a separate reveal flag.
+
+## Current Litany and impact refinement
+
+Litany uses an additive `dissonanceModelChosen` preference within the existing calculator object; no storage key/schema bump. Old unmodified manual defaults and the 0.3.22a hypothetical selection adopt the revised provisional model, while custom manual and proportional settings survive. Explicit legacyHypothetical selection retains the 0.3.22a coefficients. No schema change. Impact attribution uses per-player, per-proc ratios within each analyzed evidence window; banked awards remain intact.
+
+## Static icon atlas
+
+1,085 original static skill and condition PNGs were packed into six RGBA raster pages grouped by original category/dimensions (maximum page side 1,024px). Each rectangle has a four-pixel transparent gutter on every side; no blending, cropping of transparent edges, resampling, or palette reduction is performed. `icon-atlas-data.js` stores the zlib-compressed pixel planes, exact rectangles, and SHA-256 hashes of the original RGBA pixels. `icon-atlas.js` extracts a rectangle synchronously and generates a native-size PNG data URL, memoized per logical ID. All existing `<img>` and canvas layout, CSS and animation paths are unchanged; the browser never samples adjacent cells. `icon-atlas-zlib.js` is pako 1.0.11 (MIT, bundled license); it handles only the trusted bundled art. The three classic scripts are loaded before icon consumers and precached in the offline shell, with no external requests, image fetch, canvas readback, or async initialization required.
+
+The logical `assets/icons/...` IDs in the registry are retained for source identity; the old directory is deliberately absent. For new icons, unpack outside the shipped tree using `python tools/build_icon_atlas.py --unpack "Companion Files/icon-atlas-data.js" /tmp/midir-icons`, add/replace original-size images in the appropriate `skills` or `conditions` subdirectory, then `python tools/build_icon_atlas.py /tmp/midir-icons` from the repository root. This recreates exact RGBA pixels, not original PNG file bytes. Re-run `node tests/icon_atlas0323_test.js` (update expected counts deliberately for catalog additions), and the browser test. Never place the unpacked sources back into the distributed app. Keep the original root `icons/` PWA assets, plus all existing game animation sheets, untouched.
 
 ## Source references
 
@@ -53,26 +75,5 @@ The achievement book evaluates `minigameAwards()` and `achCombat()` in `app.js`;
 3. [PWA](../Companion%20Files/pwa.js), [manifest](../manifest.webmanifest), [service worker](../service-worker.js)
 4. [Theta](../Companion%20Files/theta-rhythm.js), [Vertrag](../Companion%20Files/vertrag-survival.js), [Invaders](../Companion%20Files/as-chicken-invaders.js)
 5. [Rotation Highlights cooldown floors and skill-shape rule inventory](ROTATION-SKILL-RULES-INVENTORY.md)
-
-### Sacred Guardian Echostone state (0.3.14)
-
-The existing SG workshop state v1 stores `playerStats.echo` (`confirmed`, `rolls`, `available`, `reserved`) and optional `dex` alongside exact `base` stats. This is additive; legacy profiles have no confirmed equipment and derive minimum rolls from above-cap observed primary stats. A Confirm is descriptive, an Apply is a delta, and a Reset or completed fresh stat disclosure clears confirmation without retroactively modifying snapshots. See [Oath guide](features/08-SACRED-GUARDIAN-OATH.md).
-
-## 0.3.21 additive achievement evidence
-
-`app.js` reads individual timed boss hits for activation and intersection damage; full party awards require explicit all-player scope and a shared target/window, never independently aligned burstboards. `player.conditionCoverage` accepts explicit complete `{start,end,complete:true}` spans (relative seconds) for negative-condition proofs. The producer contract is provisional until a real export confirms it; missing coverage is unknown. Tuan uses unmerged recipient condition rows: exact semicolon-delimited `MCABTE:b:true` is direct extension evidence (680/192/193); a conservative measured renewal pattern is the fallback. `attackerId` remains caster attribution, distinct from recipient `entityId`. Burst evidence cannot enter this path. New archive summaries optionally include `tuanEvidence` with recipient name/ID, renewal condition/onset/observed duration/caster/evidence kind and dual-category encounter bounds. No schema bump. Older compact summaries lack these facts. Pig, rhythm, frame and Vertrag counters use existing local backup extras, with new optional `frames`; old backups do not require it. See [Achievement Book](features/11-ACHIEVEMENTS-AND-RECORDS.md).
-
-## 0.3.22 additive state
-
-`achievementCombatFacts`, `sandboxPractice`, `academyMastery` and per-game additive challenge records retain achievements without new storage keys. The existing profile and module export/import paths are used. Full round-trip testing for every new counter is outstanding. Hidden eligibility derives from banked IDs, not a separate reveal flag.
-
-## Current Litany and impact refinement
-
-Litany uses an additive `dissonanceModelChosen` preference within the existing calculator object; no storage key/schema bump. Old unmodified manual defaults and the 0.3.22a hypothetical selection adopt the revised provisional model, while custom manual and proportional settings survive. Explicit legacyHypothetical selection retains the 0.3.22a coefficients. No schema change. Impact attribution uses per-player, per-proc ratios within each analyzed evidence window; banked awards remain intact.
-
-
-## Static icon atlas (0.3.23)
-
-1,085 original static skill and condition PNGs were packed into six RGBA raster pages grouped by original category/dimensions (maximum page side 1,024px). Each rectangle has a four-pixel transparent gutter on every side; no blending, cropping of transparent edges, resampling, or palette reduction is performed. `icon-atlas-data.js` stores the zlib-compressed pixel planes, exact rectangles, and SHA-256 hashes of the original RGBA pixels. `icon-atlas.js` extracts a rectangle synchronously and generates a native-size PNG data URL, memoized per logical ID. All existing `<img>` and canvas layout, CSS and animation paths are unchanged; the browser never samples adjacent cells. `icon-atlas-zlib.js` is pako 1.0.11 (MIT, bundled license); it handles only the trusted bundled art. The three classic scripts are loaded before icon consumers and precached in the offline shell, with no external requests, image fetch, canvas readback, or async initialization required.
-
-The logical `assets/icons/...` IDs in the registry are retained for source identity; the old directory is deliberately absent. For new icons, unpack outside the shipped tree using `python tools/build_icon_atlas.py --unpack "Companion Files/icon-atlas-data.js" /tmp/midir-icons`, add/replace original-size images in the appropriate `skills` or `conditions` subdirectory, then `python tools/build_icon_atlas.py /tmp/midir-icons` from the repository root. This recreates exact RGBA pixels, not original PNG file bytes. Re-run `node tests/icon_atlas0323_test.js` (update expected counts deliberately for catalog additions), and the browser test. Never place the unpacked sources back into the distributed app. Keep the original root `icons/` PWA assets, plus all existing game animation sheets, untouched.
+6. [Session bundle reader](../Companion%20Files/session-bundle.js), [profile backup](../Companion%20Files/profile-backup.js), [burst comparison](../Companion%20Files/burst-comparison.js).
+7. [Ogham](../Companion%20Files/ogham-runes.js), [Litany](../Companion%20Files/hs-litany-lab.js), [atlas resolver](../Companion%20Files/icon-atlas.js), [atlas builder](../tools/build_icon_atlas.py).

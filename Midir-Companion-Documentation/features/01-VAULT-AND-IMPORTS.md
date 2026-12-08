@@ -1,8 +1,8 @@
 # Vault and report imports
 
-**Applies to:** Midir Companion 0.3.23.
+**Applies to:** Midir Companion 0.3.23c.
 
-**Scope:** Current implemented behavior only. Historical changes are recorded in [`CHANGELOG.md`](../CHANGELOG.md).
+**Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
 ## Import contract
 
@@ -10,8 +10,7 @@
 - Embedded JSON in compatible HTML is parsed directly instead of constructing an entire report DOM. Multi-encounter and multi-gate reports are retained as a **single recording**; there is no built-in gate-splitting importer.
 - Reports are converted into normalized encounter, player, target, skill-use and damage evidence when those fields exist. Missing evidence remains missing rather than inferred.
 
-
-## Native ZIP bundles (0.3.13)
+## Native ZIP bundles
 
 - In **Settings → See Secret Sauce → The Vault → Import sessions / reports**, select one or more ZIPs, loose reports, or a mixture, or drop them on the import card. No manual extraction or network service is required. The existing individual HTML parser and evidence rules are reused.
 - Midir 49.a universal ZIPs contain root `manifest.json` and complete original HTML reports. The reader supports classic ZIP STORE (0) and raw DEFLATE (8) using the current browser's native `DecompressionStream`. Manifest-free legacy ZIPs scan HTML entries; unrelated non-HTML entries are reported unsupported. Retired 49 JSON-only bundle entries and nested ZIPs are explicitly unsupported. Unpack the outer QA distribution before selecting individual sample ZIPs.
@@ -35,16 +34,16 @@ Current producer contract: [Midir 51 specification](../reference/midir-51/SESSIO
 - Skill attribution, actor verification, per-encounter Arcana identification, duplicate handling and boss-clear claims are conservative. A report without a particular observation does not prove that the event did not happen.
 - Imported user HTML runs in a sandboxed opaque-origin report frame. A viewing-copy content security policy blocks external resources and connections; the parent frame policy limits frame navigation to local URLs. The user should nevertheless treat unknown combat-export files as untrusted and keep backups.
 
+## Leaderboard burst comparisons
+
+Personal Bests HTML comparison exports embedding `script#burst-data` use a **separate** import/viewer path rather than `midir-companion` v1. The Vault presents up to eight entries per supplied 10/30/60-second duration with a best observed rolling 10s **within the selected exported window**, a skill breakdown, and separate observed-use markers. Comparison data is stored separately and included in Transfer backups; Standard retains only its index metadata. Choose duration, then player or personal ranked record; multiple ranked records do not count as multiple players. It contributes to personal 10/30/60s Rotation Highlights and supported individual evidence achievements without complete encounter or archive credits. Time Shift intervals are player-specific and exact expiration is eligible. See [`21-LEADERBOARD-BURST-COMPARISONS.md`](21-LEADERBOARD-BURST-COMPARISONS.md) for schema limitations.
+
+## Mastery records and evidence
+
+For future negative-condition achievements, the structured player object may supply explicit complete `conditionCoverage` spans in relative seconds; absence without coverage is unknown. This optional producer contract requires real-export verification. Timed raw player and target conditions remain authoritative.
+
 ## Source references
 
 1. Import, parser, Vault and viewer: [`app.js`](../../Companion%20Files/app.js), [`session-import.js`](../../Companion%20Files/session-import.js).
 2. ZIP transport and metadata: [`session-bundle.js`](../../Companion%20Files/session-bundle.js).
 3. Evidence rules: [`analysis.js`](../../Companion%20Files/analysis.js), [`skill-evidence.js`](../../Companion%20Files/skill-evidence.js), [`skill-use-rules.js`](../../Companion%20Files/skill-use-rules.js).
-
-## Leaderboard burst comparisons
-
-Personal Bests HTML comparison exports embedding `script#burst-data` use a **separate** import/viewer path rather than `midir-companion` v1. The Vault presents up to eight entries per supplied 10/30/60-second duration with a best observed rolling 10s **within the selected exported window**, a skill breakdown, and separate observed-use markers. Comparison data is stored separately and included in Transfer backups. It contributes to personal 10/30/60s Rotation Highlights and supported individual evidence achievements without complete encounter or archive credits. Time Shift intervals are player-specific and exact expiration is eligible. See [`21-LEADERBOARD-BURST-COMPARISONS.md`](21-LEADERBOARD-BURST-COMPARISONS.md) for schema limitations.
-
-## Mastery records and evidence
-
-For future negative-condition achievements, the structured player object may supply explicit complete `conditionCoverage` spans in relative seconds; absence without coverage is unknown. This optional producer contract requires real-export verification. Timed raw player and target conditions remain authoritative.

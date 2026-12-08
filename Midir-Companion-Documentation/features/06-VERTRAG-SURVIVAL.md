@@ -1,8 +1,8 @@
 # Vertrag — Giant Phase Survival Grounds
 
-**Applies to:** Midir Companion 0.3.23.
+**Applies to:** Midir Companion 0.3.23c.
 
-**Scope:** Current implemented behavior only. Historical changes are recorded in [`CHANGELOG.md`](../CHANGELOG.md).
+**Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
 ## Pre-run flow
 
@@ -30,20 +30,13 @@ A shop is accessible from the initial challenge screen and after an attempt. Tra
 
 Saved avoided-stomp totals, perfect results, four-giant endless bests (60/120/180 seconds) and completed four-giant trials support new awards. Existing saved values may qualify.
 
-## Source references
-
-1. Arena, controls and mechanics: [`vertrag-survival.js`](../../Companion%20Files/vertrag-survival.js), [`vertrag-survival.css`](../../Companion%20Files/vertrag-survival.css).
-2. 0.3.11e regression: [`vertrag0311e_trial_bars_test.py`](../../tests/vertrag0311e_trial_bars_test.py) checks timer removal, in-frame bars, clipping, draining and successful-clear records.
-3. Shared inventory reward APIs: `Companion Files/special-upgrade.js`, `Companion Files/reforge-simulator.js`; regression `tests/vertrag_theta_session0311f_test.py`.
-4. Shared backup: [`app.js`](../../Companion%20Files/app.js).
-
 ### Arena-edge visibility
 
 The playable arena boundary constrains the player’s **position**, not the visible character silhouette: the player sprite, overhead HP bar, and floating hit numbers continue rendering across the visual perimeter when approaching the 1 and 11 o’clock giants. Ground hazards and arena effects remain clipped to the arena. (`Companion Files/vertrag-survival.js`)
 
 ## Mobile controls
 
-On touch devices, Vertrag survival provides a right-side analog stick or four-way D-pad, a dedicated potion control with a live cooldown label, and two-finger arena pinch zoom. Portrait keeps the arena above controls; landscape places controls beside it. Touch selections work in giant setup and defense menus. Keyboard, left-click movement, and desktop wheel zoom remain supported. See `18-MOBILE-FEATURES.md`.
+On touch devices, Vertrag survival provides a right-side analog stick or four-way D-pad, a dedicated potion control with a live cooldown label, and two-finger arena pinch zoom. Portrait keeps the arena above controls; landscape places controls beside it. Touch selections work in giant setup and defense menus. Keyboard, left-click movement, and desktop wheel zoom remain supported. See [Mobile features](18-MOBILE-FEATURES.md).
 
 ## Setup accessibility (current)
 
@@ -52,3 +45,10 @@ On touch screens and narrow viewports, the Trial/Endless mode selector is **belo
 ## Mastery records and evidence
 
 Untouched four-giant trial clears now have their own persistent count, distinct from unrelated perfect runs, supporting cross-activity mastery.
+
+## Source references
+
+1. Arena, controls and mechanics: [`vertrag-survival.js`](../../Companion%20Files/vertrag-survival.js), [`vertrag-survival.css`](../../Companion%20Files/vertrag-survival.css).
+2. 0.3.11e regression: [`vertrag0311e_trial_bars_test.py`](../../tests/vertrag0311e_trial_bars_test.py) checks timer removal, in-frame bars, clipping, draining and successful-clear records.
+3. Shared inventory reward APIs: [`Companion Files/special-upgrade.js`](../../Companion%20Files/special-upgrade.js), [`Companion Files/reforge-simulator.js`](../../Companion%20Files/reforge-simulator.js); regression [`tests/vertrag_theta_session0311f_test.py`](../../tests/vertrag_theta_session0311f_test.py).
+4. Shared backup: [`app.js`](../../Companion%20Files/app.js).

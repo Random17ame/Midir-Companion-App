@@ -1,8 +1,8 @@
 # Debuff Academy
 
-**Applies to:** Midir Companion 0.3.23.
+**Applies to:** Midir Companion 0.3.23c.
 
-**Scope:** Current implemented behavior only. Historical changes are recorded in [`CHANGELOG.md`](../CHANGELOG.md).
+**Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
 ## Learning modes
 
@@ -15,12 +15,11 @@
 
 - In report analytics, observed enemy conditions and coverage remain valid regardless of selected players. In known partial-party reports, only directly recorded attacker IDs can grant personal debuff attribution; an ownerless condition is not assigned based on a uniquely visible nearby hit/use. Full-party and legacy-unknown evidence retain prior correlation rules.
 
+## Knowledge and mastery records
+
+First-reveal missing-group recognition tracks correct responses, streak and all groups recognized; extra irrelevant choices invalidate correctness. Lesson review remains self-reported completion, not graded icon recognition.
+
 ## Source references
 
 1. Academy views, curriculum and records: [`app.js`](../../Companion%20Files/app.js).
 2. Icon registry: [`icons.js`](../../Companion%20Files/icons.js).
-
-
-## 0.3.22a current behavior
-
-First-reveal missing-group recognition tracks correct responses, streak and all groups recognized; extra irrelevant choices invalidate correctness. Lesson review remains self-reported completion, not graded icon recognition.

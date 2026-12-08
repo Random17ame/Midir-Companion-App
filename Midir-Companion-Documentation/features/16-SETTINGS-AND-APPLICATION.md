@@ -1,8 +1,8 @@
 # Settings, navigation and mobile app
 
-**Applies to:** Midir Companion 0.3.23.
+**Applies to:** Midir Companion 0.3.23c.
 
-**Scope:** Current implemented behavior only. Historical changes are recorded in [`CHANGELOG.md`](../CHANGELOG.md).
+**Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
 ## Application shell
 
@@ -11,7 +11,7 @@
 
 ## UI and localization
 
-- The version badge reads **Offline Companion 0.3.23** (localized in Korean and Spanish). Offline describes the application, not an edition or connection status; the version has no Draft suffix.
+- The version badge reads **Offline Companion 0.3.23c** (localized in Korean and Spanish). Offline describes the application, not an edition or connection status; the version has no Draft suffix.
 
 - Shared desktop/mobile visual palette with responsive layouts, menu controls and adjustable accessibility preferences including accent, text size, reduced motion and tooltip timing.
 - **Appearance → Rune orientation** switches all Ogham stone artwork between Horizontal (game) and Vertical (traditional). The saved preference rotates the same images counterclockwise without changing the inventory or equipment. Old profiles default to horizontal.
@@ -34,7 +34,7 @@
 
 ## Mobile and offline behavior
 
-- A PWA manifest and service worker enable home-screen installation and app-shell offline loading after first fetch/caching from HTTPS. Assets requested later may require a prior online visit before offline availability.
+- A PWA manifest and service worker enable home-screen installation and app-shell offline loading after first fetch/caching from HTTPS. The static skill/condition icon atlas is precached with the shell and reconstructs independent native-size PNG data URLs locally. Other assets requested later may require a prior online visit before offline availability. See [architecture](../COMPANION-REFERENCE.md#static-icon-atlas).
 - The full-screen mobile HTML report reader includes scatter navigation, display zoom and fit. Browser storage belongs to the origin and does not sync between devices.
 
 ## Data safety
@@ -42,20 +42,18 @@
 - Settings → Your progress → Backup opens a single dialog with a JSON/ZIP restore picker, progress feedback and a direct Download prepared backup retry link. With Secret Sauce off, only **Export** (Standard JSON) appears, with progress-only help; report importing is disabled. With Secret Sauce on, Standard and Transfer are shown, and Transfer is recommended for moving devices. Restore remains available in both modes and never enables Secret Sauce when it was off.
 - Export backups and retain raw reports before clearing site data or changing origin. Static GitHub Pages hosting does not store personal report data.
 
-## Source references
-
-1. Application state, settings and mobile reader: [`app.js`](../../Companion%20Files/app.js), [`styles.css`](../../Companion%20Files/styles.css).
-2. PWA: [`pwa.js`](../../Companion%20Files/pwa.js).
-3. Application launcher: [`../index.html`](../../Companion%20Files/../index.html).
-
 ## Mobile training interfaces
 
 - Crom Bás Invaders has dedicated skill buttons, a joystick, live touch-button cooldown labels, joystick-controlled Irusan struggle, and small color-coded elemental gauges. Portrait keeps the arena above the controls; landscape keeps buttons alongside it.
 - Subject Theta has touch-triggerable rhythm bubbles and timing targets, four combat lanes, separate utility controls and a Twilight Surge charge indicator. Keyboard bindings are retained.
 - Physical mobile/PWA ergonomics, orientation handling and storage permissions require device verification; browser tests are not a substitute for gameplay.
 
-## Source references for mobile features
+## Source references
 
-1. `Companion Files/as-chicken-invaders.js` and `Companion Files/styles.css`.
-2. `Companion Files/theta-rhythm.js` and `Companion Files/theta-rhythm.css`.
-3. `tests/release033_gameplay.py`.
+1. Application state, settings and mobile reader: [`app.js`](../../Companion%20Files/app.js), [`styles.css`](../../Companion%20Files/styles.css).
+2. PWA: [`pwa.js`](../../Companion%20Files/pwa.js).
+3. Application launcher: [`../index.html`](../../Companion%20Files/../index.html).
+4. [`Companion Files/as-chicken-invaders.js`](../../Companion%20Files/as-chicken-invaders.js) and [`Companion Files/styles.css`](../../Companion%20Files/styles.css).
+5. [`Companion Files/theta-rhythm.js`](../../Companion%20Files/theta-rhythm.js) and [`Companion Files/theta-rhythm.css`](../../Companion%20Files/theta-rhythm.css).
+6. [`tests/release033_gameplay.py`](../../tests/release033_gameplay.py).
+7. [Atlas resolver](../../Companion%20Files/icon-atlas.js), [offline cache](../../service-worker.js).

@@ -1,3 +1,27 @@
+# Verification ledger
+
+**Current release:** 0.3.23c. Historical entries record the checks performed for their own release, not new execution.
+
+## 0.3.23c — Current-state feature audit (2026-12-08)
+
+- **PASS:** structural documentation check (23 guides, 50 release records, 482 local links, 113 cache paths); source-backed contract sentinels (549 definitions, 344 local, 324 initially visible, 309 ordinary local non-meta; duration, backup, renewal, version, practice and atlas). Baseline ZIP comparison retains all 653 previous files, adds three documentation/test files, and preserves all historical standalone notes, game code, CSS, sprites and data. Only version/cache labels and localization version test change outside documentation, plus the new contract test.
+- New execution: producer 49.a ZIP reader (nine fixtures including 128-report bundle, original HTML/hash parity and adversarial validation); Time Shift, Bachram reset and imported burst synthetic checks; three achievement expansion suites; provisional Litany and synthetic impact/renewal checks; Ogham loadout and cost rules, all 26 rune art mappings and 113 cache paths; exhaustive packed icon regression; locale VM checks; six-viewport representative book geometry (18 locale/viewport checks).
+- New execution: actual scoringVersion 7 multiplayer and personal exports (15 windows each, duration boundaries, provenance and shared recording deduplication) passed. The actual full-session Tuan rerun printed all 16 marked extensions and three recipient/burst comparisons correctly, but timed out before completing final assertions; the standalone synthetic renewal suite passed. Real full-session impact and standalone live Bachram report reruns were not completed. No private samples added to the release.
+- Source review and historical records support older SG, Bandit, scope, backup and installation contracts; their complete browser integrations, physical devices, hosted PWA refresh, real-device restore and exhaustive achievement attainability were not rerun.
+- Standing Litany follow-up: Korean official update and both calculator references revisited; no independently verified recovery coefficient established. Retain provisional formula. See [Litany guide](features/20-HARMONIC-SAINT-LITANY-DRAFT.md).
+
+## 0.3.23b — Documentation standards (2026-12-08)
+
+- **PASS (new execution):** `tests/documentation0323b_test.py` checked 23 guides, 49 release records, 406 local Markdown links across 114 Markdown files, 113 offline core paths, and current version/cache markers. `tests/localization0310_vm_test.js` passed; all bundled JavaScript syntax passed.
+- **PASS:** baseline comparison found no removed files; previous standalone release notes, hotfix notes, reference files and historical handoff are byte-identical. Historical changelog and verification bodies are retained verbatim. Only release-label/cache strings and their locale test changed outside documentation, plus the new documentation regression.
+- No gameplay, responsive UI, physical-device or hosted PWA checks are claimed for this documentation-only revision.
+- Standing Litany follow-up: rechecked Korean official notices and the Hatsu calculator; its displayed calculation data remains labeled pre-live-verification. No independently validated recovery coefficient was established. Retain the provisional model. See [Litany guide](features/20-HARMONIC-SAINT-LITANY-DRAFT.md).
+
+## 0.3.23a — Responsive Achievement Book (2026-12-08)
+
+- PASS: Chromium representative book geometry with production CSS, 1200×850, 390×844, 360×780, 320×700, 844×390, 320×480; EN/ES/KO sample text. No card/detail overlap, horizontal overflow or unreachable detail; header/footer in viewport.
+- Limits: fixture test, not full app interaction, physical device, PWA or application-wide visual audit. Litany formula unchanged; KR follow-up remains open.
+
 ## 0.3.23 — Lossless icon packaging (2026-12-08)
 
 - **PASS:** `tests/icon_atlas0323_test.js`: all 1,085 native-size independent PNGs decoded through the production atlas resolver; each reconstructed RGBA SHA-256 matches its original. Source hashes separately checked directly against the loose 0.3.22d images. Six pages, disjoint rectangles, 4px transparent gutters/unused space, all registry/module logical references. Unpack and rebuild produced a byte-identical atlas manifest/data file. All retained non-icon art is byte-identical to the previous release.

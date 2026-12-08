@@ -1,13 +1,17 @@
 # Achievement Book and personal records
 
-**Applies to:** Midir Companion 0.3.23.
+**Applies to:** Midir Companion 0.3.23c.
 
-**Scope:** Current implemented behavior only. Historical changes are recorded in [`CHANGELOG.md`](../CHANGELOG.md).
+**Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
 ## Book and milestones
 
 - The Achievement Book is always accessible, with visible milestones even when advanced report tools are disabled. Book pages are scrollable on phones with persistent page-turn and close controls.
 - Includes local minigame accomplishments, equipment milestones and import-backed achievements/collectibles, including gate-oriented records when the required evidence exists.
+
+## Responsive book
+
+Portrait pages stack in normal flow within one scroll region; header/footer stay outside it. At 360px or below cards use two columns. Detail selection retains scroll/focus and reveals the detail on portrait. Representative Chromium geometry checks passed; full application interactions and physical-device rendering are not established by those checks. See [verification](../VERIFICATION.md).
 
 ## Evidence policy
 
@@ -19,7 +23,7 @@
 
 - Records and compatible game progression travel in full-profile backups; browser storage alone is not durable cross-device storage.
 
-## Achievement families (0.3.20 expansion, retained)
+## Achievement families
 
 Open the Vault Achievement Book to evaluate available local records, then use **Jump to chapter** for direct navigation. Newly earned records are banked. Combat chapters and their new awards are gated by Secret Sauce. New local counters survive compatible profile backups. Historical counters that were never recorded are not reconstructed; current inventory, retained sprint history and saved rune attempts may supply lower bounds. Transient collection/rotation evidence must still exist when evaluated.
 
@@ -29,7 +33,7 @@ Open the Vault Achievement Book to evaluate available local records, then use **
 
 **Oath:** confirmed self-reported profile values are intentionally accepted. Efficiency requires a prior confirmed profile and later update with preparation and gear held fixed; one or two previously necessary selected steps must become redundant while retaining all modeled caps.
 
-### New catalog
+### Achievement catalog — expansion group
 
 **Bandit Hunt**
 
@@ -173,22 +177,17 @@ DPS thresholds in **each** of Recorded Peak and Cooldown Aware: 30k, 42k, 60k, 6
 - **Legendary Performance** — Receive a documented 90% or stronger Battlefield Overture or Vivace damage buff.
 - **Beyond the Encore** — Receive a documented 100% or stronger Battlefield Overture or Vivace damage buff.
 
-## Source references
-
-1. Achievements, Vault and book UI: [`app.js`](../../Companion%20Files/app.js).
-2. Evidence rules: [`skill-evidence.js`](../../Companion%20Files/skill-evidence.js), [`skill-use-rules.js`](../../Companion%20Files/skill-use-rules.js).
-
-## Mastery and coordination (0.3.21)
+## Mastery and coordination
 
 - Raw individual boss damage is measured within a **single** Time Shift (487) or Pall (803) application, or their intersection, including critical and passive hits. Separate touching applications are not merged for these ladders. Partial comparison evidence can prove a lower bound for Time Shift with a single known boss target; aggregate Pall uptime cannot prove damage during Pall. No extrapolation.
 - Party Pall and party combined achievements count only a shared target/application in a full-player report, and require the tracked player's participation in the relevant window. For combined damage, each hit must also lie inside its own attacker's Time Shift. Independent leaderboard windows never combine.
-- Tuan (1124): full-session recipient music conditions 680 (Overture), 192 (Vivace) and 193 (March Song) with the exact metadata token `MCABTE:b:true` establish an observed extension. Marker evidence takes precedence over duration; early replacement or a recording ending does not invalidate it. A marked interval starting at recording time zero is not a newly observed renewal. Duration awards still require the actual observed duration (clipped to the report end), not nominal duration. Without the marker, retain the conservative same-ID adjacent-interval pattern (1s adjacency, approximately triple duration within 4s, original at least 10s, Tuan active at expiry, neither interval clipped). Contradictory marker values, caster changes, explicit incompatible reasons and nearby relevant caster performances reject the fallback. Distinct extensions deduplicate by recording, recipient, condition and onset; dual-category achievements require both onsets in the same encounter. The caster ID is retained as attribution, not credited as the recipient. Compact archives preserve per-recipient renewal and dual-encounter facts, including unfinished lifetime counts; already compacted older reports without facts require the original export to recover evidence. No leaderboard export can establish Tuan renewal in this release.
+- Tuan (1124): full-session recipient music conditions 680 (Overture), 192 (Vivace) and 193 (March Song) with the exact metadata token `MCABTE:b:true` establish an observed extension. Marker evidence takes precedence over duration; early replacement or a recording ending does not invalidate it. A marked interval starting at recording time zero is not a newly observed renewal. Duration awards still require the actual observed duration (clipped to the report end), not nominal duration. Without the marker, retain the conservative same-ID adjacent-interval pattern (1s adjacency, approximately triple duration within 4s, original at least 10s, Tuan active at expiry, neither interval clipped). A false, malformed or contradictory MCABTE marker rejects renewal outright (no duration fallback). In the marker-absent fallback, caster changes, explicit incompatible reasons and nearby relevant caster performances reject the inference. Distinct extensions deduplicate by recording, recipient, condition and onset; dual-category achievements require both onsets in the same encounter. The caster ID is retained as attribution, not credited as the recipient. Compact archives preserve per-recipient renewal and dual-encounter facts, including unfinished lifetime counts; already compacted older reports without facts require the original export to recover evidence. No leaderboard export can establish Tuan renewal in this release.
 - Negative-condition achievements require explicit `companion.players[].conditionCoverage` rows `{start,end,complete:true}` in session-relative seconds, with an observed clear, boss participation and bounded HP phase windows where applicable. This is a proposed producer contract, not an existing confirmed exporter field. Missing/partial coverage and unknown condition rows cannot establish absence. G1 70/25%, G2 50%, G3 80/40% reuse the existing HP phase definitions. Multi-gate achievements require one report; dual phase awards require the same gate attempt.
 - Pig Pursuit now tracks lifetime completed runs, obstacle dodges, loot bags and best Hard survival independently of its 12 recent-run display. Legacy records establish only retained lower bounds. Carrot is a steering control, not a collectible. Survival descriptions say **at least**.
 - Cutting Chorus achievements count naturally completed 60s sessions, not early Stop or navigation. AS and AG frame statistics are separate; strikes, spares and consecutive clears are recorded when advancing the frame, and the AG chain requires a propagated field connection. Vertrag records untouched four-giant trial clears separately. New counters travel with compatible profile backups.
-- Cross-game mastery uses concrete recorded milestones in ten challenges (Theta, Crom Invaders, Tower Range, Pig, Bandit, Herbs, Cutting Chorus, Vertrag, AS frames, AG frames), not page visits. Completionist uses only non-meta local entries; collection awards exclude meta awards from their own counts and stop at 425 (442 eligible non-meta entries currently). All local achievements are accessible without Secret Sauce.
+- Cross-game mastery uses concrete recorded milestones in ten challenges (Theta, Crom Invaders, Tower Range, Pig, Bandit, Herbs, Cutting Chorus, Vertrag, AS frames, AG frames), not page visits. Completionist uses only non-meta local entries; collection awards exclude meta awards from their own counts and stop at 425 (529 non-meta definitions across both modes, including discovered-only entries; 309 ordinary non-meta local definitions are used for local completion percentages). All local achievements are accessible without Secret Sauce.
 
-### 0.3.21 catalog additions (126)
+### Achievement catalog — mastery and coordination group (126)
 
 - **Finding the Beat** — Finish a full Cutting Chorus session.
 - **Cutting Edge** — Hit 10 Cutting Chorus notes in one full session.
@@ -317,9 +316,9 @@ DPS thresholds in **each** of Recorded Peak and Cooldown Aware: 30k, 42k, 60k, 6
 - **Walking Simulator** — Clear ten distinct observed Gate 2 50% phases without March Song.
 - **Against the Current** — Survive an observed Gate 2 50% phase without March Song or a recorded death, then clear.
 
-## Secrets and mastery (0.3.22a)
+## Secrets and mastery
 
-96 additional definitions (71 local, 25 combat); 549 catalog definitions including unrevealed achievements. The visible total is intentionally smaller and changes on discovery. Hidden milestone hints unlock in sequence; the exact final count is not disclosed until the last stage becomes visible. Secret Sauce off removes report-dependent entries, their chapter navigation, recent awards and qualifying counts without deleting earned records.
+Developer catalog (spoilers): 549 definitions, of which 344 are local and 205 require advanced mode. A fresh ordinary-mode profile displays 324 entries; this is not a fixed lifetime total. The 15 hidden local definitions appear only after earning them. The four discovery stages require 1/4/12/15 hidden awards; later stages appear after the preceding stage is banked. Chapter pages contain up to 12 entries, with direct chapter/part selection. Secret Sauce off removes report-dependent entries, their chapter navigation, recent awards and qualifying counts without deleting earned records. Local chapter completion and 50%/75% completion exclude hidden, planned and meta definitions even after discovery. Collection-count awards exclude meta awards but can count banked hidden entries; ordinary-mode thresholds that exceed the available eligible pool are hidden. These are different denominators, not interchangeable totals.
 
 - Tower minimalist: clear wave 10 with at most three concurrent towers throughout the wave; single-tower and all-map milestones require actual wave clears. Crom Magnum Opus checks damage to the boss's HP; required Glas elemental mechanic targets do not invalidate the attempt. Budget and untouched-cycle awards require a full 50-wave cycle.
 - Sandbox practice: Rotation Crafter and Rate Isn't a Lie no longer force a session duration; Begin/Finish remain inside the activity. Crafter tracks accepted skill actions and completed nonempty practice sessions, not accuracy or a win/fail state. Active practice counts inter-action gaps of 15 seconds or less.
@@ -431,6 +430,13 @@ The following is a developer reference, not the player-facing list. Unrevealed s
 | combat-arcana-100 | Ol’ Reliable | Complete 100 verified boss clears with the same encounter-identified Arcana. |
 | combat-academy-practice | Theory into Practice | Cover all missing-debuff groups in Academy practice and earn Versatile Support. |
 
-**Limits:** No validated live Litany scaling formula was available; reference snapshot values 0.05 defense and 0.01 protection per stack were themselves marked under verification. Manual stack multiplication and optional recovery-scaled estimate retained and labeled. No Golden Wool ID guessed. Oath preparation is a proxy rather than full checklist verification. Caster-specific support, exact revival-based achievements, comparable DPS consistency, all-game daily/active-time aggregate challenges, graded flash-card recognition and memorized rotation completion remain deferred. Challenge thresholds are designed, not verified full-run attainability. Physical-device, actual hosted PWA updates, exhaustive translation review, complete gameplay and backup round trips for all new counters remain unverified.
+**Limits:** No validated live Litany scaling formula was available; reference snapshot values 0.05 defense and 0.01 protection per stack were themselves marked under verification. The default provisional model uses combined maximum recovery × 0.01 defense / 0.002 protection per stack plus direct bonuses; manual, proportional and legacy estimates remain selectable. See [Litany guide](20-HARMONIC-SAINT-LITANY-DRAFT.md). No Golden Wool ID guessed. Oath preparation is a proxy rather than full checklist verification. Caster-specific support, exact revival-based achievements, comparable DPS consistency, all-game daily/active-time aggregate challenges, graded flash-card recognition and memorized rotation completion remain deferred. Challenge thresholds are designed, not verified full-run attainability. Physical-device, actual hosted PWA updates, exhaustive translation review, complete gameplay and backup round trips for all new counters remain unverified.
 
 Expanded comparison records retain recording-player Song of Tuan (1124) intervals. This auxiliary data does not enlarge the burst evidence scope. Only full-session exports or their retained archive facts qualify for Tuan renewal; aggregate music summaries cannot prove it. Aggregate target condition uptime never proves exact Pall overlap.
+
+## Source references
+
+1. Achievements, Vault and book UI: [`app.js`](../../Companion%20Files/app.js).
+2. Evidence rules: [`skill-evidence.js`](../../Companion%20Files/skill-evidence.js), [`skill-use-rules.js`](../../Companion%20Files/skill-use-rules.js).
+3. Responsive layout: [styles.css](../../Companion%20Files/styles.css) and [book geometry regression](../../tests/book0323a_layout_test.py).
+4. [Achievement expansion regression](../../tests/achievements0322_test.js), [impact inference](../../tests/impact0322a_litany_test.js), [Tuan evidence](../../tests/tuan0322d_evidence_test.js).

@@ -1,8 +1,8 @@
 # Explosive Vanguard — Tower Range Lab
 
-**Applies to:** Midir Companion 0.3.23.
+**Applies to:** Midir Companion 0.3.23c.
 
-**Scope:** Current implemented behavior only. Historical changes are recorded in [`CHANGELOG.md`](../CHANGELOG.md).
+**Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
 ## Current activity
 
@@ -20,11 +20,6 @@
 
 - Rates, damage and enemy rules are game-specific training mechanics. The Tower Range Lab is explicitly experimental and does not establish official Mabinogi skill performance.
 
-## Source references
-
-1. Gameplay: [`ev-defense.js`](../../Companion%20Files/ev-defense.js).
-2. Shell routing and achievements: [`app.js`](../../Companion%20Files/app.js).
-
 ## Beginner wave vitality
 
 With the starter weapon, wave 1 enemies have 12 HP and wave 2 enemies have 17 HP to support learning tower placement. Subsequent waves continue using the weapon-relative scaling model, and advanced weapon tiers are not affected by this beginner-specific override. [1] `Companion Files/ev-defense.js`.
@@ -33,11 +28,15 @@ With the starter weapon, wave 1 enemies have 12 HP and wave 2 enemies have 17 HP
 
 The four onboarding stages retain their required actions, but present concise touch-specific instructions. The tutorial docks to the lower battlefield edge on mobile, scrolls within a limited height when needed, and keeps its confirmation control visible. The mobile shop uses compact two-column tower choices inside an independently scrollable drawer. Tower prices, damage, saved campaign data and later-wave scaling are unchanged. [1] `Companion Files/ev-defense.js`; [2] `Companion Files/styles.css`.
 
-## Mobile tutorial completion (0.3.11a)
+## Mobile tutorial completion
 
 When tutorial step 3 opens the Base Manager, step 4 now provides its own prominent **I understand — start playing** control inside that drawer, avoiding the previous overlap with the underlying fixed tutorial panel. Confirming finishes onboarding and closes the drawer automatically, making the Start Wave control available. Chromium mobile automation has completed all four steps and begun Wave 1 with normal clicks. Physical-phone pinch/tower-placement ergonomics remain unverified. [1] `Companion Files/ev-defense.js`, [2] `Companion Files/styles.css`.
 
-
-## 0.3.22a current behavior
+## Tower challenge records
 
 Actual cleared-wave records support a wave-10 three-tower minimalist challenge, one-tower clear, and per-map wave-50 milestones. The maximum concurrent tower count during each wave is tracked.
+
+## Source references
+
+1. Gameplay: [`ev-defense.js`](../../Companion%20Files/ev-defense.js).
+2. Shell routing and achievements: [`app.js`](../../Companion%20Files/app.js).

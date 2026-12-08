@@ -1,8 +1,8 @@
 # Subject Theta: Containment
 
-**Applies to:** Midir Companion 0.3.23.
+**Applies to:** Midir Companion 0.3.23c.
 
-**Scope:** Current implemented behavior only. Historical changes are recorded in [`CHANGELOG.md`](../CHANGELOG.md).
+**Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
 ## Progression and presentation
 
@@ -25,15 +25,15 @@ Thunderblight now reserves its intended maintenance activation before the rest o
 - While Seething Mana is active, completed eligible spell casts gain **5% Residual Dorcha** each; Twilight Surge requires 100% charge and its cooldown, and consumes no ordinary Dorcha.
 - Shop upgrades include Vivace, Spirit Weapon Lucky Strike, Staff S50, Ice Bolt, spell scoring upgrades and optional cosmetics. The displayed economy and cast calibration are training models.
 
+## Mobile performance rendering
+
+The Graphics Mode control provides **Auto**, **Performance** and **Full quality**. Auto uses the lower-cost renderer on small screens and touch devices. Performance scales down the canvas backing pixels, caps painting at approximately 30 frames per second, suppresses screen shake and heavy glow/particle/cosmetic effects, and reduces status-text updates. Crucially, hit detection, cooldowns, beat progression, and scoring are still processed in the independent animation-timing loop; no tolerance windows were enlarged to hide lag. Full quality retains the previous visual presentation. Desktop auto is still full quality. Browser testing confirms mobile renderer activation and basic responsiveness, **not real-device frame-rate guarantees**. [1] `Companion Files/theta-rhythm.js`, `Companion Files/theta-rhythm.css`.
+
+## Track judgments and on-deck preview
+
+A single track projection is shared by the canvas, tap selection and scoring. The target is at 90% track progress; an unplayed note remains visible beyond it until its center passes the end of the playing board. A centered note wholly fits in the wider flat target; only then is Perfect possible. Equal-timing-distance partial hits on the late side have higher judgment precedence than early ones. Surges still use their independent charge and lesson-expiry logic. [1] `Companion Files/theta-rhythm.js`; [3] `tests/theta0311d_judgment_test.py`. The existing low-resolution mobile renderer and shop/timing rules are unchanged.
+
 ## Source references
 
 1. Theta mechanics and UI: [`theta-rhythm.js`](../../Companion%20Files/theta-rhythm.js), [`theta-rhythm.css`](../../Companion%20Files/theta-rhythm.css).
 2. Storage and cross-game awards: [`app.js`](../../Companion%20Files/app.js).
-
-## Mobile performance rendering (0.3.11a)
-
-The Graphics Mode control provides **Auto**, **Performance** and **Full quality**. Auto uses the lower-cost renderer on small screens and touch devices. Performance scales down the canvas backing pixels, caps painting at approximately 30 frames per second, suppresses screen shake and heavy glow/particle/cosmetic effects, and reduces status-text updates. Crucially, hit detection, cooldowns, beat progression, and scoring are still processed in the independent animation-timing loop; no tolerance windows were enlarged to hide lag. Full quality retains the previous visual presentation. Desktop auto is still full quality. Browser testing confirms mobile renderer activation and basic responsiveness, **not real-device frame-rate guarantees**. [1] `Companion Files/theta-rhythm.js`, `Companion Files/theta-rhythm.css`.
-
-## Track judgments and on-deck preview (0.3.11d)
-
-A single track projection is shared by the canvas, tap selection and scoring. The target is at 90% track progress; an unplayed note remains visible beyond it until its center passes the end of the playing board. A centered note wholly fits in the wider flat target; only then is Perfect possible. Equal-timing-distance partial hits on the late side have higher judgment precedence than early ones. Surges still use their independent charge and lesson-expiry logic. [1] `Companion Files/theta-rhythm.js`; [3] `tests/theta0311d_judgment_test.py`. The existing low-resolution mobile renderer and shop/timing rules are unchanged.

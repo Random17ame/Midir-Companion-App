@@ -1,8 +1,8 @@
 # Sacred Guardian — Oath Workshop
 
-**Applies to:** Midir Companion 0.3.23.
+**Applies to:** Midir Companion 0.3.23c.
 
-**Scope:** Current implemented behavior only. Historical changes are recorded in [`CHANGELOG.md`](../CHANGELOG.md).
+**Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
 ## Preparation
 
@@ -11,7 +11,7 @@
 - Oath-Maxing and Emergency Oath tools help compare character preparation, stat sources and timing. The user can build a saved configuration and work through a preparation checklist.
 - Enter the character-sheet totals with titles already equipped, before temporary buffs. Title bonuses are not added separately. Other inputs include Persona effects, Doll Bag/Catering options and Alban Knights Emblem variables.
 
-## Compact available-buff cards (0.3.12)
+## Compact available-buff cards
 
 The SG **Available buffs** grid now includes **Little Fury Sword Relic**, **Ophelia’s Tears**, and **Alban Knights Emblem** alongside Catering, Doll Bags, pet buffs, Divine Link, Shield, Enduring Melody and Orbital Pulse. The compact icon/checkbox/summary/**Edit** presentation replaces their former three large preparation panels. Titles and the separate fine-tuning panel have been removed; edit configurable effects directly on their cards.
 
@@ -19,7 +19,7 @@ The SG **Available buffs** grid now includes **Little Fury Sword Relic**, **Ophe
 - **Ophelia’s Tears:** checkbox starts or ends the same persona (+100 Will, −20 Intelligence, −30 Strength). The 5-minute duration and shared 30-minute cooldown remain; the button disables during cooldown, and **Edit** shows current timing and action. **Override cooldown and activate** explicitly restarts the simulated 5-minute active and 30-minute shared-cooldown timers to correct an accidental uncheck. The visible badge updates while the page remains open.
 - **Alban Knights Emblem:** checkbox on **Oath Max** controls the already-existing equipped state. In **Emergency Oath**, the checkbox represents the defensive emblem already equipped when the emergency began, not an in-combat swap. **Edit** contains Mind/Mana/Body rune levels and the explicit Tenacious Taunt / defensive / other emergency selection; these are unchanged. Full and emergency configurations are independent.
 
-## Enduring Melody (0.3.13a)
+## Enduring Melody
 
 - **Edit** accepts independent flat Protection, Defense, Magic Defense and Magic Protection values. Values display as nearest whole numbers when idle; focusing a field reveals its editable hundredths. Manual, migrated and linked values retain at most two decimal places internally; saving without editing preserves the hundredths. **Save custom values** applies them together. SG equipment popups share full-width headers and centered close controls.
 - **Use Music Buff Calculator** switches to live Inspiring Enduring Melody results (equal defense pairs and equal protection pairs). **Open Music Buff Calculator** opens the calculator with Enduring Defense selected; return directly to the editor. No live BFO-derived estimate or protection-reforge slider remains.
@@ -36,7 +36,7 @@ All equipment changes persist through the existing SG Oath local save and suppor
 - Echostone contributions already in the character sheet are retained as observed values. The tool is a conservative planning model, not a measured game-client result.
 - The same saved checklist is accessible on mobile; state is included in supported full-profile backups.
 
-## Echostone equipment and recommendations (0.3.14)
+## Echostone equipment and recommendations
 
 - Open **Echostones → Edit** beneath the Oath thresholds in Oath Max or Emergency Oath. Red (STR → DEF), Silver (WILL → M.DEF), Blue (INT → M.PROT), Black (HP), and Yellow (DEX; no direct Oath gain) use existing local stone icons. At most three distinct colors may be equipped; 0 means empty. Whole-number rolls are required.
 - Observed STR/WILL/INT/DEX above 2,750 prefill the corresponding minimum roll (observed minus cap). A value at or below the cap does not establish whether a stone is equipped. Black cannot be inferred from HP. Conflicting four-color evidence requires correcting the player stats; do not discard an inferred stone automatically.
@@ -49,22 +49,18 @@ All equipment changes persist through the existing SG Oath local save and suppor
 
 The self-reported confirmed base stats qualify for 50/75/100% of each modeled Oath contribution cap; primary stat breakpoints 2,450 and 2,750; all five prepared caps and all five unbuffed caps. Saved peaks and completion flags persist. The one/two-step efficiency milestones require a previous confirmed base and an updated base, both capping all five Oath contributions with the same selected preparation and equipment. Removed steps must have been necessary before and jointly redundant afterward. These are calculator milestones, not verified live-game measurements.
 
+- Presentation regression: [`sg0316b_copy_browser_test.py`](../../tests/sg0316b_copy_browser_test.py).
+
+## Preparation milestones
+
+Optional encounter preparation awards require personal boss participation and encounter-skill identification as Sacred Guardian. Actor-attributed Fateweaver (58011), Virtuous Oath (59088) or personal condition 1179 may qualify within that encounter or up to 300 seconds before it, bounded by the previous encounter end. The configured checklist determines whether Fateweaver or Oath is expected; when checklist data is unavailable the default expects both. The ordered milestone requires both expected steps and Fateweaver no later than Oath. This is a partial proxy, not proof of invisible equipment or item steps.
+
 ## Source references
 
 1. Oath controls, equipment/card state, and calculations: [`app.js`](../../Companion%20Files/app.js).
 2. Game data and supporting skill references: [`data.js`](../../Companion%20Files/data.js), [`rotation-reference.js`](../../Companion%20Files/rotation-reference.js).
-
 3. Compact card layout and dialog styling: [`styles.css`](../../Companion%20Files/styles.css).
 4. UI translations: [`i18n.js`](../../Companion%20Files/i18n.js).
 5. Regression: [`companion0312_boost_cards_test.py`](../../tests/companion0312_boost_cards_test.py).
-
 6. Direct melody, title removal, navigation, migration and persona override regression: [`sg0313a_editor_browser_test.py`](../../tests/sg0313a_editor_browser_test.py).
-
 7. Echostone baseline, delta, recommendation and reset regression: [`sg0314_echostone_browser_test.py`](../../tests/sg0314_echostone_browser_test.py).
-
-- Presentation regression: [`sg0316b_copy_browser_test.py`](../../tests/sg0316b_copy_browser_test.py).
-
-
-## 0.3.22a current behavior
-
-Optional encounter preparation awards use actor-attributed Oath/Fateweaver evidence and a matching configured checklist, not proof of invisible equipment or item steps.

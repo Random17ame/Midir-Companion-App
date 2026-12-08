@@ -1,11 +1,12 @@
-# Feature guide index — 0.3.23
+# Feature guide index — 0.3.23c
 
-Use [CURRENT-FEATURES.md](CURRENT-FEATURES.md) for the list and links to the current feature guides. Guides contain **only current behavior**; they are not per-feature development logs. The historical sequence is retained solely in [CHANGELOG.md](CHANGELOG.md). Version-specific summaries are filed as `RELEASE-0.3.12X.md` in this documentation directory, never at the repository root.
+Use [CURRENT-FEATURES.md](CURRENT-FEATURES.md) for the complete index of all 23 numbered current-state guides. These are not per-feature development logs.
 
-When changing a feature, update its guide, source references, architecture or verification notes if affected, and append a concise changelog entry. Do not copy old superseded mechanics into the living docs.
+- Each guide has one H1, the current **Applies to** version, a scope statement, topic-based sections and a final source reference section. Source names and historical test identifiers remain stable; historical compatibility behavior is described where it still affects current users.
+- When changing a feature, update its guide and affected architecture/evidence references, verification notes and concise numbered-source changelog. Release-specific history belongs in `RELEASE-<version>.md` and [CHANGELOG.md](CHANGELOG.md), inside this directory, not in the root or application README.
+- Keep test execution status distinct from historical results. Do not present estimates, proposed producer fields or simulated values as verified live-game mechanics.
+- Check local links, complete guide coverage, version markers and source references with [documentation regression](../tests/documentation0323b_test.py).
 
-The [Rotation Highlights skill-rule inventory](ROTATION-SKILL-RULES-INVENTORY.md) enumerates currently encoded floor/shape budgets separately from unverified live-game behavior.
+Use the [current-state audit](CURRENT-STATE-AUDIT-0313A-0323B.md) as a model for reconciling superseded rules across releases.
 
-- [Language Support](features/19-LANGUAGE-SUPPORT.md) — English, Korean and Spanish UI support and known limits.
-
-- [Harmonic Saint Litany](features/20-HARMONIC-SAINT-LITANY-DRAFT.md) — Recovery, Dissonance and equipment/boost-card rules.
+The [Rotation Highlights skill-rule inventory](ROTATION-SKILL-RULES-INVENTORY.md) separates encoded cooldown/shape budgets from unverified live-game behavior.

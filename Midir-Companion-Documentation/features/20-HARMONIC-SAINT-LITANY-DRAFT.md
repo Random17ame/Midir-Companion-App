@@ -1,6 +1,10 @@
-# Harmonic Saint — Resonant Litany / Dissonance Lab (0.3.12d)
+# Harmonic Saint — Resonant Litany / Dissonance Lab
 
-**Applies to:** Midir Companion 0.3.23, cumulative release. The feature is reached from Harmonic Saint beside **Rate Isn't a Lie**. The calculation is a configurable planning tool, not a certified reproduction of the game engine. User-facing mechanics commentary is limited to one footer disclaimer and optional hover tooltips. [1]
+**Applies to:** Midir Companion 0.3.23c.
+
+**Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
+
+The feature is reached from Harmonic Saint beside **Rate Isn't a Lie**. The calculation is a configurable planning tool, not a certified reproduction of the game engine. User-facing mechanics commentary is limited to one footer disclaimer and optional hover tooltips. [1]
 
 ## Compact display and navigation
 
@@ -10,7 +14,7 @@
 - **Healing Enhancement Set** counts enabled points from non-accessory, non-Echostone slots. The Healing Wand cannot contribute Healing Enhancement points, even if older saved state contained them. Only a combined total of **10 or more** across eligible items activates the single **+20%** healing potency bonus; no automatic per-item 10/10 assumption is made. Points remain attached to their configured item when disabled. [1]
 - **SG Oath-style boost cards** show compact checkboxes, skill icons, short active-effect summaries and an Edit action for configurable boosts. The available cards are Title, **Pulse of Purification** (fixed +20% shared potency, checkbox only), Bri Leith Coin, Totem, **Amulet** (Healing flat **integer 0–12**, no Party Healing), **Spirit Weapon**, **Relics**, Duskbound and Extra. There are no separate Spirit Cultivation, Spirit Refinement or Dark Erg cards; their relevant values now live in the Spirit editor and Healing Wand slot. [1,4,5]
 
-## 0.3.12d equipment roll corrections and saved-state migration
+## Equipment rolls and saved-state migration
 
 - **Murias Water:** each eligible enabled item has only Healing Potency **1–10%**. The toggle reveals a single level selector with integer options; disabled water contributes zero. Previously entered `murias.heal` and `murias.party` are ignored and removed on hydration. Former percent rolls are bounded to the new legal range when active. Echostone has no water.
 - **Equipment enchants:** each Prefix/Suffix has a name, **Healing + (integer)** and **Magic Attack (integer)**. The former `party` and `pct` editable enchant properties are discarded. Tracked Magic Attack is kept distinct and never interpreted as direct Healing/Party Healing or Dissonance without an independent formula; names and valid Healing rolls are preserved. Custom Murias relic enchants follow the same rule; the named **Gift +5% potency** remains a special case.
@@ -38,8 +42,7 @@ Typed quality override accepts the specific item's actual roll, including a lowe
 - Nightbringer grants its existing +5% Healing and Party Healing skill recovery; Soul grants +10% both, plus **direct Dissonance +0.8 Protection and +2 Defense *per stack***. The calculator separates these from the quality bonus. [1,6,7]
 - **Dark Erg** is selected **inside the Healing Wand editor** and is only exposed if the currently equipped wand has **Erg rank S, level 50**. Dark Erg can be 0 (off) or Lv1–50. The documented Lv50 endpoint is +25% Healing Potency; the default 0.5 percentage points per level at Lv1–49 is a provisional linear interpolation, not an independently sourced progression. A typed override permits other values. Switching away from S50 clears the currently selected Dark Erg level; hidden stored values never contribute. [1,7,12]
 
-
-## Spirit Weapon augment tree (0.3.12a)
+## Spirit Weapon augment tree
 
 The **Spirit Weapon** SG-style boost card opens a three-column augment editor. Augment names and group labels were transcribed from the user-supplied Spirit Weapon hover video `2026-11-11 03-48-07.mp4` (the unrelated spirit weapon list on the left was not used). Selecting the overall Spirit Weapon checkbox is required before any of these passive upgrades contribute, and the Healing Wand must be equipped; this control is independent from the extra **Spirit Healing Wand Awakening active** checkbox for its temporary buff. [1,5,13]
 
@@ -57,7 +60,7 @@ The **Spirit Weapon** SG-style boost card opens a three-column augment editor. A
 
 **Spirit Healing Wand Awakening** contributes +10% Healing and Party Healing recovery while active, plus +3% per Awakening Buff Enhancement level, totaling **+25% at Lv5**. The separate awakening checkbox explicitly models whether the timed buff is active. A field for base MP is provided for the Spirit Control maximum-only addition. Tree selections are retained while the master checkbox is off, but contribute **zero**. [1,13]
 
-## Murias Relics and restored skills (0.3.12a)
+## Murias Relics and restored skills
 
 The **Relics** boost card opens three independent equipment editors: **Echoes of Salvation**, **Pulse of Purification**, **Pall of Ruination**. Each slot has enable/disable, restored effect Lv0–10, and named **Prefix** and **Suffix** enchant dropdowns with an optional custom name and numeric override. The named rank-6 Murias-prefix choices are Trusted, Piling, Memorial, Encroached and Chaste; suffix choices are Caretaker, Remorse, Snippet, Ego and Gift. **Gift suffix** adds +5% Healing Potency on its equipped relic. Other named prefixes/suffixes have no assumed Healing contribution; custom entries accept whole-number flat Healing and Magic Attack only. Magic Attack is tracked but does not add direct recovery or Dissonance. The named Gift +5% Healing Potency is a relic-specific documented exception, not an unrestricted custom potency roll. These are **relic** enchants, not extra generic boost categories. [1,14]
 
@@ -93,30 +96,11 @@ Uses `MIDIR_REFORGE_TABLE` from the EV Reforge Simulator. Only established Heali
 
 **Evidence required to turn what-if into an accurate Dissonance formula:** isolated tests separating Healing and Party Healing recovery changes, item grade/potency stacking order, S41–49 potency table, 1-stack vs 5-stack Dissonance rounding, remaining Murias Water stacking behavior, correct Magic Attack exclusion and recovery basis, full Healing enchant catalog, and confirmation that the Healing Enhancement set effect contributes to the recovery stat used by Litany. Until then, the tool does not claim the estimates are exact. [9,10]
 
-## Preservation and tests
+## Persistence and verification
 
-No combat reports, per-encounter Arcana, boss-only priority / Gate 2 fallback, critical-neutral damage, Rotation Highlights, music simulator math, profiles, storage keys or unrelated features were intentionally altered. `state.hsLitanyLab` is the only persistent calculator object; `hydrate()` upgrades older states into schema v6, preserving valid names/Healing/reforges/grade settings while discarding formerly unsupported enchant Party Healing/potency and Murias flat rolls. Tests cover the compact four-column desktop / responsive mobile boost cards, visible configured boost summary, locale switching and prior grade caps, Soul-only Masterwork, Echostone replacement, set activation at 10 points, wand exclusion, offhand Shield/Spellbook state, editable offhand grade, Erg distinctions, locale-only display, per-slot wand controls, top Reset, 320/390/1200px viewports, modal and page scroll preservation. [1,5]
+The calculator is independent of report analysis, Rotation Highlights and music simulator math. `state.hsLitanyLab` is the only persistent calculator object; `hydrate()` upgrades older states into schema v6, preserving valid names/Healing/reforges/grade settings while discarding formerly unsupported enchant Party Healing/potency and Murias flat rolls. Tests cover the compact four-column desktop / responsive mobile boost cards, visible configured boost summary, locale switching and prior grade caps, Soul-only Masterwork, Echostone replacement, set activation at 10 points, wand exclusion, offhand Shield/Spellbook state, editable offhand grade, Erg distinctions, locale-only display, per-slot wand controls, top Reset, 320/390/1200px viewports, modal and page scroll preservation. [1,5]
 
-## Numbered sources
-
-1. `Companion Files/hs-litany-lab.js` — current calculator inputs, equipment, boost state, math and UI.
-2. `Companion Files/styles.css` — scoped pinned dashboard, equipment board and modal layout.
-3. `Companion Files/reforge-data.js` — EV Reforge Simulator constraints.
-4. `Companion Files/rotation-skill-icons.js` — existing bundled icons, including Pulse of Purification, Healing and Resonant Litany.
-5. `tests/hs_litany_0312d_gear_rules_test.js`, `tests/hs_litany_0312d_gear_browser_test.py`, `tests/hs_litany_0312a_test.js`, `tests/hs_litany_0312a_browser_test.py`, `tests/hs_litany_v4_browser_test.py`, `tests/hs_litany_v3_browser_test.py` and `tests/hs_litany_draft_test.js` — current math, browser interaction and earlier controls regression.
-6. User-provided Nightbringer Savior quality tiers and Soul Liberator Masterwork-only +112% correction; `https://mabi.labanyu.com/item/NDM3ODk5/` and `https://mabi.labanyu.com/item/NDM2NTc0/`.
-7. `https://test.labanyu.com/global-official/notice/14279` (Renovation Season 8 healing-wand Erg and special upgrades); `https://mabi.gg/erg/healingwand` (Erg B/A/S outcomes).
-8. User-provided Echostone Lv20 nonstacking rule and prior Litany draft specification.
-9. `https://itsmabi.com/heal-calculator` — original calculator/source credit, separate Healing/Party Healing scenario and Dissonance estimates.
-10. User-provided `Baptism Calculator.xlsx` and `Mabinogi Baptism Calculator Guide.docx`.
-11. `Companion Files/i18n.js`, `Midir Companion.html` — language selector and app locale.
-12. `tests/companion0312_boost_cards_test.py` — screenshot-style card controls, three-language labels, SG equipment and Litany interactions.
-
-13. User-uploaded `2026-11-11 03-48-07.mp4` — Spirit Healing Wand video with on-screen English skill names and augment tree, level counts, and Awakening buff tooltip.
-14. official Mabinogi Murias Relic release/patch information (rank-6 enchant choices and Gift healing effect), user-provided relic restored-effect design (Echoes 1–10%; Pulse/Pall +0.5–5 seconds) and Steam Murias notes.
-
-
-## 0.3.22b — Korean observation-informed estimate
+## Korean observation-informed estimate
 
 The revised default reduces the 0.3.22a coefficients by a factor of five. This preserves the original calculator's 5:1 numerical relationship, not an authenticated game ratio. The original saved It's Mabinogi output (0.05 defense / 0.01 protection per stack, under verification) is an output, not proof of a scaling coefficient. All three earlier modes remain available. [1,9,15–19]
 
@@ -126,6 +110,25 @@ Official Korean notes exclude Magic Attack from Dissonance and specify Soul's di
 
 **Standing release follow-up:** Recheck Korean official patch notes, community tests and calculator sources for a verified Dissonance formula whenever preparing subsequent releases; prioritize replacing these provisional coefficients as soon as reliable evidence is available. Seek paired recovery and reduction measurements, separate Healing/Party Healing coefficients, exclusions, min/max basis, rounding, caps and stacking. Do not silently mark the estimate verified. Retain the original modes. [20]
 
+**Latest evidence check (2026-12-08):** Official Korean notes and the Hatsu calculator were rechecked; the latter still labels its calculation data as pre-live-verification. No independently confirmed recovery coefficient was established. [17,18,20]
+
+## Source references
+
+1. [`Companion Files/hs-litany-lab.js`](../../Companion%20Files/hs-litany-lab.js) — current calculator inputs, equipment, boost state, math and UI.
+2. [`Companion Files/styles.css`](../../Companion%20Files/styles.css) — scoped pinned dashboard, equipment board and modal layout.
+3. [`Companion Files/reforge-data.js`](../../Companion%20Files/reforge-data.js) — EV Reforge Simulator constraints.
+4. [`Companion Files/rotation-skill-icons.js`](../../Companion%20Files/rotation-skill-icons.js) — existing bundled icons, including Pulse of Purification, Healing and Resonant Litany.
+5. [`tests/hs_litany_0312d_gear_rules_test.js`](../../tests/hs_litany_0312d_gear_rules_test.js), [`tests/hs_litany_0312d_gear_browser_test.py`](../../tests/hs_litany_0312d_gear_browser_test.py), [`tests/hs_litany_0312a_test.js`](../../tests/hs_litany_0312a_test.js), [`tests/hs_litany_0312a_browser_test.py`](../../tests/hs_litany_0312a_browser_test.py), [`tests/hs_litany_v4_browser_test.py`](../../tests/hs_litany_v4_browser_test.py), [`tests/hs_litany_v3_browser_test.py`](../../tests/hs_litany_v3_browser_test.py) and [`tests/hs_litany_draft_test.js`](../../tests/hs_litany_draft_test.js) — current math, browser interaction and earlier controls regression.
+6. User-provided Nightbringer Savior quality tiers and Soul Liberator Masterwork-only +112% correction; `https://mabi.labanyu.com/item/NDM3ODk5/` and `https://mabi.labanyu.com/item/NDM2NTc0/`.
+7. `https://test.labanyu.com/global-official/notice/14279` (Renovation Season 8 healing-wand Erg and special upgrades); `https://mabi.gg/erg/healingwand` (Erg B/A/S outcomes).
+8. User-provided Echostone Lv20 nonstacking rule and prior Litany draft specification.
+9. `https://itsmabi.com/heal-calculator` — original calculator/source credit, separate Healing/Party Healing scenario and Dissonance estimates.
+10. User-provided `Baptism Calculator.xlsx` and `Mabinogi Baptism Calculator Guide.docx`.
+11. [`Companion Files/i18n.js`](../../Companion%20Files/i18n.js), [`Midir Companion.html`](../../Midir%20Companion.html) — language selector and app locale.
+12. [`tests/companion0312_boost_cards_test.py`](../../tests/companion0312_boost_cards_test.py) — screenshot-style card controls, three-language labels, SG equipment and Litany interactions.
+
+13. User-uploaded `2026-11-11 03-48-07.mp4` — Spirit Healing Wand video with on-screen English skill names and augment tree, level counts, and Awakening buff tooltip.
+14. official Mabinogi Murias Relic release/patch information (rank-6 enchant choices and Gift healing effect), user-provided relic restored-effect design (Echoes 1–10%; Pulse/Pall +0.5–5 seconds) and Steam Murias notes.
 15. https://gall.dcinside.com/mgallery/board/view/?id=morianmabi&no=348032 — KR live-server dummy observations (3.94, 4.04, 4.14).
 16. https://gall.dcinside.com/mgallery/board/view/?id=morianmabi&no=235099 — KR player build report (4.27 per stack, May 16, 2026).
 17. https://mabinogi.nexon.com/m/news/notice_view.asp?id=4893513 — official Soul direct modifiers.
