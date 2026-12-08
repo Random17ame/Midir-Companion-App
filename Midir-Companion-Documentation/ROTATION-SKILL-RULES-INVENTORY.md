@@ -1,10 +1,10 @@
-# Rotation Highlights skill-rule inventory — 0.3.17c (current floor and shape rules)
+# Rotation Highlights skill-rule inventory — 0.3.18 (current floor and shape rules)
 
 **Scope:** Current implementation snapshot, extracted from the bundled application source. This is **not** a verified catalogue of live Mabinogi cooldowns, effective hitbox geometry or range. Historical changes remain in [CHANGELOG.md](CHANGELOG.md).
 
 ## Time Shift and Bachram Boost evidence
 
-- Condition `487` (Time Shift) on the tracked player excludes overlapping cooldown-aware windows; actor-attributed skill `58005` retains the 60-second lookback safeguard. Condition `428` (Bachram Boost) resets cooldown history only at onset; a candidate may start or end there but cannot cross it. Recognition and scoring separate activation history by reset epoch while retaining ongoing hit budgets and the current floor/shape tables. Boost expiration is not a reset. Neither effect requires a skill packet; conditions 425 and 984 are ignored. Both 487 and 428 were observed in a supplied Midir 49.b live report. Missing evidence is not proof of absence.
+- Condition `487` (Time Shift) on the tracked player excludes overlapping cooldown-aware windows; actor-attributed skill `58005` retains the 60-second lookback safeguard when no matching positive-duration condition interval is available; a known expiration is immediately eligible. All three candidate lengths (10/30/60s) use these rules. Condition `428` (Bachram Boost) resets cooldown history only at onset; a candidate may start or end there but cannot cross it. Recognition and scoring separate activation history by reset epoch while retaining ongoing hit budgets and the current floor/shape tables. Boost expiration is not a reset. Neither effect requires a skill packet; conditions 425 and 984 are ignored. Both 487 and 428 were observed in a supplied Midir 49.b live report. Missing evidence is not proof of absence.
 
 ## What each number means
 

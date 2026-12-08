@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('fs'),vm=require('vm'),assert=require('assert');
 const app=fs.readFileSync(require('path').join(__dirname,'../Companion Files/app.js'),'utf8');
-const from=app.indexOf('let archiveSelectedArcana='),to=app.indexOf('reportStorageInitialize().finally',from);
+const from=app.indexOf('let archiveSelectedArcana='),to=app.indexOf('reportStorageInitialize().then',from);
 assert(from>=0&&to>from,'Archive 277 module not found');
 const state={archiveLedger:{version:1,awards:{},skillMedians:{},winners:{},sources:{},collectibles:{}},reports:[],metricMilestones:[],characterName:'Tester'};
 const ctxt={state,console,Date,Number,String,Object,Array,Set,Map,Error,JSON,Math,

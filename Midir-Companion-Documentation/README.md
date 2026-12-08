@@ -1,6 +1,6 @@
-# Midir Companion 0.3.17c Draft — Documentation
+# Midir Companion 0.3.18 Draft — Documentation
 
-This is the **current-state** documentation for the Midir Companion 0.3.17c Draft application, maintained as a description of the current application behavior.
+This is the **current-state** documentation for the Midir Companion 0.3.18 Draft application, maintained as a description of the current application behavior.
 
 This documentation folder is part of the GitHub repository, alongside the application files and root `README.md`. Feature guides document current behavior; release notes and the historical changelog remain inside this folder.
 
@@ -15,11 +15,13 @@ This documentation folder is part of the GitHub repository, alongside the applic
 - [Rotation Highlights cooldown and skill-shape inventory](ROTATION-SKILL-RULES-INVENTORY.md)
 - [Historical changelog](CHANGELOG.md)
 
-## Current release: 0.3.17c Draft
+## Current release: 0.3.18 Draft
+
+**Burst highlights:** Both comparison export formats contribute 10/30s personal highlights; ordinary reports additionally support 60s. Time Shift expiration allows new candidates immediately, subject to existing cooldown rules. [Release](RELEASE-0.3.18.md).
 
 **Bachram Boost reset boundaries:** Condition 428 resets cooldown history once at onset. Cooldown-aware windows may start or end there but cannot cross it; Time Shift 487 still excludes overlapping windows. [Release](RELEASE-0.3.17C.md).
 
-**Time Shift evidence:** Cooldown-aware Rotation Highlights exclude windows overlapping player condition 487; explicit skill 58005 also triggers the existing override safeguard. Older compact winners are labeled as not checked. [Release](RELEASE-0.3.17A.md).
+**Time Shift evidence:** Cooldown-aware Rotation Highlights exclude windows overlapping player condition 487; explicit skill 58005 uses the existing override safeguard when no corresponding positive-duration interval is known. Older compact winners are labeled as not checked. [Release](RELEASE-0.3.17A.md).
 
 **Ogham organization and appearance:** Optional Arcana color tags for each tracked or simulated Rune, searchable and sortable without changing grade or group. Settings selects horizontal or traditional vertical artwork. Removed ten obsolete placeholder PNGs. [Release](RELEASE-0.3.17.md).
 
@@ -69,6 +71,7 @@ Resonant Litany / Dissonance Lab is documented in [Harmonic Saint guide](feature
 
 ## Release history and change records
 
+- [0.3.18 — Imported burst highlights](RELEASE-0.3.18.md)
 - [0.3.17c — Bachram Boost reset boundaries](RELEASE-0.3.17C.md)
 - [0.3.17b — Bachram Boost evidence](RELEASE-0.3.17B.md)
 - [0.3.17a — Time Shift evidence](RELEASE-0.3.17A.md)

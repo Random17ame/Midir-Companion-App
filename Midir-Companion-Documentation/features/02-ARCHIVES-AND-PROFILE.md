@@ -1,6 +1,6 @@
 # Archives, profiles and backup
 
-**Applies to:** Midir Companion 0.3.17c.
+**Applies to:** Midir Companion 0.3.18.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [`CHANGELOG.md`](../CHANGELOG.md).
 
@@ -9,7 +9,7 @@
 - The Vault manages detailed active reports and historical archive summaries. Desktop retains at most **30 active detailed reports**; the phone policy defaults to **10**. The interface uses paginated lists.
 - ZIP and identified HTML imports (including exact legacy ZIP duplicates of loose imports) are protected from destructive compaction. Their chosen original HTML and structured data remain in local storage when archived; existing archive credit logic retains one recording identity. Older unprotected compact archives keep summaries but not full report content. Preserve original exports and backups.
 
-- Archived cooldown-aware winners distinguish the current Bachram reset-boundary model, the older full-interval Bachram exclusion, Time Shift-only screening, and unchecked historical results. Newly screened winners supersede older policy levels; banked credits are preserved.
+- Archived cooldown-aware winners distinguish the current Bachram reset-boundary model, the older full-interval Bachram exclusion, Time Shift-only screening, and unchecked historical results. Newly screened winners supersede older policy levels; banked credits are preserved. Newly extracted full-report archive summaries include 30s Recorded Peak and cooldown-aware sequences; older compact summaries require matching original evidence to compute missing 30s entries. Burst comparisons remain independent of archive winners and credits.
 
 ## Reactivation and duplicates
 

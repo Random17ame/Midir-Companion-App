@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('fs'),vm=require('vm'),assert=require('assert'),path=require('path');
 const app=fs.readFileSync(path.join(__dirname,'../Companion Files/app.js'),'utf8');
-const segment=app.slice(app.indexOf('const RH_MIN_COOLDOWNS='),app.indexOf('\nfunction rhBuild(){'));
+const segment=app.slice(app.indexOf('const RH_MIN_COOLDOWNS='),app.indexOf('\nfunction rhBuild('));
 const context={window:{MIDIR_SKILL_USES:{ruleFor:(id)=>({cooldown:0,maxHits:id==='59041'?45:1,hitWindow:id==='59041'?16:2})}},Map,Set};
 vm.createContext(context);
 vm.runInContext(segment+'\nthis.audit=rhCooldownEvidence;this.shapes=RH_SKILL_SHAPES;',context);

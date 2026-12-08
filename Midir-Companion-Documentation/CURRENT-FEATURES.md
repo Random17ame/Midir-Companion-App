@@ -1,6 +1,6 @@
 # Current feature map
 
-**Version:** 0.3.17c (December 8 cumulative revision).
+**Version:** 0.3.18 (December 8 cumulative revision).
 
 **Presentation:** The shared narrow-screen layout prioritizes tools and controls; Arcana strategy text follows the tool links, advanced Vault storage notes are expandable, and Theta’s portrait header fits the viewport. See the [mobile guide](features/18-MOBILE-FEATURES.md).
 
@@ -13,7 +13,7 @@ Sacred Guardian now includes an Echostone editor and recommendations with inferr
 | Ogham Rune Inventory & EV Rerolls | Visual 26-stone picker (26 screenshot-derived icons), compact, bounded tracked + simulated rune collections; favorites, movable visual containers, optional per-rune Arcana tags, Arcana/effect search and sorting; horizontal/vertical artwork preference; 5-slot per-Arcana loadouts with Awakening Level 0–50 (slots still unlock at 1/5/10/15/20), equipped effect totals and Set A (equipped) vs Set B comparison; 30 recipes/grade points; EV Item Type Rune reroll practice (Gold-only with zero locks), live shared Storage Chest, random read-only effect lines, per-rune reroll/spending histories and confirmed Disassemble refunds. | [Read](features/22-OGHAM-RUNE-INVENTORY-AND-SIMULATOR.md) |
 | Vault and report imports | Compatible HTML/JSON/NDJSON reports and offline ZIP bundles; validated manifests, durable recording identity, Midir 51 selected-player scope, duplicate/scope/revision handling, and original interactive report inspection. | [Read](features/01-VAULT-AND-IMPORTS.md) |
 | Archives, profiles and backup | Local active reports, protected ZIP/identified HTML archives, legacy compacted archives, reactivation and portable profile backups. | [Read](features/02-ARCHIVES-AND-PROFILE.md) |
-| Rotation Highlights | Recorded 10/60-second peak windows and evidence-limited cooldown-aware candidates excluding recorded Time Shift intervals and splitting at Bachram Boost onsets. | [Read](features/03-ROTATION-HIGHLIGHTS.md) |
+| Rotation Highlights | Recorded 10/30/60-second peak windows from full reports and 10/30s from burst exports and evidence-limited cooldown-aware candidates excluding recorded Time Shift intervals and splitting at Bachram Boost onsets. | [Read](features/03-ROTATION-HIGHLIGHTS.md) |
 | Rotation Crafter and Arcana practice | Configurable class training, input/timing exercises and visual combat scenes. | [Read](features/04-ROTATION-CRAFTER.md) |
 | Subject Theta: Containment | Dark Diviner rhythm-combat trainer, resource management and ten protocols. | [Read](features/05-THETA-CONTAINMENT.md) |
 | Vertrag Survival Grounds | Giant-stomp arena, locked-position dash, customizable controls and defensive loadouts. | [Read](features/06-VERTRAG-SURVIVAL.md) |
@@ -30,7 +30,7 @@ Sacred Guardian now includes an Echostone editor and recommendations with inferr
 | Arcana field guides | Ten Arcana landing pages with contextual practice and reference content. | [Read](features/17-ARCANA-FIELD-GUIDES.md) |
 | Mobile features and touch support | Install/offline behavior, touch controls, local storage and mobile verification limits. | [Read](features/18-MOBILE-FEATURES.md) |
 
-| Personal Bests — boss burst comparisons | Midir-46.b five-player real comparison tested; imported 30s boss hits with within-exported 10s skill breakdown and separate observed-use markers; not a complete session or 60s window. | [Read](features/21-LEADERBOARD-BURST-COMPARISONS.md) |
+| Personal Bests — boss burst comparisons | Midir-46.b and new Time Shift exports; imported 30s boss hits, observed-use markers and player Time Shift intervals; personal 10/30s highlights, never a full session or 60s window. | [Read](features/21-LEADERBOARD-BURST-COMPARISONS.md) |
 | Harmonic Saint — Resonant Litany / Dissonance | Independent Healing and Party Healing recovery, compact equipment and boost cards, three relic slots, Spirit Weapon augment trees, S50 Dark Erg, Dissonance stack and Midir breakpoint comparisons. | [Read](features/20-HARMONIC-SAINT-LITANY-DRAFT.md) |
 | Language support | English, Korean and Spanish text across navigation, pages and known game interfaces, with English fallback. | [Read](features/19-LANGUAGE-SUPPORT.md) |
 
@@ -38,7 +38,7 @@ For the next Rotation Highlights verification pass, see [cooldown floors and ski
 
 - **Harmonic Saint / Resonant Litany (0.3.12a):** independent Healing and Party Healing recovery, EV-backed healing reforge/equipment selection (including user-provided Party Healing Echostone 1–20 and accessory exclusivity), direct Soul wand Dissonance bonus, optional Midir breakpoint comparison, and manual/calibrated and optional proportional comparison modes. [Current-state draft guide](features/20-HARMONIC-SAINT-LITANY-DRAFT.md).
 
-Historical 0.3.12f: introduced shared Gold/Herb spending and optional validated catalog imports; the current 0.3.17c simulator instead bundles all 97 Nexon-listed effect types, has no player-facing JSON uploader, and preserves previously imported profile data for compatibility.
+Historical 0.3.12f: introduced shared Gold/Herb spending and optional validated catalog imports; the current 0.3.18 simulator instead bundles all 97 Nexon-listed effect types, has no player-facing JSON uploader, and preserves previously imported profile data for compatibility.
 
 ### Ogham current inventory and equipment
 Rune inventory and five-point Arcana equipment board with drag/drop and touch selection. Desktop inventories are beside the board in a shared 590px maximum-height column, mobile inventories below it; each collection scrolls independently when full. Rune cards are compact art/name tiles with icon actions and drag-first organization; the comparison chooser is inline beneath Set A/B, and equipped sockets use a single primary frame. An occupied socket first shows details, then unequips on second tap to that same socket. The discrete 97-effect catalog uses reconstructed in-between level values; documented in features/22 and features/23. All 26 Ogham stone images are centered in inventory/socket/detail frames in both orientations; unused placeholder PNGs have been removed. Arcana tags are independent of equipment, grade and grouping; Cert, Luis and Sail use the final December 8 references. Practice rerolls spend the existing Gold and Herb chests but never mutate owned runes.

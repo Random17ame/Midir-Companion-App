@@ -21,12 +21,13 @@ window.MIDIR_BURST_COMPARISON=(()=>{'use strict';
   if(!obj(root))throw Error('Invalid leaderboard JSON object');
   const sources=first(root,['players','entries','comparisons','records','leaderboard']);
   if(!Array.isArray(sources)||!sources.length||sources.length>8)throw Error('Expected 1–8 leaderboard player entries');
-  const players=sources.map((p,index)=>normalizePlayer(p,index));
+  if(root.windowSeconds!=null&&Number(root.windowSeconds)!==30)throw Error("Expected 30-second leaderboard windows");
+  const players=sources.map((p,index)=>normalizePlayer(p,index,root));
   // Reject accidental normal-report inputs and missing actual event evidence.
   if(!players.some(p=>p.hits.length||p.uses.length))throw Error('No individual hit/use evidence in leaderboard comparison');
-  return {kind:'midir-burst-comparison',schema:'midir-46b-30s',name:filename,title:string(root.title||'Midir Personal Bests — 30s Boss Burst Comparison'),arcana:string(root.arcana||root.arcanaName||players[0].arcana||''),players};
+  return {kind:'midir-burst-comparison',schema:'midir-46b-30s',name:filename,title:string(root.title||'Midir Personal Bests — 30s Boss Burst Comparison'),arcana:string(root.arcana||root.arcanaName||players[0].arcana||''),players,rotationEvidenceVersion:1};
  }
- function normalizePlayer(p,index){
+ function normalizePlayer(p,index,root){
   if(!obj(p))throw Error('Invalid leaderboard player '+(index+1));
   const window=obj(p.window)?p.window:obj(p.bestWindow)?p.bestWindow:obj(p.best30)?p.best30:obj(p.burst)?p.burst:p;
   const start=num(first(window,['startMs','startAtMs','windowStartMs','absoluteStartMs','startTimestampMs']))??num(first(p,['startMs','windowStartMs','absoluteStartMs','startTimestampMs']));
@@ -53,7 +54,17 @@ window.MIDIR_BURST_COMPARISON=(()=>{'use strict';
   const recordedTotal=num(first(window,['totalDamage','damage','bossDamage','total']))??num(first(p,['totalDamage','bossDamage','damage','total']));
   const derivedTotal=hits.reduce((n,h)=>n+h.damage,0);
   const best10=bestWindow(hits,10000);
-  return {name:string(first(p,['username','playerName','name'])||'Player '+(index+1)),arcana:string(first(p,['arcana','arcanaName'])||''),rank:num(first(p,['rank','leaderboardRank'])),sourceSession:string(first(p,['sourceSession','sessionName','sessionId','source'])||''),startAtMs:start,recordedTotal,derivedTotal,hits,uses,skillStats,exportedSkillSummaries:summary,best10};
+  const ts=obj(p.timeShift)?p.timeShift:{};
+  const valid=v=>typeof v==='number'&&Number.isFinite(v);
+  const intervals=(Array.isArray(ts.conditionIntervals)?ts.conditionIntervals:[]).filter(v=>Array.isArray(v)&&v.length===2&&v.every(valid)&&v[1]>=v[0]);
+  const activations=(Array.isArray(ts.usesAtMs)?ts.usesAtMs:[]).filter(valid);
+  const conditions=Array.isArray(p.context?.playerConditions)?p.context.playerConditions:[];
+  const timeShiftActive=conditions.some(c=>String(c.id)==='487'&&(Number(c.activeMs)>0||Number(c.percent)>0));
+  const bachramActive=conditions.some(c=>String(c.id)==='428'&&(Number(c.activeMs)>0||Number(c.percent)>0));
+  const timeShiftCategory=string(p.timeShiftCategory||root.timeShiftCategory||'');
+  const incompleteOverride=(timeShiftActive||timeShiftCategory==='with-time-shift')&&(!valid(start)||!intervals.length&&!activations.length&&!uses.some(u=>u.skillId==='58005'));
+  const targets=(Array.isArray(p.context?.targets)?p.context.targets:[]).filter(obj).map(t=>({raceId:num(t.raceId),name:string(t.name)}));
+  return {name:string(first(p,['username','playerName','name'])||'Player '+(index+1)),arcana:string(first(p,['arcana','arcanaName'])||''),rank:num(first(p,['rank','leaderboardRank'])),sourceSession:string(first(p,['sourceSession','sessionName','sessionId','source'])||''),startAtMs:start,sessionId:string(p.sessionId),sessionStartMs:num(p.sessionStartMs),timeShift:{conditionIntervals:intervals,usesAtMs:activations},timeShiftCategory,incompleteOverride,bachramActive,targets,recordedTotal,derivedTotal,hits,uses,skillStats,exportedSkillSummaries:summary,best10};
  }
  // Half-open intervals [start, start+10_000) prevent counting a 10_001ms span.
  // Candidate starts can be shifted within the original 0–30s window.
@@ -85,5 +96,52 @@ window.MIDIR_BURST_COMPARISON=(()=>{'use strict';
   return {start:bestStart,end:bestStart+length,damage:chosen.reduce((total,h)=>total+h.damage,0),hits:chosen.length,skills:[...groups.values()].sort((a,b)=>b.damage-a.damage)};
  }
 
- return {isComparison,read,bestWindow};
+ // Transient, in-memory rotation evidence only. Never stored as a session or
+ // eligible for report awards/archival. The target key is an aggregate scope,
+ // not a claim of an observed entity ID. Preserve missing crit flags.
+ const cache=new Map();
+ const identity=p=>p.sessionStartMs!=null?String(p.sessionStartMs):p.sessionId||'';
+ function rotationSources(index,reports,name){
+  const result=[],seen=new Map();
+  for(const entry of index||[]){if(entry.backupFileOmitted)continue;const data=cache.get(entry.id);if(!data)continue;
+   for(const p of data.players||[]){if(String(p.name||'').trim().toLowerCase()!==name||!p.hits?.length)continue;
+    const offset=p.startAtMs,session=p.sessionStartMs;
+    // Prefer a full report only on matching recording, player, boss coverage
+    // and corroborating hit evidence. Keep confirmed TS evidence even if the
+    // full report was exported with fewer condition fields.
+    let covered=false;
+    if(session!=null&&offset!=null)for(const source of reports){
+     const {r,p:q}=source;if(Number(r.sessionStart)*1000!==session)continue;
+     const delta=offset-session;
+     const encounters=(r.encounters||[]).filter(e=>e.start*1000<delta+30000&&e.end*1000>delta);
+     const targets=new Set(encounters.flatMap(e=>(e.entityIds||[]).map(String)));
+     const keys=new Set((r.damageHitEvents||[]).filter(h=>String(h.playerId)===String(q.entityId)&&targets.has(String(h.targetId))&&h.relativeMs>=delta&&h.relativeMs<delta+30000).map(h=>JSON.stringify([Math.round(h.relativeMs),String(h.skillId),h.damage,h.critical])));
+     if(!p.hits.some(h=>keys.has(JSON.stringify([Math.round(delta+h.t),String(h.skillId),h.damage,h.critical]))))continue;
+     const conditions=[...(q.conditions||[])];
+     for(const [a,b] of p.timeShift?.conditionIntervals||[]){const start=(a-session)/1000,end=(b-session)/1000;if(!conditions.some(c=>String(c.conditionId)==='487'&&Number(c.start)===start&&Number(c.end)===end))conditions.push({conditionId:487,start,end});}
+     const uses=[...(r.skillUseEvents||[])];
+     const activationTimes=[...(p.timeShift?.usesAtMs||[]),...p.uses.filter(u=>String(u.skillId)==='58005').map(u=>offset+u.t)];
+     for(const t of activationTimes){const relativeMs=t-session;if(!uses.some(u=>String(u.playerId)===String(q.entityId)&&String(u.skillId)==='58005'&&u.relativeMs===relativeMs))uses.push({playerId:q.entityId,skillId:'58005',skillName:'Time Shift',relativeMs});}
+     // Enrich only this transient rotation source, never the stored report.
+     source.p={...q,conditions};source.r={...r,skillUseEvents:uses};
+     if(encounters.some(e=>e.start*1000<=delta&&e.end*1000>=delta+30000)&&p.hits.every(h=>keys.has(JSON.stringify([Math.round(delta+h.t),String(h.skillId),h.damage,h.critical]))))covered=true;
+    }
+    if(covered)continue;
+    const signature=JSON.stringify([identity(p),offset,p.arcana||data.arcana,p.hits.map(h=>[h.t,h.skillId,h.damage,h.critical]),p.uses,p.timeShift]);
+    if(seen.has(signature))continue;seen.set(signature,true);
+    const playerId='burst-player',targetId='burst-boss-scope';
+    const conditions=(offset!=null?(p.timeShift?.conditionIntervals||[]):[]).map(([a,b])=>({conditionId:487,start:(a-offset)/1000,end:(b-offset)/1000}));
+    const uses=p.uses.map(u=>({playerId,skillId:u.skillId,skillName:u.skillName,relativeMs:u.t}));
+    if(offset!=null)for(const t of p.timeShift?.usesAtMs||[])if(!uses.some(u=>u.skillId==='58005'&&u.relativeMs===t-offset))uses.push({playerId,skillId:'58005',skillName:'Time Shift',relativeMs:t-offset});
+    uses.sort((a,b)=>a.relativeMs-b.relativeMs);
+    const skills=[...new Map([...p.hits,...p.uses].map(h=>[h.skillId,{skillId:h.skillId,name:h.skillName||''}])).values()];
+    const target=p.targets?.length===1?p.targets[0]:null;
+    const actor={name:p.name,entityId:playerId,arcana:p.arcana||data.arcana,skills,conditions};
+    const r={id:entry.id,name:entry.name,burstWindow:true,burstOffset:offset,burstIdentity:identity(p),burstUncertain:!data.rotationEvidenceVersion||p.incompleteOverride||p.bachramActive||false,players:[actor],targets:[],skillUseEvents:uses,damageHitSchemaVersion:1,damageHitEvents:p.hits.map(h=>({playerId,targetId,skillId:h.skillId,skillName:h.skillName,relativeMs:h.t,damage:h.damage,critical:h.critical})),encounters:[{start:0,end:30,entityIds:[targetId],label:target?.name||'Exported boss window',phases:target?[{raceId:target.raceId}]:[]}]};
+    result.push({r,p:actor});
+   }
+  }
+  return result;
+ }
+ return {isComparison,read,bestWindow,rotationSources,cache};
 })();

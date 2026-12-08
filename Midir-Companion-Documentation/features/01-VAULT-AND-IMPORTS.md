@@ -1,6 +1,6 @@
 # Vault and report imports
 
-**Applies to:** Midir Companion 0.3.17c.
+**Applies to:** Midir Companion 0.3.18.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [`CHANGELOG.md`](../CHANGELOG.md).
 
@@ -41,6 +41,6 @@ Current producer contract: [Midir 51 specification](../reference/midir-51/SESSIO
 2. ZIP transport and metadata: [`session-bundle.js`](../../Companion%20Files/session-bundle.js).
 3. Evidence rules: [`analysis.js`](../../Companion%20Files/analysis.js), [`skill-evidence.js`](../../Companion%20Files/skill-evidence.js), [`skill-use-rules.js`](../../Companion%20Files/skill-use-rules.js).
 
-## 0.3.12b supplemental leaderboard comparisons
+## Leaderboard burst comparisons
 
-Personal Bests HTML comparison exports embedding `script#burst-data` use a **separate** import/viewer path rather than `midir-companion` v1. The Vault presents up to eight independent 30-second boss windows with a best observed rolling 10s **within that exported 30s**, a skill breakdown, and separate observed-use markers. Comparison data is stored separately, included in full profile backups and never treated as combat awards or complete encounter evidence. See [`21-LEADERBOARD-BURST-COMPARISONS.md`](21-LEADERBOARD-BURST-COMPARISONS.md) for schema limitations.
+Personal Bests HTML comparison exports embedding `script#burst-data` use a **separate** import/viewer path rather than `midir-companion` v1. The Vault presents up to eight independent 30-second boss windows with a best observed rolling 10s **within that exported 30s**, a skill breakdown, and separate observed-use markers. Comparison data is stored separately and included in Transfer backups. It contributes to personal 10s/30s Rotation Highlights without awarding achievements or creating complete encounter evidence. Time Shift intervals are player-specific and exact expiration is eligible. See [`21-LEADERBOARD-BURST-COMPARISONS.md`](21-LEADERBOARD-BURST-COMPARISONS.md) for schema limitations.

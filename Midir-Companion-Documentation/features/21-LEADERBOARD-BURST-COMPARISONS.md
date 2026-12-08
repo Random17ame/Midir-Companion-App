@@ -1,14 +1,14 @@
 # Personal Bests — 30-second Boss Burst Comparisons
 
-**Applies to:** Midir Companion 0.3.17c. Supplementary evidence only; **not** a normal combat-report import or all-session Rotation Highlights.
+**Applies to:** Midir Companion 0.3.18. Partial-window Rotation Highlights evidence; **not** a normal combat-report import.
 
 ## Import formats
 
-1. Standard Midir reports continue to use the existing embedded `<script id="data" type="application/json">` payload with `companion.format: "midir-companion"`, `version: 1`; full attempts, timestamps, combat-target evidence and standard 10s/60s Rotation Highlights continue unchanged. Other supported JSON and NDJSON inputs retain existing import paths.
-2. Independent Midir-46.b leaderboard comparison HTML uses `<script id="burst-data" type="application/json">`. The new isolated parser in `Companion Files/burst-comparison.js` reads only this embedded JSON; it **never** invokes normal Companion v1 conversion for those comparisons. Up to eight players per file are accepted. The selected 30-second windows may come from different sessions/encounters.
+1. Standard Midir reports continue to use the existing embedded `<script id="data" type="application/json">` payload with `companion.format: "midir-companion"`, `version: 1`; full attempts, timestamps, combat-target evidence and 10s/30s/60s Rotation Highlights. Other supported JSON and NDJSON inputs retain existing import paths.
+2. Independent Midir-46.b leaderboard comparison HTML uses `<script id="burst-data" type="application/json">`. The isolated parser in `Companion Files/burst-comparison.js` reads only this embedded JSON; it **never** invokes normal Companion v1 conversion for those comparisons. Up to eight players per file are accepted. The selected 30-second windows may come from different sessions/encounters.
 3. A comparison appears in a separate **30s Boss Burst Comparisons** section of the Vault (with **See Secret Sauce** enabled). It has no collectible awards, death/clear status, archive median eligibility, or 60-second records. The index and normalized event evidence are stored locally, included in full profile backups and restored independently of combat reports.
 
-**Producer update (2026-12-08, user report):** Leaderboard and TS Burstboard exports are now separate according to evidence of Time Shift. The current comparison adapter has not been verified against either new export format. Do not infer board classification from filenames or assume missing Time Shift evidence means no use. Both remain supplementary, outside Rotation Highlights and achievement credit; actual samples are needed before adding board-specific parsing or presentation.
+**Current producer formats:** Both Leaderboard and TS Burstboard use the same importer. Two genuine TS Burstboard exports confirm `timeShiftSchemaVersion: 1`, player `timeShift.conditionIntervals` (absolute ms pairs), `usesAtMs` and classification metadata. Classification is not inferred from filenames, and is not an independent leaderboard category inside Companion. The ordinary new Leaderboard format has not been directly supplied; its shared schema is supported, with missing evidence treated as unknown.
 
 ## Observation rules
 
@@ -16,7 +16,7 @@
 - For each player, sorted positive `kind: "hit"` events with millisecond-relative timestamps are scanned for the greatest sum over a **rolling half-open 10,000ms interval**. The displayed result is **Best 10s Within Exported 30s**, not the player's best possible 10 seconds across sessions. The result includes each skill's observed damage, hit count and critical evidence.
 - `kind: "use"` observations appear separately from damage hits. A recorded use marker is not a guaranteed completed skill cast or necessarily a boss-directed cast. No absent casts, status effects, boss HP, deaths, or encounters are inferred.
 - Pet damage (`skillId: 9999`) can retain optional pet names. When a pet name exists, skill damage is broken down separately for each named pet. Missing pet names stay under the generic ID.
-- A comparison does **not** establish any 60-second window. It is not a cooldown-aware candidate and does not modify any established minimum cooldown, skill shape, or crit-neutral conversion.
+- A comparison does **not** establish any 60-second window. It supplies 10s and 30s Recorded Peak and cooldown-aware candidates using the existing engine and player/Arcana scope. Reject only candidate overlap with known Time Shift intervals; allow exact expiration. If an override is known but its timing is unresolved, withhold cooldown-aware credit. No new cooldown or shape rules are invented.
 - A 30-second record selected for highest total 30s damage can omit the player's true peak 10 seconds outside that 30s segment. Always phrase the result as a partial-window observation.
 
 ## Field mapping and evidence boundary
@@ -26,6 +26,12 @@ A genuine Midir-46.b **Alchemic Sharpshooter** leaderboard comparison HTML has n
 The five-player sample contains **244 individual boss-hit events and 25 observed-use markers**. Every player's 30s exported total reconciles to the exact hit sum (floating-point rounding within .001), as does the independent skill summary. The rolling 10s results are validated with an independent brute-force scan over eligible starts; they remain best *within the provided 30s*, not actual all-time best 10s. The full HTML stays outside the published release and is used only for local test input. [8] User-supplied `midir-burst-alchemic-sharpshooter-comparison.html`; [9] `tests/burst0312c_real_schema_test.js`; [10] `tests/burst0312c_real_browser_test.py`; [2] `Companion Files/burst-comparison.js`.
 
 The adapter retains aliases for handoff-described alternate 46.b fields and rejects missing individual evidence. Additional Arcana exports, app installations and physical phones still need separate device/variant tests.
+
+## Rotation Highlights and persistence
+
+- Do not apply exporter `excluded` flags: they are comparison-specific preferences for passive damage, not invalid evidence. The raw comparison sum may exceed the exporter comparison total. Existing personal Rotation Highlights skill-name filtering and pet handling are unchanged.
+- Normalized comparison evidence stays in the separate local IndexedDB store. On startup and Transfer restore it is hydrated into a transient rotation cache. Re-import older normalized exports (which discarded Time Shift intervals) to enable cooldown-aware scoring; no schema migration or fake complete report. Removing a comparison removes its contribution. Standard backup omits detailed comparison evidence, while Transfer retains it.
+- Match the tracked character and per-window Arcana; use aggregate exported boss scope without fabricating recipient IDs or splitting damage by boss. Stable matching full report coverage takes priority and duplicate overlapping burst hit observations do not inflate the reference baseline. Without recording identity exact cross-source deduplication cannot be guaranteed. No 60s stitching, award or archive median credit.
 
 ## Mobile reader
 

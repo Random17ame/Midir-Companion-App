@@ -1,8 +1,8 @@
-# Midir Companion — Application Files (0.3.17c Draft)
+# Midir Companion — Application Files (0.3.18 Draft)
 
 This directory contains the scripts, CSS, icons, sprites, and other assets used by Midir Companion. The app is launched through `../index.html` for HTTPS hosting or `../Midir Companion.html` for local desktop use. Keep its directory name and asset structure unchanged.
 
-**Application version:** 0.3.17c Draft. New features increment the numeric patch version and reset the letter (0.3.17c → 0.3.18); minor adjustments, fixes and visual changes increment the letter (0.3.17c → 0.3.17d). Historical release and test identifiers remain stable.
+**Application version:** 0.3.18 Draft. New features increment the numeric patch version and reset the letter (0.3.18 → 0.3.19); minor adjustments, fixes and visual changes increment the letter (0.3.18 → 0.3.18a). Historical release and test identifiers remain stable.
 
 ## Application overview
 
@@ -44,6 +44,10 @@ Vertrag has an in-bounds bouncing setup prompt and a Training Points shop using 
 
 Litany Murias Water now selects integer Healing Potency 1–10% only; ordinary equipment enchants now select integer Healing and Magic Attack only. Relic custom enchants use matching fields, while named Gift retains its +5% special effect. Robe is the final cell of the equipment 3×3 and Echostone sits directly beneath. All gear edit inputs use whole numbers without rounding the calculated EV reforge effects or separate Dissonance calibration. Previous persisted Litany state is sanitized by the module's schema-v6 hydration. Details and test IDs in the current [Harmonic Saint guide](../Midir-Companion-Documentation/features/20-HARMONIC-SAINT-LITANY-DRAFT.md).
 
+### 0.3.18 burst rotation evidence
+
+`burst-comparison.js` normalizes and caches 30-second player evidence; `app.js` consumes it for 10/30s highlights without creating combat reports or archive awards. Player 487 intervals use exact relative boundaries. Older cached comparisons require original re-import for cooldown-aware evaluation.
+
 ### 0.3.12c Music Buff and real 46.b comparison
 
 - Music calculation scopes instrument-exclusive Special Upgrade to BFO/Vivace only. Instrument Prefix Polyphony is +6–9 and Suffix Tempo +4–5; old saved physical instrument rolls migrate +2 exactly once, preserving manual overrides.
@@ -52,4 +56,4 @@ Litany Murias Water now selects integer Healing Potency 1–10% only; ordinary e
 
 ### 0.3.12b report viewing / leaderboard comparison
 
-`burst-comparison.js` is a new isolated read-only importer for independent 30s boss comparisons (`script#burst-data`). It does not enter the normal full-session or Rotation Highlights award pathways. `app.js` also reflows the sandboxed imported-report reader on device orientation updates; `manifest.webmanifest` allows both orientations. See `../Midir-Companion-Documentation/features/21-LEADERBOARD-BURST-COMPARISONS.md`.
+`burst-comparison.js` is a new isolated read-only importer for independent 30s boss comparisons (`script#burst-data`). At that release it did not enter the normal full-session or Rotation Highlights pathways; see 0.3.18 above for the current behavior. `app.js` also reflows the sandboxed imported-report reader on device orientation updates; `manifest.webmanifest` allows both orientations. See `../Midir-Companion-Documentation/features/21-LEADERBOARD-BURST-COMPARISONS.md`.

@@ -1,7 +1,11 @@
-# Midir Companion 0.3.17c Draft
+# Midir Companion 0.3.18 Draft
 
-**Documentation:** [Current features](Midir-Companion-Documentation/CURRENT-FEATURES.md) · [Documentation index](Midir-Companion-Documentation/README.md) · [Release notes](Midir-Companion-Documentation/RELEASE-0.3.17C.md)
+**Documentation:** [Current features](Midir-Companion-Documentation/CURRENT-FEATURES.md) · [Documentation index](Midir-Companion-Documentation/README.md) · [Release notes](Midir-Companion-Documentation/RELEASE-0.3.18.md)
 
+
+## Release 0.3.18 — Imported burst highlights and 30-second records
+
+- Leaderboard and TS Burstboard exports now participate in personal Rotation Highlights, using their individual hits and player-specific Time Shift evidence. Both use the same scoring path; 10s and 30s only, with no fabricated 60s windows. Exact Time Shift expiration is eligible, subject to the existing cooldown rules. Existing Bachram onset semantics remain intact. [Release notes](Midir-Companion-Documentation/RELEASE-0.3.18.md).
 
 ## Release 0.3.17c — Bachram Boost reset boundaries
 

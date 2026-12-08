@@ -1,4 +1,4 @@
-# Current design and verification principles — 0.3.17c
+# Current design and verification principles — 0.3.18
 
 ## Product and evidence contract
 
@@ -9,7 +9,7 @@
 
 ## Release versioning
 
-- New features increment the numeric patch and reset the letter (0.3.17c → 0.3.18). Minor adjustments, fixes, visual and compatibility updates increment the letter (0.3.17c → 0.3.17d).
+- New features increment the numeric patch and reset the letter (0.3.18 → 0.3.19). Minor adjustments, fixes, visual and compatibility updates increment the letter (0.3.18 → 0.3.18a).
 - Each completed cumulative release updates the visible version, archive name, shell/art cache IDs, current guide/index headers, versioned release notes, numbered-source changelog and verification record. Keep historical release/test identifiers and persisted schema versions intact.
 
 ## Acceptance checks

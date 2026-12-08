@@ -1,3 +1,9 @@
+## 0.3.18 — Imported burst highlights and 30-second records (2026-12-08)
+
+1. Add Recorded Peak and cooldown-aware 30s records beside 10/60s; share the existing scoring engine with tracked-player 30-second Leaderboard and TS Burstboard evidence. No complete-session synthesis, 60s stitching or report awards. [1] `Companion Files/app.js`; [2] `Companion Files/burst-comparison.js`.
+2. Preserve player Time Shift intervals and activation timestamps; allow exact expiration, retaining activation lookback for unresolved intervals and the Bachram onset-only reset policy. Ignore exporter exclusion tags; preserve current personal scoring rules. Deduplicate identifiable evidence and rehydrate stored comparisons. [1]; [2].
+3. Update version, locale labels, cache namespaces, current docs and tests. [3] `Companion Files/i18n.js`; [4] `service-worker.js`; [5] `tests/rotation0318_burst_test.js`; [6] `tests/rotation0318_burst_browser_test.py`.
+
 ## 0.3.17c — Bachram Boost reset boundaries (2026-12-08)
 
 1. Treat player condition 428 as a single cooldown reset at onset; allow candidate endpoints at the reset, reject interior resets, retain natural cooldowns and ongoing skill-hit budgets. Time Shift interval exclusion and explicit 58005 safeguards are unchanged. [1] `Companion Files/app.js`; [2] `Companion Files/skill-use-rules.js`.

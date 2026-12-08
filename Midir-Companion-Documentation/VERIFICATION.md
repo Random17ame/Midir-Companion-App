@@ -1,3 +1,11 @@
+## 0.3.18 — Imported burst highlights (2026-12-08)
+
+- **PASS:** `tests/rotation0318_burst_test.js` synthetic eligibility, exact expiry, explicit marker plus condition, full-report precedence, duplicate overlapping hit references, 10/30/60s bounds, unresolved timing and archive isolation. Both private TS Burstboard exports tested: 10/10 Recorded Peak 10s and 30s; 7/10 cooldown-aware 10s; 0/10 cooldown-aware 30s, no 60s. Private HTML remains external.
+- **PASS:** `tests/rotation0318_burst_browser_test.py` at 1200, 390, 320px Chromium: real application import/navigation, mock storage rehydration, six panels, locale labels, width and removal. Direct local HTTP was blocked by environment; actual IndexedDB reload/Transfer restore and physical devices remain unverified by this browser test.
+- **PASS:** `rotation0317a_time_shift_test.js`, `rotation0317b_bachram_test.js`, `companion277_archive_rules_test.js`, `companion276_rules_test.js`, `companion278_arcana_test.js`, `companion278_compaction_test.js`, `companion278_fingerprint_test.js`, `rotation032a_crit_neutral.js`, `rotation305_wireless.js`, `burst0312b_parser_test.js`, `localization0310_vm_test.js`. Three old VM fixtures required updated source-slice boundaries or a window stub; assertions retained.
+- **PASS:** Changed JavaScript/service-worker syntax, all 26 rune assets and 110 offline resource paths, 356 local Markdown links and all 23 current guide version headers.
+- **Limits:** Ordinary new Leaderboard export not supplied; legacy and synthetic shared-schema tests are not equivalent to direct verification of it. Private prior full combat report not rerun; physical devices, hosted service worker, unrelated gameplay and full Transfer backup browser tests not rerun. Skill shapes and cooldown floors remain provisional.
+
 ## 0.3.17c — Bachram Boost reset boundaries (2026-12-08)
 
 - **PASS:** `tests/rotation0317b_bachram_test.js` (updated for the current policy) and `tests/rotation0317a_time_shift_test.js`: 10s/60s candidates, exact reset-aligned starts and ends, interior reset rejection, repeat resets, no continuous override or named Bachram lookback, recipient isolation, ordinary cooldowns after reset, close observed activations across the boundary, ongoing DoT continuity, acquisition/speed ignored, unchanged Recorded Peak and Time Shift safeguards.

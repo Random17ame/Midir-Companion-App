@@ -4,7 +4,7 @@ const src=fs.readFileSync(path.join(__dirname,'../Companion Files/app.js'),'utf8
 const arcanaStart=src.indexOf('const RH_ARCANA='),arcanaEnd=src.indexOf('function rhSkillId',arcanaStart);
 const tableStart=src.indexOf('const RH_MIN_COOLDOWNS='),tableEnd=src.indexOf('const RH_EXTRA_COOLDOWNS',tableStart);
 const canonical=src.slice(src.indexOf('const rhCanonicalName='),src.indexOf('// Only explicit skill-ID metadata',src.indexOf('const rhCanonicalName=')));
-const context={state:{characterName:'Tester',arcana:'fa',reports:[]},console,Set,Map,Number,Object,String,Array,Math};vm.createContext(context);
+const context={window:{},state:{characterName:'Tester',arcana:'fa',reports:[]},console,Set,Map,Number,Object,String,Array,Math};vm.createContext(context);
 // Arcana detection uses declared minimum-cooldown names only for attribution.
 vm.runInContext(src.slice(arcanaStart,arcanaEnd)+src.slice(tableStart,tableEnd)+canonical+`this.api={rhEncounterArcana,rhEligible,rhEncounter};`,context);
 const a=context.api;const player={entityId:'p',name:'Tester',arcana:'Forbidden Alchemist',skills:[{skillId:35024,name:'Hydra Transmutation'},{skillId:59001,name:'Echoes of Salvation'},{skillId:59004,name:'Pulse of Purification'},{skillId:22001,name:'Windmill'}],damageEvents:[]};

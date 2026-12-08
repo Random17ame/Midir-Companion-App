@@ -1,5 +1,7 @@
 # Rotation Highlights — Next Development Chat Handoff (Midir Companion 0.3.11i)
 
+> **Historical handoff (0.3.11i).** Superseded by the current [Rotation Highlights guide](features/03-ROTATION-HIGHLIGHTS.md), [skill-rule inventory](ROTATION-SKILL-RULES-INVENTORY.md), and [0.3.18 release](RELEASE-0.3.18.md). Use the evidence-collection plan only.
+
 **Scope:** Development roadmap and source-verified starting points. This is not a claim that unverified Mabinogi skill cooldowns or shapes are established. The authoritative current application and documentation are included in `Midir-Companion-0.3.11i-GitHub-Ready.zip`.
 
 ## Where we are
