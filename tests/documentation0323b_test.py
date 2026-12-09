@@ -2,18 +2,18 @@
 from pathlib import Path
 import re
 from urllib.parse import unquote, urlsplit
-import json
+import json, hashlib
 
 root = Path(__file__).resolve().parents[1]
 doc = root / 'Midir-Companion-Documentation'
 read = lambda p: p.read_text(encoding='utf-8')
-version = re.match(r'# Midir Companion (\d+\.\d+\.\d+[a-z]?)\n', read(root/'README.md'))[1]
+version = re.match(r'# Arcana Companion (\d+\.\d+\.\d+[a-z]?)\n', read(root/'README.md'))[1]
 guides = sorted((doc/'features').glob('*.md'))
 assert [int(p.name[:2]) for p in guides] == list(range(1,24))
 for p in guides:
     s = read(p)
     assert len(re.findall(r'^# ', s, re.M)) == 1, p
-    assert s.count(f'**Applies to:** Midir Companion {version}.') == 1, p
+    assert s.count(f'**Applies to:** Arcana Companion {version}.') == 1, p
     assert s.count('**Applies to:**') == s.count('**Scope:**') == 1, p
     assert not re.search(r'^#{1,3} .*\b0\.3\.\d+[a-z]?\b', s, re.M), p
     assert s.count('## Source references\n') == 1, p
@@ -52,8 +52,13 @@ for p in docs:
         links+=1
 for name in ('Midir Companion.html','index.html','Companion Files/i18n.js','service-worker.js'):
     assert version in read(root/name),name
+assert f"ACH_PROJECTION_RULES='{version}'" in read(root/'Companion Files/app.js'), 'projection rule version must match release'
 sw=read(root/'service-worker.js');core=json.loads(re.search(r'const CORE=(\[.*?\]);',sw)[1]);
 for path in core: assert (root/path).exists(),path
 cache_version=version.removeprefix('0.').replace('.','')
-assert re.search(rf"midir-shell-{cache_version}-",sw) and re.search(rf"midir-art-{cache_version}-",sw)
+assert re.search(rf"midir-shell-{cache_version}-",sw)
+art=root/'Companion Files/assets';h=hashlib.sha256()
+for p in sorted(art.rglob('*')):
+    if p.is_file():h.update(p.relative_to(art).as_posix().encode()+b'\0'+hashlib.sha256(p.read_bytes()).digest())
+assert f"midir-art-content-{h.hexdigest()[:16]}" in sw
 print(f'PASS: {len(guides)} current guides, {len(releases)} release records, {links} local links across {len(docs)} Markdown files, {len(core)} offline core paths; current version {version}.')

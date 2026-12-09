@@ -1,12 +1,14 @@
-/* Midir Companion: contextual HTTPS installation and opt-in portable desktop migration. */
+/* Arcana Companion: contextual HTTPS installation and opt-in portable desktop migration. */
 (()=>{'use strict';
-const official=new URL('https://random17ame.github.io/Midir-Companion-App/Midir%20Companion.html');
-const protocol='midir-desktop-migration-v1',backupName='Companion-Transfer-Backup.zip';
+// Only publisher-configured destinations may receive a direct portable handoff.
+function trustedWebsite(value){try{const u=new URL(String(value||''));return u.protocol==='https:'&&!u.username&&!u.password&&!u.search&&!u.hash?u:null;}catch{return null;}}
+const official=trustedWebsite(window.ARCANA_HOST_URL);
+const protocol='midir-desktop-migration-v1',backupName='Companion-Transfer-Backup.zip',handoffLimit=384*1048576;
 const mobile=()=>!!(navigator.userAgentData?.mobile||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent||'')||(/Macintosh/i.test(navigator.userAgent||'')&&navigator.maxTouchPoints>1));
 const appleMobile=()=>/iPhone|iPad|iPod/i.test(navigator.userAgent||'')||(/Macintosh/i.test(navigator.userAgent||'')&&navigator.maxTouchPoints>1);
 const standalone=()=>['standalone','fullscreen','minimal-ui','window-controls-overlay'].some(mode=>matchMedia(`(display-mode: ${mode})`).matches)||navigator.standalone===true;
 const portable=()=>location.protocol==='file:'&&!mobile()&&!standalone();
-const hosted=()=>location.origin===official.origin&&location.pathname===official.pathname;
+const hosted=()=>location.protocol==='https:'&&window.isSecureContext;
 const canInstall=()=>location.protocol!=='file:'&&window.isSecureContext&&!installed&&!standalone();
 const ui=()=>window.MIDIR_DESKTOP_PROFILE;
 const translate=()=>window.MIDIR_I18N?.apply(document);
@@ -18,18 +20,19 @@ function panel(title,body){
  dialog.innerHTML=`<div class="profile-backup-heading"><h2 id="desktop-migration-title">${title}</h2><button type="button" class="subtle" data-close aria-label="Close">×</button></div>${body}<p class="hint" data-status role="status" aria-live="polite"></p>`;
  document.body.append(dialog);dialog.querySelector('[data-close]').onclick=()=>{if(!busy)dialog.close()};dialog.addEventListener('cancel',e=>{if(busy)e.preventDefault()});dialog.showModal();translate();return dialog;
 }
-function clearBackup(){if(backupUrl)URL.revokeObjectURL(backupUrl);backupUrl='';backup=null;}
+function clearBackup(){if(backupUrl)URL.revokeObjectURL(backupUrl);backupUrl='';backup=null;void ui()?.releaseMigration?.();}
 function openPortable(){
  if(!portable()||busy)return;
  if(dialog?.open)return;
  if(dialog){dialog.showModal();return;}
- panel('Install Companion',`<p>Install the official desktop web app for offline use and automatic application updates.</p><p class="hint">Your portable profile stays here. A Transfer backup includes all available saved reports and progress, even when advanced features are hidden.</p><div class="desktop-migration-actions"><button type="button" class="primary" data-prepare>Prepare Transfer backup</button><a data-download hidden download="${backupName}">Download Transfer backup</a><button type="button" class="primary" data-transfer disabled>Open website &amp; transfer profile</button><button type="button" data-skip>Install without transferring</button></div><p class="hint">Save the backup first. If direct transfer is unavailable, use Settings → Your progress → Backup on the website to restore the ZIP. The browser must confirm installation.</p>`);
+ panel('Install Companion',`<p>Install the official desktop web app for offline use and automatic application updates.</p><p class="hint">Your portable profile stays here. A Transfer backup includes all available saved reports and progress, even when advanced features are hidden.</p><div class="desktop-migration-actions"><button type="button" class="primary" data-prepare>Prepare Transfer backup</button><a data-download hidden download="${backupName}">Download Transfer backup</a><button type="button" class="primary" data-transfer disabled>Open website &amp; transfer profile</button><button type="button" data-skip>Install without transferring</button></div>${official?'':`<label for="arcana-host-url">Official website address</label><input class="desktop-host-url" id="arcana-host-url" type="url" placeholder="https://…" autocomplete="off"><p class="hint">Enter the trusted HTTPS website address supplied by the publisher. Download your backup and restore it manually on that site.</p><button type="button" data-open-host>Open website</button>`}<p class="hint">Save the backup first. If direct transfer is unavailable, use Settings → Your progress → Backup on the website to restore the ZIP. The browser must confirm installation.</p>`);
  const prepare=dialog.querySelector('[data-prepare]'),download=dialog.querySelector('[data-download]'),transfer=dialog.querySelector('[data-transfer]'),skip=dialog.querySelector('[data-skip]');
+ if(!official){transfer.hidden=true;skip.hidden=true;dialog.querySelector('[data-open-host]').onclick=()=>{const u=trustedWebsite(dialog.querySelector('#arcana-host-url').value);if(!u){status('Enter a valid HTTPS website address.');return;}window.open(u.href,'_blank','noopener,noreferrer');};}
  prepare.onclick=async()=>{if(busy)return;busy=true;prepare.disabled=skip.disabled=transfer.disabled=true;download.hidden=true;peer=null;token='';clearBackup();status('Preparing Transfer backup…');try{backup=await ui()?.prepare();if(!backup)throw Error('unavailable');backupUrl=URL.createObjectURL(backup);download.href=backupUrl;download.hidden=false;status('Backup ready. Download it before continuing.')}catch{status('Backup preparation failed. Your portable profile has not changed.');}finally{busy=false;prepare.disabled=skip.disabled=false}};
  dialog.addEventListener('close',()=>{peer=null;token='';clearBackup();download.hidden=true;download.removeAttribute('href');transfer.disabled=true;status('');});
- download.onclick=()=>{if(backup)transfer.disabled=false};
- transfer.onclick=()=>{if(!backup||busy)return;try{token=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');sendOnce=false;const url=new URL(official);url.hash='desktop-migration='+token;peer=window.open(url.href,'_blank');status(peer?'Continue in the website window. Keep this window open until restoration finishes.':'Website window blocked. Allow pop-ups or use the downloaded backup.');}catch{status('Direct transfer unavailable. Use the downloaded backup.')}};
- skip.onclick=()=>{const url=new URL(official);url.hash='desktop-install';window.open(url.href,'_blank','noopener');status('Continue on the official website.');};
+ download.onclick=()=>{if(!backup)return;if(backup.size>handoffLimit){status('Large backup: open the website and restore the downloaded ZIP manually.');return;}transfer.disabled=false;};
+ transfer.onclick=()=>{if(!official||!backup||busy||backup.size>handoffLimit)return;try{token=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');sendOnce=false;const url=new URL(official);url.hash='desktop-migration='+token;peer=window.open(url.href,'_blank');status(peer?'Continue in the website window. Keep this window open until restoration finishes.':'Website window blocked. Allow pop-ups or use the downloaded backup.');}catch{status('Direct transfer unavailable. Use the downloaded backup.')}};
+ skip.onclick=()=>{if(!official)return;const url=new URL(official);url.hash='desktop-install';window.open(url.href,'_blank','noopener');status('Continue on the official website.');};
 }
 function installControls(){
  const b=document.querySelector('#midir-desktop-install');if(b)b.hidden=!(portable()||canInstall());
@@ -46,7 +49,7 @@ function openHosted(migration){
  panel('Install Companion',`<p>${migration?'Restore your portable profile before installing.':'Install Companion for offline use and automatic application updates.'}</p>${migration?'<div class="desktop-migration-actions"><button type="button" class="primary" data-restore disabled>Restore transferred profile</button><label for="desktop-backup-picker">Restore from backup file</label><input id="desktop-backup-picker" type="file" accept=".zip,.json,application/zip,application/json"></div><p class="hint">Restoring replaces the website profile after confirmation. Your portable profile is not changed.</p>':''}<div class="desktop-migration-actions"><button type="button" class="primary" data-native-install disabled>Install app</button></div><p class="hint" data-install-note>${instructions}</p>${backupGuide}<p class="hint">${apple?'Verify your progress in the installed app before removing any browser data.':'The installed app normally shares this browser profile. Keep your backup until you verify your progress.'}</p>`);
  dialog.querySelector('[data-native-install]').onclick=()=>promptInstall();
  if(apple){const prepare=dialog.querySelector('[data-ios-prepare]'),download=dialog.querySelector('[data-ios-download]');let url='';
-  const clear=()=>{if(url)URL.revokeObjectURL(url);url='';download.hidden=true;download.removeAttribute('href');};
+  const clear=()=>{if(url)URL.revokeObjectURL(url);url='';download.hidden=true;download.removeAttribute('href');void ui()?.releaseMigration?.();};
   dialog.addEventListener('close',clear);
   prepare.onclick=async()=>{if(busy)return;busy=true;prepare.disabled=true;clear();installControls();status('Preparing Transfer backup…');try{const blob=await ui()?.prepareHosted();if(!blob)throw Error('unavailable');url=URL.createObjectURL(blob);download.href=url;download.hidden=false;status('Backup ready. Download it before continuing.')}catch{status('Backup preparation failed. Your browser profile has not changed.')}finally{busy=false;prepare.disabled=false;installControls()}};
  }
@@ -59,8 +62,8 @@ function openHosted(migration){
 }
 window.addEventListener('message',e=>{
  const msg=e.data;if(!msg||msg.type!==protocol||msg.token!==token||!token||e.source!==peer)return;
- if(portable()&&e.origin===official.origin){if(msg.step==='ready'&&backup&&!sendOnce){try{peer.postMessage({type:protocol,token,step:'backup',blob:backup},official.origin);sendOnce=true;}catch{status('Direct transfer unavailable. Use the downloaded backup.')}}else if(msg.step==='restored'){status('Website profile restored. Your portable profile is unchanged.');}}
- else if(hosted()&&e.origin==='null'&&msg.step==='backup'&&!incoming&&msg.blob instanceof Blob&&msg.blob.size>0&&msg.blob.size<=384*1048576){incoming=msg.blob;const b=dialog?.querySelector('[data-restore]');if(b){b.disabled=false;status('Profile received locally. Restore it when ready.');}}
+ if(portable()&&official&&e.origin===official.origin){if(msg.step==='ready'&&backup&&!sendOnce){try{peer.postMessage({type:protocol,token,step:'backup',blob:backup},official.origin);sendOnce=true;}catch{status('Direct transfer unavailable. Use the downloaded backup.')}}else if(msg.step==='restored'){status('Website profile restored. Your portable profile is unchanged.');}}
+ else if(hosted()&&e.origin==='null'&&msg.step==='backup'&&!incoming&&msg.blob instanceof Blob&&msg.blob.size>0&&msg.blob.size<=handoffLimit){incoming=msg.blob;const b=dialog?.querySelector('[data-restore]');if(b){b.disabled=false;status('Profile received locally. Restore it when ready.');}}
 });
 const installButton=document.querySelector('#midir-desktop-install');if(installButton)installButton.onclick=()=>{if(portable())openPortable();else if(canInstall()){if(dialog?.querySelector('#desktop-backup-picker')||appleMobile()||!pending)openHosted(false);else promptInstall()}};
 installControls();

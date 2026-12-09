@@ -67,7 +67,7 @@ function canTravel(dx,dy){if(!session||active)return false;if(regions.has(region
 function travel(dx,dy){if(!canTravel(dx,dy))return;const fresh=!regions.has(regionKey(rx+dx,ry+dy));openRegion(rx+dx,ry+dy);if(fresh){records.exploration.totalRegions++;}if(rx===0&&ry===0)records.exploration.returnedRegions=Math.max(records.exploration.returnedRegions,regions.size-1);announce='Explore the trade road.';refresh()}
 function trackExploration(){if(!session)return;const e=records.exploration,n=Math.max(0,regions.size-1),coords=[...regions.keys()].map(k=>k.split(',').map(Number));e.distance=Math.max(e.distance,...coords.map(([x,y])=>Math.abs(x)+Math.abs(y)));if([0,1].every(i=>coords.some(x=>x[i]>0)&&coords.some(x=>x[i]<0)))e.allDirections=1;if(session.lastFailedRegion&&regionKey(rx,ry)!==session.lastFailedRegion&&board.every(t=>t.state==='resolved'))e.recovery=1;e.bestRegions=Math.max(e.bestRegions,n);if(!session.fails)e.bestCleanRegions=Math.max(e.bestCleanRegions,n);e.bestClearedRegions=Math.max(e.bestClearedRegions,[...regions.values()].filter(r=>r.every(t=>t.state==='resolved')).length);save();}
 function explored(){let n=0;for(const region of regions.values())n+=region.filter(t=>t.state!=='hidden'&&t.state!=='active').length;return n}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(records))}catch{announce+=' Browser storage is unavailable.'}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(records));window.MIDIR_ACHIEVEMENT_DELIVERY?.progress()}catch{announce+=' Browser storage is unavailable.'}}
 function rand(arr){return arr[Math.floor(Math.random()*arr.length)]}
 function ducatCount(){return window.MIDIR_REFORGE?.getDucats?.()||0}
 let warmedArt=[];
@@ -136,5 +136,5 @@ function onRender(){const root=document.getElementById('bb-bandit-root');if(!roo
 function exportState(){return {exploration:{...records.exploration},bestStreak:records.bestStreak,bestRunDucats:records.bestRunDucats,totalDucatsEarned:records.totalDucatsEarned,runs:records.runs.slice(-18)}}
 function importState(v){if(!v||typeof v!=='object')return;cancelAnimationFrame(frame);frame=0;active=null;session=null;regions=new Map();board=[];for(const k of explorationKeys)records.exploration[k]=clamp(Math.floor(Number(v.exploration?.[k])||0),0,1e12);records.bestStreak=clamp(Math.floor(Number(v.bestStreak)||0),0,1e6);records.bestRunDucats=clamp(Math.floor(Number(v.bestRunDucats)||0),0,1e12);records.totalDucatsEarned=clamp(Math.floor(Number(v.totalDucatsEarned)||0),0,1e12);records.runs=Array.isArray(v.runs)?v.runs.slice(-18).filter(r=>Number.isFinite(r.date)&&Number.isFinite(r.ducats)):[];save();}
 document.addEventListener('keydown',keyHandler,true);
-window.MIDIR_BB={view,onRender,exportState,importState};
+window.MIDIR_BB={achievementPlaying:()=>!!session,view,onRender,exportState,importState};
 })();

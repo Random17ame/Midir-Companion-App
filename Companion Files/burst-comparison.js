@@ -111,7 +111,7 @@ window.MIDIR_BURST_COMPARISON=(()=>{'use strict';
  const cache=new Map();
  const windows=data=>[...(data?.players||[]),...(data?.durationWindows?.[10]||[]),...(data?.durationWindows?.[60]||[])];
  const identity=p=>p.sessionStartMs!=null?String(p.sessionStartMs):p.recordingId||p.sessionId||'';
- function rotationSources(index,reports,name){
+ function rotationSources(index,reports,name,options=null){
   const result=[],seen=new Map();
   // Only reconcile positive player-specific override evidence when the export
   // explicitly identifies the same recording. Missing intervals are not negatives.
@@ -124,8 +124,9 @@ window.MIDIR_BURST_COMPARISON=(()=>{'use strict';
    const usesAtMs=[...new Set([p,...peers].flatMap(q=>[...(q.timeShift?.usesAtMs||[]),...(q.startAtMs!=null?(q.uses||[]).filter(u=>u.skillId==='58005').map(u=>q.startAtMs+u.t):[])]))].sort((a,b)=>a-b);
    return {...p,timeShift:{conditionIntervals:intervals,usesAtMs}};
   }
+  let ordinal=0;
   for(const entry of index||[]){if(entry.backupFileOmitted)continue;const data=cache.get(entry.id);if(!data)continue;
-   for(const row of windows(data)){if(String(row.name||'').trim().toLowerCase()!==name||!row.hits?.length)continue;const p=reconcile(row);
+   for(const row of windows(data)){const order=ordinal++;if(options&&!options.accept(identity(row)))continue;if(String(row.name||'').trim().toLowerCase()!==name||!row.hits?.length)continue;const p=reconcile(row);
     const offset=p.startAtMs,session=p.sessionStartMs,seconds=p.windowSeconds||30,durationMs=seconds*1000;
     // Prefer a full report only on matching recording, player, boss coverage
     // and corroborating hit evidence. Keep confirmed TS evidence even if the
@@ -158,8 +159,8 @@ window.MIDIR_BURST_COMPARISON=(()=>{'use strict';
     const skills=[...new Map([...p.hits,...p.uses].map(h=>[h.skillId,{skillId:h.skillId,name:h.skillName||''}])).values()];
     const target=p.targets?.length===1?p.targets[0]:null;
     const actor={name:p.name,entityId:playerId,arcana:p.arcana||data.arcana,skills,conditions};
-    const r={id:entry.id,name:entry.name+(p.sourceSession?' · '+p.sourceSession:''),burstWindow:true,burstOffset:offset,burstSeconds:seconds,burstIdentity:identity(p),burstUncertain:!data.rotationEvidenceVersion||p.incompleteOverride||p.bachramActive||false,players:[actor],targets:[],skillUseEvents:uses,damageHitSchemaVersion:1,damageHitEvents:p.hits.map(h=>({playerId,targetId,skillId:h.skillId,skillName:h.skillName,relativeMs:h.t,damage:h.damage,critical:h.critical})),encounters:[{start:0,end:seconds,entityIds:[targetId],label:target?.name||'Exported boss window',phases:target?[{raceId:target.raceId}]:[]}]};
-    result.push({r,p:actor});
+    const r={id:entry.id,name:entry.name+(p.sourceSession?' · '+p.sourceSession:''),burstWindow:true,burstOffset:offset,burstSeconds:seconds,burstIdentity:identity(p),recordingDate:p.sessionStartMs??p.startAtMs??null,burstUncertain:!data.rotationEvidenceVersion||p.incompleteOverride||p.bachramActive||false,players:[actor],targets:[],skillUseEvents:uses,damageHitSchemaVersion:1,damageHitEvents:p.hits.map(h=>({playerId,targetId,skillId:h.skillId,skillName:h.skillName,relativeMs:h.t,damage:h.damage,critical:h.critical})),encounters:[{start:0,end:seconds,entityIds:[targetId],label:target?.name||'Exported boss window',phases:target?[{raceId:target.raceId}]:[]}]};
+    result.push({r,p:actor,...(options?{order:[1,order,0]}:{})});
    }
   }
   return result;

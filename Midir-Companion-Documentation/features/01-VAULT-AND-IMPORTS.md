@@ -1,19 +1,19 @@
 # Vault and report imports
 
-**Applies to:** Midir Companion 0.3.23c.
+**Applies to:** Arcana Companion 0.4.0.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
 ## Import contract
 
 - Imports compatible combat-report `.html`, `.htm`, `.json` and `.ndjson` files, plus `.zip` session bundles; the single-file browser-safety limit is **90 MiB** (`90 × 1024 × 1024` bytes). Large imports can still be limited by available device memory or browser storage.
-- Embedded JSON in compatible HTML is parsed directly instead of constructing an entire report DOM. Multi-encounter and multi-gate reports are retained as a **single recording**; there is no built-in gate-splitting importer.
+- Embedded JSON in compatible HTML is parsed directly instead of constructing an entire report DOM. Hosted browsers parse individual HTML/JSON/NDJSON reports in a disposable local worker using the canonical parser, including compact archive reactivation. Unsupported/failed workers fall back to local parsing; invalid reports remain rejected. Stable identity checks, source hashing, report validation, comparison parsing and persistence remain on the main thread. Multi-encounter and multi-gate reports are retained as a **single recording**; there is no built-in gate-splitting importer.
 - Reports are converted into normalized encounter, player, target, skill-use and damage evidence when those fields exist. Missing evidence remains missing rather than inferred.
 
 ## Native ZIP bundles
 
 - In **Settings → See Secret Sauce → The Vault → Import sessions / reports**, select one or more ZIPs, loose reports, or a mixture, or drop them on the import card. No manual extraction or network service is required. The existing individual HTML parser and evidence rules are reused.
-- Midir 49.a universal ZIPs contain root `manifest.json` and complete original HTML reports. The reader supports classic ZIP STORE (0) and raw DEFLATE (8) using the current browser's native `DecompressionStream`. Manifest-free legacy ZIPs scan HTML entries; unrelated non-HTML entries are reported unsupported. Retired 49 JSON-only bundle entries and nested ZIPs are explicitly unsupported. Unpack the outer QA distribution before selecting individual sample ZIPs.
+- Midir 49.a universal ZIPs contain root `manifest.json` and complete original HTML reports. The reader supports classic ZIP STORE (0) and raw DEFLATE (8) using the current browser's native `DecompressionStream`. Entry decompression and CRC validation use a bounded dedicated worker on supported hosted browsers, with a local fallback. ZIP64 remains unsupported for producer/session bundles; it is limited to disk-backed profile Transfer archives. Manifest-free legacy ZIPs scan HTML entries; unrelated non-HTML entries are reported unsupported. Retired 49 JSON-only bundle entries and nested ZIPs are explicitly unsupported. Unpack the outer QA distribution before selecting individual sample ZIPs.
 - The reader checks exact entry membership, manifest version 1, evidence versions, scope, timestamps, ID syntax, CRC-32, optional paired SHA-256 hashes, payload agreement, directory/local headers, UTF-8 paths, and duplicate/traversing/encrypted/linked entries. A present invalid manifest is never treated as legacy. Limits: 2,048 archive entries, 90 MiB per entry, 8 MiB manifest, and 384 MiB desktop / 128 MiB mobile for both compressed archive size and total declared uncompressed bytes. Actual output is bounded before copying. Browser RAM/quota may impose lower limits. Select smaller bundles if needed.
 - Recording identity is authoritative where present. Same recording/scope/payload SHA-256 is an exact duplicate, including individually imported HTML. A different hash within an existing scope is recorded as a revision, not another run. Different scopes are variants. Retain the first chosen report and original HTML for equal/incomparable scope; a strictly broader scope replaces narrower chosen data under the same local ID. Revision/variant metadata is retained; unselected HTML alternatives are not stored, and there is no revision-selection UI. Legacy reports lack durable IDs; exact byte matches are recognized after 0.3.13b, and potential older overlaps require a user decision (not proof of identity). Choosing to import an ambiguous older report separately may duplicate statistics.
 - Entries are processed sequentially with progress and separate imported, duplicate, revision, scope-variant, unsupported and rejected counts. Validated entries are committed independently; a corrupt entry does not invalidate already committed reports. A bad directory or manifest rejects the entire archive before report commits. ZIP/identified HTML storage failure rejects the entry rather than storing incomplete data. The existing legacy standalone data-only fallback remains when IndexedDB is unavailable.
@@ -26,6 +26,10 @@ Current producer contract: [Midir 51 specification](../reference/midir-51/SESSIO
 
 ## Vault and report viewing
 
+- Rotation reference summaries are rebuilt lazily for new or revised recording groups when an advanced rotation route needs them. Indexed imports commit individual reports and rebuild milestones through sequential reads. Eligible hosted Vault profiles prepare cached compact facts and streamed awards without full-library hydration. Scope recovery and destructive legacy compaction retain the full-evidence fallback; import parsing and original HTML retention are unchanged.
+
+- Advanced **Settings → Saved recordings → Browse saved recordings** searches the lightweight report index by file name, encounter or local recording date; newest imports appear first, ten per page. Inspect data loads one detailed record and reuses the existing Skill Uses table and timeline for player/attempt selections; opening a saved report uses the existing sandboxed full-screen reader. Compact archives cannot be inspected without their original export. This read-only panel does not import, reassign, archive, remove, score cross-record achievements or hydrate the full library.
+- Closed Encounter-Specific Records and Earned Milestones panels do not calculate or render history until first opened. Once filled, the panel retains its DOM during close/reopen; a full Vault render refreshes it. Achievement Book navigation does not rerender the Vault.
 - The Vault and read-only personal milestones are available without enabling advanced features. **Settings → See Secret Sauce** reveals the import controls, detailed report viewing, further analysis and related awards.
 - Saved original HTML reports can be opened interactively; the phone reader provides full-screen viewing, scatter jump, display zoom, fit and close controls. Desktop supports inline and new-tab options. ZIP and identified HTML reports remain viewable in the Archive; previously compacted archives require the original export to reactivate.
 
@@ -42,8 +46,11 @@ Personal Bests HTML comparison exports embedding `script#burst-data` use a **sep
 
 For future negative-condition achievements, the structured player object may supply explicit complete `conditionCoverage` spans in relative seconds; absence without coverage is unknown. This optional producer contract requires real-export verification. Timed raw player and target conditions remain authoritative.
 
+The ZIP reader uses file slices for its directory, local headers and individual entries rather than buffering the entire compressed archive. The ordinary report-import safety limits and evidence checks are unchanged. The separate profile restore path has its own disk-backed backup contract.
+
 ## Source references
 
-1. Import, parser, Vault and viewer: [`app.js`](../../Companion%20Files/app.js), [`session-import.js`](../../Companion%20Files/session-import.js).
+1. Import, parser, Vault and viewer: [`app.js`](../../Companion%20Files/app.js), [`session-import.js`](../../Companion%20Files/session-import.js), [parser worker](../../Companion%20Files/import-worker.js), [parser parity](../../tests/import0335_worker_test.js).
 2. ZIP transport and metadata: [`session-bundle.js`](../../Companion%20Files/session-bundle.js).
 3. Evidence rules: [`analysis.js`](../../Companion%20Files/analysis.js), [`skill-evidence.js`](../../Companion%20Files/skill-evidence.js), [`skill-use-rules.js`](../../Companion%20Files/skill-use-rules.js).
+4. [Lightweight recording browser tests](../../tests/storage0330_library_test.js), [responsive fixture](../../tests/recording0330_library_browser_test.py).

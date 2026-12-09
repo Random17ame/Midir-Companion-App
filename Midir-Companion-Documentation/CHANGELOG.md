@@ -1,5 +1,173 @@
 # Historical changelog
 
+## 0.4.0 — Arcana Companion (2026-12-09)
+
+1. Rebrand the ordinary shell and public install metadata; retain advanced Midir terminology, legacy launch path, storage keys and manifest identity. Add six persistent background palettes independent of accent. [1–3]
+2. Select archived reports across pages and perform confirmed bulk deletion or eligible reactivation, preserving active caps, verified-original requirements and banked records. [1]
+3. Remove the fixed GitHub destination, support independent HTTPS hosting and configure release-tag-validated runtime-only Pages deployment. [4–6]
+
+Sources: [1] `Companion Files/app.js`; [2] `Companion Files/styles.css`, `i18n.js`; [3] HTML launchers and `manifest.webmanifest`; [4] `Companion Files/pwa.js`, `host-config.js`, `service-worker.js`; [5] `tools/build-pages.py`; [6] `.github/workflows/deploy-pages.yml`.
+
+## 0.3.36g — Quality and session lifecycle (2026-12-09)
+
+1. End Music and Rotation Crafter sessions before navigation or Arcana changes; retain Music controls on rerender and allow queued celebrations after Finish. [1]
+2. Audit responsive routes, localization and deferred startup; refresh obsolete regression harnesses and verify the post-retention score digest against the previous cumulative source. [2–3]
+3. Preserve valid online shell responses if service-worker cache writes fail. [4–5]
+
+Sources: [1] `Companion Files/app.js`; [2] `tests/quality0336g_browser_test.py`; [3] `tests/mobile294_menu_book_test.py`, `tests/rotation0331_range_test.js` and legacy regression harnesses; [4] `service-worker.js`; [5] `tests/quality0336g_offline_test.js`.
+
+## 0.3.36f — Backup storage and restoration (2026-12-09)
+
+1. Use disk-backed Transfer preparation for install/migration when available, release temporary archives with their owner, and retain the bounded direct handoff and Blob fallback. [1–2]
+2. Cancel restore preparation safely, reject changed profile indexes, and remove replaced-profile records in the replacement transaction. Queue legacy writes individually; retain format and entry limits. [1, 3–5]
+
+Sources: [1] `Companion Files/app.js`; [2] `Companion Files/pwa.js`; [3] `Companion Files/profile-backup.js`; [4] `Companion Files/session-bundle.js`; [5] `tests/backup0336f_lifecycle_test.js`.
+
+## 0.3.36e — Shared initialization and transient memory (2026-12-09)
+
+1. Defer shared economy providers and equipment/rune catalogs, with dependency gates for reward-bearing gameplay, equipment tools, local award evaluation and backup/restore. [1–3]
+2. Build the normalized reforge pool on demand, release it away from its simulator, and avoid unnecessary catalog evaluation. Release safely persisted revision-identified report details on evidence-independent routes; cancel obsolete analysis jobs before loading unrelated features. [1–3]
+
+Sources: [1] `Companion Files/lazy-features.js`; [2] `Companion Files/app.js`; [3] `Companion Files/reforge-simulator.js`; [4] `tests/shared0336e_browser_test.py`.
+
+## 0.3.36d — Achievement delivery (2026-12-09)
+
+1. Centralize grade-prioritized achievement presentation: timed notifications, responsive batches, and confirmed prestige celebrations with repeat multipliers. [1–3]
+2. Add per-grade notification preferences (Secret always enabled), optional restore parade and a hidden one-time settings discovery. Preserve earned records and ordinary-mode isolation. [1, 3]
+3. Connect committed progress and game session-state hooks; use finite CSS effects and reduced-motion alternatives. [1–4]
+
+Sources: [1] `Companion Files/app.js`; [2] `Companion Files/styles.css`; [3] `Companion Files/i18n.js`; [4] `tests/delivery0336d_browser_test.py`.
+
+## 0.3.36c — Bounded library processing (2026-12-09)
+
+1. Stream historical award scoring and coordination evidence rather than transferring all detailed recordings into the combat worker. Preserve historical qualification, dates and banked facts. [1–3]
+2. Cache compact Vault and historical attempt facts; read current milestones and inspected records sequentially for eligible indexed hosted profiles. [1, 4]
+3. Commit indexed imports individually and prepare protected archive summaries with bounded reads; retain full-evidence recovery and destructive compaction paths. [1]
+
+Sources: [1] `Companion Files/app.js`; [2] `Companion Files/combat-worker.js`; [3] `Companion Files/combat-worker-client.js`; [4] `tests/architecture0336c_browser_test.py`.
+
+## 0.3.36b — Achievement Book of Heroics (2026-12-08)
+
+1. Replace the chapter dropdown with a closed cover, thematic bookmarks and prestige chapter indexes. Page stacks and bookmark sides reflect reading position without numeric page labels. [1–2]
+2. Assign stable display grades independently of unlock rules; keep hidden discoveries at the end of their sections and the optional collection isolated. Earned high-grade icons glow with reduced-motion fallback. [1–2]
+3. Add searchable illustrated game, feature and Arcana volumes; shared achievements appear in each applicable filter without duplicating saved progress or overall totals. [1–5]
+4. Preserve the scoped book display model and saved progress; localize new controls in EN/KO/ES and verify desktop/mobile navigation. [1, 3–5]
+
+Sources: [1] `Companion Files/app.js`; [2] `Companion Files/styles.css`; [3] `Companion Files/i18n.js`; [4] `tests/book0336b_catalog_test.js`; [5] `tests/book0326_scoped_browser_test.py`.
+
+## 0.3.36a — Persistent references and bounded rotation reads (2026-12-08)
+
+1. Cache reconciled recording-group reference summaries by character, Arcana and source revision; rebuild lazily, preserve raw evidence and invalidate on restore. [1–2]
+2. Share the canonical scorer between complete-evidence and bounded readers; request detailed candidate groups on demand and keep compact winning display rows. Hosted worker and portable paths preserve scoring and shortlist semantics. [1–4]
+3. Retain full Vault/import/achievement paths and backup limits; verify real export parity and incremental cache reuse. [1, 5]
+
+Sources: [1] `Companion Files/app.js`; [2] `Companion Files/burst-comparison.js`; [3] `Companion Files/combat-worker.js`; [4] `Companion Files/combat-worker-client.js`; [5] `tests/rotation0336a_bounded_test.js`.
+
+## 0.3.36 — Recent damage references and rotation shortlist (2026-12-08)
+
+1. Use chronological whole-record eviction per skill, with capacity of 100 or twice the largest retained sample, whichever is greater. Retain weighted ordinary/critical totals; reconcile overlaps using existing provenance. [1–2]
+2. Keep up to three distinct recording candidates per duration and mode in the interactive profile; rescore retained windows and challenge with new/revised evidence. Keep full historical achievement evaluation separate. [1–4]
+3. Preserve original recordings, legacy archive behavior and backup formats. Reference aggregation and library hydration are still transient/full-library operations. [1]
+
+Sources: [1] `Companion Files/app.js`; [2] `tests/rotation0336_recent_reference_test.js`; [3] `Companion Files/combat-worker.js`; [4] `Companion Files/combat-worker-client.js`.
+
+## 0.3.35 — Weighted references and background imports (2026-12-08)
+
+1. Aggregate exact sample totals and counts; deduplicate only overlapping burst observations using existing recording identity/timestamps and same-time multiplicity. Materialize encounter scratch on demand and preserve exact scoring/date output. [1–2]
+2. Offload canonical individual report parsing and archive rotation extraction to disposable local workers, with guarded archive operations and local fallback. [1, 3–6]
+3. Retain original evidence, legacy archive medians, backup bounds and full-library hydration contract. [1]
+
+Sources: [1] `Companion Files/app.js`; [2] `tests/rotation0335_weighted_reference_test.js`; [3] `Companion Files/import-worker.js`; [4] `Companion Files/import-worker-client.js`; [5] `tests/import0335_worker_test.js`; [6] `tests/combat0332_worker_test.js`.
+
+## 0.3.34 — Expanded deferred features and lightweight startup (2026-12-08)
+
+1. Defer five additional feature scripts, preserving the shared economy, saved progression, cross-game dependencies and late calculator binding. [1–3]
+2. Move lightweight startup into Storage & Performance and honor it in both modes, without exposing ordinary-mode recording tools. [1, 4]
+3. Verify actual deferred route loading at narrow portrait and landscape widths, retry behavior, progression and canonical worker/backup compatibility. [5–8]
+
+Sources: [1] `Companion Files/app.js`; [2] `Companion Files/lazy-features.js`; [3] `Midir Companion.html`; [4] `Companion Files/i18n.js`; [5] `tests/lazy0334_routes_browser_test.py`; [6] `tests/lazy0333_browser_test.py`; [7] `tests/combat0332_worker_test.js`; [8] `tests/backup0329_restore_test.js`.
+
+## 0.3.33 — Deferred games and larger profiles (2026-12-08)
+
+1. Defer four large game scripts with dependency-aware loading, progress preflight and localized recovery; avoid re-translating unchanged same-locale text. [1–3]
+2. Evaluate the full cold imported-achievement projection in the local combat worker; preserve canonical facts, dates, source order and fallback. [1, 4]
+3. Raise disk-backed Transfer bounds to 20,000 reports and 40,042 ZIP entries; preserve smaller fallback and per-entry bounds, and use lightweight startup for large restores. [1, 5–6]
+4. Verify deferred mobile routes, worker parity, large-count ZIP retrieval and rollback. [7–10]
+
+Sources: [1] `Companion Files/app.js`; [2] `Companion Files/lazy-features.js`; [3] `Companion Files/i18n.js`; [4] `Companion Files/combat-worker.js`; [5] `Companion Files/profile-backup.js`; [6] `Companion Files/session-bundle.js`; [7] `tests/lazy0333_browser_test.py`; [8] `tests/combat0332_worker_test.js`; [9] `tests/backup0333_count_test.js`; [10] `tests/backup0329_restore_test.js`.
+
+## 0.3.32 — Background rotation scoring (2026-12-08)
+
+1. Run interactive rotation scoring and cold achievement rotation scoring in a disposable local worker; feed eligible records sequentially and return compact results, preserving exact pooled scores and dates. [1–3]
+2. Cancel stale route/evidence jobs, retain portable and failure fallback, reuse the Crafter reference, and correct outdated burst duration help. [1–3]
+3. Verify generated source, worker and date parity and route lifecycle. [4–5]
+
+Sources: [1] `Companion Files/app.js`; [2] `Companion Files/combat-worker.js`; [3] `Companion Files/combat-worker-client.js`; [4] `tests/combat0332_worker_test.js`; [5] `tests/combat0332_route_test.js`.
+
+## 0.3.31 — Rotation scoring efficiency (2026-12-08)
+
+1. Index half-open candidate hit ranges, reuse per-encounter activation and unresolved override evidence, and release nonwinning cooldown maps; preserve reference baseline, candidate order and winning results. [1]
+2. Validate full serialized scoring/date parity, legacy range fallback and real extended comparisons. [2–3]
+
+Sources: [1] `Companion Files/app.js`; [2] `tests/rotation0331_range_test.js`; [3] `tests/burst0322c_durations_test.js`.
+
+## 0.3.30 — Lightweight recording browser (2026-12-08)
+
+1. Add index search, ten-row pagination and isolated individual-record Skill Uses inspection in advanced Settings; reuse the sandboxed original report reader. [1–2]
+2. Add optional lightweight Settings startup and enable it for large advanced Transfer restores; leave full evidence scoring and backup limits unchanged. [1]
+3. Validate 5,000-entry index behavior, stale/failed reads and responsive inspection interactions and full injected mobile startup. [3–5]
+
+Sources: [1] `Companion Files/app.js`; [2] `Companion Files/styles.css`; [3] `tests/storage0330_library_test.js`; [4] `tests/recording0330_library_browser_test.py`; [5] `tests/recording0330_app_browser_test.py`.
+
+## 0.3.29 — Staged structured backup restoration (2026-12-08)
+
+1. Restore Transfer ZIP structured records individually through the existing cold store; preserve ordering, active-cap policy, scope repair, original evidence and profile rollback. [1–2]
+2. Remove the aggregate structured-data limit for disk-backed Transfer; retain individual-entry, count, legacy and Blob bounds. Large restored libraries open Settings without automatic analysis hydration. [1–2]
+3. Verify >512 MiB structured ZIP decoding and staged record/identity/copy failure handling. [3–4]
+
+Sources: [1] `Companion Files/app.js`; [2] `Companion Files/profile-backup.js`; [3] `tests/backup0329_structured_test.js`; [4] `tests/backup0329_restore_test.js`.
+
+## 0.3.28 — Route-aware recording hydration (2026-12-08)
+
+1. Allow independent routes to use index-only advanced profiles; require full single-flight hydration for evidence views and imports, including reference and Crafter inputs. [1]
+2. Add explicit advanced Settings memory release; preserve full stored evidence, backup compatibility and banked dates. [1]
+3. Verify route selection, intermediate navigation, backup conflict, reload and missing-record handling. [2]
+
+Sources: [1] `Companion Files/app.js`; [2] `tests/storage0328_routes_test.js`.
+
+## 0.3.27 — Background ZIP processing and large Transfer archives (2026-12-08)
+
+1. Offload bounded ZIP entry encoding, compression, decompression and CRC to a dedicated worker on hosted browsers; retain portable fallback, cancellation, timeout and idle cleanup. [1–2]
+2. Extend disk-backed Transfer archives with ZIP64 offsets/end records while preserving per-entry, structured-data, count and Blob limits; retain classic session bundle validation and legacy backup compatibility. [1, 3]
+3. Verify worker parity and fallback, sparse >4 GiB ZIP64 layout and independent ZIP interoperability. [4–5]
+
+Sources: [1] `Companion Files/session-bundle.js`; [2] `Companion Files/backup-worker.js`; [3] `Companion Files/profile-backup.js`; [4] `tests/backup0327_worker_test.js`; [5] `tests/backup0327_zip64_test.js`.
+
+## 0.3.26 — Persistent achievement evaluation and responsive Vault (2026-12-08)
+
+1. Reuse imported reward/date projection across validated restarts using a bounded disposable cache; verify release, complete evidence and configuration SHA-256, row checksum, allowed IDs and dates, preserve earned ledger and backup compatibility. [1]
+2. Isolate Book open/close/page/chapter/detail rendering; bounded recent-history selection and deferred encounter/milestone panels. [1]
+3. Verify persistence, exact evidence changes, storage failures, scoped interactions and lazy history panels. [2–4]
+
+Sources: [1] `Companion Files/app.js`; [2] `tests/achievement0326_persistence_test.js`; [3] `tests/book0326_scoped_browser_test.py`; [4] `tests/vault0326_lazy_browser_test.py`.
+
+## 0.3.25 — Deferred recording access (2026-12-08)
+
+1. Keep indexed ordinary-mode startup index-only; hydrate report/comparison evidence on advanced activation, release details after disabling or ordinary restore, and guard advanced startup views. [1] `Companion Files/app.js`; [2] `tests/storage0325_deferred_test.js`.
+2. Read complete stored records individually during index-only Standard and migration Transfer export, fail on missing records or inconsistent original-file flags. [1]; [3] `tests/backup0325_deferred_export_test.js`.
+3. Reuse imported reward/date projections within a runtime; preserve durable earned records, evidence rules and recording dates. [1]; [4] `tests/achievement0325_projection_test.js`.
+
+## 0.3.24 — Performance and large-profile backups (2026-12-08)
+
+1. Read ZIP metadata and entries by file ranges; write Transfer entries to a native writable file or temporary OPFS ZIP where available, retain Blob compatibility. Remove the old aggregate original-file cap on disk-backed Transfer; keep classic ZIP, structured-data and entry limits. [1] `Companion Files/session-bundle.js`; [2] `Companion Files/profile-backup.js`.
+2. Stage validated original files individually in the existing database, then commit live replacement transactionally; expose export progress, cancellation, local diagnostics and explicit stale-temporary-data cleanup. Preserve v3 and legacy backups, profile keys and ordinary-mode visibility. [3] `Companion Files/app.js`; [4] `tests/backup0324_restore_test.js`; [5] `tests/backup0324_streaming_test.js`.
+3. Resolve pre-encoded pixel-identical icons, defer Theta/Crom artwork, and reuse content-keyed artwork cache across unchanged-art updates. [6] `tools/build_icon_pack.py`; [7] `Companion Files/icon-packed.js`; [8] `Companion Files/theta-rhythm.js`, `as-chicken-invaders.js`; [9] `service-worker.js`.
+
+## 0.3.23d — Recording-date achievement history (2026-12-08)
+
+1. Use supported recording timestamps for report milestones and imported achievement predicates; replay compact chronological facts under the current normalization basis, repair legacy evaluation timestamps, retain proven dates and leave unsupported dates blank. Preserve local unlocks and archive credits. [1] `Companion Files/app.js`; [2] `Companion Files/burst-comparison.js`; [3] `tests/achievement0323d_dates_test.js`.
+2. Batch startup report reads in one read-only IndexedDB transaction and reuse the visible book catalog within each page render. No new database schema or cache policy. [4] `tests/storage0323d_batch_test.js`; [5] `tests/companion277_archive_rules_test.js`; [6] `service-worker.js`.
+
 ## 0.3.23c — Current-state feature audit (2026-12-08)
 
 1. Reconcile 34 releases from 0.3.13a through 0.3.23b with current guides and major source paths; correct superseded duration, visibility/count, backup, marker, preparation and version contracts. [1] `Midir-Companion-Documentation/CURRENT-STATE-AUDIT-0313A-0323B.md`; [2] `features/`, `CURRENT-FEATURES.md`, `COMPANION-REFERENCE.md`.

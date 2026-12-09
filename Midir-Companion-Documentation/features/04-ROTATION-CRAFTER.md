@@ -1,6 +1,6 @@
 # Rotation Crafter and Arcana practice
 
-**Applies to:** Midir Companion 0.3.23c.
+**Applies to:** Arcana Companion 0.4.0.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
@@ -14,6 +14,8 @@
 
 ## Scope
 
+- When recorded damage estimates are enabled, Crafter reuses the current bounded Rotation Highlights result and compact skill-name mapping rather than loading all detailed reports again.
+
 - Practice cooldowns, timings and damage feedback are training representations. Do not treat simulated outputs as live game telemetry or evidence of actual combat success.
 
 ## Mobile Rotation Crafter controls
@@ -25,6 +27,8 @@ On touchscreens, the hotkey bar is laid out in six columns per row and the Skill
 ## Untimed sandbox practice
 
 Rotation Crafter is an untimed sandbox. Begin/Finish are inside the activity; cooldowns, action locks, gauges and skill interactions still apply. Completed nonempty sessions and accepted actions are recorded per Arcana on Finish. Active practice sums inter-action gaps of at most 15 seconds; idle gaps longer than that do not count. These are practice achievements, not wins or flawless completion.
+
+Leaving Crafter through the hub, primary navigation or sidebar finishes the current practice under its original Arcana, stops its timers and retains the usual session credit. Confirmed prestige notifications can display after Finish.
 
 ## Source references
 

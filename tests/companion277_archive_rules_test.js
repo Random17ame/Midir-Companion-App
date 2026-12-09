@@ -16,7 +16,7 @@ const ctxt={state,console,Date,Number,String,Object,Array,Set,Map,Error,JSON,Mat
  fmt:x=>String(x),esc:x=>String(x),save:()=>true,render:()=>{},message:()=>{},reportDbReady:true,reportStorageBlocked:false,
  reportDbWriteBatch:async()=>{},reportAutoArchive:()=>{},openVaultDb:async()=>{throw Error('not accessed in unit rules')}
 };
-vm.createContext(ctxt);vm.runInContext(app.slice(from,to)+'\nthis.api={archiveLedger,archiveScore,archiveCredit,archiveMedian,archiveExtract,archiveSkillBaseline,archiveRecoverCredits};',ctxt);
+vm.createContext(ctxt);vm.runInContext(app.slice(app.indexOf("function achAbsoluteDate("),app.indexOf("// Achievement evidence is deliberately separate"))+"\n"+app.slice(from,to)+'\nthis.api={archiveLedger,archiveScore,archiveCredit,archiveMedian,archiveExtract,archiveSkillBaseline,archiveRecoverCredits};',ctxt);
 const {archiveLedger,archiveScore,archiveCredit,archiveMedian,archiveExtract,archiveSkillBaseline,archiveRecoverCredits}=ctxt.api;
 assert.equal(archiveMedian([115,50,130]),115);
 assert.equal(archiveMedian([100,200]),150);
@@ -27,6 +27,7 @@ const a={id:'a',name:'Old',archived:true,archiveCompact:true,archiveSummary:summ
  seq('dd','repeatable',60,'a',[{id:'aqua',time:12,count:3}])])};
 assert.equal(archiveCredit(a),true);
 assert.equal(archiveCredit(a),false,'Repeated compaction cannot double-credit');
+a.sessionStart=1700000000;assert.equal(archiveCredit(a),true,'Recover timestamp without re-crediting');assert.equal(archiveLedger().sources.a.recordingDate,1700000000000);assert.equal(archiveCredit(a),false);
 assert.equal(archiveLedger().awards['first-clear'].count,2);
 assert.equal(archiveLedger().collectibles['giant-boots'].qualified,1);
 assert.equal(archiveScore(archiveLedger().winners.dd['best:10'],archiveLedger().skillMedians.dd),3*115+450);

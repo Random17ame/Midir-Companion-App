@@ -1,6 +1,6 @@
 # Current feature map
 
-**Version:** 0.3.23c.
+**Version:** 0.4.0.
 
 The 23 numbered guides describe implemented behavior; the [historical changelog](CHANGELOG.md) records changes. See [verification](VERIFICATION.md) for evidence limits and [architecture](COMPANION-REFERENCE.md) for storage, import and asset contracts.
 
@@ -16,7 +16,7 @@ The 23 numbered guides describe implemented behavior; the [historical changelog]
 | Sacred Guardian Oath Workshop | Oath Max and Emergency Oath with compact editable buff cards, direct Enduring Melody values or live calculator link, persona cooldown override, Echostone equipment planning and preparation checklists. | [Read](features/08-SACRED-GUARDIAN-OATH.md) |
 | Explosive Vanguard Tower Range Lab | Experimental route-and-tower defense game. | [Read](features/09-EXPLOSIVE-VANGUARD.md) |
 | Debuff Academy | Effect lessons, flash cards and recognition exercises. | [Read](features/10-DEBUFF-ACADEMY.md) |
-| Achievement Book and records | Local mastery, collection milestones, evidence-backed records, chapter navigation and persistent progress; undiscovered or ineligible entries are excluded from displayed totals. | [Read](features/11-ACHIEVEMENTS-AND-RECORDS.md) |
+| Achievement Book and records | Local mastery, collection milestones, evidence-backed records, bookmark and prestige-chapter navigation, position-aware paper stacks, earned prestige effects and persistent progress; undiscovered or ineligible entries are excluded from displayed totals. | [Read](features/11-ACHIEVEMENTS-AND-RECORDS.md) |
 | Music and Melodic Puppeteer | Music calculator with 2026 Polyphony/Tempo values, BFO/Vivace-only instrument special upgrades and noncollapsing extra settings; rhythm/performance activities. | [Read](features/12-MUSIC-AND-PUPPETEER.md) |
 | Positioning and chase activities | Targeting, Frame Bowling, pig pursuit and Bandit Hunt with in-memory active regional exploration and saved net hunt-loot/lifetime records. | [Read](features/13-POSITIONING-AND-CHASE.md) |
 | Herb Collection | Collection minigame and shared rewards. | [Read](features/14-HERB-COLLECTION.md) |

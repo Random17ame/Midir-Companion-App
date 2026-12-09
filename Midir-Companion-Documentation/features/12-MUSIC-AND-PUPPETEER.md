@@ -1,6 +1,6 @@
 # Music Lab and Melodic Puppeteer
 
-**Applies to:** Midir Companion 0.3.23c.
+**Applies to:** Arcana Companion 0.4.0.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
@@ -19,6 +19,7 @@ A separate compact Healing/Party Healing and Dissonance calculator appears in th
 ## Music tools
 
 - The Music Buff Effect Calculator models input stats and bonuses. A separate playful “Rate Isn’t a Lie” performance activity is displayed on the same page. The calculator and the performance simulator work on phones. Assign Bard skills by dragging a tile onto a hotkey slot or tapping a skill then a slot; drag to rearrange, long-press to clear during setup, and tap an assigned hotkey during a performance to cast. The on-slot cooldown display and desktop keyboard inputs use the same performance engine.
+- Music and Rotation Crafter finish their live sessions before navigation away or Arcana changes; changing the interface language while a music session is active preserves Begin/Finish visibility and cooldown state. Confirmed prestige celebrations may appear after Finish, without leaving the activity.
 - Calculated and simulated values are training estimates and should not be presented as verified in-game buff rates.
 
 ## Rhythm practice

@@ -1,17 +1,18 @@
 # Achievement Book and personal records
 
-**Applies to:** Midir Companion 0.3.23c.
+**Applies to:** Arcana Companion 0.4.0.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
 ## Book and milestones
 
-- The Achievement Book is always accessible, with visible milestones even when advanced report tools are disabled. Book pages are scrollable on phones with persistent page-turn and close controls.
+- The Achievement Book is always accessible, with visible milestones even when advanced report tools are disabled. The Book of Heroics opens on a closed leather-style cover. Illustrated bookmarks open the section index (brief mouse hover or explicit click/tap/keyboard). Previous, Next, Cover and Chapter index controls remain reachable. The page-stack thickness represents reading position, not award completion; earlier bookmarks move left and the current/later bookmarks stay right.
+- The Bookshelf button reveals searchable illustrated volumes by game, feature or Arcana. Search matches the displayed or original volume name; selecting a spine opens a filtered chronicle with the same prestige chapters, page edges and bookmarks. Full book restores the complete catalog. Explicit multi-feature tags allow shared milestones to appear in every related volume without duplicating earned state or full-book totals. Undiscovered hidden entries and gated combat entries are excluded before volume construction. Only nonempty volumes are shown. Arcana filters use associated activities and explicitly related awards, not invented class-specific requirements.
 - Includes local minigame accomplishments, equipment milestones and import-backed achievements/collectibles, including gate-oriented records when the required evidence exists.
 
 ## Responsive book
 
-Portrait pages stack in normal flow within one scroll region; header/footer stay outside it. At 360px or below cards use two columns. Detail selection retains scroll/focus and reveals the detail on portrait. Representative Chromium geometry checks passed; full application interactions and physical-device rendering are not established by those checks. See [verification](../VERIFICATION.md).
+Portrait pages stack in normal flow within one scroll region; header/footer and the bookmark rails stay outside it. On narrow screens cards use two columns, with touch-friendly controls. Detail selection retains scroll/focus and reveals the detail on portrait. Only the active spread (up to 12 entries) is rendered. Earned Legendary/Immortal, Mythic and Secret icons use a soft opacity pulse on a static radial gradient; reduced-motion mode retains a static glow. No external textures or page animation engine. See [verification](../VERIFICATION.md) for browser coverage and limits.
 
 ## Evidence policy
 
@@ -19,13 +20,21 @@ Portrait pages stack in normal flow within one scroll region; header/footer stay
 - Known single-player and multi-player subsets do not qualify for Sole Survivor or Last One Standing. Against All Odds can still be earned when at least two included non-Harmonic Saint teammates independently have the required recorded deaths. Personal achievements continue to use actual structured names and observed evidence, not masked display labels. Already banked archive credits are not retroactively revoked.
 - Incomplete or ambiguous combat evidence is not silently treated as a victory, cast, death or eligible personal action.
 
+## Recording dates
+
+Imported reward/date projection rows are reused within a runtime and, after a successful evaluation, may be stored in a single disposable localStorage cache (`midir-companion-derived-awards-v1`, at most 32,768 JSON characters). The persisted rows contain imported reward IDs and proven recording dates (or null), not recordings, character names or earned-ledger data. At advanced startup/activation, matching SHA-256 fingerprints of the release rules, complete ordered structured reports and available comparison evidence, character, locale, banked combat facts and Oath checklist order permit reuse without re-running combat scoring or chronological date replay. Validate the row checksum, allowed IDs and dates; missing, changed, corrupt, unsupported or quota-failed caches fall back to the existing evaluator. Unavailable promised comparison evidence prevents durable reuse. Fingerprints are computed one record at a time; cold starts without a usable cache do not hash the library before the first render. The existing earned ledger and recording dates remain authoritative, and backups do not include derived results. Ordinary mode performs no imported evaluation or cache reads.
+
+The Vault builds a Book display model at a full render. Opening, closing, turning pages, chapter selection, shelf filtering and selecting details update the Book alone, reusing this model; a full Vault render refreshes it. Recent lists retain the newest five entries (three in selected details) without sorting all history; equal dates preserve source order. Existing responsive layouts, visibility and date rules remain.
+
+Imported report milestones use the structured recording start timestamp, never the import or upgrade time. Imported combat achievements derive the earliest supported qualifying recording date from retained chronological evidence (full reports, compact facts or eligible comparison windows). Lifetime thresholds use the date of the recording that establishes the threshold; normalized scores use today's shared reference basis, not a reconstructed historical gear baseline. Undated evidence can still qualify an award but cannot prove its date. Previously banked verified dates remain banked; legacy evaluation dates are repaired where evidence survives or omitted where it does not. Archived source credits retain their recording dates separately from import dates. Local-only achievements and mixed local/report prerequisites keep local evaluation dates. [1,5]
+
 ## Persistence
 
 - Records and compatible game progression travel in full-profile backups; browser storage alone is not durable cross-device storage.
 
 ## Achievement families
 
-Open the Vault Achievement Book to evaluate available local records, then use **Jump to chapter** for direct navigation. Newly earned records are banked. Combat chapters and their new awards are gated by Secret Sauce. New local counters survive compatible profile backups. Historical counters that were never recorded are not reconstructed; current inventory, retained sprint history and saved rune attempts may supply lower bounds. Transient collection/rotation evidence must still exist when evaluated.
+Open the Vault Achievement Book to evaluate available local records, then choose a bookmark and prestige chapter for direct navigation. Newly earned records are banked. Combat report achievements are assigned exclusively to the separate Combat section, gated by Secret Sauce; the bookmark, grades, counts and page-stack space are absent in ordinary mode. General sections are Exploration & Collections, Training, Games & Challenges, Gathering & Exploration, and Equipment & Crafting. Their prestige chapters are Achievement, Noble, Heroic, Legendary, Mythic and Secret. Combat uses Frontline, Wartorn, Conqueror, Immortal, Mythic and Secret. Grade assignments are stable ID-based presentation metadata reflecting the requirements, not calculated rarity or new unlock criteria. Hidden entries appear only after discovery in the final Secret chapter of their own section; empty chapters are omitted. Grades and reading position do not affect persisted progress or the earned ledger. New local counters survive compatible profile backups. Historical counters that were never recorded are not reconstructed; current inventory, retained sprint history and saved rune attempts may supply lower bounds. Transient collection/rotation evidence must still exist when evaluated.
 
 **Combat:** DPS uses the existing crit-neutral normalized Rotation Highlights score / duration, not raw DPS; precise boss hits only for DPS thresholds. A comparison can qualify for any 10/30/60s duration within its supplied bounds; all personal records can supply eligible evidence. Existing cooldown eligibility, exact Time Shift expiry and Bachram reset boundaries apply. Improving by 10% requires independent chronological recordings on the same reference damage basis. The 95% award compares the same duration and Arcana.
 
@@ -185,7 +194,7 @@ DPS thresholds in **each** of Recorded Peak and Cooldown Aware: 30k, 42k, 60k, 6
 - Negative-condition achievements require explicit `companion.players[].conditionCoverage` rows `{start,end,complete:true}` in session-relative seconds, with an observed clear, boss participation and bounded HP phase windows where applicable. This is a proposed producer contract, not an existing confirmed exporter field. Missing/partial coverage and unknown condition rows cannot establish absence. G1 70/25%, G2 50%, G3 80/40% reuse the existing HP phase definitions. Multi-gate achievements require one report; dual phase awards require the same gate attempt.
 - Pig Pursuit now tracks lifetime completed runs, obstacle dodges, loot bags and best Hard survival independently of its 12 recent-run display. Legacy records establish only retained lower bounds. Carrot is a steering control, not a collectible. Survival descriptions say **at least**.
 - Cutting Chorus achievements count naturally completed 60s sessions, not early Stop or navigation. AS and AG frame statistics are separate; strikes, spares and consecutive clears are recorded when advancing the frame, and the AG chain requires a propagated field connection. Vertrag records untouched four-giant trial clears separately. New counters travel with compatible profile backups.
-- Cross-game mastery uses concrete recorded milestones in ten challenges (Theta, Crom Invaders, Tower Range, Pig, Bandit, Herbs, Cutting Chorus, Vertrag, AS frames, AG frames), not page visits. Completionist uses only non-meta local entries; collection awards exclude meta awards from their own counts and stop at 425 (529 non-meta definitions across both modes, including discovered-only entries; 309 ordinary non-meta local definitions are used for local completion percentages). All local achievements are accessible without Secret Sauce.
+- Cross-game mastery uses concrete recorded milestones in ten challenges (Theta, Crom Invaders, Tower Range, Pig, Bandit, Herbs, Cutting Chorus, Vertrag, AS frames, AG frames), not page visits. Completionist uses only non-meta local entries; collection awards exclude meta awards from their own counts and stop at 425 (530 non-meta definitions across both modes, including discovered-only entries; 309 ordinary non-meta local definitions are used for local completion percentages). All local achievements are accessible without Secret Sauce.
 
 ### Achievement catalog — mastery and coordination group (126)
 
@@ -318,7 +327,7 @@ DPS thresholds in **each** of Recorded Peak and Cooldown Aware: 30k, 42k, 60k, 6
 
 ## Secrets and mastery
 
-Developer catalog (spoilers): 549 definitions, of which 344 are local and 205 require advanced mode. A fresh ordinary-mode profile displays 324 entries; this is not a fixed lifetime total. The 15 hidden local definitions appear only after earning them. The four discovery stages require 1/4/12/15 hidden awards; later stages appear after the preceding stage is banked. Chapter pages contain up to 12 entries, with direct chapter/part selection. Secret Sauce off removes report-dependent entries, their chapter navigation, recent awards and qualifying counts without deleting earned records. Local chapter completion and 50%/75% completion exclude hidden, planned and meta definitions even after discovery. Collection-count awards exclude meta awards but can count banked hidden entries; ordinary-mode thresholds that exceed the available eligible pool are hidden. These are different denominators, not interchangeable totals.
+Developer catalog (spoilers): 550 definitions, of which 345 are local and 205 require advanced mode. A fresh ordinary-mode profile displays 324 entries; this is not a fixed lifetime total. The 16 hidden local definitions appear only after earning them. The four discovery stages require 1/4/12/16 hidden awards; later stages appear after the preceding stage is banked. Chapter pages contain up to 12 entries, with direct chapter/part selection. Secret Sauce off removes report-dependent entries, their chapter navigation, recent awards and qualifying counts without deleting earned records. Local chapter completion and 50%/75% completion exclude hidden, planned and meta definitions even after discovery. Collection-count awards exclude meta awards but can count banked hidden entries; ordinary-mode thresholds that exceed the available eligible pool are hidden. These are different denominators, not interchangeable totals.
 
 - Tower minimalist: clear wave 10 with at most three concurrent towers throughout the wave; single-tower and all-map milestones require actual wave clears. Crom Magnum Opus checks damage to the boss's HP; required Glas elemental mechanic targets do not invalidate the attempt. Budget and untouched-cycle awards require a full 50-wave cycle.
 - Sandbox practice: Rotation Crafter and Rate Isn't a Lie no longer force a session duration; Begin/Finish remain inside the activity. Crafter tracks accepted skill actions and completed nonempty practice sessions, not accuracy or a win/fail state. Active practice counts inter-action gaps of 15 seconds or less.
@@ -392,7 +401,8 @@ The following is a developer reference, not the player-facing list. Unrevealed s
 | hidden-hunt-1 | Something Between the Pages | Discover a hidden achievement. There may be more. |
 | hidden-hunt-2 | A Curious Collection | Find a handful of hidden achievements. You have barely scratched the surface. |
 | hidden-hunt-3 | Secrets Within Secrets | Discover 12 hidden achievements. Only a few remain. |
-| hidden-hunt-4 | Nothing Left to Hide | Discover all 15 hidden achievements. |
+| hidden-hunt-4 | Nothing Left to Hide | Discover all 16 hidden achievements. |
+| secret-notifications-dio | Kono Achievement Da! | Save a disabled notification grade for the first time. |
 | secret-erg-rare | Against All RNG | Succeed at an Erg upgrade with a displayed success rate of 1% or less. |
 | secret-crom-nohit | One Does Not Simply Walk into Crom | Clear a 50-wave Crom Bás Invaders cycle without taking damage. |
 | as-budget | Budget Build | Clear a 50-wave Crom Bás cycle without combat stat upgrades. |
@@ -434,9 +444,23 @@ The following is a developer reference, not the player-facing list. Unrevealed s
 
 Expanded comparison records retain recording-player Song of Tuan (1124) intervals. This auxiliary data does not enlarge the burst evidence scope. Only full-session exports or their retained archive facts qualify for Tuan renewal; aggregate music summaries cannot prove it. Aggregate target condition uptime never proves exact Pall overlap.
 
+On a cold advanced Vault visit, the optional local combat worker evaluates the complete imported reward projection, including rotation, coordination, lifetime combat facts and dated evidence. The main thread checks the current snapshot and auxiliary inputs, commits banked facts, and reuses the resulting award/date rows. Local game awards and archive/import-specific award bookkeeping remain on the main thread; individual report parsing and archive rotation extraction can use disposable local workers. Verified persisted award projections skip worker scoring. Portable or failed worker jobs fall back to the original synchronous evaluation. No award criteria, banked dates or backup data change. See [Rotation Highlights](03-ROTATION-HIGHLIGHTS.md).
+
+The hosted award worker requests detailed records on demand, retaining compact winning windows and historical coordination facts. Eligible indexed Vault profiles cache report facts and reuse the dated award projection; Book navigation adds no evidence reads. This is separate from the interactive three-candidate shortlist; historical awards still consider all eligible evidence.
+
+## Achievement delivery
+
+Award records are saved before presentation. The compact local notification queue orders Achievement/Noble (Frontline/Wartorn), Heroic (Conqueror), then Legendary/Immortal, Mythic and Secret. Active games receive non-interactive timed top notices; Vault and Settings batch lower grades by viewport capacity and display Heroic individually. High grades defer until a known game pause/end or a safe route, and require confirmation for each repeat, with increasing multipliers. Repeated lower grades consolidate within the pending batch. Settings can disable each non-Secret grade and the restore parade independently; the first saved grade disable unlocks a hidden Secret achievement. Secret has no individual opt-out. Explicit restore replays earned visible awards by default, honoring the receiving device’s preferences. Combat awards and labels remain gated. Queue data is presentation-only, separate from backups and original evidence; storage failure cannot invalidate earned progress.
+
+Music and Rotation Crafter expose their actual Begin/Finish session state to the celebration queue; a finished practice does not need to be left before a queued high-grade celebration can display.
+
 ## Source references
 
 1. Achievements, Vault and book UI: [`app.js`](../../Companion%20Files/app.js).
 2. Evidence rules: [`skill-evidence.js`](../../Companion%20Files/skill-evidence.js), [`skill-use-rules.js`](../../Companion%20Files/skill-use-rules.js).
 3. Responsive layout: [styles.css](../../Companion%20Files/styles.css) and [book geometry regression](../../tests/book0323a_layout_test.py).
 4. [Achievement expansion regression](../../tests/achievements0322_test.js), [impact inference](../../tests/impact0322a_litany_test.js), [Tuan evidence](../../tests/tuan0322d_evidence_test.js).
+5. [`tests/achievement0323d_dates_test.js`](../../tests/achievement0323d_dates_test.js), [`tests/storage0323d_batch_test.js`](../../tests/storage0323d_batch_test.js) — recording-date provenance and batched report hydration.
+6. [Imported projection cache regression](../../tests/achievement0325_projection_test.js).
+7. [Persistent projection regression](../../tests/achievement0326_persistence_test.js) and [scoped Book browser regression](../../tests/book0326_scoped_browser_test.py).
+8. [Prestige and section catalog regression](../../tests/book0336b_catalog_test.js).

@@ -1,0 +1,49 @@
+name: Publish Arcana Companion
+on:
+  release:
+    types: [published]
+permissions:
+  contents: read
+concurrency:
+  group: arcana-pages-production
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: ${{ !github.event.release.prerelease && !github.event.release.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PAGES_PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}
+      PAGES_HOST: ${{ vars.ARCANA_HOST_URL }}
+      PAGES_BRANCH: ${{ vars.CLOUDFLARE_PAGES_BRANCH || 'main' }}
+      RELEASE_TAG: ${{ github.event.release.tag_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate and stage public files
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$PAGES_PROJECT" =~ ^[a-z0-9][a-z0-9-]*$ ]]
+          [[ "$PAGES_BRANCH" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]*$ ]]
+          test -n "$PAGES_HOST"
+          python3 tools/build-pages.py "$RUNNER_TEMP/arcana-pages" --host "$PAGES_HOST" --release "$RELEASE_TAG"
+          node tests/quality0336g_offline_test.js
+          node tests/arcana040_archive_test.js
+          node tests/localization0310_vm_test.js
+      - name: Deploy production release
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+          cd "$RUNNER_TEMP"
+          npx --yes wrangler@4 pages deploy "$RUNNER_TEMP/arcana-pages" --project-name "$PAGES_PROJECT" --branch "$PAGES_BRANCH"

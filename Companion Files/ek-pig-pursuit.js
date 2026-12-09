@@ -23,7 +23,7 @@ function awardLoot(g){g.loot=(g.loot||0)+1;const herbIds=['base','mana','mandrak
  if(ducats)window.MIDIR_REFORGE?.addDucats?.(ducats);
  g.notice=`Loot bag: ${amt} ${id} herbs · ${ducats} ducats`;
 }
-function save(){try{localStorage.setItem(KEY,JSON.stringify(records))}catch{lastResult+=' Browser storage unavailable.'}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(records));window.MIDIR_ACHIEVEMENT_DELIVERY?.progress()}catch{lastResult+=' Browser storage unavailable.'}}
 function overlayMarkup(mode='ready',message=''){
  if(mode==='paused')return `<strong>Ride paused</strong><button type="button" class="primary ek-overlay-button" id="ek-pig-continue">Continue</button><span>You've paused the game. Remember to keep you mouse inside the ride at all time!</span>`;
  if(mode==='results')return `<strong>Ride over</strong><span>${message}</span><span>Best survival: ${records.best.toFixed(1)}s</span><button type="button" class="primary ek-overlay-button" id="ek-pig-confirm">Confirm results</button>`;
@@ -89,5 +89,5 @@ function onRender(){const next=document.getElementById('ek-pig-canvas');if(!next
 function exportState(){return {...records,runs:records.runs.slice(-12)}}
 function importState(v){if(!v||typeof v!=='object')return;loadRecords(v);save()}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&phase==='playing'&&canvas?.isConnected){e.preventDefault();pause()}},true);document.addEventListener('keydown',e=>handleKey(e,true),true);document.addEventListener('keyup',e=>handleKey(e,false),true);window.addEventListener('blur',()=>keys.clear());
-window.MIDIR_PIG={view,bind,onRender,stop,exportState,importState};
+window.MIDIR_PIG={achievementPlaying:()=>phase==='playing',view,bind,onRender,stop,exportState,importState};
 })();

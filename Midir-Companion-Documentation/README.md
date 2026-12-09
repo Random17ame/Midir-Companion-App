@@ -1,4 +1,4 @@
-# Midir Companion 0.3.23c — Documentation
+# Arcana Companion 0.4.0 — Documentation
 
 This is the authoritative current-state documentation. Feature guides describe implemented behavior; release notes and the changelog retain history. Some developer references contain achievement spoilers and optional-feature details.
 
@@ -14,10 +14,42 @@ This is the authoritative current-state documentation. Feature guides describe i
 
 ## Current release
 
-[0.3.23c — Current-state feature audit](RELEASE-0.3.23C.md). See the [release-to-guide audit](CURRENT-STATE-AUDIT-0313A-0323B.md) for coverage and evidence boundaries. No feature or profile behavior changes are part of this documentation revision.
+- [Cloudflare release deployment setup](CLOUDFLARE-DEPLOYMENT.md)
+
+[0.4.0 — Arcana Companion](RELEASE-0.4.0.md). Rebranding, background palettes and independent distribution.
 
 ## Release history and change records
 
+- [0.4.0 — Arcana Companion](RELEASE-0.4.0.md)
+
+- [0.3.36g — Quality and session lifecycle](RELEASE-0.3.36G.md)
+- [0.3.36f — Backup storage and restoration](RELEASE-0.3.36F.md)
+
+- [0.3.36e — Shared initialization and transient memory](RELEASE-0.3.36E.md)
+- [0.3.36d — Achievement delivery](RELEASE-0.3.36D.md)
+
+- [0.3.36c — Bounded library processing](RELEASE-0.3.36C.md)
+
+- [0.3.36b — Achievement Book of Heroics](RELEASE-0.3.36B.md)
+
+- [0.3.36a — Persistent references and bounded rotation reads](RELEASE-0.3.36A.md)
+
+- [0.3.36 — Recent damage references and rotation shortlist](RELEASE-0.3.36.md)
+
+- [0.3.35 — Weighted references and background imports](RELEASE-0.3.35.md)
+- [0.3.34 — Expanded deferred features and lightweight startup](RELEASE-0.3.34.md)
+
+- [0.3.33 — Deferred games and larger profiles](RELEASE-0.3.33.md)
+- [0.3.32 — Background rotation scoring](RELEASE-0.3.32.md)
+- [0.3.31 — Rotation scoring efficiency](RELEASE-0.3.31.md)
+- [0.3.30 — Lightweight recording browser](RELEASE-0.3.30.md)
+- [0.3.29 — Staged structured backup restoration](RELEASE-0.3.29.md)
+- [0.3.28 — Route-aware recording hydration](RELEASE-0.3.28.md)
+- [0.3.27 — Background ZIP processing and large Transfer archives](RELEASE-0.3.27.md)
+- [0.3.26 — Persistent achievement evaluation and responsive Vault](RELEASE-0.3.26.md)
+- [0.3.25 — Deferred recording access](RELEASE-0.3.25.md)
+- [0.3.24 — Performance and large-profile backups](RELEASE-0.3.24.md)
+- [0.3.23d — Recording-date achievement history](RELEASE-0.3.23D.md)
 - [0.3.23c — Current-state feature audit](RELEASE-0.3.23C.md)
 - [0.3.23b — Documentation standards](RELEASE-0.3.23B.md)
 - [0.3.23a — Responsive Achievement Book](RELEASE-0.3.23A.md)

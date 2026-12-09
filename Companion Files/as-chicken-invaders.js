@@ -23,10 +23,10 @@ const SKILL_ICONS={
  golden:(window.MIDIR_ICON_URL?.('assets/icons/skills/gui_icon_skill_003_7_1.png')||'assets/icons/skills/gui_icon_skill_003_7_1.png'),
  anchor:'assets/crom/anchor-rush-icon.png'
 };
-const CAMP_IMAGES={};
-for(const [id,src] of Object.entries({cathedral:'assets/crom/camp/crom-cathedral-ref-1.jpg',entry:'assets/crom/camp/crom-cathedral-ref-2.jpg'})){
+const CAMP_IMAGES={};let cromArtWarmed=false;
+function warmCromCamp(){for(const [id,src] of Object.entries({cathedral:'assets/crom/camp/crom-cathedral-ref-1.jpg',entry:'assets/crom/camp/crom-cathedral-ref-2.jpg'})){
  const im=new Image();im.src=src;CAMP_IMAGES[id]=im;
-}
+}}
 const shop=[
  {id:'maxhp',name:'Maximum Health +1',cost:18,desc:'Permanently add one HP in Crom Bás Invaders',max:10,fragments:true},
  {id:'limit',name:'Limit Break Luck',cost:12,desc:'Better Limit Break odds',max:5},
@@ -61,7 +61,7 @@ const RONAUN_SHIELD_POOL=BASE_MAGNUM_DAMAGE;
 const BASIC_RANGED_RANGE=115;
 // Keep defensive auto-fire in step with Magnum Shot (including Golden Time boosts).
 const harmFactor=()=>linkAt(10)?.8:1;const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));const rand=(a,b)=>a+Math.random()*(b-a);
-function persist(){try{localStorage.setItem(KEY,JSON.stringify(profile))}catch{}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(profile));window.MIDIR_ACHIEVEMENT_DELIVERY?.progress()}catch{}}
 function bonus(){try{return JSON.parse(localStorage.getItem(BONUS)||'{}')}catch{return {}}}
 function saveBonus(v){try{localStorage.setItem(BONUS,JSON.stringify(v))}catch{}}
 function extStone(id){try{const api=window.MIDIR_SPECIAL_UPGRADE;if(api?.reward){api.reward(id,1);return true;}}catch{}return false}
@@ -413,7 +413,7 @@ function moveEnemiesFrame(){const w=world,{escalation}=stageInfo(w);const whole=
   else if(e.type.includes('Disciple')||e.type.includes('Cari')||e.type==='Un Llygadog')fireEnemy(e,special);
  }
 }
-function start(){world=worldInit();world.hero.hp=maxHeroHP();world.cycleDamaged=false;world.budgetBuild=linkLevel()===0&&!(Number(profile.purchases?.maxhp)>0)&&!Object.values(profile.reforges||{}).some(n=>Number(n)>0);phase='run';modal='';profile.attempts++;persist();waveStart();drawNow();updateHud();}
+function start(){warmCromArt();world=worldInit();world.hero.hp=maxHeroHP();world.cycleDamaged=false;world.budgetBuild=linkLevel()===0&&!(Number(profile.purchases?.maxhp)>0)&&!Object.values(profile.reforges||{}).some(n=>Number(n)>0);phase='run';modal='';profile.attempts++;persist();waveStart();drawNow();updateHud();}
 function bankWaveRewards(){const w=world;if(!w)return;profile.fragments+=w.fragments;profile.chunks+=w.chunks;profile.kills+=w.score;w.fragments=0;w.chunks=0;w.score=0;persist();}
 function endRun(cleared){const w=world;if(!w)return;bankWaveRewards();profile.best=Math.max(profile.best,w.wave);persist();phase='menu';modal=cleared?'clear':'defeat';note=cleared?'Great run!':'The dungeon fought back.';refreshShell();}
 function awardEnemy(e){const w=world;if(e.glasOrb)return;if(cromSpriteKey(e.type)){w.defeatSprites.push({type:e.type,x:e.x,y:e.y,born:w.t,boss:e.boss,discipleWeapon:e.discipleWeapon||null});if(w.defeatSprites.length>40)w.defeatSprites.shift();}if(e.boss){if(e.magnumHit&&!e.otherBossHit)profile.magnumBoss=true;profile.bossWins||={};profile.bossWins[e.type]=(profile.bossWins[e.type]||0)+1;}if(e.miniboss)profile.minibossWins=(profile.minibossWins||0)+1;w.score++;w.fragments+=(e.boss?15:e.miniboss?9:1+Number(Math.random()<.16))*(1+Math.floor((w.wave-1)/50));if(e.boss||e.miniboss)w.chunks+=(e.miniboss?1+Math.floor(e.max/1800):2+Math.floor(e.max/1000))*(1+Math.floor((w.wave-1)/50));if(!e.boss&&!e.miniboss&&!e.cauldron&&Math.random()<0.055){w.healthDrops.push({x:e.x,y:e.y,heal:1,until:w.t+12,pulse:Math.random()*6});}if(w.wave%50===0&&w.enemies.length===0)w.chunks+=12;}
@@ -457,8 +457,8 @@ function tick(dt){if(phase!=='run'||!world)return;const w=world;w.t+=dt;if(w.iru
 // Companion 209: individually extracted, transparent approved sprite art; original canvas silhouettes remain as fallback.
 // Fixed-camera environment atlas: artwork changes by wave, hitboxes never do.
 const CROM_ROOMS=['Vestibule','Abandoned Chapel','Grand Nave','Processional Hall','Ruined Cloister','Moonlit Courtyard','Reliquary Hall','Shadow Gallery','Sunken Crypt','Bloodstone Sanctuary','Collapsed Transept','Abyssal Ritual Hall','Ascension Hall','Shattered Observatory','Storm Battlements','Summit Approach'];
-const CROM_ENV={};for(let i=1;i<=16;i++){const image=new Image();image.src='assets/crom/environments/room-'+String(i).padStart(2,'0')+'.webp';CROM_ENV[i]=image;}
-for(const i of [20,40,50]){const image=new Image();image.src='assets/crom/environments/roof-'+i+'.webp';CROM_ENV['roof'+i]=image;}
+const CROM_ENV={};function warmCromEnvironment(){for(let i=1;i<=16;i++){const image=new Image();image.src='assets/crom/environments/room-'+String(i).padStart(2,'0')+'.webp';CROM_ENV[i]=image;}
+for(const i of [20,40,50]){const image=new Image();image.src='assets/crom/environments/roof-'+i+'.webp';CROM_ENV['roof'+i]=image;}}
 function environmentForWave(w){const n=(w.wave-1)%50+1;if(n===20||n===40||n===50)return 'roof'+n;return 1+Math.floor((n-1)/3)%16;}
 function cromEnvironment(c,w){const id=environmentForWave(w),im=CROM_ENV[id];if(im?.complete&&im.naturalWidth)c.drawImage(im,0,0,800,620);else{c.fillStyle='#262032';c.fillRect(0,0,800,620);}const n=(w.wave-1)%50+1;const corruption=Math.min(.33,.035+w.cycle*.045+n/50*.18);c.fillStyle='rgba(77,17,126,'+(corruption*(.7+.3*Math.sin(w.t*.85)))+')';c.fillRect(0,0,800,620);
  // pulse along ritual fissures, kept faint behind projectiles and warning geometry
@@ -468,11 +468,10 @@ function cromEnvironment(c,w){const id=environmentForWave(w),im=CROM_ENV[id];if(
  c.save();c.font='bold 12px system-ui';c.textAlign='left';c.fillStyle='rgba(225,210,240,.72)';c.fillText(typeof id==='string'?'ROOFTOP · '+(n===50?'GIGA GLAS':n===40?'SHATTERED SUMMIT':'ALTAR OF GLAS'):CROM_ROOMS[id-1].toUpperCase(),18,24);c.restore();}
 // Dedicated four-frame hero action strips (Ignis, Aqua, Terra, Ventus) built
 // from the existing playable archer artwork. The normal atlas remains for idle/movement.
-const HERO_ELEMENTAL_ATLAS=new Image();
-HERO_ELEMENTAL_ATLAS.src='assets/crom/sprites/archer-elemental-atlas.png';
+let HERO_ELEMENTAL_ATLAS=null;
 const HERO_ELEMENTAL_ROWS={ignis:0,aquaCharge:1,aquaRelease:1,terraCharge:2,terraRelease:2,ventus:3};
 function drawHeroElemental(ctx,mode,x,y,time,progress){
- if(!HERO_ELEMENTAL_ATLAS.complete||!HERO_ELEMENTAL_ATLAS.naturalWidth)return false;
+ if(!HERO_ELEMENTAL_ATLAS?.complete||!HERO_ELEMENTAL_ATLAS.naturalWidth)return false;
  const row=HERO_ELEMENTAL_ROWS[mode];if(row===undefined)return false;
  const frame=mode==='aquaCharge'?Math.min(3,Math.floor((progress||0)*4)):
   mode==='terraCharge'?Math.floor(Math.max(0,time)/.14)%3:
@@ -483,10 +482,9 @@ function drawHeroElemental(ctx,mode,x,y,time,progress){
 }
 // Dedicated Melci action frames preserve her approved character design.
 // Each row has eight 192x192 transparent frames: sprint, flame, airborne kunai, landing.
-const MELCI_ACTION_ATLAS=new Image();
-MELCI_ACTION_ATLAS.src='assets/crom/sprites/melci-action-atlas.png';
+let MELCI_ACTION_ATLAS=null;
 function drawMelciAction(ctx,e,width,height){
- if(!MELCI_ACTION_ATLAS.complete||!MELCI_ACTION_ATLAS.naturalWidth)return false;
+ if(!MELCI_ACTION_ATLAS?.complete||!MELCI_ACTION_ATLAS.naturalWidth)return false;
  const state=e.melciState||'run',now=world.t;
  let row=0,frame=0;
  if(state==='flame'){
@@ -516,9 +514,9 @@ function drawMelciAction(ctx,e,width,height){
 }
 const CROM_SPRITES={};
 const CROM_STATES={idle:0,move:1,attack:2,hit:3,defeat:4};
-for(const name of ['disciple-sword','disciple-guns','disciple-staff','ronaun','gwallgof','un-llygadog','cari','wyneb','wraith','irusan','glas','giga-glas','archer','melci','disciple','cauldron']){
+function warmCromArt(){if(cromArtWarmed)return;cromArtWarmed=true;warmCromCamp();warmCromEnvironment();HERO_ELEMENTAL_ATLAS=new Image();HERO_ELEMENTAL_ATLAS.src='assets/crom/sprites/archer-elemental-atlas.png';MELCI_ACTION_ATLAS=new Image();MELCI_ACTION_ATLAS.src='assets/crom/sprites/melci-action-atlas.png';for(const name of ['disciple-sword','disciple-guns','disciple-staff','ronaun','gwallgof','un-llygadog','cari','wyneb','wraith','irusan','glas','giga-glas','archer','melci','disciple','cauldron']){
  const im=new Image();im.src='assets/crom/sprites/'+name+'-atlas.png';CROM_SPRITES[name]=im;
-}
+}}
 function cromSprite(ctx,name,x,y,width,height,state='idle',time=0,alpha=1){
  const image=CROM_SPRITES[name];if(!image?.complete||!image.naturalWidth)return false;
  const row=CROM_STATES[state]??0;
@@ -682,7 +680,7 @@ function mobileControls(){if(!invadersMobile())return {before:'',after:'',cls:''
  const actions=skillDefs.map(d=>{const locked=!profile.skills[d.id];const hold=charged.has(d.id);return `<button type="button" class="asci-touch-skill${locked?' locked':''}" data-asci-touch="${d.id}" aria-label="${d.name}${locked?' locked':hold?' hold and release':''}" title="${d.name}${hold?' · hold and release':''}" ${locked?'disabled':''}><img src="${skillIcon(d.id)}" alt=""><span>${d.name}</span><b class="asci-touch-cd" aria-live="off"></b></button>`}).join('');
  return {cls:' asci-mobile-layout',before:`<div class="asci-mobile-hint">Tap a skill to cast · hold and release charged skills · move with the right control</div><div class="asci-touch-row"><div class="asci-touch-actions" aria-label="Skill buttons">${actions}</div>`,after:`<div class="asci-touch-movement">${window.MIDIR_MOBILE_MOVE.markup()}</div></div>`};
 }
-function view(){const touch=mobileControls();return `<div class="asci-wrap${touch.cls}"><div class="asci-top"><div><h2>Crom Bás Invaders</h2><p class="hint">Stage your assault from camp, then enter the cathedral.</p></div><div class="asci-actions">${phase==='menu'?'<button data-asci="guide">Field notes</button>':''}<button data-asci="${phase==='run'?'pause':phase==='pause'?'resume':'shop'}">${phase==='run'?'Pause':phase==='pause'?'Resume':'Shop'}</button>${phase==='run'||phase==='pause'?'<button data-asci="quit">Quit run</button>':''}<details><summary>?</summary><small>Move with WASD, arrow keys, or mouse. Hold and release Terra Scourge to place it. Skills use the current hotbar keys 1–8.</small></details></div></div>${touch.before}<div class="asci-game asci-stage"><canvas id="asci-canvas" width="800" height="620" tabindex="0"></canvas><div class="asci-stagehud asci-hud" id="asci-hud"></div><div class="asci-stagewallet" id="asci-wallet"></div><div class="hint asci-stageorbs" id="asci-orbs"></div><div class="asci-stagehotbar asci-skills" id="asci-skills">${phase==='run'?skillGrid():''}</div><div class="hint asci-stagenote" id="asci-note">${note}</div>${phase==='pause'?`<div class="asci-pause"><div class="asci-pause-panel"><h2>Paused</h2><div class="asci-pause-actions"><button class="primary" data-asci="resume">Continue</button><button data-asci="drawer" aria-expanded="${pauseDrawerOpen}">${pauseDrawerOpen?'Close skills':'Edit hotbar'}</button></div>${pauseDrawerOpen?`<section class="asci-pause-drawer"><h3>Unlocked skills</h3><p>Drag an unlocked skill onto a hotbar slot. Changes save immediately.</p>${hotbarEditorHtml()}</section>`:''}</div></div>`:''}${modal?shopOrResult():''}</div>${touch.after}${phase==='menu'?`<div class="asci-currencies">◈ ${profile.fragments.toLocaleString()} fragments · ◆ ${profile.chunks.toLocaleString()} chunks · Best wave ${profile.best}</div>`:''}</div>`}
+function view(){warmCromArt();const touch=mobileControls();return `<div class="asci-wrap${touch.cls}"><div class="asci-top"><div><h2>Crom Bás Invaders</h2><p class="hint">Stage your assault from camp, then enter the cathedral.</p></div><div class="asci-actions">${phase==='menu'?'<button data-asci="guide">Field notes</button>':''}<button data-asci="${phase==='run'?'pause':phase==='pause'?'resume':'shop'}">${phase==='run'?'Pause':phase==='pause'?'Resume':'Shop'}</button>${phase==='run'||phase==='pause'?'<button data-asci="quit">Quit run</button>':''}<details><summary>?</summary><small>Move with WASD, arrow keys, or mouse. Hold and release Terra Scourge to place it. Skills use the current hotbar keys 1–8.</small></details></div></div>${touch.before}<div class="asci-game asci-stage"><canvas id="asci-canvas" width="800" height="620" tabindex="0"></canvas><div class="asci-stagehud asci-hud" id="asci-hud"></div><div class="asci-stagewallet" id="asci-wallet"></div><div class="hint asci-stageorbs" id="asci-orbs"></div><div class="asci-stagehotbar asci-skills" id="asci-skills">${phase==='run'?skillGrid():''}</div><div class="hint asci-stagenote" id="asci-note">${note}</div>${phase==='pause'?`<div class="asci-pause"><div class="asci-pause-panel"><h2>Paused</h2><div class="asci-pause-actions"><button class="primary" data-asci="resume">Continue</button><button data-asci="drawer" aria-expanded="${pauseDrawerOpen}">${pauseDrawerOpen?'Close skills':'Edit hotbar'}</button></div>${pauseDrawerOpen?`<section class="asci-pause-drawer"><h3>Unlocked skills</h3><p>Drag an unlocked skill onto a hotbar slot. Changes save immediately.</p>${hotbarEditorHtml()}</section>`:''}</div></div>`:''}${modal?shopOrResult():''}</div>${touch.after}${phase==='menu'?`<div class="asci-currencies">◈ ${profile.fragments.toLocaleString()} fragments · ◆ ${profile.chunks.toLocaleString()} chunks · Best wave ${profile.best}</div>`:''}</div>`}
 function shopOrResult(){if(modal==='shop')return shopHtml();if(modal==='guide')return `<div class="asci-overlay"><div class="asci-shop"><div class="asci-modalhead"><h3>Expedition Field Notes</h3><button type="button" data-asci="close">✕</button></div><p>Best wave <b>${profile.best}</b> · Full-cycle clears <b>${profile.clears}</b> · Enemies defeated <b>${profile.kills}</b></p><div class="asci-shopgrid"><div class="asci-purchase"><b>Ronaun</b><small>Binding lines restrict movement. The cage-headed enemies favor the unsafe lanes.</small></div><div class="asci-purchase"><b>Cari and Wyneb</b><small>The ghost bride shields allies; her slime companion charges when wounded.</small></div><div class="asci-purchase"><b>Gwallgof</b><small>A relentless hammer brute that advances toward you in wide W-shaped sweeps. Keep repositioning to dodge its approach.</small></div><div class="asci-purchase"><b>Un Llygadog</b><small>Lantern-faced summoner. Watch for reinforcements.</small></div><div class="asci-purchase"><b>Irusan and Melci</b><small>The trickster serves the cat-fairy master. Mind the warnings.</small></div><div class="asci-purchase"><b>Glas</b><small>The rooftop is scarred by each encounter. Elemental seals demand matching skills.</small></div></div><button type="button" data-asci="close">Return to camp</button></div></div>`;return `<div class="asci-overlay"><div class="asci-result"><h2>${modal==='clear'?'Victory!':'Run ended'}</h2><p>Best wave ${profile.best} · ◈ ${profile.fragments} · ◆ ${profile.chunks}</p><button class="primary" data-asci="close">Back to camp</button></div></div>`}
 function refreshShell(){resetTouch();const wrap=document.querySelector('.asci-wrap');if(!wrap)return;wrap.outerHTML=view();bindCanvas();bindHotbarDnD();bindMobileControls();}
 function bindCanvas(){canvas=document.querySelector('#asci-canvas');if(!canvas)return;ctx=canvas.getContext('2d');canvas.onpointermove=e=>{if(invadersMobile())return;const b=canvas.getBoundingClientRect();mouse.x=(e.clientX-b.left)/b.width*800;mouse.y=(e.clientY-b.top)/b.height*620;mouse.active=true;};canvas.onpointerleave=()=>{mouse.active=false};canvas.onclick=e=>{if(phase==='menu'&&!modal){const b=canvas.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*800,y=(e.clientY-b.top)/b.height*620;if(y<230&&x>275&&x<540)start();else if(y>400&&x>555){modal='shop';refreshShell();}}};drawNow();}
@@ -706,5 +704,5 @@ function keydown(e){if(!document.querySelector('.asci-wrap'))return;const k=e.ke
 function keyup(e){const k=e.key.toLowerCase();keys.delete(k);if(phase==='run'&&world?.aquaCharge&&skillByKey(k)==='aqua')releaseAqua();if(phase==='run'&&world?.terraCharge&&skillByKey(k)==='terra')releaseTerra();if(phase==='run'&&world?.anchorAim&&skillByKey(k)==='anchor')releaseAnchor();}
 let hooked=false;window.addEventListener('blur',()=>{resetTouch();mouse.active=false});function bind(){bindCanvas();bindHotbarDnD();bindMobileControls();if(!hooked){document.addEventListener('click',handleClick);document.addEventListener('keydown',keydown);document.addEventListener('keyup',keyup);hooked=true;}cancelAnimationFrame(raf);last=performance.now();raf=requestAnimationFrame(frame)}
 function leave(){cancelAnimationFrame(raf);raf=0;keys.clear();if(sharedMobileMoveCleanup){sharedMobileMoveCleanup();sharedMobileMoveCleanup=null}resetTouch();if(phase==='run'){phase='pause';}canvas=null;ctx=null;mouse.active=false;}
-window.MIDIR_AS_INVADERS={view,bind,leave,exportState:()=>JSON.parse(JSON.stringify(profile)),importState(v){if(!v||typeof v!=='object')return;profile={...seed(),...v,skills:{...(v.skills||{})},reforges:{...(v.reforges||{})},purchases:{...(v.purchases||{})},hotbar:Array.isArray(v.hotbar)?[...v.hotbar.slice(0,9),...Array(Math.max(0,9-v.hotbar.length)).fill(null)]:seed().hotbar,bossWins:{...(v.bossWins||{})}};persist();},getProgress:()=>({...profile}),bonuses:bonus};
+window.MIDIR_AS_INVADERS={achievementPlaying:()=>phase==='run'&&!pauseDrawerOpen,view,bind,leave,exportState:()=>JSON.parse(JSON.stringify(profile)),importState(v){if(!v||typeof v!=='object')return;profile={...seed(),...v,skills:{...(v.skills||{})},reforges:{...(v.reforges||{})},purchases:{...(v.purchases||{})},hotbar:Array.isArray(v.hotbar)?[...v.hotbar.slice(0,9),...Array(Math.max(0,9-v.hotbar.length)).fill(null)]:seed().hotbar,bossWins:{...(v.bossWins||{})}};persist();},getProgress:()=>({...profile}),bonuses:bonus};
 })();

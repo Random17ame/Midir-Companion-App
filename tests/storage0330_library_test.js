@@ -1,0 +1,21 @@
+'use strict';
+// Production single-record reader and pagination, using a 5,000-entry storage double.
+const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
+const app=fs.readFileSync(require('path').join(__dirname,'../Companion Files/app.js'),'utf8');
+const entries=Array.from({length:5000},(_,i)=>({id:'r'+i,name:'Recording '+i,encounter:i===4900?'Bri Leith':'Other',archiveCompact:i===1}));
+let reads=0, pending=null, advanced=true;
+const cx={state:{page:'settings',reports:entries,settings:{secretSauce:true}},companionPrefs:()=>({secretSauce:advanced}),reportStorageReady:Promise.resolve(),reportDetailsDeferred:true,reportStorageBlocked:false,backupBusy:false,bundleImportBusy:false,bundleSelectionBusy:false,archiveBusy:false,reportDetailsLoading:null,backupWait:p=>p,reportDbRead:id=>{reads++;return new Promise(resolve=>{pending=resolve})},console};
+vm.createContext(cx);vm.runInContext(app.slice(app.indexOf('let libraryDetailBusy='),app.indexOf('function recordingLibraryMarkup()'))+'\nthis.api={recordingLibraryPage,recordingLibraryRead};',cx);
+const rec=id=>({id,players:[{name:'Test'}],targets:[],damageHitEvents:[{damage:100}]});
+(async()=>{const a=cx.api;let p=a.recordingLibraryPage(entries,'',0);assert.equal(p.count,5000);assert.equal(p.pages,500);assert.equal(p.rows.length,10);assert.equal(p.rows[0].id,'r4999');assert.equal(a.recordingLibraryPage(entries,'Bri Leith',80).rows[0].id,'r4900');assert.equal(a.recordingLibraryPage(entries,'missing',0).rows.length,0);assert.equal(reads,0);
+ let promise=a.recordingLibraryRead('r4999');await new Promise(setImmediate);assert.equal(reads,1);await assert.rejects(a.recordingLibraryRead('r4998'),/busy/);pending(rec('r4999'));assert.equal((await promise).damageHitEvents[0].damage,100);assert.equal(cx.state.reports,entries);assert(!entries[4999].players);
+ await assert.rejects(a.recordingLibraryRead('r1'),/not available/);assert.equal(reads,1);
+ promise=a.recordingLibraryRead('r2');await new Promise(setImmediate);pending(null);await assert.rejects(promise,/not available/);
+ promise=a.recordingLibraryRead('r3');await new Promise(setImmediate);pending(rec('wrong'));await assert.rejects(promise,/not available/);
+ promise=a.recordingLibraryRead('r4');await new Promise(setImmediate);cx.state.page='vault';pending(rec('r4'));await assert.rejects(promise,/changed/);cx.state.page='settings';
+ promise=a.recordingLibraryRead('r4');await new Promise(setImmediate);advanced=false;pending(rec('r4'));await assert.rejects(promise,/changed/);await assert.rejects(a.recordingLibraryRead('r4'),/busy/);advanced=true;
+ promise=a.recordingLibraryRead('r5');await new Promise(setImmediate);cx.state={...cx.state,reports:entries.slice()};pending(rec('r5'));await assert.rejects(promise,/changed/);
+ cx.backupBusy=true;await assert.rejects(a.recordingLibraryRead('r4'),/busy/);cx.backupBusy=false;
+ cx.reportDetailsDeferred=false;cx.state.reports=[rec('r8')];let before=reads;assert.equal((await a.recordingLibraryRead('r8')).id,'r8');assert.equal(reads,before);
+ assert(app.includes("state.settings?.lightweightStartup===true?'settings':'vault'"));assert(app.includes('next.settings.lightweightStartup=true'));assert(app.includes("cfg.secretSauce?recordingLibraryMarkup():''"));console.log('PASS: 5,000-entry search/paging, one selected detail read, no index hydration, concurrent-read guard, compact/missing/wrong records, route/mode/profile change, backup conflict, already-loaded record, startup and visibility sentinels');
+})().catch(e=>{console.error(e);process.exitCode=1});

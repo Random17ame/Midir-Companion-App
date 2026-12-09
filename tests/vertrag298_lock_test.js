@@ -3,7 +3,7 @@ let src=fs.readFileSync(__dirname+'/../Companion Files/vertrag-survival.js','utf
 const suffix='window.__vtTest={getRun:()=>run,init,moveBoss,attackHits,stompingGiants,giantQuietRadius,draw,data,ARENA};\n})();';
 assert(src.endsWith('})();\n'));src=src.slice(0,-6)+suffix;
 const elements={'vt-root':{innerHTML:''},'vt-canvas':{focus(){}},'vt-announcement':{textContent:''}};
-const context={window:{addEventListener(){}},document:{getElementById:id=>elements[id]||null,querySelector:()=>null,addEventListener(){}},localStorage:{getItem:()=>null,setItem(){}},performance:{now:()=>0},requestAnimationFrame:()=>1,cancelAnimationFrame:()=>{},Image:function(){},console};
+const context={navigator:{maxTouchPoints:0},matchMedia:()=>({matches:false}),window:{addEventListener(){}},document:{getElementById:id=>elements[id]||null,querySelector:()=>null,addEventListener(){}},localStorage:{getItem:()=>null,setItem(){}},performance:{now:()=>0},requestAnimationFrame:()=>1,cancelAnimationFrame:()=>{},Image:function(){},console};
 vm.createContext(context);vm.runInContext(src,context);const t=context.window.__vtTest;
 t.init('endless');const r=t.getRun(),b=r.boss;
 b.mode='chargeWindup';b.x=250;b.y=240;b.start={x:b.x,y:b.y};b.target={x:500,y:360};b.angle=Math.atan2(120,250);b.until=.85;

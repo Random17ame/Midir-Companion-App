@@ -37,15 +37,15 @@ with sync_playwright() as p:
   assert pg.locator('.achievement-book-dialog').is_visible()
   assert pg.locator('.achievement-book-footer').is_visible()
   assert pg.locator('.achievement-book-footer').count()==1
+  assert pg.locator('.chronicle-cover').is_visible()
+  assert pg.locator('.chronicle-tab-combat').count()==0
+  pg.locator('[data-act="achievement-book-cover"]').click() if not pg.locator('.chronicle-cover').count() else None
   prev=pg.locator('[data-act="achievement-book-prev"]');nxt=pg.locator('[data-act="achievement-book-next"]')
-  assert prev.is_disabled()
-  assert nxt.is_enabled()
-  pg.locator('.achievement-book-entry').first.click()
-  assert pg.locator('.achievement-book-detail-page h3').count()==1,'Achievement detail failed'
-  pg.locator('[data-act="achievement-book-next"]').click()
-  assert 'Page 2 of' in pg.locator('.achievement-book-footer').inner_text(),'Next page failed'
-  pg.locator('[data-act="achievement-book-prev"]').click()
-  assert 'Page 1 of' in pg.locator('.achievement-book-footer').inner_text(),'Previous page failed'
+  assert prev.is_disabled() and nxt.is_enabled()
+  nxt.click();assert pg.locator('.chronicle-chapters').count()==1
+  pg.locator('.chronicle-chapter').first.click();pg.locator('.achievement-book-entry').first.click()
+  assert pg.locator('.achievement-book-detail-page h3').count()==1
+  before=pg.locator('.achievement-book-entry').first.get_attribute('data-act');nxt.click();assert pg.locator('.achievement-book-entry').first.get_attribute('data-act')!=before;prev.click();assert pg.locator('.achievement-book-entry').first.get_attribute('data-act')==before
   # On narrow phones, all chapter navigation stays in the viewport while book scrolls.
   rect=pg.locator('.achievement-book-footer').bounding_box()
   assert rect and rect['y']>=0 and rect['y']+rect['height']<=height+2,('Footer clipped',rect)
@@ -59,27 +59,22 @@ with sync_playwright() as p:
   pg.locator('#companion-secret-sauce').click()
   pg.locator('nav [data-page="vault"]').click()
   pg.locator('[data-act="achievement-book-open"]').click()
-  pg.locator('.achievement-book-footer').evaluate('(e)=>e.scrollIntoView()')
-  total_label=pg.locator('.achievement-book-footer span').inner_text()
-  total=int(total_label.rsplit(' ',1)[-1])
-  assert total>2, ('Expected extended catalogue with Secret Sauce', total_label)
-  for n in range(2,total+1):
-   pg.locator('[data-act="achievement-book-next"]').click()
-   assert f'Page {n} of {total}' in pg.locator('.achievement-book-footer').inner_text()
-   assert pg.locator('.achievement-book-entry').count()>0
+  assert pg.locator('.chronicle-tab-combat').count()==1
+  pg.locator('[data-act="achievement-book-section:combat"]').click()
+  assert 'Frontline' in pg.locator('.chronicle-chapters').inner_text()
+  pg.locator('.chronicle-chapter').last.click()
+  while pg.locator('[data-act="achievement-book-next"]').is_enabled():pg.locator('[data-act="achievement-book-next"]').click()
+  assert pg.locator('.achievement-book-entry').count()>0
   assert pg.locator('[data-act="achievement-book-next"]').is_disabled()
-  for n in range(total-1,0,-1):
-   pg.locator('[data-act="achievement-book-prev"]').click()
-   assert f'Page {n} of {total}' in pg.locator('.achievement-book-footer').inner_text()
+  assert pg.locator('.chronicle-body').evaluate("e=>e.style.getPropertyValue('--book-right')")=='0px'
   pg.locator('[data-act="achievement-book-close"]').click()
-  # Unified rate page: Begin is disabled but calculator active.
+  # Unified rate page: both mobile calculator and simulator are active.
   pg.locator('[data-act="mobile-tool:music-calc"]').click()
   assert pg.locator('#music-calculator').count()==1
   assert pg.locator('#music-calculator').get_attribute('open') is not None
-  assert pg.locator('#music-begin').is_disabled()
-  pg.locator('[data-music-input="musicNormalEffect"]').fill('28.5')
-  pg.locator('[data-music-input="musicNormalEffect"]').dispatch_event('change')
-  assert pg.locator('[data-music-input="musicNormalEffect"]').input_value()=='28.5'
+  assert pg.locator('#music-begin').is_enabled()
+  pg.locator('[data-music-input="musicSkillBaseEffectKey"]').select_option('enduring_def')
+  assert pg.locator('[data-music-input="musicSkillBaseEffectKey"]').input_value()=='enduring_def'
   assert pg.locator('.music-sim-card').is_visible(),'Performance gag removed'
   assert not errors, errors
   print('PASS',width,'menu+secret sauce+book+same page music')

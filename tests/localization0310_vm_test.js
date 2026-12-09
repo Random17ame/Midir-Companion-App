@@ -15,10 +15,11 @@ const smoke=(lang,values)=>{i.set(lang);for(const [en,expected] of values)assert
 smoke('es',[['Time Trial','Contrarreloj'],['POWER STRUGGLE','PULSO DE FUERZA'],['Wave 12/50','Oleada 12/50'],['Score 25','Puntuación 25'],['This label is unknown','This label is unknown']]);
 smoke('ko',[['Time Trial','시간 제한 도전'],['POWER STRUGGLE','힘겨루기'],['Mana Pressure','마나 압력']]);
 smoke('en',[['Time Trial','Time Trial'],['Mana Pressure','Mana Pressure']]);
-const badge='Offline Companion 0.3.23c';
+const version=fs.readFileSync(require('path').join(root,'README.md'),'utf8').match(/^# Arcana Companion (\d+\.\d+\.\d+[a-z]?)/)[1];const badge='Offline Companion '+version;
 assert(fs.readFileSync(require('path').join(root,'Midir Companion.html'),'utf8').includes('>'+badge+'</span>'));
-smoke('en',[[badge,badge]]);smoke('ko',[[badge,'오프라인 컴패니언 0.3.23c']]);smoke('es',[[badge,'Companion sin conexión 0.3.23c']]);
+smoke('en',[[badge,badge]]);smoke('ko',[['Calculating recorded results…','기록 결과 계산 중…']]);smoke('es',[['Calculating recorded results…','Calculando resultados registrados…']]);smoke('ko',[[badge,'오프라인 컴패니언 '+version]]);smoke('es',[[badge,'Companion sin conexión '+version]]);
 for(const lang of ['ko','es']){i.set(lang);for(const label of ['Receive an observed Tuan extension of Overture or Vivace in a session report.','Receive an observed Tuan extension of March Song in a session report.','Receive an observed Tuan music extension (explicit marker or qualifying duration pattern).'])assert.notStrictEqual(i.t(label),label);}
+for(const lang of ['ko','es']){i.set(lang);assert.notStrictEqual(i.t('Skip the Vault on launch and load features when needed.'),'Skip the Vault on launch and load features when needed.');}
 i.setup();i.set('es');const ctx=new window.CanvasRenderingContext2D();ctx.fillText('Time Trial');ctx.strokeText('Score 25');assert.deepStrictEqual(output,['fill:Contrarreloj','stroke:Puntuación 25']);
 i.set('en');ctx.fillText('Time Trial');assert.strictEqual(output[2],'fill:Time Trial');
 console.log('Localization 0.3.10 multilingual dictionary + dynamic counter + canvas tests passed');

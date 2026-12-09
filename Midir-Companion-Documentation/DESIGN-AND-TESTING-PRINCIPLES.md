@@ -1,4 +1,10 @@
-# Current design and verification principles — 0.3.23c
+# Current design and verification principles — 0.4.0
+
+## Achievement date provenance and mobile storage
+
+Never use import or version-update time as proof of an imported achievement date. Preserve recording dates separately from local discovery/evaluation timestamps. Do not guess dates for missing evidence or replay expensive raw scoring just to show a date. Test dated/undated, out-of-order and archive cases. Treat durable profile/evidence storage separately from disposable resource caches; measure startup CPU, heap, input latency and storage bytes before changing cache policy. Preserve offline and portable launch contracts.
+
+Disposable achievement projections must never replace the earned ledger or be included in backups. Advance `ACH_PROJECTION_RULES` with each release; use exact content fingerprints rather than event counts or identities alone, verify allowed IDs, dates and checksum, and fail open to recomputation on storage/quota/evidence failures. Scoped Book rendering must refresh its model on a full Vault render or mode change and preserve visibility. Test warm and cold restart, equal-length evidence changes, missing evidence, dates and mobile interactions.
 
 ## Product and evidence contract
 
@@ -9,11 +15,15 @@
 - New features must not silently change other games, simulators or the historical achievement ledger.
 - Recording-wide auxiliary metadata must not expand a burst export’s achievement evidence beyond its actual window. Treat receiving a condition and performing the originating skill as separate actor roles. Preserve explicit renewal flags and distinct interval boundaries; observed duration is a lower bound, not proof of nominal duration. Never count an already-active marked buff at recording start as a newly observed renewal.
 
-- Static skill and condition icons use the packed native-size RGBA atlas. Keep 4px transparent padding on every side, preserve dimensions and alpha exactly, and extract into standalone PNGs before any UI or canvas rendering. New icon migrations require exhaustive pixel/hash checks, disjoint gutters, and real browser decoding/representative view checks before retiring originals. Do not repack animation sheets, trim or rescale static icons as part of unrelated updates.
+- Static skill and condition icons retain the canonical native-size RGBA atlas; regenerate the pre-encoded PNG pack after every atlas update. Keep 4px transparent padding on every side, preserve dimensions and alpha exactly, and extract into standalone PNGs at build time before any UI or canvas rendering. New icon migrations require exhaustive pixel/hash checks, disjoint gutters, and real browser decoding/representative view checks before retiring originals. Do not repack animation sheets, trim or rescale static icons as part of unrelated updates.
+
+- Large-profile backups must prefer disk-backed writing where available, validate each original and structured record before live replacement, preserve the existing profile on failed staging/commit, and clearly state remaining format, RAM and browser quota bounds. Never silently drop evidence to satisfy a limit. Transfer ZIP restoration must not accumulate full structured records; preserve ordering and the active-cap policy while staging, then copy sequentially inside the replacement transaction. Keep large restored libraries away from automatic full hydration. ZIP64 is restricted to validated single-disk profile offsets; test above the 4 GiB boundary independently, preserve classic ZIP and session-bundle restrictions, and bound per-entry processing. Background entry work must have a same-code fallback, cancellation, idle cleanup and no profile/database access. Update the content-derived artwork cache identifier whenever asset paths or bytes change. Test native storage and file APIs on deployed browsers before claiming device parity.
+
+Reference aggregation must preserve exact ordinary/critical sample totals and counts, recording provenance and existing overlap multiplicity. Do not use a best hit or unweighted average of recording means. Retain original evidence for timed candidate/achievement evaluation, and do not infer sample counts for legacy medians. Generated import and archive workers must match canonical parser/scorer source, preserve local fallback, and reject stale/conflicting operations.
 
 ## Release versioning
 
-- New features increment the numeric patch and reset the letter (0.3.23c → 0.3.24). Minor adjustments, fixes, visual and compatibility updates increment the letter (0.3.23c → 0.3.23d).
+- User-authorized milestone 0.4.0 supersedes 0.3.37. Subsequent new features increment the numeric patch and reset the letter (0.4.0 → 0.4.1). Minor adjustments, fixes, visual and compatibility updates increment the letter (0.4.0 → 0.4.0a).
 - Each completed cumulative release updates the visible version, archive name, shell/art cache IDs, current guide/index headers, versioned release notes, numbered-source changelog and verification record. Keep historical release/test identifiers and persisted schema versions intact.
 
 ## Documentation contract
@@ -47,3 +57,11 @@ Do not equate recipient strength with caster identity or aggregated buff uptime 
 - Unrevealed secret achievements and disabled optional-feature achievements are absent from all player-facing counts and chapter navigation. Do not invent complete preparation or damage attribution from weak evidence. Sandbox activity is not a pass/fail test.
 
 **Standing follow-up — Litany:** Before subsequent releases, check Korean sources for a verified recovery-to-Dissonance formula; replace the explicitly hypothetical default when supported, retaining legacy calibration. See [Litany guide](features/20-HARMONIC-SAINT-LITANY-DRAFT.md).
+
+- Keep index-only profiles separate from hydrated report evidence. Never run report maintenance, eligibility or backup serialization on an incomplete index as though it were a full record. Test deferred reads, independent and evidence-dependent route transitions, imports, activation, release and missing-record failure. Derived caches must not award credit from stale evidence; any future durable derived-results cache requires verified evidence/rules invalidation and a recomputation fallback.
+
+For combat scorer changes, regenerate the worker core with `python tools/build-combat-worker.py`, synchronize the worker/client release handshake, and run [worker parity](../tests/combat0332_worker_test.js) and [route lifecycle](../tests/combat0332_route_test.js) alongside scoring and dated achievement regressions. The generated scorer and date helpers must exactly match the canonical application source. Never use incomplete evidence or an obsolete worker result to award achievements.
+
+When adding deferred features, preserve their cross-feature dependencies and load every progress API before Vault evaluation or backup/restore. Keep scripts in the offline shell, share pending requests, provide a retry path, and reject stale navigation. Verify independent and progress-dependent routes at narrow widths using [the deferred-loading regression](../tests/lazy0333_browser_test.py). Keep disk-backed count increases separate from Blob/legacy limits; test late-record retrieval and rollback before changing restore bounds.
+
+Rotation reference and retention changes require regression coverage for chronological whole-group eviction, dynamic capacity, source overlap, old winners at current reference damage, and independent historical achievement eligibility. Invalidate the shortlist policy version when its candidate validation rules become incompatible.

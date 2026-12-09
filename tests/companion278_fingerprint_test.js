@@ -3,7 +3,7 @@ const fs=require('fs'),path=require('path'),vm=require('vm'),assert=require('ass
 const source=fs.readFileSync(path.join(__dirname,'../Companion Files/app.js'),'utf8');
 const pick=(a,b)=>{const start=source.indexOf(a),end=source.indexOf(b,start);assert(start>=0&&end>start);return source.slice(start,end)};
 const ctx={crypto:webcrypto,console,TextEncoder,Uint8Array,Array,JSON,Set,Map,Number,Math,Date,Object,String,Error,
- state:{reports:[],metricMilestones:[],archiveLedger:{awards:{first:{count:2}},sources:{id1:{awardCredits:{first:2}}}}},reportDbReady:true,reportStorageBlocked:false,
+ state:{reports:[],metricMilestones:[],archiveLedger:{awards:{first:{count:2}},sources:{id1:{awardCredits:{first:2}}}}},reportDbReady:true,reportStorageBlocked:false,archiveBusy:false,
  reportIndexEntry:r=>({id:r.id,name:r.name,archived:r.archived,importedAt:r.importedAt,sourceFingerprint:r.sourceFingerprint,archiveSummary:r.archiveSummary}),
  reportAutoArchive:()=>false,reportIsArchived:r=>r.archived===true,reportDbWriteBatch:async rows=>{ctx.writes.push(...rows)},writes:[],save:()=>true,render:()=>{},messages:[],message:s=>ctx.messages.push(s),
  archiveCompactAll:async()=>{},storeHtml:async()=>{},parseReport:text=>JSON.parse(text),cleanExport:()=>{throw Error('unused')},

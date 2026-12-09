@@ -1,6 +1,6 @@
 # Crom Bás Invaders
 
-**Applies to:** Midir Companion 0.3.23c.
+**Applies to:** Arcana Companion 0.4.0.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
@@ -40,6 +40,8 @@ The mobile movement pad can switch between analog and D-pad, sharing its saved d
 ## Challenge records
 
 New actual-cycle challenge records: untouched clear and budget build; Magnum-only boss HP damage permits mandatory elemental damage to separate Glas mechanic targets. Irusan lifetime wins use the existing boss counters.
+
+Crom game artwork is initialized on first view entry or run start rather than at application startup. All existing sprite sheets, frame coordinates and fallback drawing paths are unchanged.
 
 ## Source references
 

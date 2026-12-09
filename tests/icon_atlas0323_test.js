@@ -16,6 +16,6 @@ for(const key of api.keys()){
 }
 for(let i=0;i<d.pages.length;i++){const p=d.pages[i],raw=zlib.inflateSync(Buffer.from(p.rgbaZlib,'base64'));for(let j=0;j<occupied[i].length;j++){if(occupied[i][j]!==1)assert.equal(raw.readUInt32BE(j*4),0,'Nontransparent gutter or unused pixel');}}
 const registry=JSON.parse(fs.readFileSync(path.join(base,'icon-registry.json'),'utf8'));for(const group of ['skills','conditions'])for(const entry of Object.values(registry[group]))if(entry.icon)assert(d.entries[entry.icon],entry.icon);
-for(const f of fs.readdirSync(base).filter(f=>f.endsWith('.js')&&!f.startsWith('icon-atlas'))){const s=fs.readFileSync(path.join(base,f),'utf8');for(const match of s.matchAll(/assets\/icons\/[^"'\s<>`]+?\.png/g))assert(d.entries[match[0]],f+': '+match[0]);}
+for(const f of fs.readdirSync(base).filter(f=>f.endsWith('.js')&&!f.startsWith('icon-atlas')&&f!=='icon-packed-data.js')){const s=fs.readFileSync(path.join(base,f),'utf8');for(const match of s.matchAll(/assets\/icons\/[^"'\s<>`]+?\.png/g))assert(d.entries[match[0]],f+': '+match[0]);}
 assert.equal(api.url('assets/herbs/base.png'),'assets/herbs/base.png');
 console.log('PASS all 1085 native-size PNGs, exact source RGBA hashes, six padded sheets, disjoint cells, transparent gutters, and logical references');

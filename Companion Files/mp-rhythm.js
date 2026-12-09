@@ -8,7 +8,7 @@ function recordComplete(g){if(!g.hit&&!g.miss)return;records.completed++;records
 const state={mobileAimId:null,actionReadyAt:{},link:true,hard:false,black:'2',running:false,finished:false,runStart:0,elapsed:0,notes:[],nextWhite:0,nextBlack:0,spawnIndex:0,score:0,hit:0,miss:0,chorus:0,combo:0,bestCombo:0,lastWhite:[],mouse:{x:-1000,y:-1000},result:'',binding:false,frame:0,ready:true,lastPlaced:null,travelAngle:0};
 try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&typeof saved==='object'){loadRecords(saved.records);state.link=saved.link!==false;state.hard=!!saved.hard;if(typeof saved.black==='string'&&saved.black.length<=24)state.black=saved.black;}}catch{}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function save(){try{localStorage.setItem(KEY,JSON.stringify({link:state.link,hard:state.hard,black:state.black,records}))}catch{}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({link:state.link,hard:state.hard,black:state.black,records}));window.MIDIR_ACHIEVEMENT_DELIVERY?.progress()}catch{}}
 function label(k){return k===' '?'Space':k==='ArrowUp'?'↑':k==='ArrowDown'?'↓':k==='ArrowLeft'?'←':k==='ArrowRight'?'→':k;}
 const whiteBeat=900,approach=1300,windowMs=190,duration=60000;
 // Rotation Highlights minimum cooldown floors are used for recognized skills.
@@ -98,5 +98,5 @@ function onRender(){if(!document.getElementById('mp-rhythm-root')){if(state.runn
 document.addEventListener('keydown',e=>{if(!document.getElementById('mp-rhythm-root'))return;if(e.ctrlKey||e.altKey||e.metaKey||e.repeat)return;if(state.binding){e.preventDefault();state.black=e.key;state.binding=false;save();render();return}if(!state.running)return;if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName))return;if(['Escape','Tab','Shift','Control','Alt','Meta'].includes(e.key))return;e.preventDefault();hit(e.key)},true);
 function exportState(){return {link:state.link,hard:state.hard,black:state.black,records:{...records}}}
 function importState(v){if(!v||typeof v!=='object')return;if(v.records)loadRecords(v.records);state.link=v.link!==false;state.hard=!!v.hard;if(typeof v.black==='string'&&v.black.length<=24)state.black=v.black;save();render()}
-window.MIDIR_MP_RHYTHM={view,onRender,exportState,importState};
+window.MIDIR_MP_RHYTHM={achievementPlaying:()=>state.running,view,onRender,exportState,importState};
 })();

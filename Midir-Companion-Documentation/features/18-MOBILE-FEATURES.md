@@ -1,11 +1,12 @@
 # Mobile Features and Touch Support
 
-**Applies to:** Midir Companion 0.3.23c.
+**Applies to:** Arcana Companion 0.4.0.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
 ## Shared presentation
 
+- Opening the Achievement Book, choosing a bookmark or prestige chapter, turning pages and selecting details updates only the Book rather than rebuilding the Vault. Closed advanced history panels defer analysis and DOM construction until opened. This avoids repeated work on both desktop and mobile.
 - At narrow widths, use a compact header, wrapping navigation, two-column Arcana and mobile quick-tool cards, tighter spacing, and shorter return labels. Decorative header/footer copy is omitted on phones; existing version and language controls remain available in the ordinary header.
 - Arcana strategy text follows the tool links in Skill Knowledge. Advanced Vault storage and memory guidance is available in a collapsed-by-default disclosure rather than an always-visible block.
 - Theta’s title and currency stack in portrait. Tables and other intentionally scrollable content keep their own scroll containers; no blanket horizontal page clipping is used to conceal overflow.
@@ -15,7 +16,7 @@
 
 - Midir Companion can be served over HTTPS (including GitHub Pages) and installed from a compatible mobile browser. Its cached application shell can run offline after the assets have been fetched. The hosted header Install Companion button opens Android’s native prompt when available or a browser-menu guide. On iPhone/iPad it shows browser Share-menu home-screen steps and an optional full Transfer ZIP download in case installed storage is separate. Restore only if progress is missing via ordinary Backup settings. The button is hidden in installed mode and in mobile local-file views. See [installation guide](16-SETTINGS-AND-APPLICATION.md).
 - User profiles, detailed reports and achievements live in each browser's local storage / IndexedDB; there is no mobile-to-PC cloud synchronization. Export full-profile backups before clearing storage or changing devices.
-- Importing large reports can exhaust mobile memory even below the 90 MiB per-file cap. Mobile keeps up to ten active detailed reports by default, with older reports archived. ZIP and identified HTML imports remain viewable when archived; a ZIP is limited to 128 MiB compressed and declared uncompressed total on mobile, and actual memory/quota may be lower. Use smaller bundles on constrained phones.
+- Lightweight rotation analysis reads one recording identity at a time and reuses compact persistent summaries after the first scan. Eligible hosted Vault views and indexed imports now use sequential recording reads. Cold preparation can require multiple passes; portable Vault, legacy recovery and destructive compaction can still hydrate full evidence. Importing large reports can exhaust mobile memory even below the 90 MiB per-file cap. Mobile keeps up to ten active detailed reports by default, with older reports archived. ZIP and identified HTML imports remain viewable when archived; a ZIP is limited to 128 MiB compressed and declared uncompressed total on mobile, and actual memory/quota may be lower. Use smaller bundles on constrained phones.
 
 ## Mobile interface and controls
 
@@ -95,9 +96,17 @@ The full-screen report reader reflows on portrait/landscape device rotation with
 
 Portrait pages stack in normal flow within one scroll region; header/footer stay outside it. At 360px or below cards use two columns. Detail selection retains scroll/focus and reveals the detail on portrait. See [release notes](../RELEASE-0.3.23A.md).
 
+Compatible mobile browsers can prepare a disk-backed Transfer ZIP, with a Blob fallback where unavailable. Transfer ZIP restore stages original files and structured records one at a time. Large structured libraries restore into Settings; opening advanced evidence views may still require substantial RAM. Legacy JSON restore remains bounded and eager. Settings provides local storage/performance diagnostics. See the [backup guide](02-ARCHIVES-AND-PROFILE.md).
+
+## Deferred game loading
+
+Independent routes avoid evaluating 16 deferred scripts (nine feature scripts, four shared economy providers and three equipment/rune catalogs). Lightweight Settings startup is available in both modes. Progress views and backup operations load required APIs before use. Localized loading/retry states retain navigation at narrow widths. New route tests cover portrait 390/320px and 844×390 landscape, saved progression and late calculator binding; this is not a full mobile performance audit.
+
 ## Source references
 
 1. Mobile/game controls: [`as-chicken-invaders.js`](../../Companion%20Files/as-chicken-invaders.js), [`styles.css`](../../Companion%20Files/styles.css), [`theta-rhythm.js`](../../Companion%20Files/theta-rhythm.js) and [`theta-rhythm.css`](../../Companion%20Files/theta-rhythm.css).
 2. Shared app and viewer: [`app.js`](../../Companion%20Files/app.js), [`pwa.js`](../../Companion%20Files/pwa.js) and [`service-worker.js`](../../service-worker.js).
 3. Focused mobile gameplay check: [`release033_gameplay.py`](../../tests/release033_gameplay.py).
 4. Achievement Book geometry: [book0323a_layout_test.py](../../tests/book0323a_layout_test.py).
+5. [Deferred-loading mobile regression](../../tests/lazy0333_browser_test.py).
+6. [Expanded deferred route regression](../../tests/lazy0334_routes_browser_test.py).

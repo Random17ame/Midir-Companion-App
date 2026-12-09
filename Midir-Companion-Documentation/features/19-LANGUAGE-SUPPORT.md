@@ -1,6 +1,6 @@
 # Language Support — English, Korean and Spanish
 
-**Applies to:** Midir Companion 0.3.23c.
+**Applies to:** Arcana Companion 0.4.0.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
@@ -36,6 +36,8 @@ New achievement names, descriptions and chapter selector strings have English, K
 ## Achievement and practice localization
 
 Expanded achievement names and requirements, chapter/record selectors, sandbox controls, contextual installation guidance and updated Tuan descriptions have Korean and Spanish mappings. Fallback remains English where mappings are absent; an exhaustive visual language audit has not been performed.
+
+Repeated text translation in the same locale is skipped only when the node still contains the previous translated output; changed text and locale switches remain eligible for translation.
 
 ## Source references
 

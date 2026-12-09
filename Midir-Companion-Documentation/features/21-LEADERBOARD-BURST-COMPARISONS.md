@@ -1,6 +1,6 @@
 # Personal Bests — Boss Burst Comparisons
 
-**Applies to:** Midir Companion 0.3.23c.
+**Applies to:** Arcana Companion 0.4.0.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
@@ -34,8 +34,8 @@ The adapter retains aliases for handoff-described alternate 46.b fields and reje
 ## Rotation Highlights and persistence
 
 - Do not apply exporter `excluded` flags: they are comparison-specific preferences for passive damage, not invalid evidence. The raw comparison sum may exceed the exporter comparison total. Existing personal Rotation Highlights skill-name filtering and pet handling are unchanged.
-- Normalized comparison evidence stays in the separate local IndexedDB store. On startup and Transfer restore it is hydrated into a transient rotation cache. Re-import older normalized exports (which discarded Time Shift intervals) to enable cooldown-aware scoring; no schema migration or fake complete report. Removing a comparison removes its contribution. Standard backup omits detailed comparison evidence, while Transfer retains it.
-- Match the tracked character and per-window Arcana; use aggregate exported boss scope without fabricating recipient IDs or splitting damage by boss. Stable matching full report coverage takes priority and duplicate overlapping burst hit observations do not inflate the reference baseline. Without recording identity exact cross-source deduplication cannot be guaranteed. No cross-window stitching, complete-report award or archive median credit. All personal records contribute evidence; one best normalized result per mode/duration is displayed.
+- Normalized comparison evidence stays in the separate local IndexedDB store. On advanced evidence-route hydration and advanced Transfer restore it is hydrated into a transient rotation cache (also used by bounded rotation reads). Ordinary mode and independent index-only routes do not hydrate it; the advanced Settings memory release or disabling advanced tools clears the transient cache. Re-import older normalized exports (which discarded Time Shift intervals) to enable cooldown-aware scoring; no schema migration or fake complete report. Removing a comparison removes its contribution. Standard backup omits detailed comparison evidence, while Transfer retains it.
+- Match the tracked character and per-window Arcana; use aggregate exported boss scope without fabricating recipient IDs or splitting damage by boss. Stable matching full report coverage takes priority and duplicate overlapping burst hit observations do not inflate the reference baseline. Without recording identity exact cross-source deduplication cannot be guaranteed. No cross-window stitching, complete-report award or archive median credit. All eligible personal records can contribute to the rolling reference; the interactive shortlist retains up to three distinct recordings per mode/duration, and displays the best normalized result. New or revised sources can challenge the shortlist.
 
 ## Mobile reader
 

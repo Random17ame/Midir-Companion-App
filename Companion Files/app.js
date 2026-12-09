@@ -1,8 +1,9 @@
 (()=>{'use strict';
 const D=window.MIDIR_DATA,$=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),fmt=n=>Number(n||0).toLocaleString(),safeNum=n=>Number.isFinite(Number(n))?Number(n):null;
-const storeKey='midir-companion-01';let state;try{state=JSON.parse(localStorage.getItem(storeKey)||'{}')}catch{state={}};state={arcana:'as',page:'vault',reports:[],drillHistory:[],academyHistory:[],marks:[],settings:{ddStage:0,ddMinutes:2,ddInterval:20,asDuration:60},asSkillSettings:{},asSequence:'3 1 2 1 4 1 3 4 5',...state};if(!Array.isArray(state.reports))state.reports=[];if(!Array.isArray(state.metricMilestones))state.metricMilestones=[];if(!Array.isArray(state.academySetAside))state.academySetAside=[];if(!state.archiveLedger||typeof state.archiveLedger!=='object')state.archiveLedger={version:1,awards:{},skillMedians:{},winners:{},sources:{}};state.page='vault';if(typeof state.characterName!=='string')state.characterName='';const runtime={timers:[],drill:null,as:null,scenario:0,answer:null,academy:0,academyChoice:null,academyReveal:false,position:0,attack:'cone',facing:0,reportSelection:0};
-function save(){if(reportStorageBlocked){message('Report storage needs recovery; profile saves are paused to protect existing reports.');return false}try{const payload=reportDbReady?{...state,reports:state.reports.map(reportIndexEntry),reportStorage:'indexeddb-v2'}:state;localStorage.setItem(storeKey,JSON.stringify(payload));return true}catch{message('Storage is full or unavailable. Export a backup of your profile.');return false}}function message(s){let el=$('notice');if(el){el.textContent=s;el.hidden=false;}else console.info(s)}function later(fn,ms){const t=setTimeout(fn,ms);runtime.timers.push(t);return t}function interval(fn,ms){const t=setInterval(fn,ms);runtime.timers.push(t);return t}function stopTimers(){runtime.timers.forEach(t=>{clearTimeout(t);clearInterval(t)});runtime.timers=[];runtime.as=null}
-function pane(title,body,extra=''){return `<section class="card ${extra}"><h2>${title}</h2>${body}</section>`}function buttons(arr){return '<div class="button-row">'+arr.map(([label,fn,cls=''])=>`<button class="${cls}" data-act="${fn}">${label}</button>`).join('')+'</div>'}function notice(){return '<div class="notice" id="notice" hidden></div>'}function page(name){if(name==='encounter')name='vault';stopTimers();state.page=name;save();document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===name));render()}
+const perfBoot=performance.now();let perfFirstRender=null,perfHydrated=null;
+const storeKey='midir-companion-01';let state;try{state=JSON.parse(localStorage.getItem(storeKey)||'{}')}catch{state={}};state={arcana:'as',page:'vault',reports:[],drillHistory:[],academyHistory:[],marks:[],settings:{ddStage:0,ddMinutes:2,ddInterval:20,asDuration:60},asSkillSettings:{},asSequence:'3 1 2 1 4 1 3 4 5',...state};if(!Array.isArray(state.reports))state.reports=[];if(!Array.isArray(state.metricMilestones))state.metricMilestones=[];if(!Array.isArray(state.academySetAside))state.academySetAside=[];if(!state.archiveLedger||typeof state.archiveLedger!=='object')state.archiveLedger={version:1,awards:{},skillMedians:{},winners:{},sources:{}};state.page=state.settings?.lightweightStartup===true?'settings':'vault';if(typeof state.characterName!=='string')state.characterName='';const runtime={timers:[],drill:null,as:null,scenario:0,answer:null,academy:0,academyChoice:null,academyReveal:false,position:0,attack:'cone',facing:0,reportSelection:0};
+function save(){if(reportStorageBlocked){message('Report storage needs recovery; profile saves are paused to protect existing reports.');return false}try{const payload=reportDbReady?{...state,reports:state.reports.map(reportIndexEntry),reportStorage:'indexeddb-v2'}:state;localStorage.setItem(storeKey,JSON.stringify(payload));window.MIDIR_ACHIEVEMENT_DELIVERY?.progress();return true}catch{message('Storage is full or unavailable. Export a backup of your profile.');return false}}function message(s){let el=$('notice');if(el){el.textContent=s;el.hidden=false;}else console.info(s)}function later(fn,ms){const t=setTimeout(fn,ms);runtime.timers.push(t);return t}function interval(fn,ms){const t=setInterval(fn,ms);runtime.timers.push(t);return t}function stopTimers(){runtime.timers.forEach(t=>{clearTimeout(t);clearInterval(t)});runtime.timers=[];runtime.as=null}
+function pane(title,body,extra=''){return `<section class="card ${extra}"><h2>${title}</h2>${body}</section>`}function buttons(arr){return '<div class="button-row">'+arr.map(([label,fn,cls=''])=>`<button class="${cls}" data-act="${fn}">${label}</button>`).join('')+'</div>'}function notice(){return '<div class="notice" id="notice" hidden></div>'}function page(name){if(name==='encounter')name='vault';if(name!==state.page)finishInteractivePractice();stopTimers();state.page=name;save();document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===name));render()}
 function render(){const p=state.page;const views={home,imports,rotation,debuff,encounter,records,vault,settings:settingsPage};$('app').innerHTML=(views[p]||home)()+notice();bind();window.MIDIR_THETA?.mount?.();window.MIDIR_I18N?.apply(document);}
 function home(){return `<h2>Your practice space</h2><p class="muted">Train away from the encounter, then bring the decisions back into the game. You decide whether a drill was good enough.</p><div class="grid">${[['Arcana Simulators','DD Subject Theta rhythm or AS keyboard fluency','rotation'],['Debuff Academy','Guided rotation, effect library, flashcards, and missing-debuff drills','debuff'],['Personal Records','Progress notes and verified-only collectibles','records'],['Midir Reports',state.reports.length+' imported report(s)','imports']].map(c=>`<section class="card"><h3>${c[0]}</h3><p class="muted">${c[1]}</p>${buttons([['Open','page:'+c[2],'primary']])}</section>`).join('')}</div>${pane('Ground rules','<p>These tools offer snapshot builder, not a performance verdict. Hit events are not automatically cast counts; unobserved deaths, mechanics, casts, and debuffs remain unknown. Find your rhythm and build confidence.</p>')}`}
 function imports(){let rs=state.reports;return `<h2>Imported Midir reports</h2><p class="muted">Read Midir-45 standalone HTML (also accepts earlier structured Midir reports) (embedded <code>script#data</code>). Legacy HTML reports remain useful for damage and HP but cannot verify deaths or collectibles. Files stay in this browser.</p><div class="card drop" id="drop"><h3>Drop Midir export files here</h3><p>.json or offline .html · select multiple</p>${buttons([['Choose files','pick','primary'],['Backup','backup']])}</div><div class="grid">${rs.map((r,i)=>`<div class="card"><div class="row between"><h3>${esc(r.name)}</h3><span class="pill">${r.version?'v'+r.version:'legacy'}</span></div><p>${esc(r.encounter)} · ${fmt(r.duration)}s</p><p class="hint">${r.players.length} player(s) · ${r.targets.length} target(s) · ${r.provenance==='companion-v1'?'Structured companion':'Report-only, limited evidence'}</p>${buttons([['Inspect','inspect:'+i],['Remove','remove:'+i,'danger']])}</div>`).join('')||'<div class="card"><p>No reports yet. Training modules work without imports.</p></div>'}</div><div id="report-detail"></div>`}
@@ -70,17 +71,19 @@ async function filesSelected(files){let ok=0,fail=[];for(const f of files){if(f.
 let skillInspectReportId='',skillInspectPlayerId='',skillInspectAttempt='session';
 function inspectReport(i){
  const r=state.reports[i];if(!r)return;
+ if(typeof reportDetailsDeferred!=='undefined'&&reportDetailsDeferred){skillInspectReportId=r.id;const host=$('report-detail'),owner=state; if(!host)return;host.textContent=window.MIDIR_I18N?.t('Loading saved data…')||'Loading saved data…';void readIndexedDetail(r).then(detail=>{if(state!==owner||state.reports[i]!==r||skillInspectReportId!==r.id||!host.isConnected||state.page!=='vault')return;const selection={player:'',attempt:'session'},draw=()=>{if(host.isConnected)renderReportInspection(detail,host,selection,next=>{Object.assign(selection,next);draw();});};draw();}).catch(e=>{if(host.isConnected&&skillInspectReportId===r.id)host.textContent=window.MIDIR_I18N?.t('Saved data could not be opened. Reload Companion to retry.')||'Saved data could not be opened. Reload Companion to retry.';});return;}
  if(skillInspectReportId!==r.id){skillInspectReportId=r.id;skillInspectPlayerId='';skillInspectAttempt='session';}
- const target=r.targets.filter(t=>t.hp?.length).sort((a,b)=>Math.max(0,...b.hp.map(h=>h.maxHp))-Math.max(0,...a.hp.map(h=>h.maxHp)))[0];
- const players=r.players.filter(p=>p.entityId);const player=players.find(p=>p.entityId===skillInspectPlayerId)||players[0];
+ return renderReportInspection(r,$('report-detail'),{player:skillInspectPlayerId,attempt:skillInspectAttempt},selection=>{skillInspectPlayerId=selection.player;skillInspectAttempt=selection.attempt;inspectReport(i)});
+}
+function renderReportInspection(r,host,selection,onChange){
+ if(!host)return;
+ let target=null,maxHp=-1;for(const t of r.targets){if(!t.hp?.length)continue;const hp=t.hp.reduce((n,h)=>Math.max(n,Number(h.maxHp)||0),0);if(hp>maxHp){target=t;maxHp=hp;}}
+ const players=r.players.filter(p=>p.entityId);const player=players.find(p=>p.entityId===selection.player)||players[0];
  const attempts=Array.isArray(r.encounters)?r.encounters:[];
- const attemptIndex=skillInspectAttempt==='session'?-1:Number(skillInspectAttempt);
+ const attemptIndex=selection.attempt==='session'?-1:Number(selection.attempt);
  const attempt=Number.isInteger(attemptIndex)&&attemptIndex>=0?attempts[attemptIndex]:null;
- const start=attempt?.start??0,end=attempt?.end??Infinity;
- const scopeOptions='<option value="session">Entire session</option>'+attempts.map((a,i)=>`<option value="${i}" ${attempt===a?'selected':''}>${esc(a.label||'Encounter '+(i+1))} · ${a.completion==='observed-zero-hp'?'Cleared':'Attempted'}</option>`).join('');
+  const scopeOptions='<option value="session">Entire session</option>'+attempts.map((a,i)=>`<option value="${i}" ${attempt===a?'selected':''}>${esc(a.label||'Encounter '+(i+1))} · ${a.completion==='observed-zero-hp'?'Cleared':'Attempted'}</option>`).join('');
  const personOptions=players.map(p=>`<option value="${esc(p.entityId)}" ${p===player?'selected':''}>${esc(p.name)}</option>`).join('');
- const hasEvidence=!!window.MIDIR_SKILL_EVIDENCE;
- const result=hasEvidence&&player?window.MIDIR_SKILL_EVIDENCE.summarize(r,player.entityId,start,end):null;
  const names=new Map();for(const sk of player?.skills||[]){const id=String(sk.skillId??sk.id??'');if(id&&sk.name)names.set(id,sk.name)};
  for(const use of r.skillUseEvents||[])if(use.playerId===player?.entityId&&use.skillName)names.set(use.skillId,use.skillName);
  for(const row of r.skillObservations||[])if(row.playerId===player?.entityId&&row.skillName){const id=String(row.skillId||row.candidateSkillId||'');if(id&&id!=='0')names.set(id,row.skillName)}
@@ -93,9 +96,9 @@ function inspectReport(i){
   `<div class="scroll"><table><thead><tr><th>Skill</th><th>Uses</th><th>Hits</th><th>Damage</th><th>Cooldown</th><th>Hits/use</th></tr></thead><tbody>${recognized.skills.slice(0,150).map(rowHtml).join('')||'<tr><td colspan="6">No skill activity identified in this selection.</td></tr>'}</tbody></table></div>`+
   `<details><summary>Skill Uses Timeline · ${fmt(recognized.uses.length)}</summary><div class="rh-sequence">${eventRows||'<p>No skill uses found.</p>'}</div>${recognized.uses.length>300?'<p class="hint">Showing the first 300 uses.</p>':''}</details>`;
  const html=pane('Report inspection: '+esc(r.name),`<p>${esc(r.encounter)} · ${r.duration}s</p>${stats}<p class="hint">Skill timelines and encounter windows use session-relative timestamps; HTML chart control labels do not determine imports.</p><div class="scroll"><table><tr><th>Player</th><th>Damage skills</th><th>Recorded deaths</th></tr>${r.players.map(p=>`<tr><td>${esc(p.name)}</td><td>${p.skills.length}</td><td>${p.deathTimes===null?'unknown':p.deathTimes.length}</td></tr>`).join('')}</table></div><h3>Boss HP samples</h3><p>${target?esc(target.name)+' · '+target.hp.length+' samples · observed zero: '+(target.zeroHpObserved?'yes':'no'):(r.boss?.hp?.length||0)+' legacy percentage samples'}</p>${player?inspect:'<p class="hint">Structured player IDs unavailable; this report supports legacy damage viewing only.</p>'}`);
- const host=$('report-detail');if(!host)return;host.innerHTML=html;
- $('skill-evidence-player')?.addEventListener('change',e=>{skillInspectPlayerId=e.target.value;inspectReport(i)});
- $('skill-evidence-attempt')?.addEventListener('change',e=>{skillInspectAttempt=e.target.value;inspectReport(i)});
+ host.innerHTML=html;
+ host.querySelector('#skill-evidence-player')?.addEventListener('change',e=>onChange({...selection,player:e.target.value}));
+ host.querySelector('#skill-evidence-attempt')?.addEventListener('change',e=>onChange({...selection,attempt:e.target.value}));
  host.scrollIntoView({block:'nearest'});
 }
 function rotation(){if(state.arcana==='future')return pane('Future Arcana modules','<p>More adventures coming soon.</p>');return state.arcana==='dd'?dd():as()}
@@ -275,7 +278,7 @@ function gate1PhaseWindow(target,percent){
 function awardFor(r,c,player,attempt){if(!Array.isArray(player.deathTimes))return{delta:null,note:'Death timestamps unavailable'};if(!attempt.complete)return{delta:null,note:'No verified clear (failed or unclear attempts make no collection change)'};const boss=attempt.boss;if(!boss)return{delta:null,note:'Boss HP history unavailable'};let sets=c.gate===1
   ? [gate1PhaseWindow(attempt.targets.find(t=>Number(t.raceId)===7600),70),gate1PhaseWindow(attempt.targets.find(t=>Number(t.raceId)===7601),25)].map(x=>x?[x]:null)
   : c.phases.map(percent=>hpIntervals(boss,percent));if(sets.some(x=>x===null))return{delta:null,note:'Cannot bound every required HP phase'};const intervals=sets.flat();if(intervals.some(([a,b])=>a>=b))return{delta:null,note:'Incomplete phase interval'};const died=player.deathTimes.some(d=>intervals.some(([a,b])=>d>=a&&d<=b));return{delta:died?-1:1,note:died?'Recorded death inside designated HP plateau':'No recorded deaths inside designated HP plateaus'}}
-function computeCollectibleEvents(c){const out=[];const historical=archiveLedger().collectibles[c.id];if(historical?.qualified){out.push({run:'Lifetime archive',reportId:null,player:state.characterName||'Archived character',delta:historical.delta,note:historical.qualified+' previously evaluated archived attempts'});}const seen=new Set;for(const r of state.reports){if(r.archiveCompact||archiveLedger().sources[r.id])continue;if(r.provenance!=='companion-v1')continue;const attempts=gateForTarget(r,c.gate);for(const a of attempts)for(const p of (chosenPlayer(r)?[chosenPlayer(r)]:[])){const key=[r.id,c.id,a.key,p.entityId||p.name].join('|');if(seen.has(key))continue;seen.add(key);const result=awardFor(r,c,p,a);out.push({run:r.title,reportId:r.id,player:p.name,...result})}}return out}
+function computeCollectibleEvents(c){const out=[];const historical=archiveLedger().collectibles[c.id];if(historical?.qualified){out.push({run:'Lifetime archive',reportId:null,player:state.characterName||'Archived character',delta:historical.delta,note:historical.qualified+' previously evaluated archived attempts'});}const indexed=typeof vaultIndexedResult==='function'?vaultIndexedResult():null;if(indexed){for(const r of state.reports){if(r.archiveCompact||archiveLedger().sources[r.id])continue;out.push(...(indexed.facts.get(r.id)?.collectibles[c.id]||[]));}return out;}const seen=new Set;for(const r of state.reports){if(r.archiveCompact||archiveLedger().sources[r.id])continue;if(r.provenance!=='companion-v1')continue;const attempts=gateForTarget(r,c.gate);for(const a of attempts)for(const p of (chosenPlayer(r)?[chosenPlayer(r)]:[])){const key=[r.id,c.id,a.key,p.entityId||p.name].join('|');if(seen.has(key))continue;seen.add(key);const result=awardFor(r,c,p,a);out.push({run:r.title,reportId:r.id,player:p.name,...result})}}return out}
 let openAwardId=null;
 const AWARD_RULES={
   1:'Giant Boots celebrate clearing Vertrag of the Deep Roots while staying standing through the 70% and 25% Ancient Giant waves.',
@@ -305,38 +308,75 @@ function bind(){if(state.page==='imports'){const drop=$('drop');drop.addEventLis
 function action(s){let [cmd,arg]=s.split(':');if(cmd==='page')return page(arg);if(cmd==='acad-card-home'){academyUI.card=Math.max(0,Math.min(debuffCards.length-1,Number(arg)||0));return render()}if(cmd==='acad-lesson'){academyUI.lesson=Math.max(0,Math.min(debuffTracks.length-1,Number(arg)||0));return render()}if(cmd==='pick')return $('reports-picker').click();if(cmd==='inspect')return inspectReport(Number(arg));if(cmd==='remove'){state.reports.splice(Number(arg),1);save();return render()}if(cmd==='backup'){const blob=new Blob([JSON.stringify({type:'midir-companion-backup',data:state},null,2)],{type:'application/json'});download(blob,'midir-companion-backup.json');return}if(cmd==='restore')return $('backup-picker').click();if(cmd==='pos'){runtime.position=+arg;return render()}if(cmd==='shape'){runtime.attack=arg;return render()}if(cmd==='position-commit'){const el=$('position-feedback');if(el)el.textContent=arg==='attack'?'You committed to immediate execution. Reflect: how much damage opportunity would movement have cost?':'You committed to improving position. Reflect: do the extra potential targets justify the travel?';return}if(cmd==='as-start')return startAS();if(cmd==='as-stop')return stopAS();if(cmd==='as-config'){for(const input of document.querySelectorAll('[data-sk]')){const id=input.dataset.sk,key=input.dataset.field;state.asSkillSettings[id]??={};state.asSkillSettings[id][key]=key==='key'?input.value:Number(input.value)||0}save();return render()}if(cmd==='as-pattern'){const pattern=D.arcana.as.patterns[Number(arg)];state.asSequence=pattern.steps.map(id=>{const skill=D.arcana.as.skills.find(s=>s.id===id);return state.asSkillSettings[id]?.key||skill.key}).join(' ');save();return render()}if(cmd==='acad-mode'){academyUI.mode=arg;academyUI.answer=null;academyUI.missingSelected=[];academyUI.shown=false;if(arg==='flash')startFlashDeck();if(arg==='missing'&&!missingPractice.current)generateMissingScenario();return render()}if(cmd==='acad-prev'){academyUI.lesson=Math.max(0,academyUI.lesson-1);return render()}if(cmd==='acad-next'){academyUI.lesson=Math.min(debuffTracks.length-1,academyUI.lesson+1);return render()}if(cmd==='acad-reviewed'){state.academyHistory.push({kind:'review',lesson:academyUI.lesson,date:Date.now()});save();return message('Practice noted.')}if(cmd==='acad-card'){academyUI.card=+arg;return render()}if(cmd==='acad-flash-card'){academyUI.card=+arg;academyUI.flip=false;academyUI.mode='flash';startFlashDeck(debuffCards[academyUI.card]?.id);return render()}if(cmd==='acad-flip'){academyUI.flip=!academyUI.flip;return render()}if(cmd==='acad-flash-next'){nextFlashCard();return render()}if(cmd==='acad-shuffle'){resetFlashRound(currentFlashId());return render()}if(cmd==='acad-set-aside'){setAsideFlashCard();return render()}if(cmd==='acad-restore'){restoreFlashCard(arg);return render()}if(cmd==='acad-restore-all'){state.academySetAside=[];save();resetFlashRound(currentFlashId());return render()}if(cmd==='acad-source'){const v=new Set(academyUI.missingSelected||[]);v.has(arg)?v.delete(arg):v.add(arg);academyUI.missingSelected=[...v];academyUI.shown=false;return render()}if(cmd==='acad-source-clear'){academyUI.missingSelected=[];academyUI.shown=false;return render()}if(cmd==='acad-explain'){const q=missingScenario();if(!q.achievementChecked){q.achievementChecked=true;const m=state.academyMastery||={correct:0,streak:0,bestStreak:0,groups:[]},covered=missingCovered(academyUI.missingSelected||[]);if(q.missing.every(g=>covered.has(g))&&(academyUI.missingSelected||[]).every(id=>MISSING_SOURCES.find(x=>x.id===id)?.groups.some(g=>q.missing.includes(g)))){m.correct++;m.streak++;m.bestStreak=Math.max(m.bestStreak,m.streak);m.groups=[...new Set([...m.groups,...q.missing])];}else m.streak=0;save();}academyUI.shown=true;return render()}if(cmd==='acad-missing-next'){academyUI.question++;generateMissingScenario();academyUI.missingSelected=[];academyUI.shown=false;return render()}if(cmd==='acad-reflect'){state.academyHistory.push({kind:'missing-debuff',question:academyUI.question,selectedSources:[...academyUI.missingSelected],missingGroups:[...missingScenario().missing],date:Date.now()});save();return message('Practice reflection saved without a grade.')}if(cmd==='debuff-prev'){runtime.academy=Math.max(0,runtime.academy-1);return render()}if(cmd==='debuff-next'){runtime.academy=Math.min(D.debuffLessons.length-1,runtime.academy+1);return render()}if(cmd==='debuff-mark'){state.academyHistory.push({kind:'review',lesson:runtime.academy,date:Date.now()});save();return render()}if(cmd==='debuff-choice'){runtime.academyChoice=+arg;runtime.academyReveal=false;return render()}if(cmd==='debuff-reveal'){runtime.academyReveal=true;return render()}if(cmd==='debuff-scenario-next'){runtime.scenario=(runtime.scenario+1)%D.debuffScenarios.length;runtime.academyChoice=null;runtime.academyReveal=false;return render()}if(cmd==='debuff-save'){state.academyHistory.push({kind:'scenario',scenario:runtime.scenario,choice:runtime.academyChoice,date:Date.now()});save();return message('Reflection saved without a grade.')}if(cmd==='encounter')return $('encounter-extra').innerHTML=pane('Encounter focus',`<h3>${esc(D.encounters[+arg].name)}</h3><p>${esc(D.encounters[+arg].description)}</p><p>Discuss the decision you would make when the phase begins. For repeated-critical phases, rehearse the same decision several times.</p>`);if(cmd==='evidence')return evidence(arg);if(cmd==='milestone-save'){const input=$('milestone');if(input.value.trim()){state.marks.push({text:input.value.trim().slice(0,240),date:Date.now()});save();render()}return}}
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}$('reports-picker').addEventListener('change',e=>{filesSelected([...e.target.files]);e.target.value='' });document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>page(b.dataset.page)));document.addEventListener('keydown',asKey);document.addEventListener('change',async e=>{if(e.target.id!=='backup-picker'||!e.target.files[0])return;const f=e.target.files[0];e.target.value='';await restoreProfileBackup(f);});
 async function restoreProfileBackup(f){
- const advancedAtRestore=companionPrefs().secretSauce;if(backupBusy||bundleImportBusy||bundleSelectionBusy||archiveBusy){backupFeedbackUpdate('Finish the current operation before restoring.');return false;}
+ const advancedAtRestore=companionPrefs().secretSauce;if(backupBusy||bundleImportBusy||bundleSelectionBusy||archiveBusy||reportDetailsLoading){backupFeedbackUpdate('Finish the current operation before restoring.');return false;}
  if(!(await companionMobileImportCheck([f],'backup')))return;
- backupBusy=true;backupFeedbackUpdate('Reading profile backup…');
+ backupBusy=true;backupController=new AbortController();backupRestoring=true;const signal=backupController.signal,checkRestore=()=>{if(signal.aborted)throw Error('Restore cancelled.');};backupProgressAt=0;backupFeedbackUpdate('Reading profile backup…');let stageDb=null,stageToken=null,stageIds=[],stageDetailIds=[];
  try{
-  await backupWait(reportStorageReady);const b=await MIDIR_PROFILE_BACKUP.read(f),d=b?.data,archived=b?.archivedHtml||{},trainingExtras=b?.trainingExtras,L=MIDIR_PROFILE_BACKUP.limits;
+  await backupWait(reportStorageReady);checkRestore();await window.MIDIR_LAZY_FEATURES?.all();checkRestore();const b=await MIDIR_PROFILE_BACKUP.read(f,{lazyFiles:true,lazyDetails:true,signal,onProgress:({done,total})=>backupProgress('Reading structured records',done,total)}),d=b?.data,archived=b?.archivedHtml||{},trainingExtras=b?.trainingExtras,L=MIDIR_PROFILE_BACKUP.limits;
+  checkRestore();const lazy=typeof b?.readArchived==='function',lazyDetails=typeof b?.readDetail==='function',fileIds=lazy?b.archivedIds:Object.keys(archived),fileSet=new Set(fileIds),hasArchived=id=>fileSet.has(id);
   if(b?.type!=='midir-companion-backup'||![undefined,1,2,3].includes(b.version)||!d||typeof d!=='object'||Array.isArray(d)||!Array.isArray(d.reports)||!Array.isArray(d.marks||[])||!Array.isArray(d.metricMilestones||[]))throw Error('Invalid backup structure.');
   if(b.version===3&&!['standard','transfer'].includes(b.mode))throw Error('Unsupported backup mode.');
   if(trainingExtras!==undefined&&(!trainingExtras||typeof trainingExtras!=='object'||Array.isArray(trainingExtras)||new Blob([JSON.stringify(trainingExtras)]).size>L.extras))throw Error('Invalid training extras in backup.');
-  if(!archived||typeof archived!=='object'||Array.isArray(archived)||Object.keys(archived).length>L.reports+20)throw Error('Invalid archived report backup.');
-  if(d.reports.length>L.reports||(d.metricMilestones||[]).length>L.milestones||(d.marks||[]).length>L.marks)throw Error('Backup exceeds record safety limits.');
+  const recordLimit=lazyDetails?(L.largeReports||L.reports):L.reports;
+  if(!archived||typeof archived!=='object'||Array.isArray(archived)||fileIds.length>recordLimit+20)throw Error('Invalid archived report backup.');
+  if(d.reports.length>recordLimit||(d.metricMilestones||[]).length>L.milestones||(d.marks||[]).length>L.marks)throw Error('Backup exceeds record safety limits.');
   const ids=new Set(),validId=id=>typeof id==='string'&&id.length>0&&id.length<=160&&!['__proto__','constructor','prototype'].includes(id);let total=0;
-  for(const r of d.reports){if(!r||typeof r!=='object'||!validId(r.id)||ids.has(r.id)||(!r.archiveCompact&&(!Array.isArray(r.players)||!Array.isArray(r.targets)||r.players.length>200||r.targets.length>5000)))throw Error('Backup contains an invalid report.');ids.add(r.id);}
+  const validateDetail=r=>{if(!r||typeof r!=='object'||!validId(r.id)||(!r.archiveCompact&&(!Array.isArray(r.players)||!Array.isArray(r.targets)||r.players.length>200||r.targets.length>5000)))throw Error('Backup contains an invalid report.');};
+  for(const r of d.reports){const id=lazyDetails?r:r?.id;if(!validId(id)||ids.has(id))throw Error('Backup contains an invalid report.');if(!lazyDetails)validateDetail(r);ids.add(id);}
   const comparisons=d.burstComparisons||[];if(!Array.isArray(comparisons)||comparisons.length>20||comparisons.some(c=>!c||!validId(c.id)||!c.id.startsWith('burst-')||ids.has(c.id)||(ids.add(c.id),false)))throw Error('Invalid comparison records in backup.');
+  for(const id of fileIds)if(!ids.has(id))throw Error('Invalid archived report file identity.');
   for(const [id,html] of Object.entries(archived)){const bytes=typeof html==='string'?new Blob([html]).size:Infinity;if(!ids.has(id)||!html||bytes>L.entry||(total+=bytes)>L.total)throw Error('Invalid archived report file.');}
-  if(b.version===3&&b.mode==='standard'&&(Object.keys(archived).length||d.reports.some(r=>!r.archiveCompact)))throw Error('Invalid Standard backup.');
-  for(const r of d.reports){if(r.htmlSaved&&!Object.hasOwn(archived,r.id)){if(b.version===3)throw Error('Transfer backup is missing a promised report file.');r.htmlSaved=false;}}
-  if(b.mode==='transfer')for(const r of d.reports)if(r.isHtml&&r.htmlSaved&&!r.archiveCompact)r.retainOriginalHtml=true;
-  for(const c of comparisons){if(!Object.hasOwn(archived,c.id)){if(b.version===3&&b.mode==='transfer'&&!c.backupFileOmitted)throw Error('Transfer backup is missing comparison evidence.');c.backupFileOmitted=true;}else c.backupFileOmitted=false;}
-  if(!confirm(advancedAtRestore?`Restore this Companion backup?\n\nReports: ${d.reports.length}\nStored report files: ${Object.keys(archived).length}\n${b.mode==='standard'?'Standard does not include original reports. Keep those files separately.\n':''}This replaces current profile progress. Continue?`:'Restore this Companion backup?\n\nThis replaces current profile progress. Continue?'))return backupFeedbackUpdate('Restore cancelled.');
-  const allowedPages=new Set(['vault','rotation','debuff','settings']),previous=state;
-  const next={asSkillSettings:{},asSequence:'3 1 2 1 4 1 3 4 5',...d,settings:d.settings||{},reports:d.reports,marks:d.marks||[],metricMilestones:d.metricMilestones||[],drillHistory:d.drillHistory||[],academyHistory:d.academyHistory||[],academySetAside:d.academySetAside||[],characterName:typeof d.characterName==='string'?d.characterName:'',arcana:d.arcana||'as',burstComparisons:comparisons,page:allowedPages.has(d.page)?d.page:'vault',reportStorage:'indexeddb-v2'};
+  if(b.version===3&&b.mode==='standard'&&(fileIds.length||d.reports.some(r=>!r.archiveCompact)))throw Error('Invalid Standard backup.');
+  const normalizeDetail=r=>{validateDetail(r);if(r.htmlSaved&&!hasArchived(r.id)){if(b.version===3)throw Error('Transfer backup is missing a promised report file.');r.htmlSaved=false;}if(b.mode==='transfer'&&r.isHtml&&r.htmlSaved&&!r.archiveCompact)r.retainOriginalHtml=true;};
+  if(!lazyDetails)for(const r of d.reports)normalizeDetail(r);
+  for(const c of comparisons){if(!hasArchived(c.id)){if(b.version===3&&b.mode==='transfer'&&!c.backupFileOmitted)throw Error('Transfer backup is missing comparison evidence.');c.backupFileOmitted=true;}else c.backupFileOmitted=false;}
+  if(!confirm(advancedAtRestore?`Restore this Companion backup?\n\nReports: ${d.reports.length}\nStored report files: ${fileIds.length}\n${b.mode==='standard'?'Standard does not include original reports. Keep those files separately.\n':''}This replaces current profile progress. Continue?`:'Restore this Companion backup?\n\nThis replaces current profile progress. Continue?'))return backupFeedbackUpdate('Restore cancelled.');
+  const allowedPages=new Set(['vault','rotation','debuff','settings']),previous=state,oldIndex=localStorage.getItem(storeKey);
+  const replacedDetails=(previous.reports||[]).map(r=>r.id).filter(id=>!ids.has(id));
+  const replacedFiles=[...(previous.reports||[]),...(previous.burstComparisons||[])].map(r=>r.id).filter(id=>!ids.has(id));
+  const next={asSkillSettings:{},asSequence:'3 1 2 1 4 1 3 4 5',...d,settings:d.settings||{},reports:d.reports,marks:d.marks||[],metricMilestones:d.metricMilestones||[],drillHistory:d.drillHistory||[],academyHistory:d.academyHistory||[],academySetAside:d.academySetAside||[],characterName:typeof d.characterName==='string'?d.characterName:'',arcana:d.arcana||'as',burstComparisons:comparisons,page:allowedPages.has(d.page)?d.page:'vault',reportStorage:'indexeddb-v2',rhCacheEpoch:Date.now()+'-'+Math.random().toString(36).slice(2)};
   // A backup can restore hidden data, but ordinary mode must not reveal advanced tools.
   if(!advancedAtRestore)next.settings={...next.settings,secretSauce:false};
+  next.settings={...next.settings,achievementPopups:Array.from({length:5},(_,i)=>previous.settings?.achievementPopups?.[i]!==false),achievementRestorePopups:previous.settings?.achievementRestorePopups!==false};
   // Stage both stores in one transaction. If profile-index writing fails, abort before committing files.
-  await repairBundleScopes(next.reports,archived);state=next;try{reportAutoArchive()}finally{state=previous}
-  const index=JSON.stringify({...next,reports:next.reports.map(reportIndexEntry)}),oldIndex=localStorage.getItem(storeKey),db=await backupWait(openVaultDb());let indexWritten=false;
-  try{await new Promise((resolve,reject)=>{const tx=db.transaction(['details','reports'],'readwrite'),details=tx.objectStore('details'),files=tx.objectStore('reports');
+  if(lazyDetails||lazy&&fileIds.length){
+   stageDb=await backupWait(openVaultDb());stageToken=Date.now()+'-'+Math.random().toString(36).slice(2);
+   for(const [i,id] of fileIds.entries()){checkRestore();const html=await b.readArchived(id);checkRestore();if(typeof html!=='string'||!html)throw Error('Invalid archived report file.');stageIds.push(id);await backupStageWrite(stageDb,stageToken,id,html);backupProgress('Validating and staging files',i+1,fileIds.length);await MIDIR_BUNDLE.pause();}
+  }
+  const originals=lazy?(id=>hasArchived(id)?backupStageRead(stageDb,stageToken,id):null):archived;
+  if(lazyDetails){
+   // Walk newest to oldest to preserve the same active-cap ordering as reportAutoArchive.
+   const indexes=new Array(d.reports.length);let active=0;
+   for(let i=d.reports.length-1;i>=0;i--){checkRestore();const r=await b.readDetail(i);checkRestore();normalizeDetail(r);await repairBundleScopes([r],originals);checkRestore();
+    if(r.archived==null&&!reportIsFull(r)){r.archived=true;r.archiveReason='legacy-incomplete';}
+    if(r.archived!==true&&++active>companionActiveReportLimit()){r.archived=true;r.archiveReason='active-cap';}
+    indexes[i]=reportIndexEntry(r);stageDetailIds.push(r.id);await backupStageWrite(stageDb,stageToken+'-details',r.id,r);backupProgress('Reading structured records',d.reports.length-i,d.reports.length);await MIDIR_BUNDLE.pause();}
+   next.reports=indexes;
+   // Very large libraries restore without immediately entering a full-evidence view.
+   if(b.structuredBytes>L.detailTotal||d.reports.length>L.reports){next.page='settings';if(next.settings.secretSauce===true)next.settings.lightweightStartup=true;}
+  }else{await repairBundleScopes(next.reports,originals);checkRestore();state=next;try{reportAutoArchive()}finally{state=previous}}
+  checkRestore();const index=JSON.stringify({...next,reports:next.reports.map(reportIndexEntry)}),db=await backupWait(openVaultDb());let indexWritten=false;
+  // Once replacement begins, finish or roll back atomically; cancellation is preparation-only.
+  if(signal.aborted){db.close();checkRestore();}backupController=null;backupFeedbackUpdate('Finalizing restore…');
+  try{await new Promise((resolve,reject)=>{const tx=db.transaction(['details','reports','cold'],'readwrite'),details=tx.objectStore('details'),files=tx.objectStore('reports'),cold=tx.objectStore('cold');
    tx.oncomplete=resolve;tx.onabort=tx.onerror=()=>reject(tx.error||Error('Backup storage transaction failed.'));
-   try{for(const r of next.reports)details.put(r,r.id);for(const id of ids){if(Object.hasOwn(archived,id))files.put(archived[id],id);else files.delete(id)}localStorage.setItem(storeKey,index);indexWritten=true;}catch(err){try{tx.abort()}catch{}reject(err)}
+   const fail=err=>{try{tx.abort()}catch{}reject(err)};
+   const commitIndex=()=>{try{if(localStorage.getItem(storeKey)!==oldIndex)throw Error('Profile changed during restore. Try again.');localStorage.setItem(storeKey,index);indexWritten=true;}catch(err){fail(err)}};
+   try{
+    // Remove only records referenced by the replaced profile, inside the same transaction.
+    // Never sweep unrelated keys, abandoned staging entries or a different profile's data.
+    for(const id of replacedDetails)details.delete(id);for(const id of replacedFiles)files.delete(id);
+    for(const id of ids)if(!hasArchived(id))files.delete(id);
+    // Queue one record at a time even for legacy JSON, to avoid a second full set of queued clones.
+    let i=0,j=0;const copyFiles=()=>{if(i===fileIds.length){commitIndex();return;}const id=fileIds[i++];if(!lazy){files.put(archived[id],id).onsuccess=copyFiles;return;}const key=backupStageKey(stageToken,id),q=cold.get(key);q.onsuccess=()=>{try{if(typeof q.result!=='string'||!q.result)throw Error('Staged backup file missing');const put=files.put(q.result,id);cold.delete(key);put.onsuccess=copyFiles;}catch(err){fail(err)}};};
+    const copyDetails=()=>{if(!lazyDetails){if(j===next.reports.length){copyFiles();return;}const r=next.reports[j++];details.put(r,r.id).onsuccess=copyDetails;return;}if(j===stageDetailIds.length){copyFiles();return;}const id=stageDetailIds[j++],key=backupStageKey(stageToken+'-details',id),q=cold.get(key);q.onsuccess=()=>{try{if(!q.result||q.result.id!==id)throw Error('Staged backup detail missing');const put=details.put(q.result,id);cold.delete(key);put.onsuccess=copyDetails;}catch(err){fail(err)}};};copyDetails();
+   }catch(err){fail(err)}
   })}catch(err){if(indexWritten){if(oldIndex===null)localStorage.removeItem(storeKey);else localStorage.setItem(storeKey,oldIndex)}throw err}finally{db.close()}
-  state=next;reportDbReady=true;reportStorageBlocked=false;
-  await hydrateBurstRotationEvidence();
+  state=next;achInvalidateDerived();reportDbReady=true;reportStorageBlocked=false;
+  if(typeof rhCachePrune==='function')await rhCachePrune(null);
+  reportDetailsDeferred=lazyDetails||!advancedAtRestore;
+  if(reportDetailsDeferred)releaseReportDetails();
+  else await hydrateBurstRotationEvidence();
   // Optional in new backups; older backups must not reset an existing herb chest or practice records.
   if(trainingExtras?.herbs)window.MIDIR_HERBS?.importState(trainingExtras.herbs);
   if(trainingExtras?.pig)window.MIDIR_PIG?.importState(trainingExtras.pig);
@@ -353,15 +393,64 @@ async function restoreProfileBackup(f){
   if(['en','ko','es'].includes(trainingExtras?.language))window.MIDIR_I18N?.set(trainingExtras.language);
   if(['analog','dpad'].includes(trainingExtras?.movement)&&window.MIDIR_MOBILE_MOVE?.current()!==trainingExtras.movement)window.MIDIR_MOBILE_MOVE?.toggle();
   // Transfer is non-destructive: do not compact newly restored originals during restore.
-  render();backupFeedbackUpdate('Profile restored.');message(companionPrefs().secretSauce?'Profile restored. '+Object.keys(archived).length+' stored report files restored.':'Profile restored.');return true;
- }catch(err){backupFeedbackUpdate('Backup restore failed: '+err.message);message('Backup restore failed: '+err.message);return false;}finally{backupBusy=false;backupFeedbackUpdate(backupFeedback)}
+  window.MIDIR_ACHIEVEMENT_DELIVERY?.restored();
+  render();const largeDetails=lazyDetails&&(b.structuredBytes>L.detailTotal||d.reports.length>L.reports)&&companionPrefs().secretSauce;backupFeedbackUpdate(largeDetails?'Profile restored. Large recording library kept on disk; analysis may require substantial memory.':'Profile restored.');message(largeDetails?'Profile restored. Large recording library kept on disk; analysis may require substantial memory.':companionPrefs().secretSauce?'Profile restored. '+fileIds.length+' stored report files restored.':'Profile restored.');return true;
+ }catch(err){const msg=signal.aborted?'Restore cancelled.':'Backup restore failed: '+err.message;backupFeedbackUpdate(msg);message(msg);return false;}finally{backupController=null;backupRestoring=false;if(stageDb){try{await backupStageCleanup(stageDb,stageToken,stageIds);await backupStageCleanup(stageDb,stageToken+'-details',stageDetailIds)}catch(e){console.warn('Temporary restore cleanup deferred',e)}stageDb.close();}backupBusy=false;backupFeedbackUpdate(backupFeedback);if(typeof requestReportRouteDetails==='function')requestReportRouteDetails()}
 }
 /* Vault v0.3: imported HTML is the primary artifact. JSON remains an optional data-only input.
    An independent IndexedDB object store holds full HTML reports outside localStorage.
    Metrics are computed conservatively from actual exporter fields. */
 const vaultDbName='midir-vault-archive-v1';
 let reportDbReady=false,reportStorageBlocked=false,reportPageNumber=0;
+// An indexed profile can run ordinary features without reading any report details.
+let reportDetailsDeferred=state.reportStorage==='indexeddb-v2',reportDetailsLoading=null,reportStartupPending=state.settings?.secretSauce===true;
 const reportPageSize=10;let reportArchivePage=0,showReportArchive=false;
+let archiveSelectionOwner=null,archiveBulkBusy=false,archiveBulkFeedback='';const archiveSelection=new Set();
+const archiveTr=x=>window.MIDIR_I18N?.t(x)||x;
+function archiveSelectedRows(){if(archiveSelectionOwner!==state){archiveSelection.clear();archiveBulkFeedback='';archiveSelectionOwner=state;}const rows=state.reports.filter(reportIsArchived);const ids=new Set(rows.map(r=>r.id));for(const id of archiveSelection)if(!ids.has(id))archiveSelection.delete(id);return rows.filter(r=>archiveSelection.has(r.id));}
+function archiveCanBulkReturn(r){return r.retainOriginalHtml&&!r.archiveCompact;}
+function archiveSelectionMarkup(rows){const selected=archiveSelectedRows(),count=selected.length,eligible=selected.filter(archiveCanBulkReturn).length;return `<div class="card archive-selection"><div class="button-row"><button type="button" data-act="archive-select-all" ${!rows.length||archiveBusy?'disabled':''}>${count===rows.length&&count?'Clear selection':'Select all archived reports'}</button><span class="hint" role="status"><span>${fmt(count)} / ${fmt(rows.length)}</span> <span>Selected reports</span></span></div><div class="button-row"><button type="button" data-act="archive-return-selected" ${!eligible||archiveBusy?'disabled':''}>Return selected to active</button><button type="button" class="danger" data-act="archive-delete-selected" ${!count||archiveBusy?'disabled':''}>Delete selected reports</button></div><p class="hint">Active report limits still apply. Compact archives require the original export to return to active.</p>${archiveBulkFeedback?`<p class="hint" role="status">${esc(archiveBulkFeedback)}</p>`:''}</div>`;}
+async function archiveBulk(mode){
+ if(!companionPrefs().secretSauce||!showReportArchive||state.page!=='vault'||archiveBusy||backupBusy||bundleImportBusy||bundleSelectionBusy||reportDetailsLoading||reportStartupPending||reportStorageBlocked)return;
+ const selected=archiveSelectedRows();if(!selected.length)return;
+ const eligible=selected.filter(archiveCanBulkReturn),limit=companionActiveReportLimit();
+ const chosen=mode==='return'?eligible.slice(-limit):selected;if(!chosen.length)return;
+ const count=chosen.length,question=mode==='return'?'Return selected reports to Active? The newest eligible reports take priority; the active limit remains in force. Compact archives stay archived.':'Permanently delete selected archived reports? Banked achievements and rotation records remain. Deleted evidence requires an external backup to recover.';
+ if(!confirm(`${archiveTr(question)}\n${fmt(count)} / ${fmt(selected.length)}`))return;
+ const owner=state,oldRows=state.reports,oldMilestones=state.metricMilestones,ids=new Set(chosen.map(r=>r.id));archiveBusy=true;archiveBulkBusy=true;let feedback='',committed=false;
+ for(const el of document.querySelectorAll('[data-archive-select],.archive-selection button'))el.disabled=true;
+ try{
+  if(mode==='delete'){
+   state.reports=oldRows.filter(r=>!ids.has(r.id));state.metricMilestones=oldMilestones.filter(e=>!ids.has(e.reportId));
+   // Archived sources do not participate in active milestone regeneration. Preserve banked ledger facts.
+   achInvalidateDerived();if(!save()){state.reports=oldRows;state.metricMilestones=oldMilestones;throw Error(archiveTr('Profile storage is full; archived entry kept.'));}
+   // Only purge bytes after the new index commits. One transaction per source bounds the queue.
+   committed=true;let failed=0;if(reportDbReady)for(const id of ids){try{await archiveDeleteAllBytes(id);}catch{failed++;}await MIDIR_BUNDLE.pause();}
+   if(vaultViewerId&&ids.has(vaultViewerId))vaultViewerId=null;
+   for(const id of ids)archiveSelection.delete(id);
+   feedback=archiveTr(failed?'Some removed report files could not be cleared from storage.':'Selected archived reports deleted.');return;
+  }
+  // Reorder only the requested intact sources, then apply the existing active cap.
+  const candidates=[...oldRows.filter(r=>!ids.has(r.id)),...chosen];const next=candidates.map(r=>ids.has(r.id)?{...r,archived:false,archiveReason:null}:r);
+  let active=0;for(let i=next.length-1;i>=0;i--){const row=next[i];if(!reportIsArchived(row)&&++active>limit)next[i]={...row,archived:true,archiveReason:'active-cap'};}
+  const changed=next.filter((row,i)=>row!==candidates[i]);
+  // Save the index only after storing the changed detail flags, never store a lightweight index as detail.
+  const written=[];try{if(reportDbReady)for(const row of changed){const old=oldRows.find(r=>r.id===row.id),detail=reportDetailsDeferred?await readIndexedDetail(old):old;await reportDbWriteBatch([{...detail,archived:row.archived,archiveReason:row.archiveReason}]);written.push(old);await MIDIR_BUNDLE.pause();}
+   if(state!==owner)throw Error('Saved recordings changed during milestone rebuild');state.reports=next;achInvalidateDerived();if(!save())throw Error(archiveTr('Profile storage is full; archived entry kept.'));
+  }catch(e){state.reports=oldRows;for(const old of written){try{const detail=reportDetailsDeferred?await readIndexedDetail(old):old;await reportDbWriteBatch([{...detail,archived:old.archived,archiveReason:old.archiveReason}]);}catch(error){console.warn('Archive flag rollback failed',error);reportStorageBlocked=true;}}throw e;}
+  committed=true;for(const id of ids)archiveSelection.delete(id);
+  feedback=archiveTr('Selected eligible reports returned to active.');
+ }catch(e){feedback=archiveTr('Archive operation could not be completed.')+' '+e.message;}
+ finally{
+  if(committed&&state===owner){try{
+   if(mode==='delete'&&state.characterName.trim()){const previous=state.metricMilestones;if(reportDetailsDeferred)await rebuildOwnedMilestonesBounded(await vaultReadHistory());else rebuildOwnedMilestones();if(!save()){state.metricMilestones=previous;throw Error('Milestone refresh could not be saved');}}
+   if(mode==='return'&&reportDbReady){if(reportDetailsDeferred){const history=await vaultReadHistory();archiveBusy=false;await archiveProtectedBounded(history);}else{archiveBusy=false;await archiveCompactAll();}}
+  }catch(e){feedback+=' '+archiveTr('Archive maintenance will need to be retried.')+' '+e.message;}}
+  archiveBusy=false;archiveBulkBusy=false;archiveBulkFeedback=feedback;reportArchivePage=Math.min(reportArchivePage,Math.max(0,Math.ceil(state.reports.filter(reportIsArchived).length/reportPageSize)-1));
+  if(state===owner&&state.page==='vault'){render();message(feedback);}else if(feedback)message(feedback);
+ }
+}
+async function archiveDeleteAllBytes(id){const db=await openVaultDb();try{await new Promise((resolve,reject)=>{const tx=db.transaction(['details','cold','reports'],'readwrite');for(const name of ['details','cold','reports'])tx.objectStore(name).delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||Error('Archive deletion failed'));tx.onabort=()=>reject(tx.error||Error('Archive deletion aborted'));});}finally{db.close();}}
 function reportIsArchived(r){return r.archived===true}
 function reportIsFull(r){
  const observations=Array.isArray(r.skillObservations)&&r.skillObservations.length>0;
@@ -387,83 +476,196 @@ async function archiveDigest(value){
 }
 async function archiveParsedFingerprint(r){return archiveDigest(JSON.stringify(archiveIdentityPayload(r)));}
 async function archiveFileFingerprint(contents){return archiveDigest(contents);}
-function reportIndexEntry(r){return {id:r.id,name:r.name,encounter:r.encounter,importedAt:r.importedAt,isHtml:r.isHtml,htmlSaved:r.htmlSaved,sourceFingerprint:r.sourceFingerprint,sessionStart:r.sessionStart,provenance:r.provenance,duration:r.duration,version:r.version,archived:r.archived===true,archiveReason:r.archiveReason,archiveCompact:r.archiveCompact===true,archiveSummary:r.archiveSummary||null,archiveDigest:r.archiveDigest||null,archiveFileDigest:r.archiveFileDigest||null,bundleIdentity:r.bundleIdentity||null,playerScope:r.playerScope||null,retainOriginalHtml:r.retainOriginalHtml===true,bundleFileHash:r.bundleFileHash||null};}
-async function reportDbWriteBatch(reports){const db=await openVaultDb();try{return await new Promise((resolve,reject)=>{const tx=db.transaction('details','readwrite'),os=tx.objectStore('details');for(const r of reports)os.put(r,r.id);tx.oncomplete=()=>resolve(true);tx.onerror=()=>reject(tx.error||Error('Report storage transaction failed'));tx.onabort=()=>reject(tx.error||Error('Report storage transaction aborted'));})}finally{db.close()}}
+function reportIndexEntry(r){return {...(r.rhRevision?{rhRevision:r.rhRevision}:{}),id:r.id,name:r.name,encounter:r.encounter,importedAt:r.importedAt,isHtml:r.isHtml,htmlSaved:r.htmlSaved,sourceFingerprint:r.sourceFingerprint,sessionStart:r.sessionStart,provenance:r.provenance,duration:r.duration,version:r.version,archived:r.archived===true,archiveReason:r.archiveReason,archiveCompact:r.archiveCompact===true,archiveSummary:r.archiveSummary||null,archiveDigest:r.archiveDigest||null,archiveFileDigest:r.archiveFileDigest||null,bundleIdentity:r.bundleIdentity||null,playerScope:r.playerScope||null,retainOriginalHtml:r.retainOriginalHtml===true,bundleFileHash:r.bundleFileHash||null};}
+async function reportDbWriteBatch(reports){achInvalidateDerived();const db=await openVaultDb();try{return await new Promise((resolve,reject)=>{const tx=db.transaction('details','readwrite'),os=tx.objectStore('details');for(const r of reports)os.put(r,r.id);tx.oncomplete=()=>resolve(true);tx.onerror=()=>reject(tx.error||Error('Report storage transaction failed'));tx.onabort=()=>reject(tx.error||Error('Report storage transaction aborted'));})}finally{db.close()}}
 async function reportDbRead(id){const db=await openVaultDb();try{return await new Promise((resolve,reject)=>{const tx=db.transaction('details'),q=tx.objectStore('details').get(id);q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)})}finally{db.close()}}
-async function reportDbRemove(id){const db=await openVaultDb();try{await new Promise((resolve,reject)=>{const tx=db.transaction('details','readwrite');tx.objectStore('details').delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}finally{db.close()}}
+// Startup needs the same full reports, but not one database open/transaction per report.
+async function reportDbReadBatch(entries){if(!entries.length)return [];const db=await openVaultDb();try{return await new Promise((resolve,reject)=>{const tx=db.transaction('details','readonly'),os=tx.objectStore('details'),rows=new Array(entries.length);let failure=null;tx.oncomplete=()=>failure?reject(failure):resolve(rows);tx.onerror=()=>reject(failure||tx.error||Error('Report storage read failed'));tx.onabort=()=>reject(failure||tx.error||Error('Report storage read aborted'));for(const [i,entry] of entries.entries()){const q=os.get(entry.id);q.onsuccess=()=>{if(!q.result){failure=Error('Missing stored report '+entry.id);try{tx.abort()}catch{reject(failure)}return;}rows[i]=q.result;};q.onerror=()=>{failure=q.error||Error('Report storage read failed');};}})}finally{db.close()}}
+async function reportDbRemove(id){achInvalidateDerived();const db=await openVaultDb();try{await new Promise((resolve,reject)=>{const tx=db.transaction('details','readwrite');tx.objectStore('details').delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}finally{db.close()}}
 // Repair pre-0.3.16e Midir 51 identities only from their verified original HTML.
-async function repairBundleScopes(reports,originals=null){let changed=false;for(const r of reports){if(r.playerScope||!r.bundleIdentity||!(Number.parseInt(r.bundleIdentity.exporterVersion,10)>=51)||!r.htmlSaved||r.archiveCompact)continue;try{const html=originals?originals[r.id]:await readHtml(r.id);if(typeof html!=='string')continue;const id=await MIDIR_BUNDLE.identify(html);if(!id||id.id!==r.bundleIdentity.id||id.payloadHash!==r.bundleIdentity.payloadHash)continue;const session=JSON.parse(MIDIR_BUNDLE.extract(html)).companion.session;r.playerScope=session.scope||null;r.bundleIdentity=id;r.bundleHistory=(r.bundleHistory||[]).map(x=>x.payloadHash===id.payloadHash?id:x);changed=true;}catch(e){console.warn('Stored report scope repair deferred:',e.message)}}return changed;}
-async function reportStorageInitialize(){
+async function repairBundleScopes(reports,originals=null){let changed=false;for(const r of reports){if(r.playerScope||!r.bundleIdentity||!(Number.parseInt(r.bundleIdentity.exporterVersion,10)>=51)||!r.htmlSaved||r.archiveCompact)continue;try{const html=typeof originals==='function'?await originals(r.id):originals?originals[r.id]:await readHtml(r.id);if(typeof html!=='string')continue;const id=await MIDIR_BUNDLE.identify(html);if(!id||id.id!==r.bundleIdentity.id||id.payloadHash!==r.bundleIdentity.payloadHash)continue;const session=JSON.parse(MIDIR_BUNDLE.extract(html)).companion.session;r.playerScope=session.scope||null;r.bundleIdentity=id;r.bundleHistory=(r.bundleHistory||[]).map(x=>x.payloadHash===id.payloadHash?id:x);changed=true;}catch(e){console.warn('Stored report scope repair deferred:',e.message)}}return changed;}
+async function reportStorageInitialize(force=false){
  const stored=state.reports.slice();
  try{
   if(state.reportStorage==='indexeddb-v2'){
-   const hydrated=[];
-   for(const entry of stored){const full=await reportDbRead(entry.id);if(!full)throw Error('Missing stored report '+entry.id);hydrated.push(full)}
-   state.reports=hydrated;reportDbReady=true;const repaired=await repairBundleScopes(state.reports);if(reportAutoArchive()||repaired){await reportDbWriteBatch(state.reports);save()}await archiveCompactAll();if(state.characterName.trim()){rebuildOwnedMilestones();save()}return;
+   if(!force){reportDbReady=true;reportDetailsDeferred=true;return;}
+   const hydrated=await reportDbReadBatch(stored);
+   state.reports=hydrated;reportDbReady=true;reportDetailsDeferred=false;const repaired=await repairBundleScopes(state.reports);if(reportAutoArchive()||repaired){await reportDbWriteBatch(state.reports);save()}await archiveCompactAll();if(state.characterName.trim()){rebuildOwnedMilestones();save()}return;
   }
   if(stored.length){await repairBundleScopes(stored);await reportDbWriteBatch(stored);for(const entry of stored){if(!await reportDbRead(entry.id))throw Error('Migration verification failed')}}
-  reportDbReady=true;reportAutoArchive();await reportDbWriteBatch(state.reports);
+  reportDbReady=true;reportDetailsDeferred=false;reportAutoArchive();await reportDbWriteBatch(state.reports);
   if(!save()){reportDbReady=false;throw Error('Could not commit report index; original records preserved')}await archiveCompactAll();if(state.characterName.trim()){rebuildOwnedMilestones();save()}
- }catch(err){reportDbReady=false;state.reports=stored;reportStorageBlocked=state.reportStorage==='indexeddb-v2';message('Report storage upgrade paused: '+err.message+'. '+(reportStorageBlocked?'Profile writes blocked to protect the report index.':'Original local records were not deleted.'));}
+ }catch(err){reportDbReady=false;state.reports=stored;reportStorageBlocked=state.reportStorage==='indexeddb-v2';reportDetailsDeferred=reportStorageBlocked;message('Report storage upgrade paused: '+err.message+'. '+(reportStorageBlocked?'Profile writes blocked to protect the report index.':'Original local records were not deleted.'));}
+}
+// Single flight: ordinary profile activation must not race another evidence load.
+async function ensureReportDetails(){
+ if(reportDetailsLoading)return reportDetailsLoading;
+ if(!reportDetailsDeferred)return !reportStorageBlocked;
+ if(reportStorageBlocked)return false;
+ reportDetailsLoading=(async()=>{await reportStorageInitialize(true);if(reportStorageBlocked)return false;await hydrateBurstRotationEvidence();await achPreparePersistentProjection();return true;})();
+ try{return await reportDetailsLoading;}finally{reportDetailsLoading=null;}
+}
+// The backup snapshot is an index, not a second copy of all report evidence.
+async function backupReadDetail(entry,deferred){
+ if(!deferred)return entry;
+ const r=await backupWait(reportDbRead(entry.id));
+ if(!r||r.id!==entry.id)throw Error('Missing stored report '+entry.id+'. Backup was not completed.');
+ if(!!entry.htmlSaved!==!!r.htmlSaved)throw Error('Stored report index changed. Reload Companion before backing up.');
+ return r;
+}
+function releaseReportDetails(){
+ if(!reportDbReady||reportStorageBlocked)return;
+ state.reports=state.reports.map(reportIndexEntry);reportDetailsDeferred=true;
+ window.MIDIR_BURST_COMPARISON?.cache?.clear();achInvalidateDerived();
+}
+// Only known independent routes may use the report index. Reference and Crafter
+// also consume recorded damage evidence, so they must never see partial records.
+function reportRouteNeedsEvidence(page,view,advanced){
+ if(!advanced)return false;
+ if(page==='settings'||page==='debuff')return false;
+ if(page==='rotation')return !['position','ag-position','litany','music-lie','music-calc','special','reforge','rhythm','erg','herbs','pig','bb-bandit','oath','theta','drill','as-invaders','ev-defense','vertrag','ogham'].includes(view);
+ return true;
+}
+function reportCurrentRouteNeedsEvidence(){return reportRouteNeedsEvidence(state.page,lastHubArcana===state.arcana?rotationView:'reference',state.settings?.secretSauce===true);}
+let reportRouteRequest=null;
+function requestReportRouteDetails(){
+ if(reportRouteRequest||reportStorageBlocked||!reportCurrentRouteNeedsEvidence()||!reportDetailsDeferred)return;
+ // Recheck after synchronous navigation (the Overview menu can render the
+ // reference page and immediately select a self-contained simulator).
+ reportRouteRequest=Promise.resolve().then(async()=>{
+  await reportStorageReady;
+  if(!reportCurrentRouteNeedsEvidence()||!reportDetailsDeferred||reportStorageBlocked||backupBusy||bundleImportBusy||bundleSelectionBusy||archiveBusy)return false;
+  if(typeof rhBoundedRoute==='function'&&rhBoundedRoute()&&!rhBoundedJob?.failed)return false;
+  if(typeof vaultIndexedRoute==='function'&&vaultIndexedRoute()&&!vaultIndexedFallback)return false;
+  return await ensureReportDetails();
+ }).catch(error=>{reportStorageBlocked=true;message('Saved data could not be opened. Reload Companion to retry.');console.warn(error);return false;}).then(loaded=>{
+  reportRouteRequest=null;
+  if(reportCurrentRouteNeedsEvidence()&&(loaded||reportStorageBlocked))render();
+ });
+}
+// Read-only recording browser: keep the index in state, never substitute partial
+// evidence into global scoring. At most one detail read in flight, one inspected
+// record retained by the currently connected panel's selection handlers.
+let libraryDetailBusy=false;
+function recordingLibraryPage(entries,query,page,size=10){
+ const q=String(query||'').trim().toLocaleLowerCase(),matches=entries.filter(r=>!q||[r.name,r.encounter,r.sessionStart?new Date(Number(r.sessionStart)*1000).toLocaleDateString():''].some(v=>String(v||'').toLocaleLowerCase().includes(q))).reverse();
+ const pages=Math.max(1,Math.ceil(matches.length/size)),current=Math.max(0,Math.min(pages-1,page));
+ return {rows:matches.slice(current*size,(current+1)*size),count:matches.length,pages,current};
+}
+async function recordingLibraryRead(id){
+ if(libraryDetailBusy||!companionPrefs().secretSauce||state.page!=='settings'||reportStorageBlocked||backupBusy||bundleImportBusy||bundleSelectionBusy||archiveBusy||reportDetailsLoading)throw Error('Saved data is busy. Try again.');
+ libraryDetailBusy=true;
+ try{
+  await reportStorageReady;
+  if(!companionPrefs().secretSauce||state.page!=='settings'||reportStorageBlocked||backupBusy||bundleImportBusy||bundleSelectionBusy||archiveBusy||reportDetailsLoading)throw Error('Saved data is busy. Try again.');
+  const profile=state,entry=state.reports.find(r=>r.id===id);if(!entry||entry.archiveCompact)throw Error('Detailed recording is not available.');
+  const record=reportDetailsDeferred?await backupWait(reportDbRead(id)):entry;
+  if(state!==profile||state.page!=='settings'||!companionPrefs().secretSauce||state.reports.find(r=>r.id===id)!==entry||backupBusy||reportDetailsLoading)throw Error('Saved data changed. Try again.');
+  if(!record||record.id!==id||record.archiveCompact||!Array.isArray(record.players)||!Array.isArray(record.targets))throw Error('Detailed recording is not available.');
+  return record;
+ }finally{libraryDetailBusy=false;}
+}
+function recordingLibraryMarkup(){return `<section class="card settings-section recording-library"><h3>Saved recordings</h3><p class="hint">Browse or inspect one recording without loading the full library. Cross-record analysis remains in the Vault.</p><details id="recording-library"><summary>Browse saved recordings</summary><div class="recording-library-search"><label for="recording-library-query">Search recordings</label><input type="search" id="recording-library-query" maxlength="160" autocomplete="off"></div><div id="recording-library-list"></div><p id="recording-library-status" class="hint" role="status" aria-live="polite"></p><div id="recording-library-inspect"></div></details></section>`;}
+function recordingLibraryMount(){
+ const panel=$('recording-library');if(!panel||!companionPrefs().secretSauce)return;
+ const list=$('recording-library-list'),host=$('recording-library-inspect'),status=$('recording-library-status'),query=$('recording-library-query');let page=0,revision=0,loaded=false;
+ const tr=x=>window.MIDIR_I18N?.t(x)||x;
+ const clear=()=>{revision++;host.replaceChildren();status.textContent='';};
+ const draw=()=>{clear();const result=recordingLibraryPage(state.reports,query.value,page);page=result.current;list.innerHTML=`<p class="hint">${fmt(result.count)} · ${page+1} / ${result.pages}</p>${result.rows.map(r=>`<article class="recording-library-row"><strong>${esc(r.name||r.encounter)}</strong><span class="hint">${esc(r.encounter||'')} · ${esc(r.sessionStart?new Date(Number(r.sessionStart)*1000).toLocaleString():tr('Unknown session date'))}</span><div class="button-row">${r.archiveCompact?`<span class="hint">${esc(tr('Compact archive · original export required to reactivate'))}</span>`:`<button type="button" data-library-inspect="${esc(r.id)}">Inspect data</button>${r.htmlSaved?`<button type="button" data-library-open="${esc(r.id)}">Open saved report</button>`:''}`}</div></article>`).join('')||'<p class="hint">No matching recordings.</p>'}<div class="button-row"><button type="button" data-library-page="-1" ${page===0?'disabled':''}>Previous</button><button type="button" data-library-page="1" ${page+1>=result.pages?'disabled':''}>Next</button></div>`;window.MIDIR_I18N?.apply(list);};
+ panel.addEventListener('toggle',()=>{if(!panel.open){clear();list.replaceChildren();loaded=false;}else if(!loaded){loaded=true;draw();}});
+ query.addEventListener('input',()=>{page=0;draw()});
+ list.addEventListener('click',async e=>{const button=e.target.closest('button');if(!button||button.disabled||!panel.open||!companionPrefs().secretSauce)return;
+  if(button.dataset.libraryPage){page+=Number(button.dataset.libraryPage);draw();return;}
+  if(button.dataset.libraryOpen){clear();return openMobileReportReader(button.dataset.libraryOpen);}
+  if(!button.dataset.libraryInspect)return;
+  if(libraryDetailBusy){status.textContent=tr('Saved data is busy. Try again.');return;}
+  clear();const token=revision;status.textContent=tr('Loading saved data…');
+  try{const record=await recordingLibraryRead(button.dataset.libraryInspect);if(!panel.isConnected||!panel.open||token!==revision)return;status.textContent='';const show=selection=>{if(!panel.isConnected||!panel.open||token!==revision)return;renderReportInspection(record,host,selection,show);window.MIDIR_I18N?.apply(host);};show({player:'',attempt:'session'});}
+  catch(err){if(panel.isConnected&&panel.open&&token===revision)status.textContent=tr(err.message);}
+ });
 }
 function storageSize(bytes){return Number.isFinite(bytes)?(bytes/1024/1024).toFixed(1)+' MB':'Unavailable'}
 async function refreshStorageStatus(){const target=$('storage-status');if(!target)return;const quota=await navigator.storage?.estimate?.().catch(()=>null);const db=await openVaultDb().catch(()=>null);let htmlCount='unavailable';if(db){try{htmlCount=await new Promise((resolve,reject)=>{const tx=db.transaction('reports'),q=tx.objectStore('reports').count();q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)})}catch{}db.close()}
  target.textContent=`${state.reports.length} structured reports · ${htmlCount} report HTML / comparison evidence files · ${reportDbReady?'IndexedDB report storage active':'Legacy storage fallback'} · Browser usage ${storageSize(quota?.usage)} / quota ${storageSize(quota?.quota)}. Storage limits are browser-controlled.`}
+async function refreshPerformanceStatus(){const el=$('performance-status');if(!el)return;let quota=null,persisted=null;try{quota=await navigator.storage?.estimate?.();persisted=await navigator.storage?.persisted?.()}catch{}if(!el.isConnected)return;const tr=x=>window.MIDIR_I18N?.t(x)||x,timing=n=>Number.isFinite(n)?Math.round(n)+' ms':tr('Pending');el.textContent=tr('First interface')+': '+timing(perfFirstRender)+' · '+tr('Startup data')+': '+timing(perfHydrated)+' · '+tr('Browser storage')+': '+storageSize(quota?.usage)+' / '+storageSize(quota?.quota)+' · '+tr('Persistent storage')+': '+tr(persisted===true?'Granted':persisted===false?'Not granted':'Unavailable')+' · '+tr('Direct file save')+': '+tr(typeof window.showSaveFilePicker==='function'?'Available':'Unavailable');}
 // Keep prepared backup available for a fresh user gesture. Dialog lives outside the page renderer.
-let backupBusy=false,backupFeedback='',backupUrl='',backupName='Companion-Profile-Backup.json';
+let backupBusy=false,backupFeedback='',backupUrl='',backupName='Companion-Profile-Backup.json',backupController=null,backupTemp=null,backupMigrationTemp=null,backupRestoring=false,backupProgressAt=0;
+function backupProgress(label,done,total,bytes){const now=performance.now();if(done!==total&&now-backupProgressAt<250)return;backupProgressAt=now;const suffix=Number.isFinite(bytes)?' · '+storageSize(bytes):'';if(!companionPrefs().secretSauce){backupFeedbackUpdate(window.MIDIR_I18N?.t('Processing backup…')||'Processing backup…');return;}backupFeedbackUpdate((window.MIDIR_I18N?.t(label)||label)+' · '+done+' / '+total+suffix);}
+async function releasePreparedBackup(){if(backupUrl)URL.revokeObjectURL(backupUrl);backupUrl='';if(backupTemp){const t=backupTemp;backupTemp=null;try{await t.dir.removeEntry(t.name)}catch{}}}
+async function releaseMigrationBackup(){if(backupMigrationTemp){const t=backupMigrationTemp;backupMigrationTemp=null;try{await t.dir.removeEntry(t.name)}catch{}}}
+async function openBackupSpool(){if(!navigator.storage?.getDirectory)return null;let dir,name;try{dir=await (await navigator.storage.getDirectory()).getDirectoryHandle('midir-backup-temp-v1',{create:true});name='backup-'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.zip';const handle=await dir.getFileHandle(name,{create:true});if(typeof handle.createWritable!=='function')throw Error('Disk-backed backup unavailable');const sink=await handle.createWritable();return {dir,name,handle,sink};}catch{if(dir&&name)try{await dir.removeEntry(name)}catch{}return null;}}
 const backupExportHelp='Includes game and training progress, achievements, workshop inventories, notes and settings.';
 const backupStandardHelp='Includes progress, achievements, settings and report history. Original reports and detailed evidence must be supplied again.';
 const backupTransferHelp='Recommended when moving to a new device. Includes all progress and all reports and detailed evidence still stored here. Previously compacted reports still need their original files.';
-function backupStatusMarkup(){return `<div class="profile-backup-status" ${!backupFeedback&&!backupUrl?'hidden':''}><p class="hint" role="status" aria-live="polite">${esc(backupFeedback)}</p>${backupUrl?`<a class="profile-backup-link" href="${esc(backupUrl)}" download="${esc(backupName)}">Download prepared backup</a>`:''}</div>`;}
+function backupStatusMarkup(){return `<div class="profile-backup-status" ${!backupFeedback&&!backupUrl?'hidden':''}><p class="hint" role="status" aria-live="polite">${esc(backupFeedback)}</p>${backupController?`<button type="button" data-backup-cancel ${backupController.signal.aborted?'disabled':''}>${backupRestoring?'Cancel restore':'Cancel backup'}</button>`:''}${backupUrl?`<a class="profile-backup-link" href="${esc(backupUrl)}" download="${esc(backupName)}">Download prepared backup</a>`:''}</div>`;}
 function backupFeedbackUpdate(text){backupFeedback=text;document.querySelectorAll('.profile-backup-status').forEach(el=>{el.outerHTML=backupStatusMarkup()});document.querySelectorAll('#profile-backup-dialog [data-backup-operation],#profile-backup-dialog [data-backup-close],#backup-picker').forEach(el=>{el.disabled=backupBusy});window.MIDIR_I18N?.apply($('profile-backup-dialog')||document);}
 function syncBackupDialogMode(){const dlg=$('profile-backup-dialog');if(!dlg)return;
  const advanced=companionPrefs().secretSauce,mode=advanced?'advanced':'basic';if(dlg.dataset.backupMode===mode)return;
- if(dlg.dataset.backupMode){if(backupUrl)URL.revokeObjectURL(backupUrl);backupUrl='';backupFeedback='';}
+ if(dlg.dataset.backupMode){releasePreparedBackup();backupFeedback='';}
  dlg.dataset.backupMode=mode;
- const options=advanced?[['standard','Standard',backupStandardHelp],['transfer','Transfer',backupTransferHelp]]:[['standard','Export',backupExportHelp]];
+ const options=advanced?[['standard','Standard',backupStandardHelp],['transfer','Transfer',backupTransferHelp],...(typeof window.showSaveFilePicker==='function'?[['transfer-direct','Save Transfer directly','Write the archive to a selected file without retaining the full ZIP in memory.']]:[])]:[['standard','Export',backupExportHelp]];
  dlg.querySelector('.profile-backup-options').innerHTML=options.map(([mode,label,help])=>`<div class="profile-backup-option"><button type="button" class="${mode==='transfer'?'primary':''}" data-backup-operation="${mode}" title="${esc(help)}" aria-describedby="backup-${mode}-help">${label}</button><button type="button" class="subtle profile-backup-info" aria-label="${label} information" aria-expanded="false" data-backup-info="${mode}">ⓘ</button><small id="backup-${mode}-help" class="profile-backup-tip" role="tooltip">${esc(help)}</small></div>`).join('');
  backupFeedbackUpdate(backupFeedback);
 }
-function openBackupDialog(){let dlg=$('profile-backup-dialog');if(!dlg){dlg=document.createElement('dialog');dlg.id='profile-backup-dialog';dlg.className='profile-backup-dialog';dlg.setAttribute('aria-labelledby','profile-backup-title');dlg.innerHTML=`<div class="profile-backup-heading"><h2 id="profile-backup-title">Backup</h2><button type="button" class="subtle" data-backup-close aria-label="Close">×</button></div><label for="backup-picker">Restore from backup</label><input id="backup-picker" type="file" accept=".json,.zip,application/json,application/zip"><small class="hint">Restoring replaces current progress after confirmation.</small><h3>Export backup</h3><div class="profile-backup-options"></div>${backupStatusMarkup()}`;document.body.appendChild(dlg);dlg.addEventListener('cancel',e=>{if(backupBusy)e.preventDefault()});dlg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-backup-close')){if(!backupBusy)dlg.close();return;}if(b.dataset.backupOperation)return vaultFullBackup(b.dataset.backupOperation);if(b.dataset.backupInfo){const on=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',String(on));b.closest('.profile-backup-option').classList.toggle('show-tip',on)}});}
+function openBackupDialog(){let dlg=$('profile-backup-dialog');if(!dlg){dlg=document.createElement('dialog');dlg.id='profile-backup-dialog';dlg.className='profile-backup-dialog';dlg.setAttribute('aria-labelledby','profile-backup-title');dlg.innerHTML=`<div class="profile-backup-heading"><h2 id="profile-backup-title">Backup</h2><button type="button" class="subtle" data-backup-close aria-label="Close">×</button></div><label for="backup-picker">Restore from backup</label><input id="backup-picker" type="file" accept=".json,.zip,application/json,application/zip"><small class="hint">Restoring replaces current progress after confirmation.</small><h3>Export backup</h3><div class="profile-backup-options"></div>${backupStatusMarkup()}`;document.body.appendChild(dlg);dlg.addEventListener('cancel',e=>{if(backupBusy)e.preventDefault()});dlg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-backup-close')){if(!backupBusy)dlg.close();return;}if(b.hasAttribute('data-backup-cancel')){backupController?.abort();b.disabled=true;backupFeedbackUpdate(backupRestoring?'Cancelling restore…':'Cancelling backup…');return;}if(b.dataset.backupOperation)return vaultFullBackup(b.dataset.backupOperation);if(b.dataset.backupInfo){const on=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',String(on));b.closest('.profile-backup-option').classList.toggle('show-tip',on)}});}
  // Recovery page uses the same picker without creating a duplicate id.
  syncBackupDialogMode();if(!dlg.open)dlg.showModal();backupFeedbackUpdate(backupFeedback);
 }
 function backupWait(promise){let timer;return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Local storage is not responding. Try again after closing other Companion tabs.')),30000)})]).finally(()=>clearTimeout(timer));}
-async function vaultFullBackup(mode='transfer'){return prepareProfileBackup(mode,false);}
-async function prepareProfileBackup(mode,migration){
- if(backupBusy)return;if(!['standard','transfer'].includes(mode)||(!companionPrefs().secretSauce&&mode==='transfer'&&!migration))return;
+async function vaultFullBackup(mode='transfer'){return prepareProfileBackup(mode==='transfer-direct'?'transfer':mode,false,mode==='transfer-direct');}
+async function prepareProfileBackup(mode,migration,direct=false){
+ if(backupBusy||reportDetailsLoading)return;if(!['standard','transfer'].includes(mode)||(!companionPrefs().secretSauce&&mode==='transfer'&&!migration))return;
  if(bundleImportBusy||bundleSelectionBusy||archiveBusy){backupFeedbackUpdate('Finish the current operation before exporting a backup.');return;}
- backupBusy=true;if(backupUrl){URL.revokeObjectURL(backupUrl);backupUrl='';}backupFeedbackUpdate('Preparing profile backup…');
+ backupBusy=true;backupController=migration?null:new AbortController();backupProgressAt=0;let zip=null,sink=null,spool=null;const checkCancel=()=>{if(backupController?.signal.aborted)throw Error('Backup cancelled.');};backupFeedbackUpdate('Preparing profile backup…');
  try{
+  // Native picker must run synchronously from the user gesture, before storage awaits.
+  const releaseOld=migration?releaseMigrationBackup():releasePreparedBackup();
+  if(direct){const handle=await window.showSaveFilePicker({suggestedName:'Companion-Transfer-Backup.zip',types:[{description:'ZIP backup',accept:{'application/zip':['.zip']}}]});sink=await handle.createWritable();}
+  await releaseOld;checkCancel();await window.MIDIR_LAZY_FEATURES?.all();checkCancel();
   await backupWait(reportStorageReady);if(reportStorageBlocked)throw Error('Local report storage needs recovery. Your saved data has not been changed.');
-  const L=MIDIR_PROFILE_BACKUP.limits,source=state.reports.slice();
+  const L=MIDIR_PROFILE_BACKUP.limits,source=state.reports.slice(),deferred=reportDetailsDeferred;
   const data={type:'midir-companion-backup',version:3,mode,data:JSON.parse(JSON.stringify({...state,reports:[]})),trainingExtras:{specialUpgrade:window.MIDIR_SPECIAL_UPGRADE?.exportState(),herbs:window.MIDIR_HERBS?.exportState(),pig:window.MIDIR_PIG?.exportState(),reforge:window.MIDIR_REFORGE?.exportState(),erg:window.MIDIR_ERG?.exportState?.(),bb:window.MIDIR_BB?.exportState(),mpRhythm:window.MIDIR_MP_RHYTHM?.exportState(),frames:window.MIDIR_FRAMES?.exportState?.(),evTower:window.MIDIR_EV_DEFENSE?.exportState?.(),theta:window.MIDIR_THETA?.exportState?.(),vertrag:window.MIDIR_VERTRAG?.exportState?.(),sgOath:window.MIDIR_SG_OATH?.exportState?.(),asInvaders:window.MIDIR_AS_INVADERS?.exportState?.(),asBonuses:window.MIDIR_AS_INVADERS?.bonuses?.(),language:window.MIDIR_I18N?.language?.(),movement:window.MIDIR_MOBILE_MOVE?.current?.()}};
   data.trainingExtras=JSON.parse(JSON.stringify(data.trainingExtras));
   const comparisons=data.data.burstComparisons||[];
-  if(source.length>L.reports||(data.data.metricMilestones||[]).length>L.milestones||(data.data.marks||[]).length>L.marks||new Blob([JSON.stringify(data.trainingExtras)]).size>L.extras||comparisons.length>20)throw Error('Profile exceeds backup restore safety limits.');
+  if(source.length>(mode==='transfer'?(L.largeReports||L.reports):L.reports)||(data.data.metricMilestones||[]).length>L.milestones||(data.data.marks||[]).length>L.marks||new Blob([JSON.stringify(data.trainingExtras)]).size>L.extras||comparisons.length>20)throw Error('Profile exceeds backup restore safety limits.');
   let blob;
   if(mode==='standard'){
    // Compute summaries and bank credits only on a detached profile, never on live records.
-   for(const r of source){let compact;if(r.archiveCompact){compact={...r,htmlSaved:false};}else{
-    const digest=r.archiveDigest||await MIDIR_BUNDLE.sha(JSON.stringify(archiveIdentityPayload(r)));const original=state;let summary;
-    try{state={...data.data,reports:[r]};summary=r.archiveSummary?{...r.archiveSummary,tuanEvidence:achTuanArchiveEvidence(r)}:archiveExtract(r);}finally{state=original}
+   for(const [i,entry] of source.entries()){checkCancel();const r=await backupReadDetail(entry,deferred);let compact;if(r.archiveCompact){compact={...r,htmlSaved:false};}else{
+    const digest=r.archiveDigest||await MIDIR_BUNDLE.sha(JSON.stringify(archiveIdentityPayload(r)));const prepared=!r.archiveSummary&&typeof archiveRotationAsync==='function'?await archiveRotationAsync(r,data.data.characterName,backupController?.signal):null;checkCancel();const original=state;let summary;
+    try{state={...data.data,reports:[r]};summary=r.archiveSummary?{...r.archiveSummary,tuanEvidence:achTuanArchiveEvidence(r)}:archiveExtract(r,prepared);}finally{state=original}
     compact={...reportIndexEntry(r),bundleHistory:r.bundleHistory||[],archived:true,archiveCompact:true,archiveReason:'standard-backup',archiveSummary:summary,archiveDigest:digest,htmlSaved:false};}
-    data.data.reports.push(compact);const original=state;try{state=data.data;archiveCredit(compact);state.metricMilestones=(state.metricMilestones||[]).filter(e=>e.reportId!==compact.id)}finally{state=original}await MIDIR_BUNDLE.pause();}
+    data.data.reports.push(compact);const original=state;try{state=data.data;archiveCredit(compact);state.metricMilestones=(state.metricMilestones||[]).filter(e=>e.reportId!==compact.id)}finally{state=original}backupProgress('Preparing profile summaries',i+1,source.length);await MIDIR_BUNDLE.pause();}
    comparisons.forEach(c=>c.backupFileOmitted=true);data.archivedHtml={};blob=new Blob([JSON.stringify(data)],{type:'application/json'});if(blob.size>L.legacy)throw Error('Standard backup exceeds 200 MiB.');backupName=companionPrefs().secretSauce?'Companion-Standard-Backup.json':'Companion-Backup.json';
   }else{
-   const zip=await MIDIR_PROFILE_BACKUP.writer();data.files=[];
-   for(let i=0;i<source.length;i++){const r=source[i];await zip.add(`details/${i}.json`,JSON.stringify(r));data.data.reports.push(r.id);}
-   for(const r of [...source.filter(r=>r.htmlSaved),...comparisons.filter(c=>!c.backupFileOmitted)]){const html=await backupWait(readHtml(r.id));if(typeof html!=='string'||!html)throw Error('Stored file missing: '+r.name+'. No incomplete backup was created.');await zip.add(`files/${data.files.length}.txt`,html);data.files.push(r.id);}
-   await zip.add('profile.json',JSON.stringify(data));blob=zip.finish();backupName='Companion-Transfer-Backup.zip';
+   if(!direct){spool=await openBackupSpool();if(spool)sink=spool.sink;}
+   if(!sink&&source.length>L.reports)throw Error('This recording collection requires a disk-backed Transfer backup.');
+   const files=[...source.filter(r=>r.htmlSaved),...comparisons.filter(c=>!c.backupFileOmitted)],count=source.length+files.length+1;
+   zip=await MIDIR_PROFILE_BACKUP.writer({sink,signal:backupController?.signal,onProgress:({entries,bytes})=>backupProgress('Writing backup',entries,count,bytes)});data.files=[];
+   for(let i=0;i<source.length;i++){checkCancel();const r=await backupReadDetail(source[i],deferred);await zip.add(`details/${i}.json`,JSON.stringify(r));data.data.reports.push(r.id);}
+   for(const r of files){checkCancel();const html=await backupWait(readHtml(r.id));if(typeof html!=='string'||!html)throw Error('Stored file missing: '+r.name+'. Backup was not completed.');await zip.add(`files/${data.files.length}.txt`,html);data.files.push(r.id);}
+   await zip.add('profile.json',JSON.stringify(data));backupFeedbackUpdate('Finalizing backup…');blob=await zip.finish();backupName='Companion-Transfer-Backup.zip';
+   if(direct){backupFeedbackUpdate('Backup saved to selected file.');return;}
+   if(spool){blob=await spool.handle.getFile();checkCancel();if(migration)backupMigrationTemp=spool;else backupTemp=spool;spool=null;}
+
   }
-  if(migration){backupFeedbackUpdate('Backup ready.');return blob;}
+  checkCancel();if(migration){backupFeedbackUpdate('Backup ready.');return blob;}
   backupUrl=URL.createObjectURL(blob);backupFeedbackUpdate('Backup ready. If the download does not start, use the link below.');try{document.querySelector('#profile-backup-dialog .profile-backup-link')?.click()}catch{}
- }catch(err){backupFeedbackUpdate('Backup unavailable: '+(err?.message||String(err)));}finally{backupBusy=false;backupFeedbackUpdate(backupFeedback);}
+ }catch(err){try{if(zip)await zip.abort();else if(sink)await sink.abort();}catch{}if(spool)try{await spool.dir.removeEntry(spool.name)}catch{}backupFeedbackUpdate(backupController?.signal.aborted||err?.name==='AbortError'?'Backup cancelled.':'Backup unavailable: '+(err?.message||String(err)));}finally{backupController=null;backupBusy=false;backupFeedbackUpdate(backupFeedback);if(typeof requestReportRouteDetails==='function')requestReportRouteDetails();}
 }
 // Dedicated migration only; ordinary backup menu and restore visibility rules remain unchanged.
-window.MIDIR_DESKTOP_PROFILE=Object.freeze({prepare:()=>location.protocol==='file:'&&!companionMobileMode()?prepareProfileBackup('transfer',true):null,prepareHosted:()=>location.protocol!=='file:'&&window.isSecureContext?prepareProfileBackup('transfer',true):null,restore:restoreProfileBackup,openRestore:openBackupDialog,feedback:()=>backupFeedback});
-async function storagePersistentRequest(){try{if(!navigator.storage?.persist)throw Error('Persistent storage is not supported here');const ok=await navigator.storage.persist();message(ok?'Persistent storage was granted by the browser.':'Browser did not grant persistent storage. Your data remains available under normal browser retention rules.');refreshStorageStatus()}catch(e){message('Storage request unavailable: '+e.message)}}
+window.MIDIR_DESKTOP_PROFILE=Object.freeze({prepare:()=>location.protocol==='file:'&&!companionMobileMode()?prepareProfileBackup('transfer',true):null,prepareHosted:()=>location.protocol!=='file:'&&window.isSecureContext?prepareProfileBackup('transfer',true):null,releaseMigration:releaseMigrationBackup,restore:restoreProfileBackup,openRestore:openBackupDialog,feedback:()=>backupFeedback});
+async function storagePersistentRequest(){try{if(!navigator.storage?.persist)throw Error('Persistent storage is not supported here');const ok=await navigator.storage.persist();message(ok?'Persistent storage was granted by the browser.':'Browser did not grant persistent storage. Your data remains available under normal browser retention rules.');refreshStorageStatus();refreshPerformanceStatus()}catch(e){message('Storage request unavailable: '+e.message)}}
 
+// Temporary restore entries use array keys; real archive IDs are strings. No schema/key migration.
+const backupStageKey=(token,id)=>['midir-backup-stage-v1',token,id];
+function backupStageWrite(db,token,id,html){return new Promise((resolve,reject)=>{const tx=db.transaction('cold','readwrite');tx.oncomplete=resolve;tx.onabort=tx.onerror=()=>reject(tx.error||Error('Backup staging failed'));tx.objectStore('cold').put(html,backupStageKey(token,id));});}
+function backupStageRead(db,token,id){return new Promise((resolve,reject)=>{const tx=db.transaction('cold','readonly'),q=tx.objectStore('cold').get(backupStageKey(token,id));q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error);});}
+function backupStageCleanup(db,token,ids){return new Promise((resolve,reject)=>{const tx=db.transaction('cold','readwrite'),os=tx.objectStore('cold');tx.oncomplete=resolve;tx.onabort=tx.onerror=()=>reject(tx.error||Error('Backup staging cleanup failed'));for(const id of ids)os.delete(backupStageKey(token,id));});}
+// Explicit recovery for abandoned temporary data, not live report files or downloaded backups.
+async function cleanupOldBackupData(){if(backupBusy||archiveBusy||bundleImportBusy||bundleSelectionBusy)return message('Finish the current operation first.');if(!confirm('Remove temporary backup data older than seven days? Saved progress and downloaded backups are not affected.'))return;const cutoff=Date.now()-7*86400000;let db=null;
+ try{db=await openVaultDb();await new Promise((resolve,reject)=>{const tx=db.transaction('cold','readwrite'),os=tx.objectStore('cold'),q=os.openKeyCursor();tx.oncomplete=resolve;tx.onabort=tx.onerror=()=>reject(tx.error||Error('Temporary data cleanup failed'));q.onsuccess=()=>{const cur=q.result;if(!cur)return;const k=cur.key;if(Array.isArray(k)&&k.length===3&&k[0]==='midir-backup-stage-v1'&&/^\d+-[a-z0-9]+(?:-details)?$/.test(k[1])&&Number(k[1].split('-')[0])<cutoff)os.delete(k);cur.continue()};});}catch(e){return message('Temporary data cleanup unavailable: '+e.message)}finally{db?.close()}
+ try{if(navigator.storage?.getDirectory){const root=await navigator.storage.getDirectory(),dir=await root.getDirectoryHandle('midir-backup-temp-v1');for await(const [name,h] of dir.entries()){const m=/^backup-(\d+)-[a-z0-9]+\.zip$/.exec(name);if(h.kind==='file'&&m&&Number(m[1])<cutoff&&name!==backupTemp?.name&&name!==backupMigrationTemp?.name)await dir.removeEntry(name)}}}catch(e){if(e.name!=='NotFoundError')return message('Temporary file cleanup unavailable: '+e.message)}message('Old temporary backup data cleared.');refreshPerformanceStatus();}
 function openVaultDb(){return new Promise((resolve,reject)=>{if(!window.indexedDB)return reject(Error('IndexedDB unavailable'));const q=indexedDB.open(vaultDbName,3);q.onupgradeneeded=()=>{if(!q.result.objectStoreNames.contains('reports'))q.result.createObjectStore('reports');if(!q.result.objectStoreNames.contains('details'))q.result.createObjectStore('details');if(!q.result.objectStoreNames.contains('cold'))q.result.createObjectStore('cold')};q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)})}
 async function storeHtml(id,html){const db=await openVaultDb();return new Promise((resolve,reject)=>{const tx=db.transaction('reports','readwrite');tx.objectStore('reports').put(html,id);tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>{db.close();reject(tx.error)}})}
 async function readHtml(id){const db=await openVaultDb();return new Promise((resolve,reject)=>{const tx=db.transaction('reports');const req=tx.objectStore('reports').get(id);req.onsuccess=()=>{db.close();resolve(req.result)};req.onerror=()=>{db.close();reject(req.error)}})}
@@ -498,22 +700,26 @@ function briSurvivalEvidence(r,a,selected){
    finalDps:others.every(p=>arcanaKnown(p)&&(isSaint(p)||count(p)>=2))
      &&others.some(p=>arcanaKnown(p)&&!isSaint(p)&&count(p)>=2)};
 }
-function vaultEventsForImport(r){
+// Compact, character-scoped attempt facts. Only the current report needs deep evidence.
+function vaultAttemptBurst(player,attempt){const samples=(player.damageEvents||[]).filter(e=>Number.isFinite(Number(e.time))&&e.time>=attempt.start&&e.time<=attempt.end).map(e=>({t:Number(e.time),d:Math.max(0,Number(e.totalDamage)||0)})).sort((x,y)=>x.t-y.t);let best=0,rolling=0,left=0;for(let right=0;right<samples.length;right++){rolling+=samples[right].d;while(samples[right].t-samples[left].t>10)rolling-=samples[left++].d;best=Math.max(best,rolling)}return best}
+function vaultHistoryRecord(r){
+ const A=window.MIDIR_ANALYSIS,p=chosenPlayer(r);if(!A||!p)return null;
+ const attempts=A.encounters(r),meta={id:r.id,sessionStart:r.sessionStart,importedAt:r.importedAt,targetScope:r.targetScope,burstWindow:r.burstWindow,recordingDate:r.recordingDate},recordStats=participantStats(r,p),skillRecords=skillRecordMap(p),clear=verifiedBossClear(r);
+ return {r:meta,p:{name:p.name,deathTimes:Array.isArray(p.deathTimes)},recordStats,skillRecords,clear,attemptCount:attempts.length,attempts:attempts.map(a=>({a:{group:a.group,origin:a.origin,name:a.name,start:a.start,end:a.end,duration:a.duration,clear:a.clear},deaths:p.deathTimes?.filter(t=>t>=a.start&&t<=a.end).length??null,support:!!A.debuffs(r,a).players.get(p.entityId)?.categories.length,burst:vaultAttemptBurst(p,a),personal:A.personalWindow(r,a,p)}))};
+}
+function vaultHistoryEarlier(r,history){const earlier=[];for(const row of history){if(!row||row.r.id===r.id||achDateOrder(row.r)>achDateOrder(r))continue;for(const a of row.attempts)earlier.push({...a,r:row.r,p:row.p,recordStats:row.recordStats,skillRecords:row.skillRecords,clear:row.clear,attemptCount:row.attemptCount});}return earlier;}
+function vaultEventsForImport(r,priorHistory=null,milestones=state.metricMilestones){
  const A=window.MIDIR_ANALYSIS;if(!A)return [];
  const p=chosenPlayer(r);if(!p)return [];
  const events=[];const attempts=A.encounters(r);
- const earlier=[];
- for(const other of state.reports){if(other.id===r.id||!chosenPlayer(other))continue;
-  if((other.importedAt||0)>(r.importedAt||0))continue;
-  for(const attempt of A.encounters(other))earlier.push({r:other,a:attempt,p:chosenPlayer(other)});
- }
+ const earlier=vaultHistoryEarlier(r,priorHistory??state.reports.map(vaultHistoryRecord));
  for(let i=0;i<attempts.length;i++){
   const a=attempts[i],stats=A.personalWindow(r,a,p),coverage=A.debuffs(r,a),owned=coverage.players.get(p.entityId);
-  const common={reportId:r.id,encounter:a.name,attemptKey:a.key,player:p.name,date:r.importedAt||Date.now()};
+  const common={reportId:r.id,encounter:a.name,attemptKey:a.key,player:p.name,date:achRecordingDate(r),dateSource:achRecordingDate(r)==null?'unknown':'recording'};
   const deaths=p.deathTimes?.filter(t=>t>=a.start&&t<=a.end).length??null;
   const prev=earlier.filter(x=>x.a.group===a.group&&x.a.origin===a.origin&&x.r.targetScope===r.targetScope)
-   .sort((x,y)=>(y.r.importedAt||0)-(x.r.importedAt||0))[0];
-  if(a.clear&&deaths===0&&!events.some(x=>x.type==='first-deathless'&&x.encounter===a.name)&&!earlier.some(x=>x.a.group===a.group&&x.a.clear&&x.p.deathTimes?.filter(t=>t>=x.a.start&&t<=x.a.end).length===0)){
+   .sort((x,y)=>achDateOrder(y.r)-achDateOrder(x.r))[0];
+  if(a.clear&&deaths===0&&!events.some(x=>x.type==='first-deathless'&&x.encounter===a.name)&&!earlier.some(x=>x.a.group===a.group&&x.a.clear&&x.deaths===0)){
    events.push({...common,type:'first-deathless',title:'Untouchable!',detail:`A verified deathless ${a.name} clear (attempt ${a.attempt})!`,magnitude:30,evidence:'attempt clear and recorded deaths'});
   }
   // A first clear requires explicit defeat/clear evidence, not just a target disappearing.
@@ -534,7 +740,7 @@ function vaultEventsForImport(r){
    events.push({...common,type:'debuff-variety',title:'More than one way to help!',detail:`You contributed ${named.length} distinct tracked debuff groups in ${a.name}: ${named.join(', ')}. Attribution includes identified attackers or unique nearby hit evidence; this is not uptime or a cast count.`,magnitude:16,evidence:'distinct attributed boss status categories'});
   }
   if(owned?.categories.length){
-   const supportHistory=earlier.filter(v=>v.a.group===a.group&&A.debuffs(v.r,v.a).players.get(v.p.entityId)?.categories.length);
+   const supportHistory=earlier.filter(v=>v.a.group===a.group&&v.support);
    if(supportHistory.length>=2&&[3,5,10].includes(supportHistory.length+1))events.push({...common,type:'debuff-regular',title:'Debuff Regular!',detail:`Contributed a tracked boss debuff in ${supportHistory.length+1} separate ${a.name} attempts.`,magnitude:(supportHistory.length+1)*5,tier:supportHistory.length+1,evidence:'observed statuses with player attribution or unique hit correlation'});
    const names=owned.categories.map(id=>A.categories.find(c=>c.id===id)?.name||id);
    events.push({...common,type:'debuff-contributor',title:'Every debuff helps!',detail:`You contributed ${names.join(', ')} against ${a.name} (attempt ${a.attempt}). Attribution: ${owned.credits.some(c=>c.method==='recorded-attacker')?'recorded attacker and/or':'only'} nearby skill-hit correlation; see the evidence panel.`,magnitude:12,evidence:'boss status and player attacker ID / correlated skill damage'});
@@ -563,19 +769,18 @@ function vaultEventsForImport(r){
    if(a.duration<gateLimit/2){
     const eligible=new Map();for(const e of clears){const limit=e.group==='bri-g3'?1800:1200;if(e.seconds<limit/2)eligible.set(e.reportId,e)}
     eligible.set(r.id,{group:a.group,seconds:a.duration,reportId:r.id});
-    if(eligible.size>=5&&!state.metricMilestones.some(x=>x.type==='clockwork'&&x.player===p.name))events.push({...common,type:'clockwork',title:'Clockwork!',detail:'Five distinct verified Bri Leith gate fights, each finished in less than half that gate’s mission time allowance. Fast fights, consistent results.',magnitude:5,evidence:'five distinct verified gate boss-combat intervals, each below half of 20/30-minute mission allowance; not total mission duration'});
+    if(eligible.size>=5&&!milestones.some(x=>x.type==='clockwork'&&x.player===p.name))events.push({...common,type:'clockwork',title:'Clockwork!',detail:'Five distinct verified Bri Leith gate fights, each finished in less than half that gate’s mission time allowance. Fast fights, consistent results.',magnitude:5,evidence:'five distinct verified gate boss-combat intervals, each below half of 20/30-minute mission allowance; not total mission duration'});
    }
   }
   // Burst is measured from timestamped personal hit groups, not cast counts.
-  const burst=(player,attempt)=>{const samples=(player.damageEvents||[]).filter(e=>Number.isFinite(Number(e.time))&&e.time>=attempt.start&&e.time<=attempt.end).map(e=>({t:Number(e.time),d:Math.max(0,Number(e.totalDamage)||0)})).sort((x,y)=>x.t-y.t);let best=0,rolling=0,left=0;for(let right=0;right<samples.length;right++){rolling+=samples[right].d;while(samples[right].t-samples[left].t>10)rolling-=samples[left++].d;best=Math.max(best,rolling)}return best};
-  const thisBurst=burst(p,a),priorBurst=Math.max(0,...earlier.filter(x=>x.a.group===a.group&&x.a.origin===a.origin&&x.r.targetScope===r.targetScope).map(x=>burst(x.p,x.a)));
+  const thisBurst=vaultAttemptBurst(p,a),priorBurst=Math.max(0,...earlier.filter(x=>x.a.group===a.group&&x.a.origin===a.origin&&x.r.targetScope===r.targetScope).map(x=>x.burst));
   if(a.clear&&priorBurst>0&&thisBurst>priorBurst)events.push({...common,type:'burst-brilliance',title:'Burst of Brilliance!',detail:`New personal best for recorded damage within ten seconds during ${a.name}: ${fmt(Math.round(thisBurst))}.`,magnitude:Math.round(thisBurst),evidence:'timestamped all-target personal damage-hit groups in a ten-second attempt window; not boss-only damage'});
   // Never Off Duty: consecutive matched *verified clears* with attributable
   // debuff evidence in each, not mere presence of an effect on the boss.
-  if(a.clear&&owned?.categories.length){const priorClears=earlier.filter(x=>x.a.group===a.group&&x.a.clear&&x.r.targetScope===r.targetScope).sort((u,v)=>(v.r.importedAt||0)-(u.r.importedAt||0));let streak=1;for(const x of priorClears){if(!A.debuffs(x.r,x.a).players.get(x.p.entityId)?.categories.length)break;streak++;}if(streak>=3&&!state.metricMilestones.some(x=>x.type==='never-off-duty'&&x.encounter===a.name&&x.player===p.name))events.push({...common,type:'never-off-duty',title:'Never Off Duty!',detail:`You personally contributed an attributable boss debuff in ${streak} successive verified ${a.name} clears.`,magnitude:streak,evidence:'attributed status contributions across distinct verified boss clears'});}
+  if(a.clear&&owned?.categories.length){const priorClears=earlier.filter(x=>x.a.group===a.group&&x.a.clear&&x.r.targetScope===r.targetScope).sort((u,v)=>achDateOrder(v.r)-achDateOrder(u.r));let streak=1;for(const x of priorClears){if(!x.support)break;streak++;}if(streak>=3&&!milestones.some(x=>x.type==='never-off-duty'&&x.encounter===a.name&&x.player===p.name))events.push({...common,type:'never-off-duty',title:'Never Off Duty!',detail:`You personally contributed an attributable boss debuff in ${streak} successive verified ${a.name} clears.`,magnitude:streak,evidence:'attributed status contributions across distinct verified boss clears'});}
   // Consistent performance milestones use prior verified attempt history.
-  const history=earlier.filter(x=>x.a.group===a.group&&x.a.origin===a.origin&&x.a.clear&&x.p.deathTimes&&x.r.targetScope===r.targetScope).sort((x,y)=>(x.r.importedAt||0)-(y.r.importedAt||0));
-  if(a.clear&&deaths===0&&history.length){let streak=1;for(let k=history.length-1;k>=0;k--){if(history[k].p.deathTimes.filter(t=>t>=history[k].a.start&&t<=history[k].a.end).length===0)streak++;else break;}
+  const history=earlier.filter(x=>x.a.group===a.group&&x.a.origin===a.origin&&x.a.clear&&x.p.deathTimes&&x.r.targetScope===r.targetScope).sort((x,y)=>achDateOrder(x.r)-achDateOrder(y.r));
+  if(a.clear&&deaths===0&&history.length){let streak=1;for(let k=history.length-1;k>=0;k--){if(history[k].deaths===0)streak++;else break;}
     if([3,5,10].includes(streak))events.push({...common,type:'reliable-finisher',title:`Reliable Finisher · ${streak} clears`,detail:`${streak} consecutive recorded verified deathless clears of ${a.name}.`,magnitude:streak*10,evidence:'verified clear flags and in-attempt death timestamps',tier:streak});
   }
   if(a.clear&&history.length){const fastest=Math.min(...history.map(v=>v.a.duration));
@@ -583,13 +788,13 @@ function vaultEventsForImport(r){
     if(streak>=2)events.push({...common,type:'personal-best-streak',title:'Personal Best Streak!',detail:`Another verified ${a.name} combat-time record; ${streak} successive record-setting clears.`,magnitude:streak*12,evidence:'verified combat durations, not dungeon clear times',tier:streak});
    }
   }
-  const priorAttempts=earlier.filter(v=>v.a.group===a.group&&v.a.origin===a.origin&&v.p.deathTimes&&v.r.targetScope===r.targetScope).sort((u,v)=>(v.r.importedAt||0)-(u.r.importedAt||0));
-  if(a.clear&&priorAttempts.length){const last=priorAttempts[0],oldD=last.p.deathTimes.filter(t=>t>=last.a.start&&t<=last.a.end).length;
+  const priorAttempts=earlier.filter(v=>v.a.group===a.group&&v.a.origin===a.origin&&v.p.deathTimes&&v.r.targetScope===r.targetScope).sort((u,v)=>achDateOrder(v.r)-achDateOrder(u.r));
+  if(a.clear&&priorAttempts.length){const last=priorAttempts[0],oldD=last.deaths;
     if((!last.a.clear||oldD>0)&&deaths===0&&(a.duration<last.a.duration||!last.a.clear))events.push({...common,type:'the-comeback',title:'The Comeback!',detail:`After an unfinished or death-marked ${a.name} attempt, you returned with a verified deathless clear.`,magnitude:44,evidence:'prior attempt result and current verified deathless clear'});
   }
   if(a.clear){const record=earlier.filter(v=>v.a.group===a.group&&v.a.clear&&v.a.origin===a.origin);if(record.length){const best=Math.min(...record.map(v=>v.a.duration));if(a.duration<best){const improvement=Math.round(100*(best-a.duration)/best);if(improvement>=5)events.push({...common,type:'speedrunner-journey',title:'Speedrunner’s Journey!',detail:`New verified ${a.name} combat record: ${best.toFixed(1)}s → ${a.duration.toFixed(1)}s (−${improvement}%).`,magnitude:improvement,evidence:'comparable verified boss combat times, not dungeon times',tier:improvement>=25?3:improvement>=10?2:1});}}}
   if(!prev)continue;
-  const prevDeaths=prev.p.deathTimes?.filter(t=>t>=prev.a.start&&t<=prev.a.end).length??null;
+  const prevDeaths=prev.deaths;
   if(prevDeaths!==null&&deaths!==null&&deaths<prevDeaths){
    events.push({...common,type:'fewer-deaths',title:'Fewer falls!',detail:`Recorded deaths improved from ${prevDeaths} to ${deaths} in individual ${a.name} attempts.`,magnitude:50,evidence:'time-bounded death event counts'});
    if(deaths===0&&a.clear)events.push({...common,type:'deathless',title:'Deathless improvement!',detail:`You improved from ${prevDeaths} recorded deaths to a verified deathless ${a.name} clear.`,magnitude:100,evidence:'verified attempt clear and time-bounded death events'});
@@ -602,7 +807,7 @@ function vaultEventsForImport(r){
   }
   // Same encounter group, export scope and bounded windows; observed hit groups
   // can include other targets, so describe the achievement as recorded damage only.
-  const old=A.personalWindow(prev.r,prev.a,prev.p);
+  const old=prev.personal;
   if(stats&&old&&stats.damage>0&&old.damage>0&&stats.damage>=old.damage*1.2&&r.targetScope===prev.r.targetScope){
    const pct=100*(stats.damage/old.damage-1);
    events.push({...common,type:'attempt-damage',title:'More damage in the fight!',detail:`Recorded personal damage within the ${a.name} attempt increased ${pct.toFixed(1)}% (${fmt(Math.round(old.damage))} → ${fmt(Math.round(stats.damage))}). This is damage-hit evidence, not boss-only damage or a rotation grade.`,magnitude:pct,evidence:'personal timestamped damage-hit groups in two matched attempt windows'});
@@ -617,16 +822,16 @@ function vaultEventsForImport(r){
  // particular boss phase or cast without event/target evidence.
  if(attempts.length===1){
   const a=attempts[0];
-  const prev=earlier.filter(x=>x.a.group===a.group&&x.r.targetScope===r.targetScope&&A.encounters(x.r).length===1)
-   .sort((x,y)=>(y.r.importedAt||0)-(x.r.importedAt||0))[0];
+  const prev=earlier.filter(x=>x.a.group===a.group&&x.r.targetScope===r.targetScope&&x.attemptCount===1)
+   .sort((x,y)=>achDateOrder(y.r)-achDateOrder(x.r))[0];
   if(prev){
-   const common={reportId:r.id,encounter:a.name,attemptKey:a.key,player:p.name,date:r.importedAt||Date.now()};
-   const now=participantStats(r,p),was=participantStats(prev.r,prev.p);
+   const common={reportId:r.id,encounter:a.name,attemptKey:a.key,player:p.name,date:achRecordingDate(r),dateSource:achRecordingDate(r)==null?'unknown':'recording'};
+   const now=participantStats(r,p),was=prev.recordStats;
    if(now.topHit>0&&was.topHit>0&&now.topHit>was.topHit){
     const pct=100*(now.topHit/was.topHit-1);
     events.push({...common,type:'hit',title:'New biggest recording hit!',detail:`Your largest skill hit in a comparable ${a.name} report increased ${pct.toFixed(1)}%. The report may include supporting enemies; this is not proven boss-only damage.`,magnitude:pct,evidence:'HTML skill-summary biggest hit, report scope'});
    }
-   const oldSkills=skillRecordMap(prev.p),newSkills=skillRecordMap(p);const wins=[];
+   const oldSkills=prev.skillRecords,newSkills=skillRecordMap(p);const wins=[];
    for(const [id,value] of newSkills){const prevVal=oldSkills.get(id);if(prevVal>0&&value>prevVal)wins.push({id,value,prevVal,pct:100*(value/prevVal-1)})}
    wins.sort((a,b)=>b.pct-a.pct);
    if(wins.length>=2)events.push({...common,type:'skill-specialist',title:'Skill Specialist!',detail:`${wins.length} distinct skills set new recorded single-hit peaks in comparable ${a.name} reports.`,magnitude:wins.length*8,tier:wins.length>=5?3:wins.length>=3?2:1,evidence:'per-skill reported highest hits, report scoped'});
@@ -637,7 +842,7 @@ function vaultEventsForImport(r){
     const pct=100*(now.damage/was.damage-1);
     events.push({...common,type:'total-damage',title:'More damage dealt!',detail:`Your total reported damage grew ${pct.toFixed(1)}% across comparable ${a.name} recordings. Raw report total, not rotation efficiency or boss-only damage.`,magnitude:pct,evidence:'report damage totals'});
    }
-   if(now.damageTaken!==null&&was.damageTaken!==null&&(was.damageTaken>0&&now.damageTaken<was.damageTaken||(now.damageTaken===0&&was.damageTaken===0&&verifiedBossClear(r)&&verifiedBossClear(prev.r)))){
+   if(now.damageTaken!==null&&was.damageTaken!==null&&(was.damageTaken>0&&now.damageTaken<was.damageTaken||(now.damageTaken===0&&was.damageTaken===0&&verifiedBossClear(r)&&prev.clear))){
     const held=now.damageTaken===0&&was.damageTaken===0;const pct=held?100:100*(1-now.damageTaken/was.damageTaken);
     events.push({...common,type:'taken',title:held?'Stronger Defense · Untouched again!':'Stronger defense!',detail:held?`Another verified ${a.name} clear with zero recorded damage taken.`:`You took ${pct.toFixed(1)}% less recorded damage in the comparable ${a.name} report.`,magnitude:pct,evidence:held?'verified clears and recorded damage taken':'recorded damage taken'});
    }
@@ -645,7 +850,7 @@ function vaultEventsForImport(r){
  }
  return events;
 }
-function celebration(events){if(!companionPrefs().secretSauce)events=events.filter(e=>achPublicKinds().some(k=>k.id===e.type));if(!events.length)return;document.querySelectorAll('.vault-modal').forEach(e=>e.remove());const best=[...events].sort((a,b)=>b.magnitude-a.magnitude)[0];const modal=document.createElement('div');modal.className='vault-modal';modal.innerHTML=`<div class="vault-modal-inner" role="dialog" aria-modal="true" aria-label="New achievement"><span class="vault-sparkle">✦ ★ ✦</span><h2>${esc(best.title)}</h2><p>${esc(best.detail)}</p><p class="hint">${events.length>1?`${events.length-1} other milestone(s) quietly saved in your Vault.`:'Saved to milestones.'}</p><button id="vault-dismiss" class="primary">Wonderful!</button></div>`;document.body.appendChild(modal);modal.querySelector('button').addEventListener('click',()=>modal.remove());}
+function celebration(events){window.MIDIR_ACHIEVEMENT_DELIVERY?.refresh();}
 let vaultViewerId=null;
 function isolatedReportHtml(html){const policy='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src \'none\'; object-src \'none\'; frame-src \'none\'; base-uri \'none\'; form-action \'none\'">';const prefix=/^(?:\uFEFF)?\s*(?:<!doctype\s+html[^>]*>\s*)?(?:<html\b[^>]*>\s*)?<head\b[^>]*>/i.exec(html);if(prefix)return html.slice(0,prefix[0].length)+policy+html.slice(prefix[0].length);const doctype=/^(?:\uFEFF)?\s*<!doctype\s+html[^>]*>/i.exec(html);return doctype?html.slice(0,doctype[0].length)+policy+html.slice(doctype[0].length):policy+html;}
 async function viewReportInline(id){
@@ -768,7 +973,7 @@ async function companionMobileImportCheck(files,kind){
  const overflow=kind==='reports'&&state.reports.filter(r=>!reportIsArchived(r)).length+files.length>companionActiveReportLimit();
  if(!bulky&&!lowStorage&&!overflow)return true;
  const words=['Mobile '+kind+' caution:',`${files.length} file(s), ${storageSize(total)} selected.`,
-  kind==='backup'&&!companionPrefs().secretSauce?'Large backups can require several times their file size in memory while restoring.':'Large HTML and backups can require several times their file size in memory while parsing.',
+  kind==='backup'&&files.every(f=>/\.zip$/i.test(f.name))?'ZIP restores stage records individually and may require substantial temporary device storage. Large individual records still require memory.':kind==='backup'?'JSON backups can require several times their file size in memory while restoring.':'Large HTML files can require several times their file size in memory while parsing.',
   overflow?'This import may move older active reports to the compact Archive (maximum 10 detailed active reports on mobile). ZIP and identified HTML imports keep their original HTML; older imports may require the original export for reactivation.':'',
   remaining===null?'Free browser storage could not be estimated.':`Browser-reported free storage: ${storageSize(remaining)} (estimate only).`,
   kind==='backup'&&!companionPrefs().secretSauce?'Very large backups can stress phone RAM; if restore fails, try desktop.':'Back up your profile and keep original exports before proceeding. Very large files can stress phone RAM; if import fails, try desktop or export a shorter recording.',
@@ -778,33 +983,43 @@ async function companionMobileImportCheck(files,kind){
 // 0.3.13: one individual-report pipeline for standalone and ZIP HTML.
 function bundleScopeCovers(a,b){if(!a||!b)return false;const ids=s=>s.playerIds|| (s.playerId===null?null:[s.playerId]);const ap=ids(a.scope),bp=ids(b.scope);return (ap===null||bp!==null&&bp.every(id=>ap.includes(id)))&&(a.scope.targetId===null||a.scope.targetId===b.scope.targetId&&JSON.stringify(a.scope.targetEntityIds)===JSON.stringify(b.scope.targetEntityIds));}
 async function bundleWriteRecord(r,html,prior){
+ r.rhRevision=Date.now()+"-"+Math.random().toString(36).slice(2);
  if(!reportDbReady){if(reportStorageBlocked||r.retainOriginalHtml||prior?.retainOriginalHtml)throw Error('Original HTML storage is unavailable; no report committed');const index=prior?state.reports.indexOf(prior):-1;if(html!==null){r.htmlSaved=!!prior?.htmlSaved&&prior.bundleFileHash===r.bundleFileHash;}if(prior)state.reports[index]=r;else state.reports.push(r);if(!save()){if(prior)state.reports[index]=prior;else state.reports.pop();throw Error('Profile storage unavailable; no report committed')}return;}
+ const deferred=reportDetailsDeferred,slot=prior?state.reports.findIndex(x=>x.id===prior.id):-1,oldIndex=slot>=0?state.reports[slot]:null;
+ if(prior&&slot<0)throw Error('Saved recording changed during import');
  const db=await openVaultDb();let oldHtml;
  try{if(prior&&html!==null)oldHtml=await readHtml(prior.id);
   const write=(record,body,remove=false)=>new Promise((res,rej)=>{const tx=db.transaction(['details','reports'],'readwrite'),details=tx.objectStore('details'),reports=tx.objectStore('reports');if(remove){details.delete(r.id);reports.delete(r.id)}else{details.put(record,r.id);if(body!==null){if(body===undefined)reports.delete(r.id);else reports.put(body,r.id)}}tx.oncomplete=res;tx.onabort=tx.onerror=()=>rej(tx.error||Error('Report storage transaction failed'))});
-  await write(r,html);const index=prior?state.reports.indexOf(prior):-1;if(prior)state.reports[index]=r;else state.reports.push(r);
-  if(!save()){if(prior)state.reports[index]=prior;else state.reports.pop();await write(prior,html===null?null:oldHtml,!prior);throw Error('Profile index could not be saved; report not committed')}
+  await write(r,html);const entry=deferred?{...reportIndexEntry(r),archived:r.archived}:r;if(prior)state.reports[slot]=entry;else state.reports.push(entry);
+  if(!save()){if(prior)state.reports[slot]=oldIndex;else state.reports.pop();await write(prior,html===null?null:oldHtml,!prior);throw Error('Profile index could not be saved; report not committed')}
  }finally{db.close()}
 }
 function bundleHistory(prior,identity){const list=[...(prior?.bundleHistory||[])];for(const i of [prior?.bundleIdentity,identity])if(i&&!list.some(x=>x.scopeKey===i.scopeKey&&x.payloadHash===i.payloadHash))list.push(i);return list;}
 function bundleCounts(){return {imported:0,duplicate:0,revised:0,variant:0,unsupported:0,rejected:0,errors:[],changed:false};}
 function bundleStatus(c){const lang=window.MIDIR_I18N?.language?.()||'en';const labels=lang==='ko'?['가져옴','중복','수정본','범위 변형','지원되지 않음','거부됨']:lang==='es'?['importados','duplicados','revisiones','variantes','no compatibles','rechazados']:['imported','duplicates','revisions','scope variants','unsupported','rejected'];return ['imported','duplicate','revised','variant','unsupported','rejected'].map((k,i)=>`${c[k]} ${labels[i]}`).join(' · ')+(c.errors.length?' — '+c.errors.slice(0,30).join(' · ')+(c.errors.length>30?` (+${c.errors.length-30})`:''):'');}
+async function parseRecordingAsync(source,filename){
+ const local=()=>/\.ndjson$/i.test(filename)?cleanExport(window.MIDIR_SESSION_IMPORT.convert(source,filename).comp,null,filename):parseReport(source,filename);
+ const worker=window.MIDIR_IMPORT_WORKER;
+ if(!worker?.available())return local();
+ try{return await worker.parse(source,filename);}catch(error){if(error?.recordingInvalid)throw error;console.warn('Report worker unavailable; using local parser',error);return local();}
+}
+async function bundlePrior(entry){if(!entry||!reportDetailsDeferred)return entry;const r=await reportDbRead(entry.id);if(!r||r.id!==entry.id)throw Error('Missing stored report '+entry.id);return r;}
 async function importVaultReport(f,c){
  if(f.error)throw Error(f.error);if(f.unsupported){c.unsupported++;c.errors.push(f.name+': unsupported archive entry');return}
  const htmlFile=/\.html?$/i.test(f.name),content=f.html??(htmlFile?MIDIR_BUNDLE.decode(new Uint8Array(await f.arrayBuffer())):await f.text());
  if(/\.ndjson$/i.test(f.name)){let lines=1;for(let i=0;i<content.length;i++){if(content.charCodeAt(i)===10&&++lines>250000)break}if(lines>250000)throw Error('Session exceeds 250,000 events')}
  const identity=htmlFile?(f.fromZip?f.identity:await MIDIR_BUNDLE.identify(content)):null;
- const r=/\.ndjson$/i.test(f.name)?cleanExport(window.MIDIR_SESSION_IMPORT.convert(content,f.name).comp,null,f.name):parseReport(content,f.name);
+ const r=await parseRecordingAsync(content,f.name);
  if(!Array.isArray(r.players)||!Array.isArray(r.targets)||r.players.length>200||r.targets.length>5000)throw Error('Report exceeds entity safety limits');
  const fingerprint=JSON.stringify([r.sessionStart,r.title,r.duration,r.players.map(p=>[p.entityId,p.name,p.skills.length]),r.targets.map(t=>t.entityId)]);r.sourceFingerprint=hash(fingerprint);
  r.bundleIdentity=identity;r.bundleHistory=identity?[identity]:[];r.retainOriginalHtml=htmlFile&&(!!f.fromZip||!!identity);r.bundleFileHash=htmlFile?(f.fileHash??await MIDIR_BUNDLE.sha(content)):null;
  let stableOutcome=null;let prior=identity?state.reports.find(x=>x.bundleIdentity?.id===identity.id):null;
- if(prior){const chosen=prior.bundleIdentity,known=bundleHistory(prior).some(x=>x.scopeKey===identity.scopeKey&&x.payloadHash===identity.payloadHash);const same=chosen.scopeKey===identity.scopeKey;const upgrade=!same&&bundleScopeCovers(identity,chosen)&&!bundleScopeCovers(chosen,identity);const repairExact=!prior.playerScope&&chosen.payloadHash===identity.payloadHash;const attach=(same||repairExact)&&chosen.payloadHash===identity.payloadHash&&!prior.htmlSaved;
+ if(prior){prior=await bundlePrior(prior);const chosen=prior.bundleIdentity,known=bundleHistory(prior).some(x=>x.scopeKey===identity.scopeKey&&x.payloadHash===identity.payloadHash);const same=chosen.scopeKey===identity.scopeKey;const upgrade=!same&&bundleScopeCovers(identity,chosen)&&!bundleScopeCovers(chosen,identity);const repairExact=!prior.playerScope&&chosen.payloadHash===identity.payloadHash;const attach=(same||repairExact)&&chosen.payloadHash===identity.payloadHash&&!prior.htmlSaved;
   if(!upgrade&&!attach){if(known){c.duplicate++;return}const next={...prior,bundleHistory:bundleHistory(prior,identity)};await bundleWriteRecord(next,null,prior);if(bundleHistory(prior).some(x=>x.scopeKey===identity.scopeKey))c.revised++;else c.variant++;return}
   r.bundleHistory=bundleHistory(prior,identity);stableOutcome=upgrade?'variant':'duplicate';
  }else{
   // Durable IDs are authoritative; heuristic matching is only for unidentified legacy reports.
-  const exact=htmlFile&&state.reports.find(x=>x.bundleFileHash===r.bundleFileHash||x.archiveFileDigest===r.bundleFileHash);if(exact){if(exact.htmlSaved&&!exact.archiveCompact){if(r.retainOriginalHtml&&!exact.retainOriginalHtml){await bundleWriteRecord({...exact,retainOriginalHtml:true},null,exact);}c.duplicate++;return}prior=exact;stableOutcome='duplicate';}
+  const exact=htmlFile&&state.reports.find(x=>x.bundleFileHash===r.bundleFileHash||x.archiveFileDigest===r.bundleFileHash);if(exact){if(exact.htmlSaved&&!exact.archiveCompact){if(r.retainOriginalHtml&&!exact.retainOriginalHtml){const detail=await bundlePrior(exact);await bundleWriteRecord({...detail,retainOriginalHtml:true},null,detail);}c.duplicate++;return}prior=exact;stableOutcome='duplicate';}
   const candidates=state.reports.filter(x=>(!identity||!x.bundleIdentity)&&(x.sourceFingerprint===r.sourceFingerprint||(!x.archiveCompact&&window.MIDIR_ANALYSIS.possibleRepeat(x,r))));
   if(!prior&&!identity&&state.reports.some(x=>x.archiveCompact&&x.archiveDigest)){const digest=await archiveParsedFingerprint(r);const verified=state.reports.find(x=>x.archiveCompact&&x.archiveDigest===digest);if(verified){prior=verified;stableOutcome='duplicate';}}
   if(!prior&&candidates.length){const old=candidates[0];if(old.bundleIdentity&&!identity){if(!confirm(`This older report may overlap with "${old.name}", but lacks a durable recording ID. Import it as a separate recording anyway? It may duplicate statistics. Cancel keeps the identified recording only.`)){c.rejected++;c.errors.push(f.name+': unverified legacy overlap; existing report retained');return}}
@@ -812,20 +1027,61 @@ async function importVaultReport(f,c){
    if(!confirm(`This session may already exist in your Vault as "${old.name}". Replace it with the selected report? Cancel retains the existing report.`)){c.rejected++;c.errors.push(f.name+': unverified legacy overlap; existing report retained');return}prior=old;}
   }
  }
+ if(prior&&reportDetailsDeferred&&!Array.isArray(prior.players)&&!prior.archiveCompact)prior=await bundlePrior(prior);else if(prior&&reportDetailsDeferred&&prior.archiveCompact)prior=await bundlePrior(prior);
  r.id=prior?.id||(identity?'bundle-'+identity.id:'r'+hash(fingerprint+'|'+Date.now()+'|'+Math.random()));if(identity&&!prior&&state.reports.some(x=>x.id===r.id))throw Error('Conflicting local recording key');while(!prior&&state.reports.some(x=>x.id===r.id))r.id='r'+hash(r.id+'|'+Math.random());r.importedAt=prior?.importedAt||Date.now();r.archived=prior?.archived??null;r.archiveReason=prior?.archiveReason||null;r.isHtml=htmlFile||!!prior?.isHtml;r.htmlSaved=htmlFile||!!prior?.htmlSaved;
  if(prior?.archiveCompact){r.archiveSummary=prior.archiveSummary;r.archiveDigest=prior.archiveDigest;r.archiveFileDigest=prior.archiveFileDigest;r.archived=false;r.archiveReason=null;}r.retainOriginalHtml=r.retainOriginalHtml||!!prior?.retainOriginalHtml||!!prior?.archiveCompact&&htmlFile;r.bundleIdentity=r.bundleIdentity||prior?.bundleIdentity||null;
  if(!htmlFile&&prior?.bundleFileHash)r.bundleFileHash=prior.bundleFileHash;
  await bundleWriteRecord(r,htmlFile?content:null,prior);if(htmlFile&&!r.htmlSaved)c.errors.push(f.name+': original HTML storage unavailable; data-only legacy import');c.changed=true;if(!prior)c.imported++;else if(stableOutcome)c[stableOutcome]++;else c.revised++;
 }
+// Bounded import starts with an index and commits one full detail per input.
+// Older identity scope repair is left to the established recovery path.
+async function prepareIndexedImport(){
+ if(typeof vaultIndexedClear==='function')vaultIndexedClear();
+ if(reportDetailsLoading&&!await reportDetailsLoading)return false;
+ if(reportStorageBlocked)return false;
+ if(!reportDbReady||state.reports.some(r=>r.bundleIdentity&&Number.parseInt(r.bundleIdentity.exporterVersion,10)>=51&&!r.playerScope&&r.htmlSaved&&!r.archiveCompact))return ensureReportDetails();
+ if(!reportDetailsDeferred)releaseReportDetails();return true;
+}
+async function readIndexedDetail(entry){const r=await reportDbRead(entry.id);if(!r||r.id!==entry.id)throw Error('Missing stored report '+entry.id);return r;}
+async function vaultReadHistory(entries=state.reports){const rows=[];for(const entry of entries){if(entry.archiveCompact){rows.push(null);continue;}const r=reportDetailsDeferred?await readIndexedDetail(entry):entry;rows.push(vaultHistoryRecord(r));await MIDIR_BUNDLE.pause();}return rows;}
+async function rebuildOwnedMilestonesBounded(history,guard=()=>true){
+ const owner=state,name=state.characterName,entries=state.reports.slice(),next=(state.metricMilestones||[]).filter(x=>!x.reportId),ids=new Set(next.map(x=>x.id));
+ const current=()=>guard()&&owner===state&&name===state.characterName&&entries.length===state.reports.length&&entries.every((r,i)=>r===state.reports[i]);
+ for(const entry of [...entries].sort((a,b)=>achDateOrder(a)-achDateOrder(b))){if(!current())throw Error('Saved recordings changed during milestone rebuild');if(reportIsArchived(entry)||entry.archiveCompact||archiveLedger().sources[entry.id])continue;
+  const r=await readIndexedDetail(entry);for(const event of vaultEventsForImport(r,history,next)){const id=[event.reportId,event.player,event.type,event.attemptKey||''].join('|');if(!ids.has(id)){ids.add(id);next.push({...event,id});}}await MIDIR_BUNDLE.pause();}
+ if(!current())throw Error('Saved recordings changed during milestone rebuild');state.metricMilestones=next;
+}
+async function reportAutoArchiveBounded(){
+ let active=0;for(let i=state.reports.length-1;i>=0;i--){const entry=state.reports[i];if(reportIsArchived(entry))continue;const r=await readIndexedDetail(entry);let changed=false;
+  if(r.archived==null&&!reportIsFull(r)){r.archived=true;r.archiveReason='legacy-incomplete';changed=true;}
+  if(!reportIsArchived(r)&&++active>companionActiveReportLimit()){r.archived=true;r.archiveReason='active-cap';changed=true;}
+  if(changed){await reportDbWriteBatch([r]);state.reports[i]=reportIndexEntry(r);}else if(entry.archived==null)state.reports[i]=reportIndexEntry(r);
+  await MIDIR_BUNDLE.pause();}
+}
+async function finalizeIndexedImport(previousMilestones){
+ const history=await vaultReadHistory();await rebuildOwnedMilestonesBounded(history);const events=state.metricMilestones.filter(e=>!previousMilestones.has(e.id));await reportAutoArchiveBounded();if(!save())throw Error('Report index finalization failed; committed reports remain stored');
+ // Protected originals can be summarized from one detailed report plus the
+ // compact attempt history. Destructive legacy compaction uses the existing
+ // recovery/consent path until its own bounded transaction migration.
+ if(state.reports.some(r=>reportIsArchived(r)&&!r.retainOriginalHtml&&!r.archiveCompact)){if(!await ensureReportDetails())throw Error('Local report storage needs recovery');return events;}
+ await archiveProtectedBounded(history);return events;
+}
+async function archiveProtectedBounded(history){
+ if(archiveBusy||!reportDbReady||!reportDetailsDeferred||reportStorageBlocked)return;
+ archiveBusy=true;try{for(let i=0;i<state.reports.length;i++){const entry=state.reports[i];if(!reportIsArchived(entry)||!entry.retainOriginalHtml||entry.archiveCompact)continue;
+  let r=entry;if(!entry.archiveSummary){r=await readIndexedDetail(entry);const character=state.characterName,prepared=await archiveRotationAsync(r,character);if(state.reports[i]!==entry||character!==state.characterName)throw Error('Archive changed during evaluation');r.archiveSummary=archiveExtract(r,prepared,history);await reportDbWriteBatch([r]);state.reports[i]=reportIndexEntry(r);}
+  if(archiveCredit(r)){state.metricMilestones=state.metricMilestones.filter(e=>e.reportId!==r.id);if(!save())throw Error('Archive credits could not be saved; original report retained');}await MIDIR_BUNDLE.pause();}
+ }finally{archiveBusy=false;}
+}
 let bundleImportBusy=false,bundleFeedback="";
 function bundleMessage(text){bundleFeedback=text;const el=$("bundle-import-status");if(el){el.textContent=text;el.hidden=!text}message(text)}
 async function filesSelectedVault(files){
- if(bundleImportBusy){bundleMessage('An import is already in progress.');return}bundleImportBusy=true;bundleMessage('Preparing import…');const c=bundleCounts(),previousMilestones=new Set(state.metricMilestones.map(x=>x.id));
- try{await reportStorageReady;if(reportStorageBlocked)throw Error('Local report storage needs recovery');if(!(await companionMobileImportCheck(files,'reports')))return;
+ if(bundleImportBusy||archiveBusy){bundleMessage('An import or archive operation is already in progress.');return}bundleImportBusy=true;bundleMessage('Preparing import…');const c=bundleCounts(),previousMilestones=new Set(state.metricMilestones.map(x=>x.id));
+ try{await reportStorageReady;if(reportStorageBlocked||!await prepareIndexedImport())throw Error('Local report storage needs recovery');if(!(await companionMobileImportCheck(files,'reports')))return;
   for(const f of files){try{if(/\.zip$/i.test(f.name)){const z=await MIDIR_BUNDLE.open(f,{mobile:companionMobileMode()});if(companionMobileMode()&&!(await companionMobileImportCheck([{size:z.total},...Array.from({length:Math.max(0,z.count-1)},()=>({size:0}))],'reports')))continue;let done=0;for await(const item of z.reports()){bundleMessage(`${f.name}: ${++done}/${z.count} · ${bundleStatus(c)}`);try{await importVaultReport(item,c)}catch(e){c.rejected++;c.errors.push(item.name+': '+e.message)}await MIDIR_BUNDLE.pause()}}
    else{if(f.size>90*1024*1024)throw Error('File exceeds 90 MB safety limit');await importVaultReport(f,c)}
   }catch(e){c.rejected++;c.errors.push(f.name+': '+e.message)}}
-  if(c.changed){rebuildOwnedMilestones();const events=state.metricMilestones.filter(e=>!previousMilestones.has(e.id));if(reportAutoArchive()&&reportDbReady)await reportDbWriteBatch(state.reports);if(!save())throw Error('Report index finalization failed; committed reports remain stored');await archiveCompactAll();render();celebration(events)}
+  if(c.changed){let events;if(reportDetailsDeferred)events=await finalizeIndexedImport(previousMilestones);else{rebuildOwnedMilestones();events=state.metricMilestones.filter(e=>!previousMilestones.has(e.id));if(reportAutoArchive()&&reportDbReady)await reportDbWriteBatch(state.reports);if(!save())throw Error('Report index finalization failed; committed reports remain stored');await archiveCompactAll();}render();celebration(events)}
  }catch(e){c.rejected++;c.errors.push(e.message)}finally{bundleImportBusy=false;render();bundleMessage(bundleStatus(c));}return c;
 }
 filesSelected=filesSelectedVault;
@@ -1167,8 +1423,9 @@ const achievementKinds=[
  {"id": "hidden-hunt-1", "name": "Something Between the Pages", "description": "Discover a hidden achievement. There may be more.", "icon": "🏆"},
  {"id": "hidden-hunt-2", "name": "A Curious Collection", "description": "Find a handful of hidden achievements. You have barely scratched the surface.", "icon": "🏆"},
  {"id": "hidden-hunt-3", "name": "Secrets Within Secrets", "description": "Discover 12 hidden achievements. Only a few remain.", "icon": "🏆"},
- {"id": "hidden-hunt-4", "name": "Nothing Left to Hide", "description": "Discover all 15 hidden achievements.", "icon": "🏆"},
+ {"id": "hidden-hunt-4", "name": "Nothing Left to Hide", "description": "Discover all 16 hidden achievements.", "icon": "🏆"},
  {"id": "secret-erg-rare", "name": "Against All RNG", "description": "Succeed at an Erg upgrade with a displayed success rate of 1% or less.", "icon": "✦", "hidden": true},
+ {"id": "secret-notifications-dio", "name": "Kono Achievement Da!", "description": "You thought you were disabling achievement popups, but it was me, an achievement!", "icon": "✦", "hidden": true},
  {"id": "secret-crom-nohit", "name": "One Does Not Simply Walk into Crom", "description": "Clear a 50-wave Crom Bás Invaders cycle without taking damage.", "icon": "✦", "hidden": true},
  {"id": "as-budget", "name": "Budget Build", "description": "Clear a 50-wave Crom Bás cycle without combat stat upgrades.", "icon": "🏆"},
  {"id": "craft-active-hour", "name": "Training Montage", "description": "Accumulate one hour of input-paced sandbox practice (idle gaps over 15 seconds do not count).", "icon": "🏆"},
@@ -1385,6 +1642,12 @@ const achievementKinds=[
  {"id": "combat-arcana-100", "name": "Ol’ Reliable", "description": "Complete 100 verified boss clears with the same encounter-identified Arcana.", "icon": "🏆"},
  {"id": "combat-academy-practice", "name": "Theory into Practice", "description": "Cover all missing-debuff groups in Academy practice and earn Versatile Support.", "icon": "🏆"}
 ];
+// Recording time is evidence; import and evaluation timestamps are not.
+function achAbsoluteDate(value){const n=Number(value);return value!=null&&value!==''&&Number.isFinite(n)&&n>=1e12&&n<=8640000000000000?n:null;}
+function achRecordingDate(r){return r?.burstWindow?achAbsoluteDate(r.recordingDate):achAbsoluteDate(Number(r?.sessionStart)*1000);}
+function achBurstDate(p){return achAbsoluteDate(p?.sessionStartMs)??achAbsoluteDate(p?.startAtMs);}
+function achDateOrder(r){return achRecordingDate(r)??(Number(r?.importedAt)||0);}
+function achDatedOrder(a,b){return (a.date??Infinity)-(b.date??Infinity)||0;}
 // Achievement evidence is deliberately separate from traditional report awards and archive medians.
 function achIntervals(rows,ids,start=-Infinity,end=Infinity){
  const out=[];for(const c of rows||[]){if(!ids.includes(Number(c.conditionId))||c.start==null||c.end==null||c.start===''||c.end==='')continue;const a=Math.max(start,Number(c.start)),b=Math.min(end,Number(c.end));if(Number.isFinite(a)&&Number.isFinite(b)&&b>a)out.push([a,b]);}
@@ -1492,22 +1755,47 @@ function achExtraReport(r,p){const A=window.MIDIR_ANALYSIS,rows=r.damageHitEvent
  if(full&&gates.size===3&&all.length===4&&new Set(all.map(q=>String(q.name||'').trim().toLowerCase()).filter(Boolean)).size===4){const windows=[...gates.values()],first=Math.min(...windows.map(w=>w.start)),last=Math.max(...windows.map(w=>w.end));const allParticipate=all.every(q=>windows.every(w=>rows.some(h=>String(h.playerId)===String(q.entityId)&&w.targetIds.map(String).includes(String(h.targetId))&&Number(h.damage)>0&&Number(h.relativeMs)/1000>=w.start&&Number(h.relativeMs)/1000<w.end)));if(allParticipate){out.roster=JSON.stringify(all.map(q=>String(q.name).trim().toLowerCase()).sort());out.deathless=all.every(q=>Array.isArray(q.deathTimes)&&!q.deathTimes.some(t=>Number(t)>=first&&Number(t)<=last));out.perfectDay=out.deathless&&windows.every(w=>achIntersect(music,[[w.start,w.end]]).reduce((n,[a,b])=>n+b-a,0)>=.97*(w.end-w.start));}}
  return out;}
 // Persist summary facts once per recording/character. Never add different copies of one recording.
-const achExtraReportCache=new WeakMap();
-function achStoreExtra(r,p){const id=r.sessionStart??r.bundleIdentity?.id??r.sourceFingerprint??r.archiveDigest;if(id==null||id==='')return achExtraReport(r,p);const name=String(p.name||'').trim().toLowerCase();if(!name)return achExtraReport(r,p);const facts=state.achievementCombatFacts||={},key=JSON.stringify([name,String(id)]),cacheKey=JSON.stringify([name,r.damageHitEvents?.length,r.skillUseEvents?.length,r.skillObservations?.length,window.MIDIR_SG_OATH?.exportState?.()?.checklist?.order]),cached=achExtraReportCache.get(r),next=cached?.key===cacheKey?JSON.parse(JSON.stringify(cached.value)):achExtraReport(r,p),old=facts[key];if(cached?.key!==cacheKey)achExtraReportCache.set(r,{key:cacheKey,value:JSON.parse(JSON.stringify(next))});if(old){for(const k of ['impact','hits','bossDamage','lifetime','nineBurst'])next[k]=Math.max(Number(old[k])||0,next[k]);for(const k of ['oath','oathChain','pallOpening','nineOpening','deathless','perfectDay'])next[k]||=!!old[k];next.roster=next.roster||old.roster;for(const [k,n] of Object.entries(old.arcs||{}))next.arcs[k]=Math.max(next.arcs[k]||0,n);}facts[key]=next;return next;}
-function achExtraCombat(){const out={impact:0,hits:0,bossDamage:0,lifetime:0,oath:false,oathChain:false,pallOpening:false,nineOpening:false,nineBurst:0,deathless:false,perfectDay:false,roster:0,arcana:0},name=String(state.characterName||'').trim().toLowerCase();if(!name)return out;const before=JSON.stringify(state.achievementCombatFacts||{});const unkeyed=[];for(const r of state.reports||[]){if(r.archiveCompact)continue;const p=chosenPlayer(r);if(!p)continue;const next=achStoreExtra(r,p);if(!(r.sessionStart??r.bundleIdentity?.id??r.sourceFingerprint??r.archiveDigest))unkeyed.push(next);}const arcTotals={},rosters={};for(const [key,value] of Object.entries(state.achievementCombatFacts||{}).filter(([key])=>{try{return JSON.parse(key)[0]===name}catch{return false}})){if(!value)continue;out.lifetime+=Number(value.lifetime)||0;if(value.roster)rosters[value.roster]=(rosters[value.roster]||0)+1;for(const [k,n] of Object.entries(value.arcs||{}))arcTotals[k]=(arcTotals[k]||0)+Number(n||0);unkeyed.push(value);}for(const v of unkeyed){for(const k of ['impact','hits','bossDamage','nineBurst'])out[k]=Math.max(out[k],Number(v[k])||0);for(const k of ['oath','oathChain','pallOpening','nineOpening','deathless','perfectDay'])out[k]||=!!v[k];}out.roster=Math.max(0,...Object.values(rosters));out.arcana=Math.max(0,...Object.values(arcTotals));for(const entry of state.burstComparisons||[]){if(entry.backupFileOmitted)continue;for(const p of window.MIDIR_BURST_COMPARISON?.windows(window.MIDIR_BURST_COMPARISON.cache.get(entry.id))||[]){if(String(p.name).trim().toLowerCase()!==name||p.targets?.length!==1||p.targets[0].raceId==null)continue;out.impact=Math.max(out.impact,achLinkedImpact(p.hits.map(h=>({...h,playerId:name,targetId:'single-boss',relativeMs:h.t}))));}}if(JSON.stringify(state.achievementCombatFacts||{})!==before)save();return out;}
+let achExtraReportCache=new WeakMap();
+function achStoreExtra(r,p){const id=r.sessionStart??r.bundleIdentity?.id??r.sourceFingerprint??r.archiveDigest;if(id==null||id==='')return achExtraReport(r,p);const name=String(p.name||'').trim().toLowerCase();if(!name)return achExtraReport(r,p);const facts=state.achievementCombatFacts||={},key=JSON.stringify([name,String(id)]),cacheKey=JSON.stringify([name,r.damageHitEvents?.length,r.skillUseEvents?.length,r.skillObservations?.length,window.MIDIR_SG_OATH?.exportState?.()?.checklist?.order]),cached=achExtraReportCache.get(r),next=cached?.key===cacheKey?JSON.parse(JSON.stringify(cached.value)):achExtraReport(r,p),old=facts[key];if(cached?.key!==cacheKey)achExtraReportCache.set(r,{key:cacheKey,value:JSON.parse(JSON.stringify(next))});if(old){for(const k of ['impact','hits','bossDamage','lifetime','nineBurst'])next[k]=Math.max(Number(old[k])||0,next[k]);for(const k of ['oath','oathChain','pallOpening','nineOpening','deathless','perfectDay'])next[k]||=!!old[k];next.roster=next.roster||old.roster;for(const [k,n] of Object.entries(old.arcs||{}))next.arcs[k]=Math.max(next.arcs[k]||0,n);}next.recordingDate=achRecordingDate(r)??achAbsoluteDate(old?.recordingDate);facts[key]=next;return next;}
+function achExtraCombat(){const gen=achExtraSteps();let next=gen.next();while(!next.done)next=gen.next(next.value);return next.value;}
+function* achExtraSteps(){
+ const empty=()=>({impact:0,hits:0,bossDamage:0,lifetime:0,oath:false,oathChain:false,pallOpening:false,nineOpening:false,nineBurst:0,deathless:false,perfectDay:false,roster:0,arcana:0});
+ const out=empty(),name=String(state.characterName||'').trim().toLowerCase();out.timeline=[];if(!name)return out;
+ const before=JSON.stringify(state.achievementCombatFacts||{}),rows=[];
+ for(const entry of state.reports||[]){if(entry.archiveCompact)continue;const r=yield entry;const p=chosenPlayer(r);if(!p)continue;const next=achStoreExtra(r,p);if(!(r.sessionStart??r.bundleIdentity?.id??r.sourceFingerprint??r.archiveDigest))rows.push({date:achRecordingDate(r),value:next,banked:false});}
+ const reportDates=new Map((state.reports||[]).map(r=>[String(r.sessionStart??r.bundleIdentity?.id??r.sourceFingerprint??r.archiveDigest),achRecordingDate(r)]));
+ for(const [key,value] of Object.entries(state.achievementCombatFacts||{})){let identity;try{identity=JSON.parse(key)}catch{continue}if(identity[0]!==name||!value)continue;
+  rows.push({date:achAbsoluteDate(value.recordingDate)??reportDates.get(identity[1])??null,value,banked:true});
+ }
+ for(const entry of state.burstComparisons||[]){if(entry.backupFileOmitted)continue;for(const p of window.MIDIR_BURST_COMPARISON?.windows(window.MIDIR_BURST_COMPARISON.cache.get(entry.id))||[]){if(String(p.name).trim().toLowerCase()!==name||p.targets?.length!==1||p.targets[0].raceId==null)continue;rows.push({date:achBurstDate(p),value:{impact:achLinkedImpact(p.hits.map(h=>({...h,playerId:name,targetId:'single-boss',relativeMs:h.t})))},banked:false});}}
+ const arcTotals={},rosters={};for(const {date,value:v,banked} of rows.sort(achDatedOrder)){
+  if(banked){out.lifetime+=Number(v.lifetime)||0;if(v.roster)rosters[v.roster]=(rosters[v.roster]||0)+1;for(const [k,n] of Object.entries(v.arcs||{}))arcTotals[k]=(arcTotals[k]||0)+Number(n||0);}
+  for(const k of ['impact','hits','bossDamage','nineBurst'])out[k]=Math.max(out[k],Number(v[k])||0);for(const k of ['oath','oathChain','pallOpening','nineOpening','deathless','perfectDay'])out[k]||=!!v[k];
+  out.roster=Math.max(0,...Object.values(rosters));out.arcana=Math.max(0,...Object.values(arcTotals));
+  if(date!=null){const {timeline,...facts}=out;timeline.push({date,value:facts});}
+ }
+ if(JSON.stringify(state.achievementCombatFacts||{})!==before)save();return out;
+}
 
-let achievementCombatCache=null;
-function achCombat(){
+let achievementCombatCache=null,rhBackground=null,rhBoundedJob=null,rhBoundedFallback=false,vaultIndexedJob=null,vaultIndexedFallback=false;
+function achCombatSnapshot(){
  const name=String(state.characterName||'').trim().toLowerCase(),reports=state.reports||[],comparisons=state.burstComparisons||[];
- const key=JSON.stringify([name,reports.map(r=>[r.id,r.archiveCompact,r.archiveDigest,r.damageHitEvents?.length,r.players?.length]),comparisons.map(r=>[r.id,r.backupFileOmitted]),window.MIDIR_BURST_COMPARISON?.cache?.size]);
+ const key=JSON.stringify([state.characterName,name,reports.map(r=>[r.id,r.archiveCompact,r.archived,r.archiveDigest,r.sessionStart,r.damageHitEvents?.length,r.players?.length,r.skillUseEvents?.length,r.skillObservations?.length]),comparisons,window.MIDIR_BURST_COMPARISON?.cache?.size]);
  const refs=[state,...reports,...comparisons.map(x=>window.MIDIR_BURST_COMPARISON?.cache?.get(x.id))];
- if(achievementCombatCache?.key===key&&refs.length===achievementCombatCache.refs.length&&refs.every((r,i)=>r===achievementCombatCache.refs[i]))return achievementCombatCache.value;
- const rhRows=[],rhDps={best:0,repeatable:0},coord={...achNewCoord(),ts:false,pall:false,both:false,overlap:0,full:false,encounters:0,peak:false,music:false,uptime:0,march:0,strength:0};
- if(!name)return {rhRows,rhDps,coord};
+ return {key,refs};
+}
+function achSameSnapshot(a,b){return !!a&&!!b&&a.key===b.key&&a.refs.length===b.refs.length&&a.refs.every((r,i)=>r===b.refs[i]);}
+function achCombat(){const snapshot=achCombatSnapshot();if(achSameSnapshot(achievementCombatCache,snapshot))return achievementCombatCache.value;const gen=achCombatSteps();let next=gen.next();while(!next.done)next=gen.next(next.value);achievementCombatCache={...snapshot,value:next.value};return next.value;}
+function* achCombatSteps(precomputed=null){
+ const name=String(state.characterName||'').trim().toLowerCase(),reports=state.reports||[],comparisons=state.burstComparisons||[];
+ const rhRows=[],rhDps={best:0,repeatable:0},coordTimeline=[],coord={...achNewCoord(),ts:false,pall:false,both:false,overlap:0,full:false,encounters:0,peak:false,music:false,uptime:0,march:0,strength:0};
+ if(!name)return {rhRows,rhDps,coord,coordTimeline};
  const original=state.arcana;
- try{for(const arc of Object.keys(RH_ARCANA)){state.arcana=arc;if(!rhEligible(arc).length)continue;const x=rhBuild(true,true);rhRows.push(x);for(const mode of ['best','repeatable'])for(const d of [10,30,60]){const w=x[mode][d];if(w?.precise&&w.score>0)rhDps[mode]=Math.max(rhDps[mode],w.score/d);}}}finally{state.arcana=original;}
+ const prepared=precomputed??(typeof rhBackgroundResult==='function'?rhBackgroundResult('awards'):null);
+ try{if(prepared)rhRows.push(...prepared);else for(const arc of Object.keys(RH_ARCANA)){state.arcana=arc;if(rhEligible(arc).length)rhRows.push(rhBuild(true,true));}}finally{state.arcana=original;}
+ for(const x of rhRows)for(const mode of ['best','repeatable'])for(const d of [10,30,60]){const w=x[mode][d];if(w?.precise&&w.score>0)rhDps[mode]=Math.max(rhDps[mode],w.score/d);}
  const encounterKeys=new Set(), masterySeen={renewals:new Set(),tuanBoth:new Set(),walkG2:new Set()};
- for(const r of reports){if(r.archiveCompact){if(r.provenance==='companion-v1'&&!r.burstWindow)for(const evidence of r.archiveSummary?.tuanEvidence||[])if(String(evidence.name||'').trim().toLowerCase()===name)achTuanApply(r,evidence,coord,masterySeen);continue;}const p=chosenPlayer(r);if(!p)continue;achMasteryReport(r,p,coord,masterySeen);const ts=achIntervals(p.conditions,[487]),music=achIntervals(p.conditions,[680,192]),march=achIntervals(p.conditions,[193]);coord.march=Math.max(coord.march,...achIntersect(music,march).map(([a,b])=>b-a));
+ const processReport=r=>{if(r.archiveCompact){if(r.provenance==='companion-v1'&&!r.burstWindow)for(const evidence of r.archiveSummary?.tuanEvidence||[])if(String(evidence.name||'').trim().toLowerCase()===name)achTuanApply(r,evidence,coord,masterySeen);return;}const p=chosenPlayer(r);if(!p)return;achMasteryReport(r,p,coord,masterySeen);const ts=achIntervals(p.conditions,[487]),music=achIntervals(p.conditions,[680,192]),march=achIntervals(p.conditions,[193]);coord.march=Math.max(coord.march,...achIntersect(music,march).map(([a,b])=>b-a));
   for(const a of window.MIDIR_ANALYSIS?.encounters(r)||[]){if(!a.clear||!a.spawnObserved||!(a.end>a.start)||!(r.damageHitEvents||[]).some(h=>String(h.playerId)===String(p.entityId)&&a.targetIds.map(String).includes(String(h.targetId))&&h.relativeMs/1000>=a.start&&h.relativeMs/1000<a.end&&Number(h.damage)>0))continue;const coverage=achIntersect(music,[[a.start,a.end]]),covered=coverage.reduce((n,[s,e])=>n+e-s,0);coord.uptime=Math.max(coord.uptime,coverage.length===1&&coverage[0][0]===a.start&&coverage[0][1]===a.end?1:Math.min(.999999999,covered/(a.end-a.start)));}
   for(const w of rhEncounter({r,p})){const bounds=[[w.start,w.end]];
    for(const target of r.targets||[]){if(!w.targetIds.map(String).includes(String(target.entityId)))continue;const hits=(r.damageHitEvents||[]).filter(h=>String(h.playerId)===String(p.entityId)&&String(h.targetId)===String(target.entityId)&&Number(h.damage)>0).map(h=>Number(h.relativeMs)/1000).filter(t=>t>=w.start&&t<w.end);if(!hits.length)continue;
@@ -1518,360 +1806,15 @@ function achCombat(){
     for(const x of rhRows){const peak=x.best[10];if(peak?.r?.id===r.id&&!peak.r.burstWindow&&peak.precise&&peak.targetIds?.length===1&&peak.targetIds.map(String).includes(String(target.entityId))&&both.some(([a,b])=>a<=peak.start&&b>=peak.start+10)&&peak.details.some(h=>hits.includes(h.time)))coord.peak=true;}
    }
   }
- }
- coord.encounters=encounterKeys.size;
+ };
  // A timed burst can certify recipient strength and a Time Shift hit, but aggregate Pall uptime cannot establish an overlap.
- for(const entry of comparisons){if(entry.backupFileOmitted)continue;const data=window.MIDIR_BURST_COMPARISON?.cache?.get(entry.id);if(!data)continue;for(const p of window.MIDIR_BURST_COMPARISON.windows(data)){if(String(p.name).trim().toLowerCase()!==name)continue;coord.strength=Math.max(coord.strength,achMusicStrength(p.music));const start=Number(p.startAtMs);if(p.startAtMs!=null&&Number.isFinite(start)&&p.targets?.length===1&&p.targets[0].raceId!=null){const hits=(p.hits||[]).map(h=>({t:h.t,damage:h.damage}));const spans=(p.timeShift?.conditionIntervals||[]).map(([a,b])=>[Math.max(0,a-start),Math.min((p.windowSeconds||30)*1000,b-start)]).filter(([a,b])=>b>a);coord.damage.ts=Math.max(coord.damage.ts,achMaxDamage(hits,spans));}if(p.startAtMs!=null&&Number.isFinite(start)&&p.hits?.some(h=>Number(h.damage)>0&&p.timeShift?.conditionIntervals?.some(([a,b])=>a<=start+h.t&&b>start+h.t)))coord.ts=true;}}
- const value={rhRows,rhDps,coord};achievementCombatCache={key,refs,value};return value;
+ const processBurst=p=>{coord.strength=Math.max(coord.strength,achMusicStrength(p.music));const start=Number(p.startAtMs);if(p.startAtMs!=null&&Number.isFinite(start)&&p.targets?.length===1&&p.targets[0].raceId!=null){const hits=(p.hits||[]).map(h=>({t:h.t,damage:h.damage}));const spans=(p.timeShift?.conditionIntervals||[]).map(([a,b])=>[Math.max(0,a-start),Math.min((p.windowSeconds||30)*1000,b-start)]).filter(([a,b])=>b>a);coord.damage.ts=Math.max(coord.damage.ts,achMaxDamage(hits,spans));}if(p.startAtMs!=null&&Number.isFinite(start)&&p.hits?.some(h=>Number(h.damage)>0&&p.timeShift?.conditionIntervals?.some(([a,b])=>a<=start+h.t&&b>start+h.t)))coord.ts=true;};
+ const sources=reports.map(r=>({date:achRecordingDate(r),entry:r}));
+ for(const entry of comparisons){if(entry.backupFileOmitted)continue;const data=window.MIDIR_BURST_COMPARISON?.cache?.get(entry.id);if(!data)continue;for(const p of window.MIDIR_BURST_COMPARISON.windows(data)){if(String(p.name).trim().toLowerCase()!==name)continue;sources.push({date:achBurstDate(p),run:()=>processBurst(p)});}}
+ for(const source of sources.sort(achDatedOrder)){if(source.entry)processReport(yield source.entry);else source.run();coord.encounters=encounterKeys.size;if(source.date!=null)coordTimeline.push({date:source.date,value:{...coord,damage:{...coord.damage},tuan:{...coord.tuan},walk:{...coord.walk,phases:new Set(coord.walk.phases)}}});}
+ return {rhRows,rhDps,coord,coordTimeline};
 }
-function minigameAwards(){
- const awards=[],when=Date.now(),add=(id,title,detail)=>awards.push({id:'minigame:'+id,type:id,title,detail,date:when,encounter:'Arcana Minigames',player:state.characterName||'Player'});
- const thetaAwards=window.MIDIR_THETA?.achievements?.()||[];for(const award of thetaAwards){if(award.unlocked)add('theta-'+award.id,award.title,'Earned in Dark Diviner: Subject Theta Containment.');}
- const ev=window.MIDIR_EV_DEFENSE?.exportState?.();
- const asGame=window.MIDIR_AS_INVADERS?.getProgress?.();
- if(asGame?.attempts>=1)add('as-first-flight','First Flight','Launch a Crom Bás Invaders run.');
- if(asGame?.best>=10)add('as-wave-10','Into the Darkness','Reach wave 10 in Crom Bás Invaders.');
- if(asGame?.best>=25)add('as-wave-25','Halfway Hero','Reach wave 25 in Crom Bás Invaders.');
- if(asGame?.best>=50)add('as-wave-50','Crom Conqueror','Clear wave 50 in Crom Bás Invaders.');
- if(asGame?.clears>=3)add('as-three-clears','Endless Archer','Complete three 50-wave cycles.');
- if(Object.keys(asGame?.skills||{}).filter(k=>asGame.skills[k]).length>=8)add('as-all-skills','Full Quiver','Unlock all Crom Bás Invaders skills.');
- if((asGame?.minibossWins||0)>0)add('as-melci','Melci Down','Defeat Melci Diafol.');
- if((asGame?.bossWins?.Irusan||0)>0)add('as-irusan','Cat and Mouse','Defeat Irusan.');
- if((asGame?.bossWins?.['Glas Ghaibhleann']||0)>0)add('as-glas','Glass Breaker','Defeat Glas Ghaibhleann.');
- if((asGame?.bossWins?.['Giga Glas Ghaibhleann']||0)>0)add('as-giga','Giga Victory','Defeat Giga Glas Ghaibhleann.');
- if(['Irusan','Glas Ghaibhleann','Giga Glas Ghaibhleann'].every(n=>(asGame?.bossWins?.[n]||0)>0))add('as-boss-hunter','Crom Boss Hunter','Defeat all Crom Bás boss variants.');
- if((asGame?.clears||0)>=2)add('as-encore','Encore','Complete two 50-wave cycles.');
- if((asGame?.kills||0)>=250)add('as-kills-250','Arrow Rain','Defeat 250 enemies.');
- if((asGame?.kills||0)>=1000)add('as-kills-1000','Quiver of Legends','Defeat 1,000 enemies.');
- if((asGame?.spentFragments||0)>=500)add('as-fragment-shop','Dark Erg Crafter','Spend 500 Dark Erg Fragments.');
- if((asGame?.spentChunks||0)>=50)add('as-chunk-shop','Dark Erg Merchant','Spend 50 Dark Erg Chunks.');
- if(['red','blue','pred','pblue','ladeca','eweca','pladeca','peweca'].reduce((n,k)=>n+(Number(asGame?.purchases?.[k])||0),0)>=10)add('as-stones','Stone Courier','Buy ten stones from the Dark Erg Shop.');
- if(['crashCount','crashRadius','crashPower'].every((n,i)=>(asGame?.reforges?.[n]||0)>=[4,5,5][i]))add('as-max-crash','Shrapnel Master','Max Crash Shot upgrades.');
- if(['limit','herb','ducats','tickets'].every(n=>(asGame?.purchases?.[n]||0)>0))add('as-all-bonuses','Helping Hand','Buy all four other-minigame bonuses.');
-
- if(ev&&Number(ev.wave)>=1)add('ev-first-wave','First Defense','Started a campaign and reached at least wave 1 in EV Tower Range Lab.');
- if(ev&&Number(ev.best)>=10)add('ev-ten-waves','Ten-Wave Defender','Reached wave 10 in EV Tower Range Lab.');
- const pig=window.MIDIR_PIG?.exportState?.();if(pig&&(pig.completed??pig.runs?.length??0)>0)add('pig-first-run','Pig Pursuit Participant','Completed a Pig Pursuit run.');
- const bb=window.MIDIR_BB?.exportState?.();if(bb&&Number(bb.bestStreak)>=3)add('bandit-streak','Bandit Hunt Streak','Achieved a streak of at least 3 in Bandit Hunt.');
- const herbs=window.MIDIR_HERBS?.exportState?.();const herbCounts=herbs?.chest?.gathered||herbs?.chest?.counts||{},herbTotal=Object.values(herbCounts).reduce((a,n)=>a+(Number(n)||0),0),herbVariety=['base','mana','mandrake','sunlight','bloody','poison','white','golden'].reduce((a,k)=>Math.min(a,Number(herbCounts[k])||0),Infinity);if(herbs&&herbTotal>=25)add('herb-gatherer','Herb Gatherer','Collected at least 25 herbs.');
-
- const su=window.MIDIR_SPECIAL_UPGRADE?.exportState?.();if(su?.stats?.bricked)add('special-bricked','Oops, That Hurt','Bricked a weapon with a failed Special Upgrade.');if(su?.stats?.essencesBought)add('special-essence-buy','Second Chance','Bought a Special Upgrade Recovery Essence.');if(su?.stats?.essencesUsed)add('special-essence-use','Back in Business','Recovered a locked weapon.');if(su?.stats?.step8)add('special-step8','Eighth Wonder','Reached Special Upgrade Step 8.');
- const rf=window.MIDIR_REFORGE?.exportState?.(),erg=window.MIDIR_ERG?.exportState?.(),oath=window.MIDIR_SG_OATH?.exportState?.();
- if(ev&&Number(ev.best)>= 5)add('ev-wave-5','Hold the Line 5','Reach wave 5 in Tower Range Lab.');
- if(ev&&Number(ev.best)>= 15)add('ev-wave-15','Hold the Line 15','Reach wave 15 in Tower Range Lab.');
- if(ev&&Number(ev.best)>= 25)add('ev-wave-25','Hold the Line 25','Reach wave 25 in Tower Range Lab.');
- if(ev&&Number(ev.best)>= 40)add('ev-wave-40','Hold the Line 40','Reach wave 40 in Tower Range Lab.');
- if(ev&&Number(ev.best)>= 60)add('ev-wave-60','Hold the Line 60','Reach wave 60 in Tower Range Lab.');
- if(ev&&ev.towers?.length>=5)add('ev-arsenal','Arsenal Assembled','Place five towers in Tower Range Lab.');
- if(ev&&Number(ev.weapon)>=1)add('ev-weapon-2','New Lance','Equip a stronger lance in Tower Range Lab.');
- if(ev&&Number(ev.weapon)>=4)add('ev-weapon-5','Legendary Lance','Reach the final lance tier in Tower Range Lab.');
- if(ev&&Number(ev.linkLevel)>=5)add('ev-link-5','Arcana Linked','Reach Arcana Link V in Tower Range Lab.');
- if(ev&&Number(ev.linkLevel)>=10)add('ev-link-10','Full Link','Reach Arcana Link X in Tower Range Lab.');
- if(pig&&(pig.completed??pig.runs?.length??0)>=3)add('pig-runs-3','Pig Pursuit ×3','Complete 3 Pig Pursuit runs.');
- if(pig&&(pig.completed??pig.runs?.length??0)>=5)add('pig-runs-5','Pig Pursuit ×5','Complete 5 Pig Pursuit runs.');
- if(pig&&(pig.completed??pig.runs?.length??0)>=10)add('pig-runs-10','Pig Pursuit ×10','Complete 10 Pig Pursuit runs.');
- if(pig&&Number(pig.best)>=15)add('pig-time-15','Pig Pursuit: 15s','Survive at least 15 seconds in Pig Pursuit.');
- if(pig&&Number(pig.best)>=30)add('pig-time-30','Pig Pursuit: 30s','Survive at least 30 seconds in Pig Pursuit.');
- if(pig&&Number(pig.best)>=60)add('pig-time-60','Pig Pursuit: 60s','Survive at least 60 seconds in Pig Pursuit.');
- if(pig&&Number(pig.best)>=90)add('pig-time-90','Pig Pursuit: 90s','Survive at least 90 seconds in Pig Pursuit.');
- if(bb&&Number(bb.bestStreak)>=5)add('bandit-streak-5','Bandit Streak 5','Reach a Bandit Hunt streak of 5.');
- if(bb&&Number(bb.bestStreak)>=10)add('bandit-streak-10','Bandit Streak 10','Reach a Bandit Hunt streak of 10.');
- if(bb&&Number(bb.bestStreak)>=20)add('bandit-streak-20','Bandit Streak 20','Reach a Bandit Hunt streak of 20.');
- if(bb&&Number(bb.bestStreak)>=40)add('bandit-streak-40','Bandit Streak 40','Reach a Bandit Hunt streak of 40.');
- if(bb&&Number(bb.totalDucatsEarned)>=1000)add('bandit-ducats-1000','Ducat Hunter 1,000','Earn 1,000 total ducats in Bandit Hunt.');
- if(bb&&Number(bb.totalDucatsEarned)>=10000)add('bandit-ducats-10000','Ducat Hunter 10,000','Earn 10,000 total ducats in Bandit Hunt.');
- if(bb&&Number(bb.totalDucatsEarned)>=50000)add('bandit-ducats-50000','Ducat Hunter 50,000','Earn 50,000 total ducats in Bandit Hunt.');
- if(bb&&Number(bb.totalDucatsEarned)>=100000)add('bandit-ducats-100000','Ducat Hunter 100,000','Earn 100,000 total ducats in Bandit Hunt.');
- if(herbs&&herbTotal>=50)add('herb-total-50','Herb Basket 50','Collect 50 herbs.');
- if(herbs&&herbTotal>=100)add('herb-total-100','Herb Basket 100','Collect 100 herbs.');
- if(herbs&&herbTotal>=250)add('herb-total-250','Herb Basket 250','Collect 250 herbs.');
- if(herbs&&herbTotal>=500)add('herb-total-500','Herb Basket 500','Collect 500 herbs.');
- if(herbs&&Math.max(Number(herbs.challenge?.best?.[30])||0,Number(herbs.challenge?.best?.[60])||0)>=10)add('herb-challenge-10','Herb Sprint 10','Collect 10 herbs in one timed challenge.');
- if(herbs&&Math.max(Number(herbs.challenge?.best?.[30])||0,Number(herbs.challenge?.best?.[60])||0)>=20)add('herb-challenge-20','Herb Sprint 20','Collect 20 herbs in one timed challenge.');
- if(herbs&&Math.max(Number(herbs.challenge?.best?.[30])||0,Number(herbs.challenge?.best?.[60])||0)>=40)add('herb-challenge-40','Herb Sprint 40','Collect 40 herbs in one timed challenge.');
- if(erg&&erg.weapons?.some(w=>({"B":0,"A":1,"S":2}[w.route]>{"B":0,"A":1,"S":2}["B"]||w.route==="B"&&Number(w.level)>=20)))add('erg-b20','Erg B20','Reach Erg B20 on a weapon.');
- if(erg&&erg.weapons?.some(w=>({"B":0,"A":1,"S":2}[w.route]>{"B":0,"A":1,"S":2}["B"]||w.route==="B"&&Number(w.level)>=50)))add('erg-b50','Erg B50','Reach Erg B50 on a weapon.');
- if(erg&&erg.weapons?.some(w=>({"B":0,"A":1,"S":2}[w.route]>{"B":0,"A":1,"S":2}["A"]||w.route==="A"&&Number(w.level)>=30)))add('erg-a30','Erg A30','Reach Erg A30 on a weapon.');
- if(erg&&erg.weapons?.some(w=>({"B":0,"A":1,"S":2}[w.route]>{"B":0,"A":1,"S":2}["A"]||w.route==="A"&&Number(w.level)>=50)))add('erg-a50','Erg A50','Reach Erg A50 on a weapon.');
- if(erg&&erg.weapons?.some(w=>({"B":0,"A":1,"S":2}[w.route]>{"B":0,"A":1,"S":2}["S"]||w.route==="S"&&Number(w.level)>=30)))add('erg-s30','Erg S30','Reach Erg S30 on a weapon.');
- if(erg&&erg.weapons?.some(w=>({"B":0,"A":1,"S":2}[w.route]>{"B":0,"A":1,"S":2}["S"]||w.route==="S"&&Number(w.level)>=40)))add('erg-s40','Erg S40','Reach Erg S40 on a weapon.');
- if(erg&&erg.weapons?.some(w=>({"B":0,"A":1,"S":2}[w.route]>{"B":0,"A":1,"S":2}["S"]||w.route==="S"&&Number(w.level)>=50)))add('erg-s50','Erg S50','Reach Erg S50 on a weapon.');
- if(rf&&Number(rf.achievementStats?.dazzlingBought)>=1)add('reforge-dazzling-buy','Dazzling Purchase','Buy a Dazzling Reforging Tool.');
- if(rf&&Number(rf.achievementStats?.dazzlingBought)>=5)add('reforge-dazzling-five','Dazzling Collector','Buy five Dazzling Reforging Tools.');
- if(rf&&Number(rf.achievementStats?.dazzlingUsed)>=1)add('reforge-dazzling-use','Dazzling Debut','Use a Dazzling Reforging Tool.');
- if(rf&&Number(rf.achievementStats?.limitBreaks)>=1)add('reforge-limit-break','Limit Break!','Roll a Limit Break reforge.');
- if(rf&&Number(rf.achievementStats?.limitBreaks)>=3)add('reforge-limit-break-three','Beyond the Limit','Roll three Limit Break reforges.');
- if(rf&&Number(rf.attempts)>=25)add('reforge-attempt-25','Reforge Apprentice','Make 25 reforge attempts.');
- if(rf&&Number(rf.attempts)>=100)add('reforge-attempt-100','Reforge Regular','Make 100 reforge attempts.');
- if(rf&&rf.chest?.length>=5)add('reforge-chest-five','Treasure Keeper','Store five reforged items.');
- if(oath&&Number(oath.achievementStats?.sequenceCompletions)>=1)add('oath-sequence','Oath Rehearsal','Complete an Oath snapshot sequence.');
- if(oath&&Number(oath.achievementStats?.memoryCompletions)>=1)add('oath-memory','From Memory','Complete an Oath snapshot sequence with steps hidden.');
- if(oath&&Number(oath.achievementStats?.memoryCompletions)>=5)add('oath-memory-five','Oath Memorized','Complete five Oath sequences from memory.');
-
- // Cross-activity and mastery awards are based on saved, observable progress.
- const visits=Object.keys(state.minigameVisits||{});
- const featured=['ek:pig','bb:bb-bandit','fa:herbs','mp:erg','ev:reforge','mp:rhythm','ev:ev-defense','sg:oath','as:position','ag:ag-position','dd:theta','hs:music-lie'];
- const activities=visits.map(v=>v==='dd:dd-drill'?'dd:theta':v).filter(v=>featured.includes(v));
- const arcs=Object.keys(state.arcanaVisits||{});
- const reward=(id,condition)=>{if(condition){const def=achievementKinds.find(k=>k.id===id);if(def)add(id,def.name,def.description)}};
- const specialStats=su?.stats||{};const rStats=rf?.achievementStats||{};
- for(const [id,key,limit] of [['special-step5','step5',1],['special-step7','step7',1],['special-red8','red8',1],['special-blue8','blue8',1],['special-protection','protectedFailures',1],['special-rebound','upgradesAfterRecovery',1],['special-steps-25','successful',25],['special-steps-100','successful',100],['special-stones-10','stonesEarned',10],['special-stones-50','stonesEarned',50],['special-chest-return','returned',1],['special-s50','step8S50',1]])reward(id,Number(specialStats[key])>=limit);
- // A single weapon may reach these milestones in any order or return through the chest.
- // Inspect only the equipment's own Erg, Special Upgrade and reforge lines together.
- const inventoryItems=[...(su?.weapons||[]).map(w=>({erg:w.origin?.erg,specialUpgrade:{step:w.step,kind:w.kind},lines:w.origin?.lines||[]})),...(rf?.chest||[]),...(rf?.activeErgItem?[{...rf.activeErgItem,lines:rf?.results?.length?rf.results:rf.activeErgItem.lines}]:[]),...(erg?.weapons||[]).map(w=>({erg:w,specialUpgrade:w.specialUpgrade,lines:w.lines||[]}))];
- const fullSet=w=>Number(w?.specialUpgrade?.step)>=8;
- const atS50=w=>w?.erg?.route==='S'&&Number(w.erg.level)>=50;
- const withLimit=w=>Array.isArray(w?.lines)&&w.lines.some(line=>line.limit===true);
- reward('special-s50',inventoryItems.some(w=>fullSet(w)&&atS50(w)));
- reward('special-step8-limit',Number(specialStats.step8Limit)>=1||Number(rStats.step8LimitBreaks)>=1||inventoryItems.some(w=>fullSet(w)&&withLimit(w)));
- reward('special-s50-limit',Number(specialStats.step8S50Limit)>=1||Number(rStats.step8S50LimitBreaks)>=1||inventoryItems.some(w=>fullSet(w)&&atS50(w)&&withLimit(w)));
- for(const [id,n] of [['tour-three',3],['tour-six',6],['tour-ten',10]])reward(id,activities.length>=n);
- reward('tour-all',featured.every(v=>activities.includes(v)));
- for(const [id,n] of [['arcana-three',3],['arcana-six',6],['arcana-ten',10]])reward(id,arcs.length>=n);
- const sales=Array.isArray(rf?.sales)?rf.sales:[];
- reward('auction-first',sales.length>=1);
- reward('auction-100m',sales.some(x=>Number(x.payout)>=100000000));
- reward('auction-billion',sales.some(x=>Number(x.payout)>=1000000000));
- reward('auction-3',sales.length>=3);reward('auction-10',sales.length>=10);
- reward('auction-lifetime-billion',sales.reduce((sum,x)=>sum+(Number(x.payout)||0),0)>=1000000000);
- reward('erg-s50-break',Number(rf?.achievementStats?.s50LimitBreaks)>=1);
- for(const [id,n] of [['erg-taps-100',100],['erg-taps-500',500]])reward(id,Number(erg?.attempts)>=n);
- const weapons=Array.isArray(erg?.weapons)?erg.weapons:[];
- reward('erg-two-weapons',weapons.length>=2);reward('erg-five-weapons',weapons.length>=5);
- reward('erg-s50-two',weapons.filter(w=>w.route==='S'&&Number(w.level)>=50).length>=2);
- for(const [id,n] of [['reforge-attempt-500',500],['reforge-attempt-1000',1000]])reward(id,Number(rf?.attempts)>=n);
- reward('reforge-dazzling-ten',Number(rf?.achievementStats?.dazzlingBought)>=10);
- reward('reforge-dazzling-used-10',Number(rf?.achievementStats?.dazzlingUsed)>=10);
- reward('reforge-limit-five',Number(rf?.achievementStats?.limitBreaks)>=5);
- reward('reforge-limit-ten',Number(rf?.achievementStats?.limitBreaks)>=10);
- reward('reforge-chest-ten',(rf?.chest?.length||0)>=10);
- reward('oath-memory-ten',Number(oath?.achievementStats?.memoryCompletions)>=10);
- reward('oath-memory-25',Number(oath?.achievementStats?.memoryCompletions)>=25);
- reward('oath-sequences-ten',Number(oath?.achievementStats?.sequenceCompletions)>=10);
- reward('pig-runs-25',(pig?.completed??pig?.runs?.length??0)>=25);reward('pig-runs-50',(pig?.completed??pig?.runs?.length??0)>=50);
- reward('bandit-streak-75',Number(bb?.bestStreak)>=75);
- reward('bandit-ducats-million',Number(bb?.totalDucatsEarned)>=1000000);
- reward('herb-total-1000',herbTotal>=1000);
- reward('herb-total-2500',herbTotal>=2500);
- reward('ev-wave-100',Number(ev?.best)>=100);reward('ev-wave-150',Number(ev?.best)>=150);
- reward('ev-ten-towers',(ev?.towers?.length||0)>=10);
- reward('ev-all-maps',Object.keys(ev?.visitedMaps||{}).length>=6);
- reward('cross-erg-reforge',weapons.some(w=>w.route==='S'&&Number(w.level)>=50)&&Number(rf?.achievementStats?.limitBreaks)>=1);
- reward('cross-oath-ev',Number(oath?.achievementStats?.memoryCompletions)>=1&&Number(ev?.best)>=10);
- reward('cross-pig-bandit',(pig?.completed??pig?.runs?.length??0)>=10&&Number(bb?.bestStreak)>=10);
- reward('cross-herb-erg',herbTotal>=500&&weapons.some(w=>w.route==='S'&&Number(w.level)>=40));
- reward('cross-collector',(rf?.chest?.length||0)>=5&&weapons.length>=5);
- const og=state.ogham||{},ogApi=window.MIDIR_OGHAM,ogRunes=og.simulatedRunes||[],ogStats=og.achievementStats||{},ogWords=new Set(ogRunes.map(r=>r.word).filter(w=>ogApi?.WORDS.includes(w))),ogIds=new Set(ogRunes.map(r=>r.id));
- const ogRolls=Math.max(Number(ogStats.rolls)||0,ogRunes.reduce((n,r)=>n+(Number(r.rerollCount)||0),0)+Math.max(0,(Number(og.sim?.attempts)||0)-(Number(og.sim?.baseAttempts)||0)));
- const ogCatalog=new Map((ogApi?.activeEffects(og)||[]).map(e=>[e.id,e])),ogMax=ogRunes.some(r=>r.grade==='masterwork'&&r.lines?.length===3&&r.lines.every(l=>ogCatalog.has(l.id)&&l.level===ogApi.maxEffectLevel(ogCatalog.get(l.id))));
- let ogFull=0,ogSynergy=false;if(ogApi)for(const [arc] of ogApi.ARCANA){const ids=ogApi.idsFor(og,arc).map(id=>ogIds.has(id)?id:null);if(ids.every(Boolean))ogFull++;if(ogApi.synergiesForIds(og,arc,ids).some(x=>x.active))ogSynergy=true;}
- const oathStats=oath?.achievementStats||{},oathCaps={};if(oath?.playerStats?.status==='complete')for(const k of SG_STATS){const n=Math.max(Number(oath.playerStats.base?.[k])||0,Number(oathStats.statPeak?.[k])||0);oathCaps[k]=100*sgOathBonus(k,n)/SG_CAPS[k];}
- const vt=window.MIDIR_VERTRAG?.exportState?.();
- reward("bandit-map-1",bb?.exploration?.bestRegions>=1);
- reward("bandit-map-5",bb?.exploration?.bestRegions>=5);
- reward("bandit-map-10",bb?.exploration?.bestRegions>=10);
- reward("bandit-map-25",bb?.exploration?.bestRegions>=25);
- reward("bandit-map-50",bb?.exploration?.bestRegions>=50);
- reward("bandit-lifetime-100",bb?.exploration?.totalRegions>=100);
- reward("bandit-lifetime-250",bb?.exploration?.totalRegions>=250);
- reward("bandit-lifetime-500",bb?.exploration?.totalRegions>=500);
- reward("bandit-clear-one",bb?.exploration?.bestClearedRegions>=1);
- reward("bandit-clear-five",bb?.exploration?.bestClearedRegions>=5);
- reward("bandit-safe",bb?.exploration?.bestCleanRegions>=10);
- reward("bandit-return",bb?.exploration?.returnedRegions>=10);
- reward("herb-life-5000",herbTotal>=5000);
- reward("herb-life-10000",herbTotal>=10000);
- reward("herb-life-25000",herbTotal>=25000);
- reward("herb-life-50000",herbTotal>=50000);
- reward("herb-life-100000",herbTotal>=100000);
- reward("herb-variety-1",herbVariety>=1);
- reward("herb-variety-25",herbVariety>=25);
- reward("herb-variety-100",herbVariety>=100);
- reward("herb-variety-500",herbVariety>=500);
- reward("herb-variety-1000",herbVariety>=1000);
- reward("herb-sprint-30-25",herbs?.challenge?.best?.[30]>=25);
- reward("herb-sprint-30-40",herbs?.challenge?.best?.[30]>=40);
- reward("herb-sprint-30-60",herbs?.challenge?.best?.[30]>=60);
- reward("herb-sprint-30-80",herbs?.challenge?.best?.[30]>=80);
- reward("herb-sprint-30-100",herbs?.challenge?.best?.[30]>=100);
- reward("herb-sprint-60-50",herbs?.challenge?.best?.[60]>=50);
- reward("herb-sprint-60-75",herbs?.challenge?.best?.[60]>=75);
- reward("herb-sprint-60-100",herbs?.challenge?.best?.[60]>=100);
- reward("herb-sprint-60-150",herbs?.challenge?.best?.[60]>=150);
- reward("herb-sprint-60-200",herbs?.challenge?.best?.[60]>=200);
- reward("herb-perfect-30",herbs?.challenge?.perfectBest?.[30]>=20);
- reward("herb-perfect-60",herbs?.challenge?.perfectBest?.[60]>=40);
- reward("herb-runs-10",herbs?.challenge?.completed>=10);
- reward("herb-runs-50",herbs?.challenge?.completed>=50);
- reward("herb-runs-100",herbs?.challenge?.completed>=100);
- reward("herb-huge-1",herbs?.chest?.huge>=1);
- reward("herb-huge-10",herbs?.chest?.huge>=10);
- reward("herb-huge-50",herbs?.chest?.huge>=50);
- reward("ogham-first",ogRolls>=1);
- reward("ogham-10",ogRunes.length>=10);
- reward("ogham-alphabet",ogWords.size>=26);
- reward("ogham-masterwork",ogStats.masterwork===true||ogMax);
- reward("ogham-synergy",ogSynergy);
- reward("ogham-five",ogFull>=1);
- reward("ogham-all",ogFull>=10);
- reward("ogham-roll-100",ogRolls>=100);
- reward("ogham-disassemble",ogStats.disassembled>=1);
- reward("ogham-refund",ogStats.maxRefund>=10);
- reward("ogham-roll-500",ogRolls>=500);
- reward("ogham-roll-1000",ogRolls>=1000);
- reward("ogham-roll-5000",ogRolls>=5000);
- reward("oath-stat-hp-50",oathCaps.hp>=50);
- reward("oath-stat-hp-75",oathCaps.hp>=75);
- reward("oath-stat-hp-100",oathCaps.hp>=100);
- reward("oath-stat-def-50",oathCaps.def>=50);
- reward("oath-stat-def-75",oathCaps.def>=75);
- reward("oath-stat-def-100",oathCaps.def>=100);
- reward("oath-stat-prot-50",oathCaps.prot>=50);
- reward("oath-stat-prot-75",oathCaps.prot>=75);
- reward("oath-stat-prot-100",oathCaps.prot>=100);
- reward("oath-stat-mdef-50",oathCaps.mdef>=50);
- reward("oath-stat-mdef-75",oathCaps.mdef>=75);
- reward("oath-stat-mdef-100",oathCaps.mdef>=100);
- reward("oath-stat-mprot-50",oathCaps.mprot>=50);
- reward("oath-stat-mprot-75",oathCaps.mprot>=75);
- reward("oath-stat-mprot-100",oathCaps.mprot>=100);
- reward("oath-all-caps",oathStats.allCaps===true);
- reward("oath-unbuffed",oathStats.unbuffed===true||oath?.playerStats?.status==='complete'&&SG_STATS.every(k=>sgOathBonus(k,oath.playerStats.base?.[k])>=SG_CAPS[k]));
- reward("oath-skip-one",oathStats.savedSteps>=1);
- reward("oath-skip-two",oathStats.savedSteps>=2);
- reward("vertrag-dodge-25",vt?.stompsAvoided>=25);
- reward("vertrag-dodge-100",vt?.stompsAvoided>=100);
- reward("vertrag-dodge-500",vt?.stompsAvoided>=500);
- reward("vertrag-dodge-1000",vt?.stompsAvoided>=1000);
- reward("vertrag-perfect-1",vt?.perfect>=1);
- reward("vertrag-perfect-5",vt?.perfect>=5);
- reward("vertrag-perfect-25",vt?.perfect>=25);
- reward("oath-primary-str-2450",oath?.playerStats?.status==='complete'&&Math.max(Number(oath.playerStats.base?.str)||0,Number(oathStats.statPeak?.str)||0)>=2450);
- reward("oath-primary-str-2750",oath?.playerStats?.status==='complete'&&Math.max(Number(oath.playerStats.base?.str)||0,Number(oathStats.statPeak?.str)||0)>=2750);
- reward("oath-primary-will-2450",oath?.playerStats?.status==='complete'&&Math.max(Number(oath.playerStats.base?.will)||0,Number(oathStats.statPeak?.will)||0)>=2450);
- reward("oath-primary-will-2750",oath?.playerStats?.status==='complete'&&Math.max(Number(oath.playerStats.base?.will)||0,Number(oathStats.statPeak?.will)||0)>=2750);
- reward("oath-primary-int-2450",oath?.playerStats?.status==='complete'&&Math.max(Number(oath.playerStats.base?.int)||0,Number(oathStats.statPeak?.int)||0)>=2450);
- reward("oath-primary-int-2750",oath?.playerStats?.status==='complete'&&Math.max(Number(oath.playerStats.base?.int)||0,Number(oathStats.statPeak?.int)||0)>=2750);
- reward("oath-primary-dex-2450",oath?.playerStats?.status==='complete'&&Math.max(Number(oath.playerStats.base?.dex)||0,Number(oathStats.statPeak?.dex)||0)>=2450);
- reward("oath-primary-dex-2750",oath?.playerStats?.status==='complete'&&Math.max(Number(oath.playerStats.base?.dex)||0,Number(oathStats.statPeak?.dex)||0)>=2750);
- reward("vertrag-four-60",Object.entries(vt?.survivalBests||{}).some(([k,v])=>k.startsWith('endless · 4 giants · ')&&Number(v)>=60));
- reward("vertrag-four-120",Object.entries(vt?.survivalBests||{}).some(([k,v])=>k.startsWith('endless · 4 giants · ')&&Number(v)>=120));
- reward("vertrag-four-180",Object.entries(vt?.survivalBests||{}).some(([k,v])=>k.startsWith('endless · 4 giants · ')&&Number(v)>=180));
- reward("vertrag-trial-four",Object.entries(vt?.trialBests||{}).some(([k,v])=>k.startsWith('4 stomping giants · ')&&Number(v)>0));
- const mp=window.MIDIR_MP_RHYTHM?.exportState?.()?.records||{},frames=window.MIDIR_FRAMES?.exportState?.()||{},frameRows=[frames.as||{},frames.ag||{}];
- const has=id=>awards.some(a=>a.type===id)||(state.minigameUnlocked||[]).some(a=>a.type===id);
- const thetaCleared=thetaAwards.some(a=>a.unlocked&&a.id==='full'),thetaMaster=thetaAwards.some(a=>a.unlocked&&a.id==='pro');
- const basicMastery=['as-wave-10','ev-ten-waves','pig-time-30','bandit-streak-5','herb-challenge-20','rhythm-first','vertrag-perfect-1'];
- const advancedMastery=['as-wave-50','ev-wave-100','pig-hard-120','bandit-streak-40','herb-perfect-60','rhythm-hard','vertrag-perfect-5'];
- const localFraction=()=>{const eligible=achPublicKinds().filter(x=>!x.planned&&!x.hidden&&!achMeta(x.id));return eligible.filter(x=>has(x.id)).length/Math.max(1,eligible.length)};
- reward("rhythm-first", mp.completed>=1);
- reward("rhythm-chorus", mp.chorus>=10);
- reward("rhythm-90", mp.accuracy>=.9);
- reward("rhythm-95", mp.accuracy>=.95);
- reward("rhythm-perfect", mp.perfect>=1);
- reward("rhythm-combo", mp.combo>=50);
- reward("rhythm-hard", mp.hardPerfect>=1);
- reward("rhythm-100", mp.completed>=100);
- reward("frames-strike", frameRows.some(x=>x.strikes>=1));
- reward("frames-spare", frameRows.some(x=>x.spares>=1));
- reward("frames-turkey", frameRows.some(x=>x.streak>=3));
- reward("frames-clean", frameRows.some(x=>x.clean>=1));
- reward("frames-eleven", frameRows.some(x=>x.bonus>=1));
- reward("frames-perfect", frameRows.some(x=>x.perfect>=1));
- reward("frames-chain", frames.ag?.chain>=10);
- reward("frames-both", frames.as?.perfect>=1&&frames.ag?.perfect>=1);
- reward("pig-120", pig?.best>=120);
- reward("pig-180", pig?.best>=180);
- reward("pig-hard-60", pig?.bestHard>=60);
- reward("pig-hard-120", pig?.bestHard>=120);
- reward("pig-hard-180", pig?.bestHard>=180);
- reward("pig-loot-100", pig?.loot>=100);
- reward("pig-dodge-1000", pig?.dodged>=1000);
- reward("cross-rhythm", thetaCleared&&mp.perfect>=1);
- reward("cross-bullet", asGame?.clears>=1&&ev?.best>=50);
- reward("cross-aim", has("as-boss-hunter")&&frames.as?.perfect>=1);
- reward("cross-unbreakable", has("oath-all-caps")&&vt?.perfectFourTrial>=1);
- reward("cross-outdoors", has("herb-life-10000")&&has("bandit-lifetime-100")&&has("pig-120"));
- reward("cross-farm", has("herb-life-25000")&&has("reforge-attempt-500"));
- reward("cross-botany", has("herb-variety-500")&&has("ogham-roll-500"));
- reward("cross-industry", has("erg-s50")&&(has("special-red8")||has("special-blue8"))&&has("reforge-limit-break-three"));
- reward("cross-equipped", has("ogham-five")&&has("erg-s50")&&has("reforge-limit-break"));
- reward("cross-millionaire", has("bandit-ducats-million")&&has("auction-lifetime-billion"));
- reward("cross-jack", basicMastery.every(has)&&thetaCleared&&frames.as?.strikes>=1&&frames.ag?.strikes>=1);
- reward("cross-master", advancedMastery.every(has)&&thetaMaster&&frames.as?.perfect>=1&&frames.ag?.perfect>=1);
-
- const chapterComplete=prefix=>{const rows=achPublicKinds().filter(k=>k.id.startsWith(prefix)&&!k.planned&&!k.hidden&&!achMeta(k.id));return rows.length>0&&rows.every(k=>has(k.id));};
- const musicMastery=achModeledMusic();
- reward("secret-bandit-recovery",bb?.exploration?.recovery);
- reward("secret-rune-roll",ogStats.maxAttempts>=100);
- reward("secret-rune-spend",ogStats.maxSpend>=1e9);
- reward("secret-upgrade-fails",su?.stats?.bestFailStreak>=20);
- reward("secret-upgrade-recover",su?.stats?.recoveredStreak);
- reward("secret-herb-lucky",herbs?.chest?.hugeBestStreak>=2);
- reward("secret-rune-replace",ogStats.replacedMasterwork);
- reward("secret-frame-clutch",frameRows.some(x=>x.clutch>=1));
- reward("secret-theta-recover",window.MIDIR_THETA?.exportState?.()?.stats?.recoveredOverheat);
- reward("secret-pig-clean",pig?.cleanBest>=60);
- reward("secret-bandit-loss",bb?.exploration?.lossRecord);
- reward("secret-vertrag-close",vt?.closeTrial);
- reward("secret-vertrag-veteran",vt?.closeVeteran);
- reward("ev-minimalist",ev?.challengeRecords?.minimal>=10);
- reward("ev-solo",ev?.challengeRecords?.solo>=1);
- reward("ev-clear-all-maps",["classic","slalom","straight","fork","spiral","random"].every(k=>ev?.challengeRecords?.maps?.[k]>=50));
- reward("as-magnum-boss",asGame?.magnumBoss);
- reward("as-irusan-ten",asGame?.bossWins?.Irusan>=10);
- reward("vertrag-veteran-four",vt?.trialBests?.["4 stomping giants · fragile"]>0);
- reward("bandit-directions",bb?.exploration?.allDirections);
- reward("bandit-distance",bb?.exploration?.distance>=10);
- reward("bandit-pacifist",bb?.exploration?.wildlife>=25);
- reward("herb-perfect-ten",herbs?.challenge?.bestPerfectStreak>=10);
- reward("frames-bonus-clear",frameRows.some(x=>x.bonusCleared>=1));
- reward("rhythm-perfect-ten",mp.bestPerfectStreak>=10);
- reward("academy-missing-ten",state.academyMastery?.correct>=10);
- reward("academy-streak-25",state.academyMastery?.bestStreak>=25);
- reward("academy-all-groups",typeof MISSING_POOL!=="undefined"&&MISSING_POOL.every(k=>state.academyMastery?.groups?.includes(k)));
- reward("craft-first",Object.values(state.sandboxPractice||{}).some(x=>x.actions>0));
- reward("craft-all-arcana",Object.keys(RH_ARCANA).every(k=>state.sandboxPractice?.[k]?.actions>0));
- reward("craft-100-practices",Object.values(state.sandboxPractice||{}).some(x=>x.sessions>=100));
- reward("craft-10000-actions",Object.values(state.sandboxPractice||{}).reduce((n,x)=>n+(Number(x.actions)||0),0)>=10000);
- reward("music-sets-three",musicMastery.sets>=3);
- reward("music-modeled-damage-50",musicMastery.damage>=50);
- reward("music-modeled-damage-70",musicMastery.damage>=70);
- reward("music-modeled-damage-90",musicMastery.damage>=90);
- reward("music-modeled-damage-100",musicMastery.damage>=100);
- reward("music-modeled-march-50",musicMastery.march>=50);
- reward("music-modeled-march-75",musicMastery.march>=75);
- reward("music-modeled-march-100",musicMastery.march>=100);
- reward("music-modeled-defense-30",musicMastery.defense>=30);
- reward("music-modeled-defense-50",musicMastery.defense>=50);
- reward("music-modeled-defense-75",musicMastery.defense>=75);
- reward("music-modeled-protection-15",musicMastery.protection>=15);
- reward("music-modeled-protection-25",musicMastery.protection>=25);
- reward("music-modeled-protection-40",musicMastery.protection>=40);
- reward("herb-meme-69420",herbTotal>=69420);
- reward("ogham-nice-portfolio",ogRunes.length>=69);
- reward("auction-ten-billion",sales.reduce((n,x)=>n+(Number(x.payout)||0),0)>=1e10);
- reward("cross-honest-work",herbTotal>=100000&&has("bandit-ducats-million"));
- reward("ogham-all-grades",ogApi?.WORDS?.every(w=>(["Beithe","Fearn","Nin","Luis","Sail"].includes(w)?["masterwork"]:["fine","exquisite","masterwork"]).every(g=>ogRunes.some(r=>r.word===w&&r.grade===g))));
- reward("chapter-herb",chapterComplete("herb-"));
- reward("chapter-bandit",chapterComplete("bandit-"));
- reward("chapter-ogham",chapterComplete("ogham-"));
- reward("chapter-sacred",chapterComplete("oath-")&&chapterComplete("vertrag-"));
- reward("chapter-completionist",localFraction()>=1);
- reward("secret-erg-rare",erg?.rareSuccess);
- reward("secret-crom-nohit",asGame?.untouchedCycle);
- reward("as-budget",asGame?.budgetCycle);
- reward("craft-active-hour",Object.values(state.sandboxPractice||{}).reduce((n,x)=>n+(Number(x.activeSeconds)||0),0)>=3600);
- reward("academy-review-all",typeof debuffTracks!=="undefined"&&debuffTracks.length>0&&new Set((state.academyHistory||[]).filter(x=>x.kind==='review').map(x=>x.lesson)).size>=debuffTracks.length);
- if(state.hsLitanyLab&&window.MIDIR_HS_LITANY?.calc){const model=window.MIDIR_HS_LITANY.calc(state.hsLitanyLab);for(const n of [200,500,1000])reward('music-modeled-healing-'+n,model.healing?.[1]>=n);for(const n of [500,1000,2000])reward('music-modeled-party-healing-'+n,model.party?.[1]>=n);}
- const hiddenFound=achPublicKinds().filter(k=>k.hidden&&has(k.id)).length;
- reward("hidden-hunt-1",hiddenFound>=1);
- reward("hidden-hunt-2",hiddenFound>=4);
- reward("hidden-hunt-3",hiddenFound>=12);
- reward("hidden-hunt-4",hiddenFound>=15);
- reward("cross-completion-50", localFraction()>=.5);
- reward("cross-completion-75", localFraction()>=.75);
- if(companionPrefs().secretSauce){const {rhRows,rhDps,coord}=achCombat();const extra=achExtraCombat();
+function achImportedRewards({rhRows,rhDps,coord,extra},reward){
  reward("combat-impact-10",extra.impact>=10e6);
  reward("combat-impact-50",extra.impact>=50e6);
  reward("combat-impact-100",extra.impact>=100e6);
@@ -1896,7 +1839,6 @@ function minigameAwards(){
  reward("combat-roster-25",extra.roster>=25);
  reward("combat-roster-100",extra.roster>=100);
  reward("combat-arcana-100",extra.arcana>=100);
- reward("combat-academy-practice",has("academy-all-groups")&&((state.metricMilestones||[]).some(x=>x.type==="debuff-variety")||state.archiveLedger?.awards?.["debuff-variety"]));
 
  reward("burst-ts-1m", coord.damage.ts>=1e6);
  reward("burst-ts-3m", coord.damage.ts>=3e6);
@@ -2048,44 +1990,494 @@ function minigameAwards(){
  reward("music-strength-70",coord.strength>=70);
  reward("music-strength-90",coord.strength>=90);
  reward("music-strength-100",coord.strength>=100);
+}
+function achImportedDates(combat,extra){
+ const dates=new Map(),coordRows=combat.coordTimeline||[],extraRows=extra.timeline||[],events=new Map();
+ const at=(date)=>{if(!events.has(date))events.set(date,[]);return events.get(date)};
+ let coord={...achNewCoord()},facts={},rhRows=combat.rhRows.map(()=>({best:{},repeatable:{},improved:false}));
+ for(const x of coordRows)at(x.date).push(()=>{coord=x.value});for(const x of extraRows)at(x.date).push(()=>{facts=x.value});
+ combat.rhRows.forEach((row,i)=>{for(const [date,value] of row.datedScores||[])at(date).push(()=>{const r=rhRows[i];for(const mode of ['best','repeatable'])for(const [d,w] of Object.entries(value[mode]))if(!r[mode][d]||w.score>r[mode][d].score)r[mode][d]=w;});if(row.improvedDate!=null)at(row.improvedDate).push(()=>{rhRows[i].improved=true});});
+ for(const [date,updates] of [...events].sort((a,b)=>a[0]-b[0])){updates.forEach(f=>f());const rhDps={best:0,repeatable:0};for(const row of rhRows)for(const mode of ['best','repeatable'])for(const [d,w] of Object.entries(row[mode]))if(w.precise)rhDps[mode]=Math.max(rhDps[mode],w.score/Number(d));
+  achImportedRewards({rhRows,rhDps,coord,extra:facts},(id,ok)=>{if(ok&&!dates.has(id))dates.set(id,date)});
+ }return dates;
+}
+// Derived results only. This small, replaceable, release-scoped cache is NOT an earned
+// achievement ledger and is deliberately outside the profile and backup payload.
+let achImportedProjectionCache=null,achWorkerProjection=null;
+const ACH_PROJECTION_STORAGE='midir-companion-derived-awards-v1',ACH_PROJECTION_RULES='0.4.0',ACH_PROJECTION_MAX=32768;
+let achPersistentTicket=null,achProjectionGeneration=0;
+function achProjectionInputs(){return JSON.stringify([String(state.characterName||''),Intl.DateTimeFormat().resolvedOptions().locale,state.achievementCombatFacts||{},window.MIDIR_SG_OATH?.exportState?.()?.checklist?.order]);}
+function achPersistentAvailable(){try{return typeof localStorage!=='undefined'&&typeof archiveDigest==='function'&&typeof achCombatSnapshot==='function'&&typeof reportDetailsDeferred!=='undefined'&&reportDbReady&&!reportDetailsDeferred&&!reportStorageBlocked;}catch{return false;}}
+function achInvalidateDerived(){if(typeof rhBackgroundClear==='function')rhBackgroundClear();if(typeof rhBoundedClear==='function')rhBoundedClear();if(typeof vaultIndexedClear==='function')vaultIndexedClear();achProjectionGeneration++;achPersistentTicket=null;achImportedProjectionCache=null;achWorkerProjection=null;achievementCombatCache=null;achExtraReportCache=new WeakMap();}
+function achProjectionAllowedRows(rows){
+ if(!Array.isArray(rows)||rows.length>549)return false;
+ const allowed=new Set(),seen=new Set();achImportedRewards({rhRows:[],rhDps:{},coord:achNewCoord(),extra:{}},id=>allowed.add(id));
+ return rows.every(row=>Array.isArray(row)&&row.length===2&&typeof row[0]==='string'&&allowed.has(row[0])&&!seen.has(row[0])&&(seen.add(row[0]),true)&&(row[1]===null||typeof row[1]==='number'&&achAbsoluteDate(row[1])===row[1]));
+}
+// Hash one structured record at a time, not a giant concatenation of the library.
+// Never use exporter identity, byte count or event count alone as a content fingerprint.
+async function achProjectionEvidence(snapshot,generation){
+ const reports=(state.reports||[]).slice(),comparisons=(state.burstComparisons||[]).slice(),cache=window.MIDIR_BURST_COMPARISON?.cache,hashes=[];
+ const current=()=>generation===achProjectionGeneration;
+ for(const r of reports){if(!current()||(!r.archiveCompact&&(!Array.isArray(r.players)||!Array.isArray(r.targets))))return null;hashes.push(await archiveDigest(JSON.stringify(r)));if(hashes.length%16===0&&typeof MIDIR_BUNDLE!=='undefined')await MIDIR_BUNDLE.pause();}
+ for(const entry of comparisons){if(!current())return null;const data=entry.backupFileOmitted?null:cache?.get(entry.id);if(!entry.backupFileOmitted&&!data)return null;hashes.push(await archiveDigest(JSON.stringify([entry,data])));}
+ if(!current()||!achSameSnapshot(snapshot,achCombatSnapshot()))return null;
+ return archiveDigest(JSON.stringify([reports.length,comparisons.length,hashes]));
+}
+async function achProjectionKey(evidence,aux){return archiveDigest(JSON.stringify([ACH_PROJECTION_RULES,evidence,aux]));}
+async function achPreparePersistentProjection(){
+ if(!achPersistentAvailable())return;
+ const generation=++achProjectionGeneration;achPersistentTicket=null;
+ try{
+  // Cold starts without a usable cache do not pay the library-hashing cost before rendering.
+  const raw=localStorage.getItem(ACH_PROJECTION_STORAGE);if(!raw||raw.length>ACH_PROJECTION_MAX)return;
+  const saved=JSON.parse(raw);if(saved.rules!==ACH_PROJECTION_RULES||!achProjectionAllowedRows(saved.rows)||saved.checksum!==await archiveDigest(JSON.stringify(saved.rows)))return;
+  const snapshot=achCombatSnapshot(),aux=achProjectionInputs(),evidence=await achProjectionEvidence(snapshot,generation);if(!evidence)return;
+  const key=await achProjectionKey(evidence,aux),rows=saved.key===key?saved.rows:null;
+  if(generation===achProjectionGeneration&&achSameSnapshot(snapshot,achCombatSnapshot())&&aux===achProjectionInputs())achPersistentTicket={snapshot,aux,evidence,rows};
+ }catch{/* Hash/storage failures never block the application. */}
+}
+async function achPersistProjection(rows){
+ if(!achPersistentAvailable())return;
+ try{
+  const snapshot=achCombatSnapshot(),aux=achProjectionInputs(),generation=achProjectionGeneration;
+  // Give the interface a chance to paint before the optional cache write.
+  if(typeof MIDIR_BUNDLE!=='undefined')await MIDIR_BUNDLE.pause();
+  if(generation!==achProjectionGeneration||!achSameSnapshot(snapshot,achCombatSnapshot())||aux!==achProjectionInputs())return;
+  const evidence=achSameSnapshot(achPersistentTicket?.snapshot,snapshot)?achPersistentTicket.evidence:await achProjectionEvidence(snapshot,generation);if(!evidence)return;
+  const key=await achProjectionKey(evidence,aux),checksum=await archiveDigest(JSON.stringify(rows)),raw=JSON.stringify({rules:ACH_PROJECTION_RULES,key,checksum,rows});
+  if(raw.length>ACH_PROJECTION_MAX||generation!==achProjectionGeneration||!achSameSnapshot(snapshot,achCombatSnapshot())||aux!==achProjectionInputs())return;
+  localStorage.setItem(ACH_PROJECTION_STORAGE,raw);
+ }catch{/* A cache write is optional, even at quota. */}
+}
+function achImportedProjection(){
+ const key=achProjectionInputs();
+ if(achPersistentTicket?.rows&&achPersistentTicket.aux===key&&achSameSnapshot(achPersistentTicket.snapshot,achCombatSnapshot()))return achPersistentTicket.rows;
+ if(achWorkerProjection?.aux===key&&achSameSnapshot(achWorkerProjection.snapshot,achCombatSnapshot()))return achWorkerProjection.rows;
+ const combat=achCombat();
+ if(achImportedProjectionCache?.combat===combat&&achImportedProjectionCache.key===key)return achImportedProjectionCache.rows;
+ const extra=achExtraCombat(),dates=achImportedDates(combat,extra),rows=[];
+ achImportedRewards({...combat,extra},(id,ok)=>{if(ok)rows.push([id,dates.get(id)??null]);});
+ achImportedProjectionCache={combat,key:achProjectionInputs(),rows};void achPersistProjection(rows);return rows;
+}
+function minigameAwards(includeImported=true){
+ const awards=[],when=Date.now(),add=(id,title,detail,date=when,dateSource='local')=>awards.push({id:'minigame:'+id,type:id,title,detail,date,dateSource,encounter:'Arcana Minigames',player:state.characterName||'Player'});
+ const thetaAwards=window.MIDIR_THETA?.achievements?.()||[];for(const award of thetaAwards){if(award.unlocked)add('theta-'+award.id,award.title,'Earned in Dark Diviner: Subject Theta Containment.');}
+ const ev=window.MIDIR_EV_DEFENSE?.exportState?.();
+ const asGame=window.MIDIR_AS_INVADERS?.getProgress?.();
+ if(asGame?.attempts>=1)add('as-first-flight','First Flight','Launch a Crom Bás Invaders run.');
+ if(asGame?.best>=10)add('as-wave-10','Into the Darkness','Reach wave 10 in Crom Bás Invaders.');
+ if(asGame?.best>=25)add('as-wave-25','Halfway Hero','Reach wave 25 in Crom Bás Invaders.');
+ if(asGame?.best>=50)add('as-wave-50','Crom Conqueror','Clear wave 50 in Crom Bás Invaders.');
+ if(asGame?.clears>=3)add('as-three-clears','Endless Archer','Complete three 50-wave cycles.');
+ if(Object.keys(asGame?.skills||{}).filter(k=>asGame.skills[k]).length>=8)add('as-all-skills','Full Quiver','Unlock all Crom Bás Invaders skills.');
+ if((asGame?.minibossWins||0)>0)add('as-melci','Melci Down','Defeat Melci Diafol.');
+ if((asGame?.bossWins?.Irusan||0)>0)add('as-irusan','Cat and Mouse','Defeat Irusan.');
+ if((asGame?.bossWins?.['Glas Ghaibhleann']||0)>0)add('as-glas','Glass Breaker','Defeat Glas Ghaibhleann.');
+ if((asGame?.bossWins?.['Giga Glas Ghaibhleann']||0)>0)add('as-giga','Giga Victory','Defeat Giga Glas Ghaibhleann.');
+ if(['Irusan','Glas Ghaibhleann','Giga Glas Ghaibhleann'].every(n=>(asGame?.bossWins?.[n]||0)>0))add('as-boss-hunter','Crom Boss Hunter','Defeat all Crom Bás boss variants.');
+ if((asGame?.clears||0)>=2)add('as-encore','Encore','Complete two 50-wave cycles.');
+ if((asGame?.kills||0)>=250)add('as-kills-250','Arrow Rain','Defeat 250 enemies.');
+ if((asGame?.kills||0)>=1000)add('as-kills-1000','Quiver of Legends','Defeat 1,000 enemies.');
+ if((asGame?.spentFragments||0)>=500)add('as-fragment-shop','Dark Erg Crafter','Spend 500 Dark Erg Fragments.');
+ if((asGame?.spentChunks||0)>=50)add('as-chunk-shop','Dark Erg Merchant','Spend 50 Dark Erg Chunks.');
+ if(['red','blue','pred','pblue','ladeca','eweca','pladeca','peweca'].reduce((n,k)=>n+(Number(asGame?.purchases?.[k])||0),0)>=10)add('as-stones','Stone Courier','Buy ten stones from the Dark Erg Shop.');
+ if(['crashCount','crashRadius','crashPower'].every((n,i)=>(asGame?.reforges?.[n]||0)>=[4,5,5][i]))add('as-max-crash','Shrapnel Master','Max Crash Shot upgrades.');
+ if(['limit','herb','ducats','tickets'].every(n=>(asGame?.purchases?.[n]||0)>0))add('as-all-bonuses','Helping Hand','Buy all four other-minigame bonuses.');
+
+ if(ev&&Number(ev.wave)>=1)add('ev-first-wave','First Defense','Started a campaign and reached at least wave 1 in EV Tower Range Lab.');
+ if(ev&&Number(ev.best)>=10)add('ev-ten-waves','Ten-Wave Defender','Reached wave 10 in EV Tower Range Lab.');
+ const pig=window.MIDIR_PIG?.exportState?.();if(pig&&(pig.completed??pig.runs?.length??0)>0)add('pig-first-run','Pig Pursuit Participant','Completed a Pig Pursuit run.');
+ const bb=window.MIDIR_BB?.exportState?.();if(bb&&Number(bb.bestStreak)>=3)add('bandit-streak','Bandit Hunt Streak','Achieved a streak of at least 3 in Bandit Hunt.');
+ const herbs=window.MIDIR_HERBS?.exportState?.();const herbCounts=herbs?.chest?.gathered||herbs?.chest?.counts||{},herbTotal=Object.values(herbCounts).reduce((a,n)=>a+(Number(n)||0),0),herbVariety=['base','mana','mandrake','sunlight','bloody','poison','white','golden'].reduce((a,k)=>Math.min(a,Number(herbCounts[k])||0),Infinity);if(herbs&&herbTotal>=25)add('herb-gatherer','Herb Gatherer','Collected at least 25 herbs.');
+
+ const su=window.MIDIR_SPECIAL_UPGRADE?.exportState?.();if(su?.stats?.bricked)add('special-bricked','Oops, That Hurt','Bricked a weapon with a failed Special Upgrade.');if(su?.stats?.essencesBought)add('special-essence-buy','Second Chance','Bought a Special Upgrade Recovery Essence.');if(su?.stats?.essencesUsed)add('special-essence-use','Back in Business','Recovered a locked weapon.');if(su?.stats?.step8)add('special-step8','Eighth Wonder','Reached Special Upgrade Step 8.');
+ const rf=window.MIDIR_REFORGE?.exportState?.(),erg=window.MIDIR_ERG?.exportState?.(),oath=window.MIDIR_SG_OATH?.exportState?.();
+ if(ev&&Number(ev.best)>= 5)add('ev-wave-5','Hold the Line 5','Reach wave 5 in Tower Range Lab.');
+ if(ev&&Number(ev.best)>= 15)add('ev-wave-15','Hold the Line 15','Reach wave 15 in Tower Range Lab.');
+ if(ev&&Number(ev.best)>= 25)add('ev-wave-25','Hold the Line 25','Reach wave 25 in Tower Range Lab.');
+ if(ev&&Number(ev.best)>= 40)add('ev-wave-40','Hold the Line 40','Reach wave 40 in Tower Range Lab.');
+ if(ev&&Number(ev.best)>= 60)add('ev-wave-60','Hold the Line 60','Reach wave 60 in Tower Range Lab.');
+ if(ev&&ev.towers?.length>=5)add('ev-arsenal','Arsenal Assembled','Place five towers in Tower Range Lab.');
+ if(ev&&Number(ev.weapon)>=1)add('ev-weapon-2','New Lance','Equip a stronger lance in Tower Range Lab.');
+ if(ev&&Number(ev.weapon)>=4)add('ev-weapon-5','Legendary Lance','Reach the final lance tier in Tower Range Lab.');
+ if(ev&&Number(ev.linkLevel)>=5)add('ev-link-5','Arcana Linked','Reach Arcana Link V in Tower Range Lab.');
+ if(ev&&Number(ev.linkLevel)>=10)add('ev-link-10','Full Link','Reach Arcana Link X in Tower Range Lab.');
+ if(pig&&(pig.completed??pig.runs?.length??0)>=3)add('pig-runs-3','Pig Pursuit ×3','Complete 3 Pig Pursuit runs.');
+ if(pig&&(pig.completed??pig.runs?.length??0)>=5)add('pig-runs-5','Pig Pursuit ×5','Complete 5 Pig Pursuit runs.');
+ if(pig&&(pig.completed??pig.runs?.length??0)>=10)add('pig-runs-10','Pig Pursuit ×10','Complete 10 Pig Pursuit runs.');
+ if(pig&&Number(pig.best)>=15)add('pig-time-15','Pig Pursuit: 15s','Survive at least 15 seconds in Pig Pursuit.');
+ if(pig&&Number(pig.best)>=30)add('pig-time-30','Pig Pursuit: 30s','Survive at least 30 seconds in Pig Pursuit.');
+ if(pig&&Number(pig.best)>=60)add('pig-time-60','Pig Pursuit: 60s','Survive at least 60 seconds in Pig Pursuit.');
+ if(pig&&Number(pig.best)>=90)add('pig-time-90','Pig Pursuit: 90s','Survive at least 90 seconds in Pig Pursuit.');
+ if(bb&&Number(bb.bestStreak)>=5)add('bandit-streak-5','Bandit Streak 5','Reach a Bandit Hunt streak of 5.');
+ if(bb&&Number(bb.bestStreak)>=10)add('bandit-streak-10','Bandit Streak 10','Reach a Bandit Hunt streak of 10.');
+ if(bb&&Number(bb.bestStreak)>=20)add('bandit-streak-20','Bandit Streak 20','Reach a Bandit Hunt streak of 20.');
+ if(bb&&Number(bb.bestStreak)>=40)add('bandit-streak-40','Bandit Streak 40','Reach a Bandit Hunt streak of 40.');
+ if(bb&&Number(bb.totalDucatsEarned)>=1000)add('bandit-ducats-1000','Ducat Hunter 1,000','Earn 1,000 total ducats in Bandit Hunt.');
+ if(bb&&Number(bb.totalDucatsEarned)>=10000)add('bandit-ducats-10000','Ducat Hunter 10,000','Earn 10,000 total ducats in Bandit Hunt.');
+ if(bb&&Number(bb.totalDucatsEarned)>=50000)add('bandit-ducats-50000','Ducat Hunter 50,000','Earn 50,000 total ducats in Bandit Hunt.');
+ if(bb&&Number(bb.totalDucatsEarned)>=100000)add('bandit-ducats-100000','Ducat Hunter 100,000','Earn 100,000 total ducats in Bandit Hunt.');
+ if(herbs&&herbTotal>=50)add('herb-total-50','Herb Basket 50','Collect 50 herbs.');
+ if(herbs&&herbTotal>=100)add('herb-total-100','Herb Basket 100','Collect 100 herbs.');
+ if(herbs&&herbTotal>=250)add('herb-total-250','Herb Basket 250','Collect 250 herbs.');
+ if(herbs&&herbTotal>=500)add('herb-total-500','Herb Basket 500','Collect 500 herbs.');
+ if(herbs&&Math.max(Number(herbs.challenge?.best?.[30])||0,Number(herbs.challenge?.best?.[60])||0)>=10)add('herb-challenge-10','Herb Sprint 10','Collect 10 herbs in one timed challenge.');
+ if(herbs&&Math.max(Number(herbs.challenge?.best?.[30])||0,Number(herbs.challenge?.best?.[60])||0)>=20)add('herb-challenge-20','Herb Sprint 20','Collect 20 herbs in one timed challenge.');
+ if(herbs&&Math.max(Number(herbs.challenge?.best?.[30])||0,Number(herbs.challenge?.best?.[60])||0)>=40)add('herb-challenge-40','Herb Sprint 40','Collect 40 herbs in one timed challenge.');
+ if(erg&&erg.weapons?.some(w=>({"B":0,"A":1,"S":2}[w.route]>{"B":0,"A":1,"S":2}["B"]||w.route==="B"&&Number(w.level)>=20)))add('erg-b20','Erg B20','Reach Erg B20 on a weapon.');
+ if(erg&&erg.weapons?.some(w=>({"B":0,"A":1,"S":2}[w.route]>{"B":0,"A":1,"S":2}["B"]||w.route==="B"&&Number(w.level)>=50)))add('erg-b50','Erg B50','Reach Erg B50 on a weapon.');
+ if(erg&&erg.weapons?.some(w=>({"B":0,"A":1,"S":2}[w.route]>{"B":0,"A":1,"S":2}["A"]||w.route==="A"&&Number(w.level)>=30)))add('erg-a30','Erg A30','Reach Erg A30 on a weapon.');
+ if(erg&&erg.weapons?.some(w=>({"B":0,"A":1,"S":2}[w.route]>{"B":0,"A":1,"S":2}["A"]||w.route==="A"&&Number(w.level)>=50)))add('erg-a50','Erg A50','Reach Erg A50 on a weapon.');
+ if(erg&&erg.weapons?.some(w=>({"B":0,"A":1,"S":2}[w.route]>{"B":0,"A":1,"S":2}["S"]||w.route==="S"&&Number(w.level)>=30)))add('erg-s30','Erg S30','Reach Erg S30 on a weapon.');
+ if(erg&&erg.weapons?.some(w=>({"B":0,"A":1,"S":2}[w.route]>{"B":0,"A":1,"S":2}["S"]||w.route==="S"&&Number(w.level)>=40)))add('erg-s40','Erg S40','Reach Erg S40 on a weapon.');
+ if(erg&&erg.weapons?.some(w=>({"B":0,"A":1,"S":2}[w.route]>{"B":0,"A":1,"S":2}["S"]||w.route==="S"&&Number(w.level)>=50)))add('erg-s50','Erg S50','Reach Erg S50 on a weapon.');
+ if(rf&&Number(rf.achievementStats?.dazzlingBought)>=1)add('reforge-dazzling-buy','Dazzling Purchase','Buy a Dazzling Reforging Tool.');
+ if(rf&&Number(rf.achievementStats?.dazzlingBought)>=5)add('reforge-dazzling-five','Dazzling Collector','Buy five Dazzling Reforging Tools.');
+ if(rf&&Number(rf.achievementStats?.dazzlingUsed)>=1)add('reforge-dazzling-use','Dazzling Debut','Use a Dazzling Reforging Tool.');
+ if(rf&&Number(rf.achievementStats?.limitBreaks)>=1)add('reforge-limit-break','Limit Break!','Roll a Limit Break reforge.');
+ if(rf&&Number(rf.achievementStats?.limitBreaks)>=3)add('reforge-limit-break-three','Beyond the Limit','Roll three Limit Break reforges.');
+ if(rf&&Number(rf.attempts)>=25)add('reforge-attempt-25','Reforge Apprentice','Make 25 reforge attempts.');
+ if(rf&&Number(rf.attempts)>=100)add('reforge-attempt-100','Reforge Regular','Make 100 reforge attempts.');
+ if(rf&&rf.chest?.length>=5)add('reforge-chest-five','Treasure Keeper','Store five reforged items.');
+ if(oath&&Number(oath.achievementStats?.sequenceCompletions)>=1)add('oath-sequence','Oath Rehearsal','Complete an Oath snapshot sequence.');
+ if(oath&&Number(oath.achievementStats?.memoryCompletions)>=1)add('oath-memory','From Memory','Complete an Oath snapshot sequence with steps hidden.');
+ if(oath&&Number(oath.achievementStats?.memoryCompletions)>=5)add('oath-memory-five','Oath Memorized','Complete five Oath sequences from memory.');
+
+ // Cross-activity and mastery awards are based on saved, observable progress.
+ const visits=Object.keys(state.minigameVisits||{});
+ const featured=['ek:pig','bb:bb-bandit','fa:herbs','mp:erg','ev:reforge','mp:rhythm','ev:ev-defense','sg:oath','as:position','ag:ag-position','dd:theta','hs:music-lie'];
+ const activities=visits.map(v=>v==='dd:dd-drill'?'dd:theta':v).filter(v=>featured.includes(v));
+ const arcs=Object.keys(state.arcanaVisits||{});
+ const reward=(id,condition)=>{if(condition){const def=achievementKinds.find(k=>k.id===id);if(def)add(id,def.name,def.description)}};
+ const specialStats=su?.stats||{};const rStats=rf?.achievementStats||{};
+ for(const [id,key,limit] of [['special-step5','step5',1],['special-step7','step7',1],['special-red8','red8',1],['special-blue8','blue8',1],['special-protection','protectedFailures',1],['special-rebound','upgradesAfterRecovery',1],['special-steps-25','successful',25],['special-steps-100','successful',100],['special-stones-10','stonesEarned',10],['special-stones-50','stonesEarned',50],['special-chest-return','returned',1],['special-s50','step8S50',1]])reward(id,Number(specialStats[key])>=limit);
+ // A single weapon may reach these milestones in any order or return through the chest.
+ // Inspect only the equipment's own Erg, Special Upgrade and reforge lines together.
+ const inventoryItems=[...(su?.weapons||[]).map(w=>({erg:w.origin?.erg,specialUpgrade:{step:w.step,kind:w.kind},lines:w.origin?.lines||[]})),...(rf?.chest||[]),...(rf?.activeErgItem?[{...rf.activeErgItem,lines:rf?.results?.length?rf.results:rf.activeErgItem.lines}]:[]),...(erg?.weapons||[]).map(w=>({erg:w,specialUpgrade:w.specialUpgrade,lines:w.lines||[]}))];
+ const fullSet=w=>Number(w?.specialUpgrade?.step)>=8;
+ const atS50=w=>w?.erg?.route==='S'&&Number(w.erg.level)>=50;
+ const withLimit=w=>Array.isArray(w?.lines)&&w.lines.some(line=>line.limit===true);
+ reward('special-s50',inventoryItems.some(w=>fullSet(w)&&atS50(w)));
+ reward('special-step8-limit',Number(specialStats.step8Limit)>=1||Number(rStats.step8LimitBreaks)>=1||inventoryItems.some(w=>fullSet(w)&&withLimit(w)));
+ reward('special-s50-limit',Number(specialStats.step8S50Limit)>=1||Number(rStats.step8S50LimitBreaks)>=1||inventoryItems.some(w=>fullSet(w)&&atS50(w)&&withLimit(w)));
+ for(const [id,n] of [['tour-three',3],['tour-six',6],['tour-ten',10]])reward(id,activities.length>=n);
+ reward('tour-all',featured.every(v=>activities.includes(v)));
+ for(const [id,n] of [['arcana-three',3],['arcana-six',6],['arcana-ten',10]])reward(id,arcs.length>=n);
+ const sales=Array.isArray(rf?.sales)?rf.sales:[];
+ reward('auction-first',sales.length>=1);
+ reward('auction-100m',sales.some(x=>Number(x.payout)>=100000000));
+ reward('auction-billion',sales.some(x=>Number(x.payout)>=1000000000));
+ reward('auction-3',sales.length>=3);reward('auction-10',sales.length>=10);
+ reward('auction-lifetime-billion',sales.reduce((sum,x)=>sum+(Number(x.payout)||0),0)>=1000000000);
+ reward('erg-s50-break',Number(rf?.achievementStats?.s50LimitBreaks)>=1);
+ for(const [id,n] of [['erg-taps-100',100],['erg-taps-500',500]])reward(id,Number(erg?.attempts)>=n);
+ const weapons=Array.isArray(erg?.weapons)?erg.weapons:[];
+ reward('erg-two-weapons',weapons.length>=2);reward('erg-five-weapons',weapons.length>=5);
+ reward('erg-s50-two',weapons.filter(w=>w.route==='S'&&Number(w.level)>=50).length>=2);
+ for(const [id,n] of [['reforge-attempt-500',500],['reforge-attempt-1000',1000]])reward(id,Number(rf?.attempts)>=n);
+ reward('reforge-dazzling-ten',Number(rf?.achievementStats?.dazzlingBought)>=10);
+ reward('reforge-dazzling-used-10',Number(rf?.achievementStats?.dazzlingUsed)>=10);
+ reward('reforge-limit-five',Number(rf?.achievementStats?.limitBreaks)>=5);
+ reward('reforge-limit-ten',Number(rf?.achievementStats?.limitBreaks)>=10);
+ reward('reforge-chest-ten',(rf?.chest?.length||0)>=10);
+ reward('oath-memory-ten',Number(oath?.achievementStats?.memoryCompletions)>=10);
+ reward('oath-memory-25',Number(oath?.achievementStats?.memoryCompletions)>=25);
+ reward('oath-sequences-ten',Number(oath?.achievementStats?.sequenceCompletions)>=10);
+ reward('pig-runs-25',(pig?.completed??pig?.runs?.length??0)>=25);reward('pig-runs-50',(pig?.completed??pig?.runs?.length??0)>=50);
+ reward('bandit-streak-75',Number(bb?.bestStreak)>=75);
+ reward('bandit-ducats-million',Number(bb?.totalDucatsEarned)>=1000000);
+ reward('herb-total-1000',herbTotal>=1000);
+ reward('herb-total-2500',herbTotal>=2500);
+ reward('ev-wave-100',Number(ev?.best)>=100);reward('ev-wave-150',Number(ev?.best)>=150);
+ reward('ev-ten-towers',(ev?.towers?.length||0)>=10);
+ reward('ev-all-maps',Object.keys(ev?.visitedMaps||{}).length>=6);
+ reward('cross-erg-reforge',weapons.some(w=>w.route==='S'&&Number(w.level)>=50)&&Number(rf?.achievementStats?.limitBreaks)>=1);
+ reward('cross-oath-ev',Number(oath?.achievementStats?.memoryCompletions)>=1&&Number(ev?.best)>=10);
+ reward('cross-pig-bandit',(pig?.completed??pig?.runs?.length??0)>=10&&Number(bb?.bestStreak)>=10);
+ reward('cross-herb-erg',herbTotal>=500&&weapons.some(w=>w.route==='S'&&Number(w.level)>=40));
+ reward('cross-collector',(rf?.chest?.length||0)>=5&&weapons.length>=5);
+ const og=state.ogham||{},ogApi=window.MIDIR_OGHAM,ogRunes=og.simulatedRunes||[],ogStats=og.achievementStats||{},ogWords=new Set(ogRunes.map(r=>r.word).filter(w=>ogApi?.WORDS.includes(w))),ogIds=new Set(ogRunes.map(r=>r.id));
+ const ogRolls=Math.max(Number(ogStats.rolls)||0,ogRunes.reduce((n,r)=>n+(Number(r.rerollCount)||0),0)+Math.max(0,(Number(og.sim?.attempts)||0)-(Number(og.sim?.baseAttempts)||0)));
+ const ogEligible=ogRunes.filter(r=>r.grade==='masterwork'&&r.lines?.length===3),ogReady=!window.MIDIR_LAZY_FEATURES||window.MIDIR_LAZY_FEATURES.ready('oghamData')||Array.isArray(og.catalog);const ogCatalog=new Map((ogEligible.length&&ogReady?ogApi?.activeEffects(og)||[]:[]).map(e=>[e.id,e])),ogMax=ogEligible.some(r=>r.lines.every(l=>ogCatalog.has(l.id)&&l.level===ogApi.maxEffectLevel(ogCatalog.get(l.id))));
+ let ogFull=0,ogSynergy=false;if(ogApi)for(const [arc] of ogApi.ARCANA){const ids=ogApi.idsFor(og,arc).map(id=>ogIds.has(id)?id:null);if(ids.every(Boolean))ogFull++;if(ogApi.synergiesForIds(og,arc,ids).some(x=>x.active))ogSynergy=true;}
+ const oathStats=oath?.achievementStats||{},oathCaps={};if(oath?.playerStats?.status==='complete')for(const k of SG_STATS){const n=Math.max(Number(oath.playerStats.base?.[k])||0,Number(oathStats.statPeak?.[k])||0);oathCaps[k]=100*sgOathBonus(k,n)/SG_CAPS[k];}
+ const vt=window.MIDIR_VERTRAG?.exportState?.();
+ reward("bandit-map-1",bb?.exploration?.bestRegions>=1);
+ reward("bandit-map-5",bb?.exploration?.bestRegions>=5);
+ reward("bandit-map-10",bb?.exploration?.bestRegions>=10);
+ reward("bandit-map-25",bb?.exploration?.bestRegions>=25);
+ reward("bandit-map-50",bb?.exploration?.bestRegions>=50);
+ reward("bandit-lifetime-100",bb?.exploration?.totalRegions>=100);
+ reward("bandit-lifetime-250",bb?.exploration?.totalRegions>=250);
+ reward("bandit-lifetime-500",bb?.exploration?.totalRegions>=500);
+ reward("bandit-clear-one",bb?.exploration?.bestClearedRegions>=1);
+ reward("bandit-clear-five",bb?.exploration?.bestClearedRegions>=5);
+ reward("bandit-safe",bb?.exploration?.bestCleanRegions>=10);
+ reward("bandit-return",bb?.exploration?.returnedRegions>=10);
+ reward("herb-life-5000",herbTotal>=5000);
+ reward("herb-life-10000",herbTotal>=10000);
+ reward("herb-life-25000",herbTotal>=25000);
+ reward("herb-life-50000",herbTotal>=50000);
+ reward("herb-life-100000",herbTotal>=100000);
+ reward("herb-variety-1",herbVariety>=1);
+ reward("herb-variety-25",herbVariety>=25);
+ reward("herb-variety-100",herbVariety>=100);
+ reward("herb-variety-500",herbVariety>=500);
+ reward("herb-variety-1000",herbVariety>=1000);
+ reward("herb-sprint-30-25",herbs?.challenge?.best?.[30]>=25);
+ reward("herb-sprint-30-40",herbs?.challenge?.best?.[30]>=40);
+ reward("herb-sprint-30-60",herbs?.challenge?.best?.[30]>=60);
+ reward("herb-sprint-30-80",herbs?.challenge?.best?.[30]>=80);
+ reward("herb-sprint-30-100",herbs?.challenge?.best?.[30]>=100);
+ reward("herb-sprint-60-50",herbs?.challenge?.best?.[60]>=50);
+ reward("herb-sprint-60-75",herbs?.challenge?.best?.[60]>=75);
+ reward("herb-sprint-60-100",herbs?.challenge?.best?.[60]>=100);
+ reward("herb-sprint-60-150",herbs?.challenge?.best?.[60]>=150);
+ reward("herb-sprint-60-200",herbs?.challenge?.best?.[60]>=200);
+ reward("herb-perfect-30",herbs?.challenge?.perfectBest?.[30]>=20);
+ reward("herb-perfect-60",herbs?.challenge?.perfectBest?.[60]>=40);
+ reward("herb-runs-10",herbs?.challenge?.completed>=10);
+ reward("herb-runs-50",herbs?.challenge?.completed>=50);
+ reward("herb-runs-100",herbs?.challenge?.completed>=100);
+ reward("herb-huge-1",herbs?.chest?.huge>=1);
+ reward("herb-huge-10",herbs?.chest?.huge>=10);
+ reward("herb-huge-50",herbs?.chest?.huge>=50);
+ reward("ogham-first",ogRolls>=1);
+ reward("ogham-10",ogRunes.length>=10);
+ reward("ogham-alphabet",ogWords.size>=26);
+ reward("ogham-masterwork",ogStats.masterwork===true||ogMax);
+ reward("ogham-synergy",ogSynergy);
+ reward("ogham-five",ogFull>=1);
+ reward("ogham-all",ogFull>=10);
+ reward("ogham-roll-100",ogRolls>=100);
+ reward("ogham-disassemble",ogStats.disassembled>=1);
+ reward("ogham-refund",ogStats.maxRefund>=10);
+ reward("ogham-roll-500",ogRolls>=500);
+ reward("ogham-roll-1000",ogRolls>=1000);
+ reward("ogham-roll-5000",ogRolls>=5000);
+ reward("oath-stat-hp-50",oathCaps.hp>=50);
+ reward("oath-stat-hp-75",oathCaps.hp>=75);
+ reward("oath-stat-hp-100",oathCaps.hp>=100);
+ reward("oath-stat-def-50",oathCaps.def>=50);
+ reward("oath-stat-def-75",oathCaps.def>=75);
+ reward("oath-stat-def-100",oathCaps.def>=100);
+ reward("oath-stat-prot-50",oathCaps.prot>=50);
+ reward("oath-stat-prot-75",oathCaps.prot>=75);
+ reward("oath-stat-prot-100",oathCaps.prot>=100);
+ reward("oath-stat-mdef-50",oathCaps.mdef>=50);
+ reward("oath-stat-mdef-75",oathCaps.mdef>=75);
+ reward("oath-stat-mdef-100",oathCaps.mdef>=100);
+ reward("oath-stat-mprot-50",oathCaps.mprot>=50);
+ reward("oath-stat-mprot-75",oathCaps.mprot>=75);
+ reward("oath-stat-mprot-100",oathCaps.mprot>=100);
+ reward("oath-all-caps",oathStats.allCaps===true);
+ reward("oath-unbuffed",oathStats.unbuffed===true||oath?.playerStats?.status==='complete'&&SG_STATS.every(k=>sgOathBonus(k,oath.playerStats.base?.[k])>=SG_CAPS[k]));
+ reward("oath-skip-one",oathStats.savedSteps>=1);
+ reward("oath-skip-two",oathStats.savedSteps>=2);
+ reward("vertrag-dodge-25",vt?.stompsAvoided>=25);
+ reward("vertrag-dodge-100",vt?.stompsAvoided>=100);
+ reward("vertrag-dodge-500",vt?.stompsAvoided>=500);
+ reward("vertrag-dodge-1000",vt?.stompsAvoided>=1000);
+ reward("vertrag-perfect-1",vt?.perfect>=1);
+ reward("vertrag-perfect-5",vt?.perfect>=5);
+ reward("vertrag-perfect-25",vt?.perfect>=25);
+ reward("oath-primary-str-2450",oath?.playerStats?.status==='complete'&&Math.max(Number(oath.playerStats.base?.str)||0,Number(oathStats.statPeak?.str)||0)>=2450);
+ reward("oath-primary-str-2750",oath?.playerStats?.status==='complete'&&Math.max(Number(oath.playerStats.base?.str)||0,Number(oathStats.statPeak?.str)||0)>=2750);
+ reward("oath-primary-will-2450",oath?.playerStats?.status==='complete'&&Math.max(Number(oath.playerStats.base?.will)||0,Number(oathStats.statPeak?.will)||0)>=2450);
+ reward("oath-primary-will-2750",oath?.playerStats?.status==='complete'&&Math.max(Number(oath.playerStats.base?.will)||0,Number(oathStats.statPeak?.will)||0)>=2750);
+ reward("oath-primary-int-2450",oath?.playerStats?.status==='complete'&&Math.max(Number(oath.playerStats.base?.int)||0,Number(oathStats.statPeak?.int)||0)>=2450);
+ reward("oath-primary-int-2750",oath?.playerStats?.status==='complete'&&Math.max(Number(oath.playerStats.base?.int)||0,Number(oathStats.statPeak?.int)||0)>=2750);
+ reward("oath-primary-dex-2450",oath?.playerStats?.status==='complete'&&Math.max(Number(oath.playerStats.base?.dex)||0,Number(oathStats.statPeak?.dex)||0)>=2450);
+ reward("oath-primary-dex-2750",oath?.playerStats?.status==='complete'&&Math.max(Number(oath.playerStats.base?.dex)||0,Number(oathStats.statPeak?.dex)||0)>=2750);
+ reward("vertrag-four-60",Object.entries(vt?.survivalBests||{}).some(([k,v])=>k.startsWith('endless · 4 giants · ')&&Number(v)>=60));
+ reward("vertrag-four-120",Object.entries(vt?.survivalBests||{}).some(([k,v])=>k.startsWith('endless · 4 giants · ')&&Number(v)>=120));
+ reward("vertrag-four-180",Object.entries(vt?.survivalBests||{}).some(([k,v])=>k.startsWith('endless · 4 giants · ')&&Number(v)>=180));
+ reward("vertrag-trial-four",Object.entries(vt?.trialBests||{}).some(([k,v])=>k.startsWith('4 stomping giants · ')&&Number(v)>0));
+ const mp=window.MIDIR_MP_RHYTHM?.exportState?.()?.records||{},frames=window.MIDIR_FRAMES?.exportState?.()||{},frameRows=[frames.as||{},frames.ag||{}];
+ const has=id=>awards.some(a=>a.type===id)||(state.minigameUnlocked||[]).some(a=>a.type===id);
+ const thetaCleared=thetaAwards.some(a=>a.unlocked&&a.id==='full'),thetaMaster=thetaAwards.some(a=>a.unlocked&&a.id==='pro');
+ const basicMastery=['as-wave-10','ev-ten-waves','pig-time-30','bandit-streak-5','herb-challenge-20','rhythm-first','vertrag-perfect-1'];
+ const advancedMastery=['as-wave-50','ev-wave-100','pig-hard-120','bandit-streak-40','herb-perfect-60','rhythm-hard','vertrag-perfect-5'];
+ const localFraction=()=>{const eligible=achPublicKinds().filter(x=>!x.planned&&!x.hidden&&!achMeta(x.id));return eligible.filter(x=>has(x.id)).length/Math.max(1,eligible.length)};
+ reward("rhythm-first", mp.completed>=1);
+ reward("rhythm-chorus", mp.chorus>=10);
+ reward("rhythm-90", mp.accuracy>=.9);
+ reward("rhythm-95", mp.accuracy>=.95);
+ reward("rhythm-perfect", mp.perfect>=1);
+ reward("rhythm-combo", mp.combo>=50);
+ reward("rhythm-hard", mp.hardPerfect>=1);
+ reward("rhythm-100", mp.completed>=100);
+ reward("frames-strike", frameRows.some(x=>x.strikes>=1));
+ reward("frames-spare", frameRows.some(x=>x.spares>=1));
+ reward("frames-turkey", frameRows.some(x=>x.streak>=3));
+ reward("frames-clean", frameRows.some(x=>x.clean>=1));
+ reward("frames-eleven", frameRows.some(x=>x.bonus>=1));
+ reward("frames-perfect", frameRows.some(x=>x.perfect>=1));
+ reward("frames-chain", frames.ag?.chain>=10);
+ reward("frames-both", frames.as?.perfect>=1&&frames.ag?.perfect>=1);
+ reward("pig-120", pig?.best>=120);
+ reward("pig-180", pig?.best>=180);
+ reward("pig-hard-60", pig?.bestHard>=60);
+ reward("pig-hard-120", pig?.bestHard>=120);
+ reward("pig-hard-180", pig?.bestHard>=180);
+ reward("pig-loot-100", pig?.loot>=100);
+ reward("pig-dodge-1000", pig?.dodged>=1000);
+ reward("cross-rhythm", thetaCleared&&mp.perfect>=1);
+ reward("cross-bullet", asGame?.clears>=1&&ev?.best>=50);
+ reward("cross-aim", has("as-boss-hunter")&&frames.as?.perfect>=1);
+ reward("cross-unbreakable", has("oath-all-caps")&&vt?.perfectFourTrial>=1);
+ reward("cross-outdoors", has("herb-life-10000")&&has("bandit-lifetime-100")&&has("pig-120"));
+ reward("cross-farm", has("herb-life-25000")&&has("reforge-attempt-500"));
+ reward("cross-botany", has("herb-variety-500")&&has("ogham-roll-500"));
+ reward("cross-industry", has("erg-s50")&&(has("special-red8")||has("special-blue8"))&&has("reforge-limit-break-three"));
+ reward("cross-equipped", has("ogham-five")&&has("erg-s50")&&has("reforge-limit-break"));
+ reward("cross-millionaire", has("bandit-ducats-million")&&has("auction-lifetime-billion"));
+ reward("cross-jack", basicMastery.every(has)&&thetaCleared&&frames.as?.strikes>=1&&frames.ag?.strikes>=1);
+ reward("cross-master", advancedMastery.every(has)&&thetaMaster&&frames.as?.perfect>=1&&frames.ag?.perfect>=1);
+
+ const chapterComplete=prefix=>{const rows=achPublicKinds().filter(k=>k.id.startsWith(prefix)&&!k.planned&&!k.hidden&&!achMeta(k.id));return rows.length>0&&rows.every(k=>has(k.id));};
+ const gearReady=!window.MIDIR_LAZY_FEATURES||['reforgeData','echoData'].every(k=>window.MIDIR_LAZY_FEATURES.ready(k));const musicMastery=gearReady?achModeledMusic():{};
+ reward("secret-bandit-recovery",bb?.exploration?.recovery);
+ reward("secret-rune-roll",ogStats.maxAttempts>=100);
+ reward("secret-rune-spend",ogStats.maxSpend>=1e9);
+ reward("secret-upgrade-fails",su?.stats?.bestFailStreak>=20);
+ reward("secret-upgrade-recover",su?.stats?.recoveredStreak);
+ reward("secret-herb-lucky",herbs?.chest?.hugeBestStreak>=2);
+ reward("secret-rune-replace",ogStats.replacedMasterwork);
+ reward("secret-frame-clutch",frameRows.some(x=>x.clutch>=1));
+ reward("secret-theta-recover",window.MIDIR_THETA?.exportState?.()?.stats?.recoveredOverheat);
+ reward("secret-pig-clean",pig?.cleanBest>=60);
+ reward("secret-bandit-loss",bb?.exploration?.lossRecord);
+ reward("secret-vertrag-close",vt?.closeTrial);
+ reward("secret-vertrag-veteran",vt?.closeVeteran);
+ reward("ev-minimalist",ev?.challengeRecords?.minimal>=10);
+ reward("ev-solo",ev?.challengeRecords?.solo>=1);
+ reward("ev-clear-all-maps",["classic","slalom","straight","fork","spiral","random"].every(k=>ev?.challengeRecords?.maps?.[k]>=50));
+ reward("as-magnum-boss",asGame?.magnumBoss);
+ reward("as-irusan-ten",asGame?.bossWins?.Irusan>=10);
+ reward("vertrag-veteran-four",vt?.trialBests?.["4 stomping giants · fragile"]>0);
+ reward("bandit-directions",bb?.exploration?.allDirections);
+ reward("bandit-distance",bb?.exploration?.distance>=10);
+ reward("bandit-pacifist",bb?.exploration?.wildlife>=25);
+ reward("herb-perfect-ten",herbs?.challenge?.bestPerfectStreak>=10);
+ reward("frames-bonus-clear",frameRows.some(x=>x.bonusCleared>=1));
+ reward("rhythm-perfect-ten",mp.bestPerfectStreak>=10);
+ reward("academy-missing-ten",state.academyMastery?.correct>=10);
+ reward("academy-streak-25",state.academyMastery?.bestStreak>=25);
+ reward("academy-all-groups",typeof MISSING_POOL!=="undefined"&&MISSING_POOL.every(k=>state.academyMastery?.groups?.includes(k)));
+ reward("craft-first",Object.values(state.sandboxPractice||{}).some(x=>x.actions>0));
+ reward("craft-all-arcana",Object.keys(RH_ARCANA).every(k=>state.sandboxPractice?.[k]?.actions>0));
+ reward("craft-100-practices",Object.values(state.sandboxPractice||{}).some(x=>x.sessions>=100));
+ reward("craft-10000-actions",Object.values(state.sandboxPractice||{}).reduce((n,x)=>n+(Number(x.actions)||0),0)>=10000);
+ reward("music-sets-three",musicMastery.sets>=3);
+ reward("music-modeled-damage-50",musicMastery.damage>=50);
+ reward("music-modeled-damage-70",musicMastery.damage>=70);
+ reward("music-modeled-damage-90",musicMastery.damage>=90);
+ reward("music-modeled-damage-100",musicMastery.damage>=100);
+ reward("music-modeled-march-50",musicMastery.march>=50);
+ reward("music-modeled-march-75",musicMastery.march>=75);
+ reward("music-modeled-march-100",musicMastery.march>=100);
+ reward("music-modeled-defense-30",musicMastery.defense>=30);
+ reward("music-modeled-defense-50",musicMastery.defense>=50);
+ reward("music-modeled-defense-75",musicMastery.defense>=75);
+ reward("music-modeled-protection-15",musicMastery.protection>=15);
+ reward("music-modeled-protection-25",musicMastery.protection>=25);
+ reward("music-modeled-protection-40",musicMastery.protection>=40);
+ reward("herb-meme-69420",herbTotal>=69420);
+ reward("ogham-nice-portfolio",ogRunes.length>=69);
+ reward("auction-ten-billion",sales.reduce((n,x)=>n+(Number(x.payout)||0),0)>=1e10);
+ reward("cross-honest-work",herbTotal>=100000&&has("bandit-ducats-million"));
+ reward("ogham-all-grades",ogApi?.WORDS?.every(w=>(["Beithe","Fearn","Nin","Luis","Sail"].includes(w)?["masterwork"]:["fine","exquisite","masterwork"]).every(g=>ogRunes.some(r=>r.word===w&&r.grade===g))));
+ reward("chapter-herb",chapterComplete("herb-"));
+ reward("chapter-bandit",chapterComplete("bandit-"));
+ reward("chapter-ogham",chapterComplete("ogham-"));
+ reward("chapter-sacred",chapterComplete("oath-")&&chapterComplete("vertrag-"));
+ reward("chapter-completionist",localFraction()>=1);
+ reward("secret-erg-rare",erg?.rareSuccess);
+ reward("secret-crom-nohit",asGame?.untouchedCycle);
+ reward("as-budget",asGame?.budgetCycle);
+ reward("craft-active-hour",Object.values(state.sandboxPractice||{}).reduce((n,x)=>n+(Number(x.activeSeconds)||0),0)>=3600);
+ reward("academy-review-all",typeof debuffTracks!=="undefined"&&debuffTracks.length>0&&new Set((state.academyHistory||[]).filter(x=>x.kind==='review').map(x=>x.lesson)).size>=debuffTracks.length);
+ if(gearReady&&state.hsLitanyLab&&window.MIDIR_HS_LITANY?.calc){const model=window.MIDIR_HS_LITANY.calc(state.hsLitanyLab);for(const n of [200,500,1000])reward('music-modeled-healing-'+n,model.healing?.[1]>=n);for(const n of [500,1000,2000])reward('music-modeled-party-healing-'+n,model.party?.[1]>=n);}
+ const hiddenFound=achPublicKinds().filter(k=>k.hidden&&has(k.id)).length;
+ reward("hidden-hunt-1",hiddenFound>=1);
+ reward("hidden-hunt-2",hiddenFound>=4);
+ reward("hidden-hunt-3",hiddenFound>=12);
+ reward("hidden-hunt-4",hiddenFound>=16);
+ reward("cross-completion-50", localFraction()>=.5);
+ reward("cross-completion-75", localFraction()>=.75);
+ if(includeImported&&companionPrefs().secretSauce){for(const [id,date] of achImportedProjection()){const def=achievementKinds.find(k=>k.id===id);add(id,def.name,def.description,date,'recording');}
+ reward("combat-academy-practice",has("academy-all-groups")&&((state.metricMilestones||[]).some(x=>x.type==="debuff-variety")||state.archiveLedger?.awards?.["debuff-variety"]));
  }
  // Collection awards only count underlying achievements, avoiding self-unlock loops.
  const distinct=new Set([...(state.metricMilestones||[]).map(x=>x.type),...Object.keys(state.archiveLedger?.awards||{}),...(state.minigameUnlocked||[]).map(x=>x.type),...awards.map(x=>x.type)] .filter(id=>!achMeta(id)&&(companionPrefs().secretSauce?achievementKinds:achPublicKinds()).some(k=>k.id===id&&!k.planned)));
  for(const [id,n] of [['achievement-25',25],['achievement-50',50],['achievement-100',100],['achievement-150',150],['achievement-200',200],['achievement-250',250],['achievement-300',300],['achievement-400',400],['achievement-425',425]])reward(id,distinct.size>=n);
  let correctedPig=false;const history=Array.isArray(state.minigameUnlocked)?state.minigameUnlocked.map(x=>{const match=/^pig-time-(15|30|60|90)$/.exec(x.type);if(match&&/or less/i.test(x.detail||'')){correctedPig=true;return {...x,detail:`Survive at least ${match[1]} seconds in Pig Pursuit.`};}return x;}):[];
  const existing=new Set(history.map(x=>x.type));const fresh=awards.filter(x=>!existing.has(x.type));
- if(fresh.length||correctedPig){state.minigameUnlocked=[...history,...fresh.map(x=>({...x,id:x.id,date:Date.now()}))];save();}
+ let repairedDates=false;const dated=new Map(awards.filter(x=>x.dateSource==='recording').map(x=>[x.type,x.date]));
+ const importedIds=new Set();if(includeImported&&companionPrefs().secretSauce)achImportedRewards({rhRows:[],rhDps:{},coord:achNewCoord(),extra:{}},id=>importedIds.add(id));
+ if(includeImported&&companionPrefs().secretSauce)for(const e of history){if(!importedIds.has(e.type))continue;const previous=e.dateSource==='recording'?achAbsoluteDate(e.date):null,next=achAbsoluteDate(dated.get(e.type));const date=previous==null?next:next==null?previous:Math.min(previous,next);if(e.date!==date||e.dateSource!=='recording'){e.date=date;e.dateSource='recording';repairedDates=true;}}
+ if(fresh.length||correctedPig||repairedDates){const previous=state.minigameUnlocked;state.minigameUnlocked=[...history,...fresh];if(save()===false)state.minigameUnlocked=previous;}
  const result=state.minigameUnlocked||awards;return companionPrefs().secretSauce?result:result.filter(e=>achPublicKinds().some(k=>k.id===e.type)&&(!/^achievement-\d+$/.test(e.type)||Number(e.type.split("-")[1])<=distinct.size));
 }
+// Book-only metadata; never used to award or revoke an achievement.
 const ACH_BOOK_GROUPS=[
- {name:'Burst Damage',detail:'Recorded boss damage during observed effects',match:id=>id.startsWith('burst-')},
- {name:'Tuan & Phase Challenges',detail:'Observed renewal and complete condition coverage',match:id=>/^(tuan-|walk-)/.test(id)},
- {name:'Cutting Chorus Rhythm',detail:'Complete sessions and accuracy',match:id=>id.startsWith('rhythm-')},
- {name:'Frame Bowling',detail:'Target frames and field chains',match:id=>id.startsWith('frames-')},
- {name:"Recorded Peak · DPS",detail:"Crit-neutral personal damage milestones",match:id=>id.startsWith("rh-dps-best-")},
- {name:"Cooldown Aware · DPS",detail:"Crit-neutral personal damage milestones",match:id=>id.startsWith("rh-dps-repeatable-")},
- {name:"Rotation Highlights",detail:"Personal rotation records",match:id=>id.startsWith("rh-")},
- {name:"Combat Coordination & Music",detail:"Observed player and boss effects",match:id=>/^(coord-|music-)/.test(id)&&!id.startsWith("music-modeled-")&&id!=="music-sets-three"&& !id.startsWith("music-healing-")},
- {name:"Ogham",detail:"Rune practice and collections",match:id=>id.startsWith("ogham-")},
- {name:"Vertrag Survival",detail:"Practice and footwork",match:id=>id.startsWith("vertrag-")},
- {name:'The Vault',detail:'Moments from your recorded adventures',match:id=>achievementKinds.findIndex(k=>k.id===id)>=achievementKinds.findIndex(k=>k.id==='first-clear')},
- {name:'Exploration & Collections',detail:'Discover the Companion and collect awards',match:id=>/^(tour-|arcana-|achievement-|cross-)/.test(id)},
- {name:'Crom Bás Invaders',detail:'Waves, bosses, and Dark Erg',match:id=>id.startsWith('as-')},
- {name:'Tower Range Lab',detail:'Hold the line',match:id=>id.startsWith('ev-')},
- {name:'Pig Pursuit',detail:'Catch that pig',match:id=>id.startsWith('pig-')},
- {name:'Bandit Hunt',detail:'Streaks and ducats',match:id=>id.startsWith('bandit-')},
- {name:'Herb Collection',detail:'Gathering adventures',match:id=>id.startsWith('herb-')},
- {name:'Erg Simulator',detail:'Upgrade your arsenal',match:id=>id.startsWith('erg-')},
- {name:'Reforge & Auction House',detail:'Roll, trade, repeat',match:id=>/^(reforge-|auction-)/.test(id)},
- {name:'Special Upgrade',detail:'Stones and the anvil',match:id=>id.startsWith('special-')},
- {name:'Oath Workshop',detail:'Remember your oath',match:id=>id.startsWith('oath-')},
- {name:'Discovered Secrets',detail:'Unexpected discoveries',match:id=>id.startsWith('secret-')},
- {name:'Debuff Academy',detail:'Learn the effects',match:id=>id.startsWith('academy-')},
- {name:'Sandbox Practice',detail:'Practice at your own pace',match:id=>id.startsWith('craft-')},
- {name:'Music Gear',detail:'Modeled performance',match:id=>id.startsWith('music-modeled-')||id==='music-sets-three'||id.startsWith('music-healing-')},
- {name:'Other Achievements',detail:'More to discover',match:id=>true}
+ {id:'journey',name:'Exploration & Collections',detail:'Discover the Companion and collect awards',icon:'🧭',match:id=>/^(tour-|arcana-|achievement-|cross-|chapter-|hidden-hunt-)/.test(id)},
+ {id:'training',name:'Training',detail:'Hone your skills and knowledge',icon:'🎯',match:id=>/^(oath-|vertrag-|academy-|craft-|music-)/.test(id)},
+ {id:'games',name:'Games & Challenges',detail:'Trials of skill and perseverance',icon:'🎲',match:id=>/^(as-|ev-|pig-|rhythm-|frames-)/.test(id)},
+ {id:'gathering',name:'Gathering & Exploration',detail:'Gathering adventures',icon:'🌿',match:id=>/^(herb-|bandit-)/.test(id)},
+ {id:'equipment',name:'Equipment & Crafting',detail:'Upgrade your arsenal',icon:'⚒',match:id=>/^(erg-|reforge-|auction-|special-|ogham-)/.test(id)},
+ {id:'combat',name:'Combat',detail:'Chronicles of recorded battles',icon:'⚔',match:()=>false}
 ];
-let achievementBookPage=0,achievementBookOpen=false;
+const ACH_BOOK_GRADES=['Achievement','Noble','Heroic','Legendary','Mythic','Secret'];
+const ACH_COMBAT_GRADES=['Frontline','Wartorn','Conqueror','Immortal','Mythic','Secret'];
+// Explicit grade assignments by stable ID; unlisted ordinary accomplishments begin at Achievement.
+// A sequence is ascending prestige, not a dynamic rarity or player completion calculation.
+const ACH_BOOK_GRADE_BY_ID=new Map();
+function achBookGradeSeries(prefix,rows){rows.forEach((ids,grade)=>ids.split(' ').filter(Boolean).forEach(id=>ACH_BOOK_GRADE_BY_ID.set(prefix+id,grade)));}
+achBookGradeSeries("tour-",["three", "six", "ten", "all"]);
+achBookGradeSeries("arcana-",["three", "six", "ten"]);
+achBookGradeSeries("achievement-",["25", "50 100", "150 200", "250 300", "400 425"]);
+achBookGradeSeries("auction-",["first 3", "10 100m", "billion lifetime-billion", "", "ten-billion"]);
+achBookGradeSeries("erg-",["b20 taps-100", "b50 a30 taps-500 two-weapons", "a50 s30 s40 five-weapons", "s50 s50-break", "s50-two"]);
+achBookGradeSeries("reforge-",["attempt-25 dazzling-buy dazzling-use chest-five", "attempt-100 dazzling-five limit-break chest-ten", "attempt-500 dazzling-ten dazzling-used-10 limit-break-three", "attempt-1000 limit-five", "limit-ten"]);
+achBookGradeSeries("special-",["bricked essence-buy essence-use steps-25 stones-10 chest-return", "step5 protection rebound steps-100 stones-50", "step7 s50", "step8 red8 blue8", "step8-limit s50-limit"]);
+achBookGradeSeries("oath-",["sequence memory memory-five stat-hp-50 stat-def-50 stat-prot-50 stat-mdef-50 stat-mprot-50", "memory-ten sequences-ten stat-hp-75 stat-def-75 stat-prot-75 stat-mdef-75 stat-mprot-75 primary-str-2450 primary-will-2450 primary-int-2450 primary-dex-2450", "memory-25 stat-hp-100 stat-def-100 stat-prot-100 stat-mdef-100 stat-mprot-100 skip-one primary-str-2750 primary-will-2750 primary-int-2750 primary-dex-2750", "all-caps skip-two", "unbuffed"]);
+achBookGradeSeries("as-",["first-flight wave-10 kills-250 fragment-shop", "wave-25 all-skills melci chunk-shop kills-1000", "wave-50 irusan glas giga stones max-crash", "three-clears boss-hunter encore all-bonuses irusan-ten", "magnum-boss budget"]);
+achBookGradeSeries("ev-",["first-wave wave-5 ten-waves ten-towers weapon-2", "wave-15 wave-25 weapon-5 link-5 arsenal", "wave-40 wave-60 link-10 all-maps", "wave-100 clear-all-maps", "wave-150 minimalist solo"]);
+achBookGradeSeries("pig-",["first-run runs-3 runs-5 time-15", "runs-10 time-30 loot-100", "runs-25 time-60 hard-60", "runs-50 time-90 120 hard-120 dodge-1000", "180 hard-180"]);
+achBookGradeSeries("bandit-",["streak streak-5 ducats-1000 map-1", "streak-10 ducats-10000 map-5 lifetime-100", "streak-20 ducats-50000 map-10 lifetime-250 clear-one return safe", "streak-40 ducats-100000 map-25 lifetime-500 clear-five directions distance pacifist", "streak-75 ducats-million map-50"]);
+achBookGradeSeries("herb-",["gatherer total-50 total-100 variety-1 challenge-10 sprint-30-25 sprint-60-50 huge-1", "total-250 total-500 variety-25 challenge-20 sprint-30-40 sprint-60-75 runs-10", "total-1000 total-2500 life-5000 variety-100 challenge-40 sprint-30-60 sprint-60-100 perfect-30 perfect-60 runs-50 huge-10", "life-10000 life-25000 variety-500 sprint-30-80 sprint-60-150 runs-100 huge-50 perfect-ten", "life-50000 life-100000 variety-1000 sprint-30-100 sprint-60-200 meme-69420"]);
+achBookGradeSeries("ogham-",["first 10 five roll-100 disassemble", "alphabet roll-500 refund", "masterwork synergy roll-1000 nice-portfolio", "all roll-5000", "all-grades"]);
+achBookGradeSeries("vertrag-",["dodge-25 perfect-1", "dodge-100 perfect-5 four-60", "dodge-500 four-120 trial-four", "dodge-1000 perfect-25 four-180", "veteran-four"]);
+achBookGradeSeries("rhythm-",["first chorus", "90", "95 combo", "perfect hard", "100 perfect-ten"]);
+achBookGradeSeries("frames-",["strike spare", "turkey", "clean chain", "eleven bonus-clear", "perfect both"]);
+achBookGradeSeries("academy-",["missing-ten", "streak-25", "all-groups review-all"]);
+achBookGradeSeries("craft-",["first", "all-arcana active-hour", "100-practices", "10000-actions"]);
+achBookGradeSeries("music-",["sets-three modeled-damage-50 modeled-march-50 modeled-defense-30 modeled-protection-15 modeled-healing-200 modeled-party-healing-500", "modeled-damage-70 modeled-march-75 modeled-defense-50 modeled-protection-25 modeled-healing-500 modeled-party-healing-1000", "modeled-damage-90 modeled-march-100 modeled-defense-75 modeled-protection-40 modeled-healing-1000 modeled-party-healing-2000", "modeled-damage-100"]);
+achBookGradeSeries("cross-",["erg-reforge oath-ev pig-bandit herb-erg", "collector rhythm bullet aim outdoors farm", "unbreakable botany industry equipped millionaire jack completion-50", "master completion-75", "honest-work"]);
+achBookGradeSeries("chapter-",["", "", "", "herb bandit ogham sacred", "completionist"]);
+achBookGradeSeries("hidden-hunt-",["1", "2", "3", "4"]);
+achBookGradeSeries("rh-dps-best-",["30000 42000 60000 69000 90000", "180000 300000 420000 500000 666000 700000", "900000 1000000 1210000 1337000 3000000", "5000000 6900000 7000000", "9000000 10000000"]);
+achBookGradeSeries("rh-dps-repeatable-",["30000 42000 60000 69000 90000", "180000 300000 420000 500000 666000 700000", "900000 1000000 1210000 1337000", "3000000 5000000 6900000 7000000", "9000000 10000000"]);
+achBookGradeSeries("rh-",["repeat-10", "repeat-30 adept", "repeat-60 ratio specialist", "all-peaks refined", "master"]);
+achBookGradeSeries("coord-",["ts pall", "both five", "ten full ten-enc", "peak music"]);
+achBookGradeSeries("tuan-",["encore march", "double 10", "triple 50 music-300", "music-600 march-600 tour"]);
+achBookGradeSeries("walk-",["1-70 2-50 3-80", "1-25 3-40 g1-both", "g3-both g2-clear route", "all-phases unaccompanied silence ten", "current"]);
+achBookGradeSeries("combat-",["impact-10 lifetime-100m oath-prep academy-practice", "impact-50 lifetime-500m lifetime-1b oath-chain pall-opening roster-25", "impact-100 thousand-hits billion lifetime-5b lifetime-10b nine-opening party-deathless roster-100 arcana-100", "lifetime-50b lifetime-100b perfect-burst", "lifetime-500b lifetime-1t perfect-day"]);
+achBookGradeSeries("",["first-clear debuff-variety attempt-damage first-deathless fewer-deaths skill-hit hit total-damage dps taken debuff-contributor", "deathless faster-combat early-debuff full-party-coverage burst-brilliance reliable-finisher skill-specialist", "perfectly-dressed clockwork long-haul never-off-duty to-the-nines personal-best-streak debuff-regular the-comeback speedrunner-journey", "sole-survivor last-one-standing against-all-odds"]);
+achBookGradeSeries("burst-ts-",["1m 3m 5m", "10m 20m 30m", "50m 69m 70m 90m", "100m 150m", "200m"]);
+achBookGradeSeries("burst-pall-",["1m 3m 5m", "10m 20m 30m", "50m 69m 70m 90m", "100m 150m", "200m"]);
+achBookGradeSeries("burst-both-",["1m 3m 5m", "10m 20m 30m", "50m 69m 70m 90m", "100m 150m", "200m"]);
+achBookGradeSeries("burst-partyPall-",["50m 100m", "200m 300m", "500m 700m 900m", "1000m 1500m", "2000m"]);
+achBookGradeSeries("burst-partyBoth-",["50m 100m", "200m 300m", "500m 700m 900m", "1000m 1500m", "2000m"]);
+achBookGradeSeries('music-',['97 strength-50','march strength-70','perfect strength-90','strength-100']);
+const ACH_BOOK_PUBLIC_IDS=new Set(achPublicKinds().map(k=>k.id));
+function achBookCombat(k){return !ACH_BOOK_PUBLIC_IDS.has(k.id);}
+function achBookGrade(k){return k.hidden?5:(ACH_BOOK_GRADE_BY_ID.get(k.id)??0);}
+function achBookSection(k){if(achBookCombat(k))return 'combat';const id=k.id.replace(/^secret-/,'').replace(/^rune-/,'ogham-').replace(/^upgrade-/,'special-').replace(/^frame-/,'frames-').replace(/^crom-/,'as-');return ACH_BOOK_GROUPS.find(g=>g.match(id))?.id||(id.startsWith('theta-')?'training':'journey');}
+let achievementBookPage=-1,achievementBookOpen=false;
 // Midir-import-derived achievements begin with first-clear and are hidden in game-only mode.
 // The underlying records are retained so enabling Secret Sauce restores the full collection.
 function achPublicKinds(){return achievementKinds.slice(0,achievementKinds.findIndex(x=>x.id==='first-clear'));}
@@ -2093,39 +2485,101 @@ function achMeta(id){return /^(achievement-|cross-completion-|chapter-|hidden-hu
 function achOwnedIds(){return new Set([...(state.metricMilestones||[]).map(x=>x.type),...Object.keys(state.archiveLedger?.awards||{}),...(state.minigameUnlocked||[]).map(x=>x.type)]);}
 function visibleAchievementKinds(){const secret=companionPrefs().secretSauce,owned=achOwnedIds(),pool=secret?achievementKinds:achPublicKinds(),ordinary=pool.filter(k=>!k.planned&&!achMeta(k.id)&&(!k.hidden||owned.has(k.id))).length;return pool.filter(k=>{if(k.hidden&&!owned.has(k.id))return false;const stage=/^hidden-hunt-(\d+)$/.exec(k.id);if(stage&&Number(stage[1])>1&&!owned.has('hidden-hunt-'+(Number(stage[1])-1)))return false;const count=/^achievement-(\d+)$/.exec(k.id);return !count||Number(count[1])<=ordinary||secret;});}
 
-function achievementBookPages(){
- const assigned=new Set(),result=[];
- for(const group of ACH_BOOK_GROUPS){const entries=visibleAchievementKinds().filter(k=>!assigned.has(k.id)&&group.match(k.id));entries.forEach(k=>assigned.add(k.id));if(!entries.length)continue;
- // Split long collections into readable book spreads instead of tiny overcrowded badges.
- for(let i=0;i<entries.length;i+=12)result.push({name:group.name,detail:group.detail,entries:entries.slice(i,i+12),part:Math.floor(i/12)+1,parts:Math.ceil(entries.length/12)});
+function achievementBookPages(available=visibleAchievementKinds()){
+ const result=[];
+ for(const group of ACH_BOOK_GROUPS){const entries=available.filter(k=>achBookSection(k)===group.id);if(!entries.length)continue;
+ const grades=group.id==='combat'?ACH_COMBAT_GRADES:ACH_BOOK_GRADES;
+ result.push({name:group.name,detail:group.detail,section:group.id,index:true,entries:[]});
+ for(let grade=0;grade<grades.length;grade++){const rows=entries.filter(k=>achBookGrade(k)===grade);
+ for(let i=0;i<rows.length;i+=12)result.push({name:group.name,detail:group.detail,section:group.id,grade,label:grades[grade],entries:rows.slice(i,i+12)});
  }
- return result;
+ }return result;
 }
+// Shelf tags are independent of primary chapter and award eligibility. A shared award can appear in multiple volumes.
+const ACH_BOOK_FEATURES=[
+ ['herb','Herb Gathering','🌿','herbs/base.png'],['bandit','Bandit Hunt','🗺'],['pig','Pig Pursuit','🐷'],['as','Crom Bás Invaders','🏹'],['ev','Tower Range Lab','💥'],['theta','Theta Containment','🔮'],['vertrag','Vertrag Survival','🛡'],['rhythm','Cutting Chorus','🎵'],['frames','Frame Bowling','🎳'],['academy','Debuff Academy','📜'],['craft','Rotation Crafter','⚔'],['oath','Oath Workshop','🛡'],['music','Music & Equipment','🎼'],['litany','Litany Calculator','✚'],['erg','Erg','⚒'],['reforge','Reforge','💎'],['special','Special Upgrade','🔥'],['ogham','Ogham Runes','᚛'],['auction','Auction House','💰'],['collection','Exploration & Collections','🧭'],['combat','Combat','⚔']
+];
+const ACH_BOOK_ARCANA=[['as','Alchemic Sharpshooter','bow'],['dd','Dark Diviner','staff'],['ek','Elemental Knight','two-handed-sword'],['hs','Harmonic Saint','healing-wand'],['sg','Sacred Guardian','lance'],['ev','Explosive Vanguard','cylinder'],['ag','Arsenal Gunner','dual-guns'],['fa','Forbidden Alchemist','cylinder'],['mp','Melodic Puppeteer','control-bars'],['bb','Blazing Brawler','knuckles']];
+const ACH_BOOK_SHARED={
+ 'cross-erg-reforge':'erg reforge','cross-oath-ev':'oath ev','cross-pig-bandit':'pig bandit','cross-herb-erg':'herb erg','cross-collector':'reforge erg','cross-rhythm':'theta rhythm','cross-bullet':'as ev','cross-aim':'as frames','cross-unbreakable':'oath vertrag','cross-outdoors':'herb bandit pig','cross-farm':'herb reforge','cross-botany':'herb ogham','cross-industry':'erg special reforge','cross-equipped':'ogham erg reforge','cross-millionaire':'bandit auction','cross-jack':'as ev pig bandit herb rhythm vertrag theta frames','cross-master':'as ev pig bandit herb rhythm vertrag theta frames','cross-honest-work':'herb bandit','chapter-herb':'herb','chapter-bandit':'bandit','chapter-ogham':'ogham','chapter-sacred':'oath vertrag','combat-academy-practice':'academy','combat-oath-prep':'oath','combat-oath-chain':'oath'
+};
+function achBookTags(k){const id=k.id,normalized=id.replace(/^secret-/,'').replace(/^rune-/,'ogham-').replace(/^upgrade-/,'special-').replace(/^frame-/,'frames-').replace(/^crom-/,'as-');const tags=new Set((ACH_BOOK_SHARED[id]||'').split(' ').filter(Boolean));
+ if(achBookCombat(k))tags.add('combat');else {const f=ACH_BOOK_FEATURES.find(([key])=>normalized.startsWith(key+'-'));if(f)tags.add(f[0]);if(achBookSection(k)==='journey')tags.add('collection');}
+ if(/^music-modeled-(party-healing|healing)-/.test(id)){tags.delete('music');tags.add('litany');}
+ const arcs={as:['as','frames'],ev:['ev'],sg:['oath','vertrag'],hs:['music','litany'],ag:['frames'],dd:['theta'],ek:['pig'],bb:['bandit'],fa:['herb'],mp:['rhythm']};
+ // General sandbox and Arcana exploration awards can be achieved with any Arcana; other tags require feature-specific evidence.
+ for(const [key,name] of ACH_BOOK_ARCANA){if((arcs[key]||[]).some(t=>tags.has(t)&&!(t==='frames'&&((key==='as'&&id==='frames-chain')||(key==='ag'&&id==='cross-aim'))))||tags.has('craft')||(!achBookCombat(k)&&/^arcana-/.test(id))|| (achBookCombat(k)&&k.description.toLowerCase().includes(name.toLowerCase())))tags.add('arcana-'+key);}
+ return tags;
+}
+function achBookShelfVolumes(available){const tagged=new Map();for(const k of available)for(const id of achBookTags(k)){if(!tagged.has(id))tagged.set(id,[]);tagged.get(id).push(k);}return [...ACH_BOOK_FEATURES,...ACH_BOOK_ARCANA.map(([key,name,asset])=>['arcana-'+key,name,'✦','equipment/'+asset+'.png'])].map(([id,name,icon,asset])=>({id,name,icon,asset,entries:tagged.get(id)||[]})).filter(v=>v.entries.length);}
+let achievementBookShelf=false,achievementBookFilter='',achievementBookShelfQuery='';
+function achBookSetFilter(id){const m=achievementBookModel,v=id&&m.volumes.find(v=>v.id===id);if(id&&!v)return;achievementBookFilter=v?.id||'';m.pages=achievementBookPages(v?v.entries:m.available);achievementBookShelf=false;achBookNavigate(-1);}
+function achBookShelfMarkup(model,tr){const volumes=model.volumes;return `<div class="chronicle-shelf"><h2>${tr('Bookshelf')}</h2><p>${tr('Find a volume by game, feature or Arcana.')}</p><input id="chronicle-shelf-search" type="search" placeholder="${tr('Search volumes')}" aria-label="${tr('Search volumes')}" value="${esc(achievementBookShelfQuery)}"><div class="chronicle-shelf-grid">${volumes.map((v,i)=>`<button class="chronicle-volume" style="--spine:${i%5}" data-act="achievement-book-filter:${v.id}" data-volume-name="${tr(v.name)}" title="${tr(v.name)}"><span class="chronicle-volume-icon" aria-hidden="true">${v.asset?`<img src="assets/${v.asset}" loading="lazy" alt="">`:v.icon}</span><strong>${tr(v.name)}</strong><small>${v.entries.filter(k=>!k.planned&&model.earned.has(k.id)).length} / ${v.entries.filter(k=>!k.planned).length}</small></button>`).join('')}</div><p class="chronicle-shelf-empty" hidden>${tr('No matching volumes.')}</p></div>`;}
+function achBookShelfSearch(dialog){const input=dialog.querySelector('#chronicle-shelf-search');if(!input)return;const apply=()=>{achievementBookShelfQuery=input.value;const q=input.value.trim().toLocaleLowerCase();let matches=0;for(const b of dialog.querySelectorAll('.chronicle-volume')){const name=b.dataset.volumeName||'',local=b.querySelector('strong')?.textContent||'',id=b.dataset.act.split(':')[1];b.hidden=!!q&&![name,local,id].some(x=>x.toLocaleLowerCase().includes(q));if(!b.hidden)matches++;}dialog.querySelector('.chronicle-shelf-empty').hidden=matches>0;};input.addEventListener('input',apply);apply();}
+
+let achievementBookModel=null;
+// Keep only the requested most-recent rows; ties preserve source order.
+function achRecentRows(rows,limit,eligible=()=>true){const out=[];for(const e of rows){if(!eligible(e))continue;const t=Number(e.date)||0;let i=out.findIndex(x=>(Number(x.date)||0)<t);if(i<0)i=out.length;if(i>=limit)continue;out.splice(i,0,e);if(out.length>limit)out.pop();}return out;}
 function achievementCatalogHtml(){
- const banked=Object.entries(archiveLedger().awards).map(([type,v])=>({type,title:v.title||type,detail:'Banked lifetime archive achievement · '+v.count+' qualified credits',evidence:'archived-session-credit'}));const owned=[...(state.metricMilestones||[]),...banked,...minigameAwards()];
- const publicCount=achPublicKinds().filter(k=>!k.planned&&!achMeta(k.id)&&owned.some(e=>e.type===k.id)).length;const eligibleOwned=owned.filter(e=>companionPrefs().secretSauce||!/^achievement-\d+$/.test(e.type)||Number(e.type.split("-")[1])<=publicCount);const earned=new Map();for(const e of eligibleOwned){if(!earned.has(e.type))earned.set(e.type,[]);earned.get(e.type).push(e)}
+ const ledger=archiveLedger(),reports=new Map(state.reports.map(r=>[r.id,r])),bankedDates=new Map();
+ for(const [id,source] of Object.entries(ledger.sources)){const date=achRecordingDate(reports.get(id))??achAbsoluteDate(source.recordingDate);if(date==null)continue;for(const [type,count] of Object.entries(source.awardCredits||{}))if(count>0)bankedDates.set(type,Math.min(date,bankedDates.get(type)??Infinity));}
+ const banked=Object.entries(ledger.awards).map(([type,v])=>({type,title:v.title||type,detail:'Banked lifetime archive achievement · '+v.count+' qualified credits',evidence:'archived-session-credit',date:bankedDates.get(type)??null,dateSource:'recording'}));
+ const milestones=(state.metricMilestones||[]).map(e=>e.reportId?{...e,date:achRecordingDate(reports.get(e.reportId))??(e.dateSource==='recording'?achAbsoluteDate(e.date):null),dateSource:'recording'}:e);const owned=[...milestones,...banked,...minigameAwards()];window.MIDIR_ACHIEVEMENT_DELIVERY?.catalog();
+ const ownedIds=new Set(owned.map(e=>e.type));const publicCount=achPublicKinds().filter(k=>!k.planned&&!achMeta(k.id)&&ownedIds.has(k.id)).length;const eligibleOwned=owned.filter(e=>companionPrefs().secretSauce||!/^achievement-\d+$/.test(e.type)||Number(e.type.split("-")[1])<=publicCount);const earned=new Map();for(const e of eligibleOwned){if(!earned.has(e.type))earned.set(e.type,[]);earned.get(e.type).push(e)}
  const available=visibleAchievementKinds();
  const total=available.filter(k=>!k.planned).length;
  const count=available.filter(k=>!k.planned&&earned.has(k.id)).length;
- const recent=eligibleOwned.filter(e=>available.some(k=>k.id===e.type&&!k.planned)).slice().sort((a,b)=>(Number(b.date)||0)-(Number(a.date)||0)).slice(0,5);
+ const visibleIds=new Set(available.filter(k=>!k.planned).map(k=>k.id)),recent=achRecentRows(eligibleOwned,5,e=>visibleIds.has(e.type));
  const latest=recent.length?recent.map(e=>{const k=achievementKinds.find(x=>x.id===e.type);return `<div class="achievement-recent-card"><span class="achievement-recent-icon" aria-hidden="true">${k.icon}</span><span class="achievement-recent-copy"><strong>${esc(k.name)}</strong><small>${esc(e.title&&e.title!==k.name?e.title:k.description)}</small></span></div>`}).join(''):'<span class="hint">Your latest achievements will appear here.</span>';
- const pages=achievementBookPages();achievementBookPage=Math.max(0,Math.min(achievementBookPage,pages.length-1));const pg=pages[achievementBookPage];const selected=visibleAchievementKinds().find(k=>k.id===catalogOpenId&&pg.entries.some(e=>e.id===k.id));const matches=selected?earned.get(selected.id)||[]:[];
- const contents=pg.entries.map(k=>{const records=earned.get(k.id)||[];return `<button class="achievement-book-entry ${records.length?'catalog-earned':'catalog-locked'} ${selected?.id===k.id?'catalog-selected':''}" data-act="catalog-details:${k.id}" aria-label="${esc(k.name)}. ${records.length?'Earned':'Not yet earned'}"><span class="achievement-book-entry-icon" aria-hidden="true">${k.icon}</span><strong>${esc(k.name)}</strong><small>${records.length?'Earned ✓':k.planned?'Coming soon':'Not yet'}</small></button>`}).join('');
+ if(achievementBookModel?.mode!==companionPrefs().secretSauce||achievementBookModel?.owner!==state){achievementBookPage=-1;catalogOpenId=null;achievementBookShelf=false;achievementBookFilter="";achievementBookShelfQuery="";}
+ const volumes=achBookShelfVolumes(available);
+ const volume=achievementBookFilter&&volumes.find(v=>v.id===achievementBookFilter);if(!volume)achievementBookFilter="";
+ achievementBookModel={owner:state,mode:companionPrefs().secretSauce,available,earned,volumes,pages:achievementBookPages(volume?volume.entries:available)};
  return `<div class="catalog-summary"><span><strong>${count} / ${total}</strong> achievements discovered</span></div>
  <div class="achievement-recent"><strong>Latest achievements</strong><div class="achievement-recent-strip">${latest}</div></div>
  <button class="achievement-book-launch" data-act="achievement-book-open"><span aria-hidden="true">📖</span><span>Open Achievement Book <small>${count}/${total} discovered</small></span></button>
- ${achievementBookOpen?`<div class="achievement-book-overlay" role="presentation"><div class="achievement-book-dialog" role="dialog" aria-modal="true" aria-label="Achievement Book" tabindex="-1"><div class="achievement-book-head"><strong>📖 Achievement Book</strong><button class="achievement-book-close" data-act="achievement-book-close" aria-label="Close Achievement Book">✕</button></div><div class="achievement-book-spread"><div class="achievement-book-page"><div class="achievement-book-page-title"><label class="achievement-book-chapter"><span>Jump to chapter</span><select id="achievement-book-jump" aria-label="Jump to chapter">${pages.map((p,i)=>`<option value="${i}" ${i===achievementBookPage?'selected':''}>${esc(window.MIDIR_I18N?.t(p.name)||p.name)}${p.parts>1?' · '+p.part+'/'+p.parts:''}</option>`).join('')}</select></label><span>${esc(pg.name)}</span><small>${pg.parts>1?'Part '+pg.part+' of '+pg.parts+' · ':''}${esc(pg.detail)}</small></div><div class="achievement-book-grid">${contents}</div></div><div class="achievement-book-page achievement-book-detail-page">${selected?`<div class="achievement-book-detail-icon">${selected.icon}</div><h3>${esc(selected.name)}</h3><p>${esc(selected.description)}</p><strong>${matches.length?'Unlocked':'Not yet unlocked'}</strong>${matches.length?`<div class="achievement-book-unlocks">${matches.slice(-3).reverse().map(e=>`<small>${esc(e.detail||e.title||'Award earned')}${e.date?' · '+new Date(e.date).toLocaleDateString():''}</small>`).join('')}</div>`:''}`:`<div class="achievement-book-placeholder"><span aria-hidden="true">✦</span><h3>${esc(pg.name)}</h3><p>Choose an achievement to see its story.</p><strong>${pg.entries.filter(k=>earned.has(k.id)).length} / ${pg.entries.filter(k=>!k.planned).length} discovered on this page</strong></div>`}</div></div><div class="achievement-book-footer"><button data-act="achievement-book-prev" ${achievementBookPage===0?'disabled':''}>← Previous</button><span>Page ${achievementBookPage+1} of ${pages.length}</span><button data-act="achievement-book-next" ${achievementBookPage===pages.length-1?'disabled':''}>Next →</button></div></div></div>`:''}`;
+ <div id="achievement-book-host">${achievementBookOpen?achievementBookMarkup(achievementBookModel):''}</div>`;
+}
+function achievementBookMarkup(model){
+ const {available,earned,pages}=model, tr=x=>esc(x);
+ const filterName=achievementBookFilter&&model.volumes.find(v=>v.id===achievementBookFilter)?.name;
+ achievementBookPage=Math.max(-1,Math.min(achievementBookPage,pages.length-1));
+ const pg=pages[achievementBookPage],cover=!pg,groups=ACH_BOOK_GROUPS.filter(g=>pages.some(p=>p.section===g.id)),current=groups.findIndex(g=>g.id===pg?.section);
+ const progress=cover?0:achievementBookPage/Math.max(1,pages.length-1),left=Math.round(progress*15),right=15-left;
+ const selected=pg&&available.find(k=>k.id===catalogOpenId&&pg.entries.some(e=>e.id===k.id)),matches=selected?earned.get(selected.id)||[]:[];
+ const tabs=(side)=>groups.map((g,i)=>{if((i<current?'left':'right')!==side)return '';return `<button class="chronicle-tab chronicle-tab-${g.id}" data-act="achievement-book-section:${g.id}" aria-label="${tr(g.name)}" title="${tr(g.name)}" ${g.id===pg?.section?'aria-current="true"':''}><span aria-hidden="true">${g.icon}</span><span class="chronicle-tab-name">${tr(g.name)}</span></button>`}).join('');
+ const gradeClass=k=>`chronicle-grade-${achBookGrade(k)}`;
+ const contents=pg?.entries.map(k=>{const records=earned.get(k.id)||[];return `<button class="achievement-book-entry ${gradeClass(k)} ${records.length?'catalog-earned':'catalog-locked'} ${selected?.id===k.id?'catalog-selected':''}" data-act="catalog-details:${k.id}"><span class="achievement-book-entry-icon" aria-hidden="true">${k.icon}</span><strong>${tr(k.name)}</strong><small>${tr(records.length?'Earned ✓':k.planned?'Coming soon':'Not yet')}</small></button>`}).join('')||'';
+ const chapterIndex=pg?.index?Array.from(new Set(pages.filter(p=>p.section===pg.section&&!p.index).map(p=>p.grade))).map(grade=>{const idx=pages.findIndex(p=>p.section===pg.section&&p.grade===grade),chapter=pages[idx],entries=pages.filter(p=>p.section===pg.section&&p.grade===grade).flatMap(p=>p.entries).filter(k=>!k.planned);return `<button class="chronicle-chapter chronicle-grade-${grade}" data-act="achievement-book-chapter:${idx}"><span class="chronicle-grade-mark" aria-hidden="true">${['✦','❖','⚔','♛','✧','✺'][grade]}</span><strong>${tr(chapter.label)}</strong><small>${entries.filter(k=>earned.has(k.id)).length} / ${entries.length}</small></button>`}).join(''):'';
+ const spread=achievementBookShelf?'':cover?`<div class="chronicle-cover"><div class="chronicle-cover-border"><span aria-hidden="true" class="chronicle-cover-seal">✧</span><h2>${tr(filterName||'Book of Heroics')}</h2><p>${tr('A chronicle of your accomplishments')}</p><span aria-hidden="true">❦</span><p>${tr('Choose a bookmark to open a section.')}</p></div></div>`:`<div class="achievement-book-page"><div class="achievement-book-page-title"><span>${tr(pg.name)}</span><small>${tr(pg.index?'Chapter index':pg.label)}</small></div>${pg.index?`<div class="chronicle-chapters">${chapterIndex}</div>`:`<div class="achievement-book-grid">${contents}</div>`}</div><div class="achievement-book-page achievement-book-detail-page ${selected?gradeClass(selected):''} ${matches.length?'chronicle-detail-earned':''}">${selected?`<div class="achievement-book-detail-icon">${selected.icon}</div><h3>${tr(selected.name)}</h3><p>${tr(selected.description)}</p><strong>${tr(matches.length?'Unlocked':'Not yet unlocked')}</strong>${matches.length?`<div class="achievement-book-unlocks">${achRecentRows(matches,3).map(e=>`<small>${tr(e.detail||e.title||'Award earned')}${e.date?' · '+new Date(e.date).toLocaleDateString():''}</small>`).join('')}</div>`:''}`:`<div class="achievement-book-placeholder"><span aria-hidden="true">✦</span><h3>${tr(pg.index?pg.name:pg.label)}</h3><p>${tr(pg.index?pg.detail:'Choose an achievement to see its story.')}</p>${pg.index?`<p>${tr('Choose a chapter to continue.')}</p>`:`<strong>${pg.entries.filter(k=>earned.has(k.id)).length} / ${pg.entries.filter(k=>!k.planned).length} <span>${tr('discovered')}</span></strong>`}</div>`}</div>`;
+ return `<div class="achievement-book-overlay" role="presentation"><div class="achievement-book-dialog chronicle-dialog ${cover?'chronicle-closed':''}" role="dialog" aria-modal="true" aria-label="${tr('Achievement Book')}" tabindex="-1"><div class="achievement-book-head"><strong><span aria-hidden="true">📖</span> <span>${tr(filterName||'Achievement Book')}</span></strong><div class="chronicle-head-actions"><button data-act="achievement-book-shelf" aria-pressed="${achievementBookShelf}">${tr('Bookshelf')}</button>${achievementBookFilter?`<button data-act="achievement-book-filter:all">${tr('Full book')}</button>`:''}<button class="achievement-book-close" data-act="achievement-book-close" aria-label="${tr('Close Achievement Book')}">✕</button></div></div>${achievementBookShelf?achBookShelfMarkup(model,tr):`<div class="chronicle-body" style="--book-left:${left}px;--book-right:${right}px"><div role="navigation" class="chronicle-tabs chronicle-tabs-left" aria-label="${tr('Earlier sections')}">${tabs('left')}</div><div class="achievement-book-spread chronicle-spread">${spread}</div><div role="navigation" class="chronicle-tabs chronicle-tabs-right" aria-label="${tr('Current and later sections')}">${tabs('right')}</div></div><div class="achievement-book-footer"><button data-act="achievement-book-prev" ${cover?'disabled':''}>${tr('← Previous')}</button><button data-act="achievement-book-cover" ${cover?'disabled':''}>${tr('Cover')}</button><button data-act="achievement-book-index" ${cover||pg.index?'disabled':''}>${tr('Chapter index')}</button><button data-act="achievement-book-next" ${achievementBookPage===pages.length-1?'disabled':''}>${tr('Next →')}</button></div>`}</div></div>`;
+}
+function achievementBookPageCount(){return achievementBookModel?.owner===state&&achievementBookModel.mode===companionPrefs().secretSauce?achievementBookModel.pages.length:achievementBookPages().length;}
+function achBookNavigate(index,focus){achievementBookPage=Math.max(-1,Math.min(achievementBookPageCount()-1,index));catalogOpenId=null;updateAchievementBook();const dialog=document.querySelector('.chronicle-dialog');const target=focus&&dialog?.querySelector(focus);(target&&!target.disabled?target:dialog)?.focus({preventScroll:true});}
+function bindAchievementBookJump(){
+ const dialog=document.querySelector('.chronicle-dialog');if(!dialog||dialog.dataset.bound)return;dialog.dataset.bound='1';achBookShelfSearch(dialog);
+ // Mouse movement (not synthetic pointer-enter after a DOM swap) starts a short hover preview.
+ // Moving off the tab cancels it; touch and keyboard use normal button activation.
+ if(window.matchMedia('(hover:hover) and (pointer:fine)').matches){for(const tab of dialog.querySelectorAll('.chronicle-tab')){let timer=null;tab.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||e.buttons||timer!==null)return;const id=tab.dataset.act.split(':')[1],index=achievementBookModel.pages.findIndex(p=>p.section===id&&p.index);if(index<0||index===achievementBookPage)return;timer=setTimeout(()=>{timer=null;if(tab.isConnected&&achievementBookOpen)achBookNavigate(index);},300);});tab.addEventListener('pointerleave',()=>{clearTimeout(timer);timer=null;});}}
+ dialog.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();dialog.querySelector('.achievement-book-close')?.click();}if(e.key==='Tab'){const nodes=[...dialog.querySelectorAll('button:not(:disabled):not([hidden]),input:not([disabled])')];if(!nodes.length)return;const first=nodes[0],last=nodes[nodes.length-1];if(e.shiftKey&&(document.activeElement===first||document.activeElement===dialog)){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
+}
+function updateAchievementBook(){
+ const host=$('achievement-book-host'),model=achievementBookModel;
+ if(!host||state.page!=='vault'||!model||model.owner!==state||model.mode!==companionPrefs().secretSauce)return render();
+ host.innerHTML=achievementBookOpen?achievementBookMarkup(model):'';
+ bindAchievementBookJump();window.MIDIR_I18N?.apply(host);
 }
 let catalogOpenId=null;
-function encounterRecordsHtml(){
+function encounterRecordsHtml(){const gen=encounterRecordSteps();let next=gen.next();while(!next.done)next=gen.next(next.value);return next.value;}
+function* encounterRecordSteps(){
  const A=window.MIDIR_ANALYSIS;if(!A)return '';
  const tracked=state.characterName.trim(),rows=[],best=new Map();
- for(const r of state.reports){if(r.archiveCompact)continue;const player=chosenPlayer(r);
+ for(const entry of state.reports){if(entry.archiveCompact)continue;const r=yield entry,player=chosenPlayer(r);
   for(const a of A.encounters(r)){
    const deb=A.debuffs(r,a),contrib=player?deb.players.get(player.entityId):null;
    const deaths=player?.deathTimes?.filter(t=>t>=a.start&&t<=a.end).length;
    const damage=player?A.personalWindow(r,a,player):null;
-   if(a.clear&&(!best.has(a.group)||a.duration<best.get(a.group).duration))best.set(a.group,{...a,report:r});
+   if(a.clear&&(!best.has(a.group)||a.duration<best.get(a.group).duration))best.set(a.group,{name:a.name,duration:a.duration,report:{name:r.name}});
    const covered=deb.applied.map(x=>x.name),full=A.fullCoverage(r,a),nines=A.toTheNines(r,a);
    const credit=contrib?.credits||[];
    const list=credit.length?credit.map(c=>`<div class="hint"><strong>${esc(c.name)}</strong> at ${c.time.toFixed(1)}s (${Math.max(0,c.time-a.spawnAt).toFixed(1)}s after spawn) · ${c.method==='recorded-attacker'?'observed attacker ID':'matching skill-hit group within 3s'}${c.skillId?' · skill ID '+c.skillId:''}</div>`).join(''):'<span class="hint">No personal debuff source identified from available evidence. This does not mean you contributed nothing.</span>';
@@ -2148,6 +2602,21 @@ function encounterRecordsHtml(){
   <details class="encounter-attempt"><summary>Observed debuff icons — ${A.categories.length} groups</summary><p class="hint">Full Party Coverage uses nine agreed slots, including Kart Bomb condition 598 and Fateweaver Aspect of Reversal condition 515. The Brionac/Fragarach peel requires both maximum-Protection statuses. Sources do not matter.</p><div class="reference-grid">${ref}</div></details>
  </div>`;
 }
+function vaultMilestoneRows(){return state.metricMilestones.slice().reverse().map(e=>`<div class="lesson"><strong>${esc(e.title)}</strong> · ${esc(e.encounter)} · ${esc(e.player)}<p>${esc(e.detail)}</p><small>${e.date?new Date(e.date).toLocaleString():''}</small></div>`).join('')||'<p class="hint">New milestones will appear here.</p>';}
+// Closed accordions must not execute expensive history analysis or build hidden DOM.
+function bindVaultLazyPanels(){
+ for(const panel of document.querySelectorAll('[data-vault-lazy]')){
+  panel.addEventListener('toggle',()=>{
+   if(!panel.open||panel.dataset.ready||panel.dataset.loading)return;
+   const body=panel.querySelector('[data-vault-lazy-body]');if(!body)return;
+   panel.dataset.loading='true';body.textContent=window.MIDIR_I18N?.t('Loading saved data…')||'Loading saved data…';
+   setTimeout(async()=>{
+    try{if(!panel.isConnected||!panel.open||state.page!=='vault'||!companionPrefs().secretSauce)return;let html;if(panel.dataset.vaultLazy==='encounters'&&typeof reportDetailsDeferred!=='undefined'&&reportDetailsDeferred){const owner=state,gen=encounterRecordSteps();let next=gen.next();while(!next.done){const r=await readIndexedDetail(next.value);if(owner!==state||!panel.isConnected||!panel.open||state.page!=='vault'||!companionPrefs().secretSauce)return;next=gen.next(r);await MIDIR_BUNDLE.pause();}html=next.value;}else html=panel.dataset.vaultLazy==='encounters'?encounterRecordsHtml():vaultMilestoneRows();if(!panel.isConnected||!panel.open)return;body.innerHTML=html;panel.dataset.ready='true';window.MIDIR_I18N?.apply(body);}
+    catch(e){body.textContent=window.MIDIR_I18N?.t('Saved data could not be opened. Reload Companion to retry.')||'Saved data could not be opened. Reload Companion to retry.';console.warn('History panel deferred:',e);}finally{delete panel.dataset.loading;}
+   },0);
+  });
+ }
+}
 function vault(){
  if(!companionPrefs().secretSauce){
   const notes=state.marks.map((m,i)=>({m,i})).reverse().map(({m,i})=>`<div class="lesson personal-milestone"><strong>${esc(m.text)}</strong> <small class="hint">${new Date(m.date).toLocaleDateString()}</small></div>`).join('')||'<p class="hint">No personal milestones yet.</p>';
@@ -2156,26 +2625,27 @@ function vault(){
   <section class="vault-section"><h2>Personal milestones</h2>${notes}</section>`;
  }
  const collectibles=D.collectibles.map(c=>{const events=computeCollectibleEvents(c),balance=events.reduce((sum,x)=>sum+x.delta,0);return `<article class="card record"><small>BRI LEITH · GATE ${c.gate}</small><div class="award-heading"><h3 class="gold">${esc(c.name)}</h3><img class="award-illustration" src="assets/awards/${c.gate===1?'giant-boots':c.gate===2?'bottled-horsepower':'halo-badges'}.png" alt="${esc(c.name)} collectible artwork" loading="lazy"></div><div class="stat">${balance>=0?'+':''}${balance}</div><p><em>${esc(c.flavor)}</em></p><p class="hint">${events.filter(e=>e.delta!==null).length} recorded result(s)</p><div class="button-row"><button data-act="evidence:${c.id}" aria-expanded="${openAwardId===c.id?'true':'false'}">See Awards</button></div></article>`}).join('');
- const milestones=state.metricMilestones.slice().reverse().map(e=>`<div class="lesson"><strong>${esc(e.title)}</strong> · ${esc(e.encounter)} · ${esc(e.player)}<p>${esc(e.detail)}</p><small>${new Date(e.date).toLocaleString()}</small></div>`).join('')||'<p class="hint">New milestones will appear here.</p>';
  const personal=state.marks.map((m,i)=>({m,i})).reverse().map(({m,i})=>`<div class="lesson personal-milestone"><div class="row" style="align-items:center;justify-content:space-between;gap:10px"><div style="flex:1;min-width:160px"><strong>${esc(m.text)}</strong> <small class="hint">${new Date(m.date).toLocaleDateString()}</small></div><div class="milestone-inline-actions"><button data-act="milestone-edit:${i}" aria-label="Edit milestone">Edit</button><button class="danger" data-act="milestone-remove:${i}" aria-label="Remove milestone">Remove</button></div></div>${milestoneEditIndex===i?`<div class="row milestone-edit-row"><input id="milestone-edit-input" value="${esc(m.text)}" maxlength="240" style="flex:1;min-width:200px" aria-label="Edit personal milestone"><button class="primary" data-act="milestone-update:${i}">Save changes</button><button data-act="milestone-cancel">Cancel</button></div>`:''}</div>`).join('')||'<p class="hint">No personal milestones recorded yet.</p>';
  const catalog=achievementCatalogHtml();
  const activeReportRows=state.reports.filter(r=>!reportIsArchived(r)).reverse();
  const archiveReportRows=state.reports.filter(reportIsArchived).reverse();
+ if(showReportArchive)archiveSelectedRows();
  const showing=showReportArchive?archiveReportRows:activeReportRows;
  const currentPage=showReportArchive?reportArchivePage:reportPageNumber;
  const pageCount=Math.max(1,Math.ceil(showing.length/reportPageSize));
- const reports=showing.slice(Math.min(currentPage,pageCount-1)*reportPageSize,(Math.min(currentPage,pageCount-1)+1)*reportPageSize).map(r=>{const player=chosenPlayer(r),stats=player?participantStats(r,player):null;
+ const indexed=typeof vaultIndexedResult==='function'?vaultIndexedResult():null;
+ const reports=showing.slice(Math.min(currentPage,pageCount-1)*reportPageSize,(Math.min(currentPage,pageCount-1)+1)*reportPageSize).map(r=>{const fact=indexed?.facts.get(r.id),player=fact?null:chosenPlayer(r),stats=fact?fact.stats:player?participantStats(r,player):null;
  const index=state.reports.indexOf(r);
- return `<div class="vault-report-entry" data-report-id="${esc(r.id)}"><div class="vault-run vault-run-static"><span class="vault-run-title">${esc(r.encounter)}</span><span>${esc(vaultDate(r))}</span><span>${esc(player?rhEncounterArcanaLabel(r,player):(r.archiveSummary?.arcanaByEncounter||r.archiveSummary?.playerNames?.join(', ')||'Character not found'))}</span><span>${stats?.dps!==null&&stats?.dps!==undefined?fmt(Math.round(stats.dps))+' recording DPS':r.archiveSummary?.dps!=null?fmt(Math.round(r.archiveSummary.dps))+' recorded DPS':'Personal DPS unavailable'}</span><span>${esc(r.name)}</span></div>${state.reports.some(other=>other!==r&&!(other.bundleIdentity&&r.bundleIdentity)&&(other.sourceFingerprint&&other.sourceFingerprint===r.sourceFingerprint||(!other.archiveCompact&&!r.archiveCompact&&window.MIDIR_ANALYSIS.possibleRepeat(other,r))))?'<p class="hint vault-repeat-notice">⚠ Possible repeat of another saved session · Kept separately, awards count for both. Remove either import if desired.</p>':''}<div class="button-row vault-report-actions">${r.archiveCompact?'<span class="hint">Compact archive · original export required to reactivate</span>':''}${r.htmlSaved&&!r.archiveCompact?`<button class="primary" data-act="vault-inline:${r.id}">${companionMobileMode()?'Open full-screen report':'View report here'}</button><button data-act="vault-open:${r.id}">${companionMobileMode()?'Open report reader':'Open in new tab ↗'}</button>`:''}${r.archiveCompact?'':`<button data-act="inspect:${index}">Inspect data</button>`}<button data-act="vault-archive:${r.id}">${reportIsArchived(r)?'Return to active':'Archive'}</button><button class="danger" data-act="vault-remove:${r.id}" aria-label="Remove imported report ${esc(r.name)}">Remove import</button>${!r.htmlSaved?`<span class="hint">Original interactive HTML not retained in Companion.</span>`:''}</div></div>`;
+ return `<div class="vault-report-entry" data-report-id="${esc(r.id)}">${showReportArchive?`<label class="archive-row-select"><input type="checkbox" data-archive-select="${esc(r.id)}" ${archiveSelection.has(r.id)?'checked':''} ${archiveBusy?'disabled':''}> Select report</label>`:''}<div class="vault-run vault-run-static"><span class="vault-run-title">${esc(r.encounter)}</span><span>${esc(vaultDate(r))}</span><span>${esc(fact?.arcana??(player?rhEncounterArcanaLabel(r,player):(r.archiveSummary?.arcanaByEncounter||r.archiveSummary?.playerNames?.join(', ')||'Character not found')))}</span><span>${stats?.dps!==null&&stats?.dps!==undefined?fmt(Math.round(stats.dps))+' recording DPS':r.archiveSummary?.dps!=null?fmt(Math.round(r.archiveSummary.dps))+' recorded DPS':'Personal DPS unavailable'}</span><span>${esc(r.name)}</span></div>${state.reports.some(other=>other!==r&&!(other.bundleIdentity&&r.bundleIdentity)&&(other.sourceFingerprint&&other.sourceFingerprint===r.sourceFingerprint||(!other.archiveCompact&&!r.archiveCompact&&window.MIDIR_ANALYSIS.possibleRepeat(other,r))))?'<p class="hint vault-repeat-notice">⚠ Possible repeat of another saved session · Kept separately, awards count for both. Remove either import if desired.</p>':''}<div class="button-row vault-report-actions">${r.archiveCompact?'<span class="hint">Compact archive · original export required to reactivate</span>':''}${r.htmlSaved&&!r.archiveCompact?`<button class="primary" data-act="vault-inline:${r.id}">${companionMobileMode()?'Open full-screen report':'View report here'}</button><button data-act="vault-open:${r.id}">${companionMobileMode()?'Open report reader':'Open in new tab ↗'}</button>`:''}${r.archiveCompact?'':`<button data-act="inspect:${index}">Inspect data</button>`}<button data-act="vault-archive:${r.id}">${reportIsArchived(r)?'Return to active':'Archive'}</button><button class="danger" data-act="vault-remove:${r.id}" aria-label="Remove imported report ${esc(r.name)}">Remove import</button>${!r.htmlSaved?`<span class="hint">Original interactive HTML not retained in Companion.</span>`:''}</div></div>`;
  }).join('')||'<p class="hint">No reports yet. Your next adventure awaits!</p>';
  const active=state.reports.find(r=>r.id===vaultViewerId);
  const inlineViewer=active?`<div class="vault-inline-viewer"><div class="vault-inline-toolbar"><div><strong>${esc(active.encounter)}</strong><small>${esc(active.name)}</small></div><div class="button-row"><button data-act="vault-open:${active.id}">Open in new tab ↗</button><button data-act="vault-close">Minimize / Close</button></div></div><div id="vault-inline-content" class="vault-inline-content" aria-live="polite">Loading report…</div></div>`:'';
- return `<div class="vault-header"><div class="vault-titlebar"><h2>The Vault</h2><button id="vault-character-save" class="button-ghost" data-act="character-save" hidden>Save</button></div><div class="vault-character-actions"><div class="vault-character-inline"><input id="vault-character-name" type="text" maxlength="80" autocomplete="off" value="${esc(state.characterName)}" placeholder="Character name" aria-label="Character name"></div></div></div><p class="hint vault-character-status" id="vault-character-status">${state.characterName.trim()?`Tracking ${esc(state.characterName)} · ${state.reports.filter(r=>chosenPlayer(r)).length} of ${state.reports.length} saved reports contain this character.`:'Enter your character name to track personal awards and milestones.'}</p>
+ return `<div class="vault-header"><div class="vault-titlebar"><h2>The Vault</h2><button id="vault-character-save" class="button-ghost" data-act="character-save" hidden>Save</button></div><div class="vault-character-actions"><div class="vault-character-inline"><input id="vault-character-name" type="text" maxlength="80" autocomplete="off" value="${esc(state.characterName)}" placeholder="Character name" aria-label="Character name"></div></div></div><p class="hint vault-character-status" id="vault-character-status">${state.characterName.trim()?`Tracking ${esc(state.characterName)} · ${typeof vaultCharacterCount==='function'?vaultCharacterCount():state.reports.filter(r=>chosenPlayer(r)).length} of ${state.reports.length} saved reports contain this character.`:'Enter your character name to track personal awards and milestones.'}</p>
  <section class="vault-section" aria-labelledby="vault-collectibles-title"><h2 id="vault-collectibles-title">Achievement Collectibles</h2><p class="hint">Your Bri Leith collection.</p><div class="grid">${collectibles}</div><div id="record-evidence"></div></section>
  <section class="vault-section" aria-labelledby="vault-import-title"><h2 id="vault-import-title">Add to Your Vault</h2><div class="vault-input-grid"><div class="card drop vault-import-card" id="drop"><h3>Import Midir Reports</h3><p>Bring your adventures into the Vault.</p><details class="ui-more-help"><summary>Which files?</summary><p>Use exported Midir HTML reports, session ZIP bundles, or NDJSON recordings. ZIP reports retain their original interactive HTML. Restore a Companion backup using Backup.</p></details><div class="compact-actions"><button class="primary" data-act="pick">Import sessions / reports</button><button class="subtle" data-act="backup" ${backupBusy?'disabled':''}>Backup</button></div><p id="bundle-import-status" class="hint" role="status" aria-live="polite" ${bundleFeedback?'':'hidden'}>${esc(bundleFeedback)}</p></div><div class="card vault-milestone-card"><h3>My Milestones</h3><p class="hint">Save a moment worth remembering.</p><div class="row"><input id="milestone" placeholder="A personal achievement worth remembering" maxlength="240" style="flex:1;min-width:180px">${buttons([['Save milestone','milestone-save','primary']])}</div></div></div><div class="card vault-saved-milestones"><h3>Saved Milestones</h3><div class="personal-milestone-list">${personal}</div></div></section>
- <section class="vault-section" aria-labelledby="vault-records-title"><h2 id="vault-records-title">Personal Records & Milestones</h2><p class="hint">Your best moments, all in one place.</p>${pane('Achievement Catalog',catalog)}<details class="card vault-fold"><summary>Encounter-Specific Records &amp; Debuff Contributions</summary>${encounterRecordsHtml()}</details><details class="card vault-fold"><summary>Earned Milestones</summary>${milestones}</details></section>
+ <section class="vault-section" aria-labelledby="vault-records-title"><h2 id="vault-records-title">Personal Records & Milestones</h2><p class="hint">Your best moments, all in one place.</p>${pane('Achievement Catalog',catalog)}<details class="card vault-fold" data-vault-lazy="encounters"><summary>Encounter-Specific Records &amp; Debuff Contributions</summary><div data-vault-lazy-body></div></details><details class="card vault-fold" data-vault-lazy="milestones"><summary>Earned Milestones</summary><div data-vault-lazy-body></div></details></section>
  <section class="vault-section" aria-labelledby="vault-storage-title"><h2 id="vault-storage-title">Storage Management</h2><div class="card"><p id="storage-status" class="hint">Calculating local storage…</p><p class="hint">Your progress stays on this device. Keep a backup!</p><details class="ui-more-help"><summary>Backup help</summary><p>Standard saves progress and report history. Transfer also includes stored report files. Keep your original Midir exports too. Clearing browser data may remove local progress.</p></details><div class="button-row"><button data-act="storage-refresh">Refresh capacity</button><button data-act="storage-persist">Request persistent storage</button></div></div></section>
- <section class="vault-section" aria-labelledby="vault-reports-title"><h2 id="vault-reports-title">${showReportArchive?'Report Archive':'Active Imported Reports'} <small>(${showing.length})</small></h2><p class="hint">Active reports show the newest fully equipped imports. Older or incomplete reports are kept in the archive, not deleted. Archived reports retain independent achievement credits and rolling best rotation sequences; ZIP and identified HTML imports retain full reports and original HTML; older imports may be compacted with consent. Keep your exports and backups.</p><div class="button-row"><button data-act="report-active" ${!showReportArchive?'disabled':''}>Active reports (${activeReportRows.length})</button><button data-act="report-archive" ${showReportArchive?'disabled':''}>Archive (${archiveReportRows.length})</button></div>${showReportArchive?archiveOverviewHtml():''}${showReportArchive&&state.settings?.archiveCompactionDeferred?'<p class="hint">Disk-space compaction is paused until approved. <button data-act="archive-compact-optin">Enable compact archiving</button></p>':''}${activeReportRows.length>=20?`<p class="hint"><strong>Backup recommended:</strong> You have at least 20 active imports. Protect your history before adding more.</p>`:''}${inlineViewer}<div id="report-detail"></div>${pane('Saved Reports',reports)}<div class="button-row"><button data-act="report-prev" ${currentPage===0?'disabled':''}>Previous 10</button><span class="hint">Page ${currentPage+1} of ${Math.max(1,Math.ceil(showing.length/reportPageSize))}</span><button data-act="report-next" ${(currentPage+1)*reportPageSize>=showing.length?'disabled':''}>Next 10</button></div></section>`;
+ <section class="vault-section" aria-labelledby="vault-reports-title"><h2 id="vault-reports-title">${showReportArchive?'Report Archive':'Active Imported Reports'} <small>(${showing.length})</small></h2><p class="hint">Active reports show the newest fully equipped imports. Older or incomplete reports are kept in the archive, not deleted. Archived reports retain independent achievement credits and rolling best rotation sequences; ZIP and identified HTML imports retain full reports and original HTML; older imports may be compacted with consent. Keep your exports and backups.</p><div class="button-row"><button data-act="report-active" ${!showReportArchive?'disabled':''}>Active reports (${activeReportRows.length})</button><button data-act="report-archive" ${showReportArchive?'disabled':''}>Archive (${archiveReportRows.length})</button></div>${showReportArchive?archiveSelectionMarkup(archiveReportRows)+archiveOverviewHtml():''}${showReportArchive&&state.settings?.archiveCompactionDeferred?'<p class="hint">Disk-space compaction is paused until approved. <button data-act="archive-compact-optin">Enable compact archiving</button></p>':''}${activeReportRows.length>=20?`<p class="hint"><strong>Backup recommended:</strong> You have at least 20 active imports. Protect your history before adding more.</p>`:''}${inlineViewer}<div id="report-detail"></div>${pane('Saved Reports',reports)}<div class="button-row"><button data-act="report-prev" ${currentPage===0?'disabled':''}>Previous 10</button><span class="hint">Page ${currentPage+1} of ${Math.max(1,Math.ceil(showing.length/reportPageSize))}</span><button data-act="report-next" ${(currentPage+1)*reportPageSize>=showing.length?'disabled':''}>Next 10</button></div></section>`;
 }
 imports=vault;records=vault;
 home=function(){return `<h2>Your practice space</h2><p class="muted">Train what you control, then bring the confidence back to the game.</p><div class="grid">${[['Arcana Simulators','DD repetition and AS flow','rotation'],['Debuff Academy','Learn debuff layers and status recognition','debuff'],['The Vault',state.reports.length+' saved reports and your milestones','vault']].map(c=>`<section class="card"><h3>${c[0]}</h3><p class="muted">${c[1]}</p>${buttons([['Open','page:'+c[2],'primary']])}</section>`).join('')}</div>${pane('Recent training',state.drillHistory.slice(-8).reverse().map(d=>`<div class="lesson"><strong>${d.type==='dd'?'DD audio drill (legacy)':'AS keyboard practice'}</strong><span class="hint"> · ${new Date(d.date).toLocaleString()}</span><p>${d.type==='dd'?'Stage '+(d.stage+1)+' · '+esc(d.mode):fmt(d.actions)+' simulated actions'}</p></div>`).join('')||'<p class="hint">Your recent drills will appear here.</p>')}`};
@@ -2183,8 +2653,11 @@ const previousRender=render;render=function(){if(state.page==='home'||state.page
 const previousAction=action;action=function(s){let [cmd,arg]=s.split(':');if(cmd==='backup'||cmd==='restore')return openBackupDialog();
  if(cmd==='archive-arcana'){if(Object.hasOwn(RH_ARCANA,arg))archiveSelectedArcana=arg;return render()}if(cmd==='report-active'){showReportArchive=false;return render()}
  if(cmd==='report-archive'){showReportArchive=true;return render()}
+ if(cmd==='archive-select-all'){if(!companionPrefs().secretSauce||!showReportArchive||archiveBusy)return;const rows=state.reports.filter(reportIsArchived),all=archiveSelectedRows().length===rows.length;archiveSelection.clear();if(!all)for(const r of rows)archiveSelection.add(r.id);return render();}
+ if(cmd==='archive-return-selected'||cmd==='archive-delete-selected')return archiveBulk(cmd==='archive-return-selected'?'return':'delete');
  if(cmd==='report-prev'){if(showReportArchive)reportArchivePage=Math.max(0,reportArchivePage-1);else reportPageNumber=Math.max(0,reportPageNumber-1);return render()}
  if(cmd==='report-next'){const count=state.reports.filter(r=>reportIsArchived(r)===showReportArchive).length;const max=Math.max(0,Math.ceil(count/reportPageSize)-1);if(showReportArchive)reportArchivePage=Math.min(max,reportArchivePage+1);else reportPageNumber=Math.min(max,reportPageNumber+1);return render()}
+ if(archiveBusy&&['vault-archive','vault-remove','remove','restore','archive-compact-optin','pick','burst-remove','character-save'].includes(cmd))return message('Finish the current archive operation first.');
  if(cmd==='archive-compact-optin'){state.settings.archiveCompactionDeferred=false;return archiveCompactAll().then(()=>render()).catch(e=>message('Archive compaction unavailable: '+e.message));}
  if(backupBusy&&['vault-archive','vault-remove','remove','restore','archive-compact-optin','pick','burst-remove'].includes(cmd))return backupFeedbackUpdate('Preparing profile backup…');
  if(bundleImportBusy&&['vault-archive','vault-remove','remove','restore','archive-compact-optin'].includes(cmd))return bundleMessage('Finish the current import before changing saved reports.');
@@ -2194,7 +2667,7 @@ if(cmd==='storage-refresh')return refreshStorageStatus();if(cmd==='storage-persi
  if(cmd==='milestone-cancel'){milestoneEditIndex=null;return render()}
  if(cmd==='milestone-update'){const i=Number(arg),el=$('milestone-edit-input');if(!Number.isInteger(i)||!state.marks[i]||!el)return;const value=el.value.trim().slice(0,240);if(!value)return message('Write a milestone before saving.');state.marks[i].text=value;milestoneEditIndex=null;save();return render()}
  if(cmd==='milestone-remove'){const i=Number(arg);if(!Number.isInteger(i)||!state.marks[i])return;if(!confirm('Remove this personal milestone? This cannot be undone.'))return;state.marks.splice(i,1);milestoneEditIndex=null;save();return render()}
- if(cmd==='achievement-book-open'){achievementBookOpen=true;catalogOpenId=null;return render()}if(cmd==='achievement-book-close'){achievementBookOpen=false;catalogOpenId=null;return render()}if(cmd==='achievement-book-prev'){achievementBookPage=Math.max(0,achievementBookPage-1);catalogOpenId=null;return render()}if(cmd==='achievement-book-next'){achievementBookPage=Math.min(achievementBookPages().length-1,achievementBookPage+1);catalogOpenId=null;return render()}if(cmd==='catalog-details'){const scroll=document.querySelector('.achievement-book-spread')?.scrollTop||0;catalogOpenId=catalogOpenId===arg?null:arg;render();const spread=document.querySelector('.achievement-book-spread');if(spread){spread.scrollTop=scroll;const entry=[...spread.querySelectorAll('[data-act]')].find(el=>el.dataset.act==='catalog-details:'+arg);entry?.focus({preventScroll:true});if(catalogOpenId&&window.matchMedia('(max-width:680px)').matches){spread.querySelector('.achievement-book-detail-page')?.scrollIntoView({block:'nearest',behavior:'instant'});}}return}
+ if(cmd==='achievement-book-shelf'){achievementBookShelf=!achievementBookShelf;achievementBookShelfQuery='';updateAchievementBook();(document.querySelector('#chronicle-shelf-search')||document.querySelector('[data-act="achievement-book-shelf"]'))?.focus({preventScroll:true});return;}if(cmd==='achievement-book-filter')return achBookSetFilter(arg==='all'?'':arg);if(cmd==='achievement-book-open'){achievementBookOpen=true;achievementBookShelf=false;achievementBookFilter='';achievementBookShelfQuery='';achievementBookModel.pages=achievementBookPages(achievementBookModel.available);achievementBookPage=-1;catalogOpenId=null;updateAchievementBook();document.querySelector('.achievement-book-close')?.focus({preventScroll:true});return}if(cmd==='achievement-book-close'){achievementBookOpen=false;catalogOpenId=null;updateAchievementBook();document.querySelector('.achievement-book-launch')?.focus({preventScroll:true});return}if(cmd==='achievement-book-prev')return achBookNavigate(achievementBookPage-1,'[data-act="achievement-book-prev"]');if(cmd==='achievement-book-next')return achBookNavigate(achievementBookPage+1,'[data-act="achievement-book-next"]');if(cmd==='achievement-book-cover')return achBookNavigate(-1);if(cmd==='achievement-book-index'){const pages=achievementBookModel.pages;return achBookNavigate(pages.findIndex(p=>p.section===pages[achievementBookPage]?.section));}if(cmd==='achievement-book-section'){const index=achievementBookModel.pages.findIndex(p=>p.section===arg&&p.index);if(index>=0)return achBookNavigate(index);return;}if(cmd==='achievement-book-chapter'){const index=Number(arg);if(Number.isInteger(index)&&achievementBookModel.pages[index]&&!achievementBookModel.pages[index].index)return achBookNavigate(index);return;}if(cmd==='catalog-details'){const scroll=document.querySelector('.achievement-book-spread')?.scrollTop||0;catalogOpenId=catalogOpenId===arg?null:arg;updateAchievementBook();const spread=document.querySelector('.achievement-book-spread');if(spread){spread.scrollTop=scroll;const entry=[...spread.querySelectorAll('[data-act]')].find(el=>el.dataset.act==='catalog-details:'+arg);entry?.focus({preventScroll:true});if(catalogOpenId&&window.matchMedia('(max-width:680px)').matches){spread.querySelector('.achievement-book-detail-page')?.scrollIntoView({block:'nearest',behavior:'instant'});}}return}
 if(cmd==='character-save')return applyCharacterName();if(cmd==='award-find')return focusAwardRun(arg);if(cmd==='open-academy-flash'){academyUI.mode='flash';academyUI.flip=false;academyUI.shown=false;startFlashDeck();if(state.page!=='debuff')return page('debuff');return render()}if(cmd==='vault-open')return openReport(arg);if(cmd==='vault-inline')return viewReportInline(arg);if(cmd==='vault-close')return closeReportInline();if(cmd==='vault-remove'){
  const r=state.reports.find(x=>x.id===arg);
  if(!r)return;
@@ -2632,7 +3105,7 @@ function sgTrackConfirmedUpdate(previous){
  }
  sgOathSave();
 }
-function sgOathSave(){try{if(sgStatsWizard.status==='complete'){sgAchievementStats.statPeak??={};for(const k of SG_PLAYER_FIELDS){const n=sgPlanner.base[k];if(sgPrimaryKnown(n))sgAchievementStats.statPeak[k]=Math.max(Number(sgAchievementStats.statPeak[k])||0,n);}if(SG_STATS.every(k=>sgProjected(sgPrepByMode[sg.page]||sgPlanner.enabled).remaining[k]<=1e-8))sgAchievementStats.allCaps=true;if(SG_STATS.every(k=>sgOathBonus(k,sgPlanner.base[k])>=SG_CAPS[k]))sgAchievementStats.unbuffed=true;}localStorage.setItem(SG_OATH_SAVE_KEY,JSON.stringify(sgOathExport()))}catch(e){}}
+function sgOathSave(){try{if(sgStatsWizard.status==='complete'){sgAchievementStats.statPeak??={};for(const k of SG_PLAYER_FIELDS){const n=sgPlanner.base[k];if(sgPrimaryKnown(n))sgAchievementStats.statPeak[k]=Math.max(Number(sgAchievementStats.statPeak[k])||0,n);}if(SG_STATS.every(k=>sgProjected(sgPrepByMode[sg.page]||sgPlanner.enabled).remaining[k]<=1e-8))sgAchievementStats.allCaps=true;if(SG_STATS.every(k=>sgOathBonus(k,sgPlanner.base[k])>=SG_CAPS[k]))sgAchievementStats.unbuffed=true;}localStorage.setItem(SG_OATH_SAVE_KEY,JSON.stringify(sgOathExport()));window.MIDIR_ACHIEVEMENT_DELIVERY?.progress()}catch(e){}}
 try{const old=JSON.parse(localStorage.getItem(SG_OATH_SAVE_KEY)||'null');if(old)sgOathImport(old);}catch(e){}
 window.MIDIR_SG_OATH={exportState:sgOathExport,importState(data){const ok=sgOathImport(data);if(ok){sgOathSave();}return ok}};
 function sgChecklistView(){const mode=sg.checkMode,order=sgChecklistVisible(mode),done=sgChecklist.done[mode];const items=Object.fromEntries([...SG_CHECKLIST_ITEMS,...sgEmergencyChainItems()].map(x=>[x[0],x]));const renderItem=(id,i)=>{const it=items[id],iconName=SG_CHECKLIST_ICONS[id]||it[5]||it[1],source=window.MIDIR_ROTATION_ICONS?.[iconName]||({yip:(window.MIDIR_ICON_URL?.('assets/icons/skills/GUI_icon_skill_004_7_15.png')||'assets/icons/skills/GUI_icon_skill_004_7_15.png'),link:(window.MIDIR_ICON_URL?.('assets/icons/skills/gui_icon_skill_003_5_10.png')||'assets/icons/skills/gui_icon_skill_003_5_10.png'),shield:(window.MIDIR_ICON_URL?.('assets/icons/skills/gui_icon_skill_003_5_5.png')||'assets/icons/skills/gui_icon_skill_003_5_5.png'),pulse:(window.MIDIR_ICON_URL?.('assets/icons/skills/gui_icon_skill_005_3_11.png')||'assets/icons/skills/gui_icon_skill_005_3_11.png')})[id]||it[3]||(id==='w'?'assets/golden-magic-wool-user.png':id==='relic'?'assets/oath/little-fury-sword-relic.png':id==='persona'?'assets/oath/ophelias-tears-persona.png':'');return `<div class="sg-check-item ${done.has(id)?'sg-check-done':''}" draggable="true" data-sg-drag="${id}" tabindex="0" aria-label="Drag to reorder ${esc(it[1])}"><span class="sg-check-number">${i+1}</span><span class="sg-drag-handle" title="Drag to reorder">⠿</span><input type="checkbox" aria-label="Completed ${esc(it[1])}" data-sg-done="${id}" ${done.has(id)?'checked':''}><span class="sg-check-icon">${source?`<img src="${esc(source)}" alt="">`:'✦'}</span><span class="sg-check-copy"><strong>${esc(it[1])}</strong><small>${esc(it[2])}</small></span></div>`};return `<section class="sg-visual-checklist" aria-label="Oath preparation checklist"><div class="sg-check-head"><div><h3>Oath checklist</h3><p class="hint">Drag to reorder. Check off each step.</p></div><div class="sg-mode-row sg-check-modes"><button type="button" class="${mode==='full'?'primary':''}" data-act="sg-check-mode:full">Full Oath</button><button type="button" class="${mode==='quick'?'primary':''}" data-act="sg-check-mode:quick">Emergency Oath</button></div></div><details class="sg-check-drawer"><summary>Suggested rotation <span>›</span></summary><ol>${order.map(id=>`<li>${esc(items[id][1])}</li>`).join('')}</ol></details><div class="sg-check-topline"><span>${order.filter(id=>done.has(id)).length} checked · ${order.length} steps</span><button type="button" data-act="sg-check-reset">Reset order</button><button type="button" data-act="sg-check-clear">Clear checks</button></div><div class="sg-check-list" id="sg-check-list">${order.map(renderItem).join('')}</div><p class="hint">Cloud/Yip before Divine Link; prepare longer buffs early and short buffs near your first snapshot. </p></section>`}
@@ -2735,19 +3208,21 @@ function syncOverviewSidebar(){const side=$('overview-sidebar');if(!side)return;
 function setOverviewOpen(next){overviewOpen=Boolean(next);syncOverviewSidebar();window.MIDIR_I18N?.apply(document)}
 function toggleOverviewSidebar(){setOverviewOpen(!overviewOpen)}
 $('overview-toggle')?.addEventListener('click',toggleOverviewSidebar);
-$('overview-sidebar-content')?.addEventListener('click',e=>{const b=e.target.closest('[data-overview-route],[data-overview-page]');if(!b)return;if(b.dataset.overviewPage){state.page=b.dataset.overviewPage;setOverviewOpen(false);save();render();return;}const [arc,view]=b.dataset.overviewRoute.split(':');stopTimers();state.arcana=arc;state.arcanaVisits=state.arcanaVisits||{};state.arcanaVisits[arc]=Date.now();state.page='rotation';save();setOverviewOpen(false);render();action('hub:'+view);});
+$('overview-sidebar-content')?.addEventListener('click',e=>{const b=e.target.closest('[data-overview-route],[data-overview-page]');if(!b)return;if(b.dataset.overviewPage){finishInteractivePractice();state.page=b.dataset.overviewPage;setOverviewOpen(false);save();render();return;}const [arc,view]=b.dataset.overviewRoute.split(':');finishInteractivePractice();stopTimers();state.arcana=arc;state.arcanaVisits=state.arcanaVisits||{};state.arcanaVisits[arc]=Date.now();state.page='rotation';save();setOverviewOpen(false);render();action('hub:'+view);});
 $('overview-close')?.addEventListener('click',()=>setOverviewOpen(false));
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&overviewOpen){setOverviewOpen(false);$('overview-toggle')?.focus()}});
 document.addEventListener('pointerdown',event=>{if(overviewOpen&&!$('overview-sidebar')?.contains(event.target)&&!$('overview-toggle')?.contains(event.target))setOverviewOpen(false)});
 // Select one player by exact case-insensitive character name, never by position in the party.
 function chosenPlayer(r){const name=state.characterName.trim().toLocaleLowerCase();if(!name)return null;return (r.players||[]).find(p=>String(p.name||'').trim().toLocaleLowerCase()===name)||null}
-function rebuildOwnedMilestones(){const existing=state.metricMilestones||[];const other=existing.filter(x=>!x.reportId);state.metricMilestones=other;const ordered=[...state.reports].sort((a,b)=>(a.importedAt||0)-(b.importedAt||0));for(const r of ordered){if(reportIsArchived(r)||r.archiveCompact||archiveLedger().sources[r.id])continue;for(const event of vaultEventsForImport(r)){const id=[event.reportId,event.player,event.type,event.attemptKey||''].join('|');if(!state.metricMilestones.some(x=>x.id===id))state.metricMilestones.push({...event,id})}}}
-function syncCharacterDraftUi(){const input=$('vault-character-name'),button=$('vault-character-save'),status=$('vault-character-status');if(!input)return;const saved=state.characterName.trim();const current=input.value.trim();if(button){const dirty=current!==saved;button.hidden=!dirty;button.disabled=!dirty}if(status){status.textContent=saved?`Tracking ${state.characterName} · ${state.reports.filter(r=>chosenPlayer(r)).length} of ${state.reports.length} saved reports contain this character.`:'Enter your character name to track personal awards and milestones.'}}
-function applyCharacterName(){const el=$('vault-character-name');if(!el)return;const name=el.value.trim().slice(0,80);const scope=window.MIDIR_RUNTIME_SCOPE;if(scope?.active){if(!scope.matches(name))scope.leave(name);return}if(scope?.matches(name)){scope.enter();return}const previous=new Set(state.metricMilestones.map(x=>x.id));state.characterName=name;rebuildOwnedMilestones();const newEvents=state.metricMilestones.filter(x=>x.reportId&&!previous.has(x.id));save();render();message(name?'Vault now follows '+name+'. Reports with no matching character are excluded from your awards and personal milestones.':'Enter your character name to track personal awards and stats.');if(name&&newEvents.length)celebration(newEvents)}
+function rebuildOwnedMilestones(){const history=state.reports.map(vaultHistoryRecord);const existing=state.metricMilestones||[];const other=existing.filter(x=>!x.reportId);state.metricMilestones=other;const ordered=[...state.reports].sort((a,b)=>achDateOrder(a)-achDateOrder(b));for(const r of ordered){if(reportIsArchived(r)||r.archiveCompact||archiveLedger().sources[r.id])continue;for(const event of vaultEventsForImport(r,history)){const id=[event.reportId,event.player,event.type,event.attemptKey||''].join('|');if(!state.metricMilestones.some(x=>x.id===id))state.metricMilestones.push({...event,id})}}}
+function syncCharacterDraftUi(){const input=$('vault-character-name'),button=$('vault-character-save'),status=$('vault-character-status');if(!input)return;const saved=state.characterName.trim();const current=input.value.trim();if(button){const dirty=current!==saved;button.hidden=!dirty;button.disabled=!dirty}if(status){status.textContent=saved?`Tracking ${state.characterName} · ${typeof vaultCharacterCount==='function'?vaultCharacterCount():state.reports.filter(r=>chosenPlayer(r)).length} of ${state.reports.length} saved reports contain this character.`:'Enter your character name to track personal awards and milestones.'}}
+function applyCharacterName(){if(typeof bundleImportBusy!=='undefined'&&(bundleImportBusy||bundleSelectionBusy))return message('Finish the current import before changing saved reports.');if(typeof archiveBusy!=='undefined'&&archiveBusy)return message('Finish the current archive operation first.');const el=$('vault-character-name');if(!el)return;const name=el.value.trim().slice(0,80);if(typeof reportDetailsDeferred!=='undefined'&&reportDetailsDeferred){const owner=state,draft=el.value;vaultIndexedFallback=true;vaultIndexedClear();return ensureReportDetails().then(ok=>{if(ok&&state===owner&&state.page==='vault'&&$('vault-character-name')?.value===draft)applyCharacterName();else if(!ok)message('Saved data could not be opened. Reload Companion to retry.');});}const scope=window.MIDIR_RUNTIME_SCOPE;if(scope?.active){if(!scope.matches(name))scope.leave(name);return}if(scope?.matches(name)){scope.enter();return}const previous=new Set(state.metricMilestones.map(x=>x.id));state.characterName=name;rebuildOwnedMilestones();const newEvents=state.metricMilestones.filter(x=>x.reportId&&!previous.has(x.id));save();render();message(name?'Vault now follows '+name+'. Reports with no matching character are excluded from your awards and personal milestones.':'Enter your character name to track personal awards and stats.');if(name&&newEvents.length)celebration(newEvents)}
 if(state.oathSequence){const items=state.oathSequence.split(',').map(s=>s.trim()).filter(Boolean);if(items.length)arcRuntime.sequence=items}
 // Deferred until IndexedDB report hydration completes; do not erase bankable old milestones.
 // Rotation reference and experimental positioning — independent of report evidence.
-window.MIDIR_HS_LITANY?.init({get:()=>state.hsLitanyLab,update:next=>{state.hsLitanyLab=next;save();render();}});
+let boundLitanyApi=null;
+function bindLitanyApi(){const api=window.MIDIR_HS_LITANY;if(!api||api===boundLitanyApi)return;api.init({get:()=>state.hsLitanyLab,update:next=>{state.hsLitanyLab=next;save();render();}});boundLitanyApi=api;}
+bindLitanyApi();
 const rotationOriginal=rotation,rotationActionOriginal=action,rotationBindOriginal=bind;
 let rotationView='reference';
 let positionIntroSeen=false;
@@ -2784,7 +3259,7 @@ document.addEventListener('change',event=>{
   const next=event.target.value;
   if(!/^(as|dd|ek|hs|sg|ev|ag|fa|mp|bb)$/.test(next)||next===state.arcana)return;
   stopTimers();
-  if(typeof craftEnd==='function'&&typeof craftSession!=='undefined'&&craftSession)craftEnd();
+  finishInteractivePractice();
   state.arcana=next;
   state.arcanaVisits=state.arcanaVisits||{};state.arcanaVisits[next]=Date.now();
   rotationView='reference';
@@ -2795,7 +3270,7 @@ function rotationHub(){if(rotationView==='reference')return referencePage();cons
 rotation=rotationHub;
 let lastHubArcana=state.arcana;
 const hubPreviousRender=render;render=function(){if(lastHubArcana!==state.arcana){rotationView='reference';lastHubArcana=state.arcana}hubPreviousRender();if(state.page==='rotation'&&rotationView==='position')posPaint();if(state.page==='rotation'&&rotationView==='ag-position')agPositionPaint();if(state.page==='rotation'&&rotationView==='special')window.MIDIR_SPECIAL_UPGRADE.render();if(state.page==='rotation'&&rotationView==='reforge')window.MIDIR_REFORGE.render();if(state.page==='rotation'&&rotationView==='erg')window.MIDIR_ERG.render()};
-action=function(s){if(s.startsWith('hub:')){const visit=s.slice(4);if(visit!=='home'&&visit!=='reference'){state.minigameVisits=state.minigameVisits||{};const key=state.arcana+':'+visit;if(!state.minigameVisits[key]){state.minigameVisits[key]=Date.now();save();}}if(typeof musicBuffSession!=='undefined'&&musicBuffSession)musicBuffEnd();rotationView=s.slice(4)==='home'?'reference':s.slice(4)==='dd-drill'?'theta':s.slice(4);stopTimers();return render()}if(s.startsWith('ag-tool:')){agPosition.touchTool=s.slice(8)==='artillery'?'artillery':'field';agPosition.last=agPosition.touchTool==='field'?'Tap the arena to place an orange Detonation Field.':'Tap a red enemy to center purple Heavy Artillery.';return render()}if(s==='ag-random'){agPositionRandom();return render()}if(s==='ag-clear'){agPosition.fields=[];agPosition.last='Fields cleared';agPositionPaint();return}if(s==='ag-fire'){agPositionFire();return}if(s==='pos-begin'){positionIntroSeen=true;return render()}if(s==='pos-help'){positionIntroSeen=false;return render()}if(s==='pos-random'){randomizeSandbox();return render()}if(s==='pos-reset'){positionSandbox.eliminated.clear();positionSandbox.last='All targets restored';return posPaint()}if(s==='pos-fire'){const p=positionSandbox;if(p.busy)return;p.busy=true;p.eliminated=new Set(posHits());p.last=`Eliminated ${p.eliminated.size} target${p.eliminated.size===1?'':'s'}! Move or adjust your next attack.`;posPaint();$('position-arena')?.classList.add('position-fired');setTimeout(()=>{p.busy=false;$('position-arena')?.classList.remove('position-fired')},700);return}return rotationActionOriginal(s)};
+action=function(s){if(s.startsWith('hub:')){const visit=s.slice(4);if(visit!=='home'&&visit!=='reference'){state.minigameVisits=state.minigameVisits||{};const key=state.arcana+':'+visit;if(!state.minigameVisits[key]){state.minigameVisits[key]=Date.now();save();}}finishInteractivePractice();rotationView=s.slice(4)==='home'?'reference':s.slice(4)==='dd-drill'?'theta':s.slice(4);stopTimers();return render()}if(s.startsWith('ag-tool:')){agPosition.touchTool=s.slice(8)==='artillery'?'artillery':'field';agPosition.last=agPosition.touchTool==='field'?'Tap the arena to place an orange Detonation Field.':'Tap a red enemy to center purple Heavy Artillery.';return render()}if(s==='ag-random'){agPositionRandom();return render()}if(s==='ag-clear'){agPosition.fields=[];agPosition.last='Fields cleared';agPositionPaint();return}if(s==='ag-fire'){agPositionFire();return}if(s==='pos-begin'){positionIntroSeen=true;return render()}if(s==='pos-help'){positionIntroSeen=false;return render()}if(s==='pos-random'){randomizeSandbox();return render()}if(s==='pos-reset'){positionSandbox.eliminated.clear();positionSandbox.last='All targets restored';return posPaint()}if(s==='pos-fire'){const p=positionSandbox;if(p.busy)return;p.busy=true;p.eliminated=new Set(posHits());p.last=`Eliminated ${p.eliminated.size} target${p.eliminated.size===1?'':'s'}! Move or adjust your next attack.`;posPaint();$('position-arena')?.classList.add('position-fired');setTimeout(()=>{p.busy=false;$('position-arena')?.classList.remove('position-fired')},700);return}return rotationActionOriginal(s)};
 let dragPosition=null;
 function bindPositionEvents(){const svg=$('position-arena');if(!svg)return;const p=positionSandbox;let activePointer=null;for(const [id,key] of [['pos-shape','mode']])$(id)?.addEventListener('change',e=>{p[key]=e.target.value;render()});$('pos-count')?.addEventListener('change',e=>{const num=posClamp(Math.round(Number(e.target.value)||1),1,15);while(p.enemies.length<num)p.enemies.push({id:1+Math.max(0,...p.enemies.map(x=>x.id)),x:140+Math.random()*380,y:30+Math.random()*310});p.enemies=p.enemies.slice(0,num);p.eliminated.clear();render()});for(const [id,key] of [['pos-angle','angle'],['pos-range','range'],['pos-width',p.mode==='cone'?'spread':'lineWidth']])$(id)?.addEventListener('input',e=>{p[key]=Number(e.target.value);const out=$(id+'-value');if(out)out.textContent=p[key]+(key==='angle'||key==='spread'?'°':'');p.eliminated.clear();posPaint()});function coords(ev){const pt=svg.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;const m=svg.getScreenCTM();return m?pt.matrixTransform(m.inverse()):{x:0,y:0}}function update(ev){const c=coords(ev);if(dragPosition==='player'){p.player.x=posClamp(c.x,12,548);p.player.y=posClamp(c.y,12,368)}else if(dragPosition==='aim'){p.angle=Math.round(Math.atan2(c.y-p.player.y,c.x-p.player.x)*180/Math.PI);if($('pos-angle'))$('pos-angle').value=p.angle;if($('pos-angle-value'))$('pos-angle-value').textContent=p.angle+'°'}else if(typeof dragPosition==='number'){const en=p.enemies.find(e=>e.id===dragPosition);if(en){en.x=posClamp(c.x,12,548);en.y=posClamp(c.y,12,368)}}p.eliminated.clear();posPaint()}
 svg.addEventListener('pointerdown',ev=>{const node=ev.target.closest('[data-enemy]');const aim=ev.target.closest('.position-aim-knob,.position-rotate-symbol');const player=ev.target.closest('.position-player');if(!aim&&!player&&!node)return;if(activePointer!==null)return;activePointer=ev.pointerId;dragPosition=aim?'aim':player?'player':Number(node.dataset.enemy);svg.setPointerCapture(ev.pointerId);update(ev)});svg.addEventListener('pointermove',ev=>{if(dragPosition!==null&&ev.pointerId===activePointer)update(ev)});const end=ev=>{if(ev.pointerId!==activePointer)return;dragPosition=null;activePointer=null};svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end)}
@@ -3195,9 +3670,10 @@ function craftBind(){if(state.page!=='rotation'||rotationView!=='craft')return;d
 // per-cast strike and multi-target attribution can be independently verified.
 let craftDamageLast=null;
 function craftDamageReference(){
- if(!rhEligible().length)return null;
- const result=rhBuild();if(!result.baseline?.size)return null;
- const eligible=rhEligible(),names=new Map();
+ const bounded=typeof rhBoundedResult==='function'?rhBoundedResult():null;
+ if(!(bounded?.eligible??rhEligible().length))return null;
+ const result=rhBackgroundResult('highlights')||rhInteractiveBuild();if(!result.baseline?.size)return null;
+ const eligible=bounded?[]:rhEligible(),names=new Map(bounded?.craftNames||[]);
  for(const {p,r} of eligible){
   for(const sk of p.skills||[]){const id=String(sk.skillId??sk.id??'');if(id&&sk.name)names.set(id,sk.name);}
   for(const use of r.skillUseEvents||[])if(use.skillName&&use.skillId!=null)names.set(String(use.skillId),use.skillName);
@@ -3585,8 +4061,10 @@ function musicBuffOverlay(skillId){const owner=musicPossessive();const line=(tex
   default: return box(`<div>${esc(`The haunting sound of ${owner} performance fills the air.`)}</div>`);
  }
 }
-function musicBuffUpdate(){if(state.page!=='rotation'||rotationView!=='music-lie')return;for(const k of craftKeys){const el=document.querySelector(`[data-music-cool="${CSS.escape(k)}"]`);if(!el)continue;const skill=musicSimSkills.find(s=>s.id===state.musicBuffLab.slots?.[k]);const left=skill&&musicBuffSession?Math.max(0,(musicBuffSession.ready[skill.id]||0)-performance.now())/1000:0;el.textContent=left?left.toFixed(1)+'s':'';el.closest('.craft-slot')?.classList.toggle('cooling',left>0)}}
+function musicBuffUpdate(){if(state.page!=='rotation'||rotationView!=='music-lie')return;const begin=$('music-begin'),finish=$('music-finish');if(begin)begin.hidden=!!musicBuffSession;if(finish)finish.hidden=!musicBuffSession;for(const k of craftKeys){const el=document.querySelector(`[data-music-cool="${CSS.escape(k)}"]`);if(!el)continue;const skill=musicSimSkills.find(s=>s.id===state.musicBuffLab.slots?.[k]);const left=skill&&musicBuffSession?Math.max(0,(musicBuffSession.ready[skill.id]||0)-performance.now())/1000:0;el.textContent=left?left.toFixed(1)+'s':'';el.closest('.craft-slot')?.classList.toggle('cooling',left>0)}}
 function musicBuffBegin(){if(musicBuffSession)musicBuffEnd();musicBuffSession={start:performance.now(),ready:{},clock:setInterval(musicBuffUpdate,100)};$('music-begin').hidden=true;$('music-finish').hidden=false;musicBuffUpdate()}
+// End live sessions before route/Arcana changes so timers and practice credit belong to their original activity.
+function finishInteractivePractice(){if(craftSession)craftEnd();if(musicBuffSession)musicBuffEnd();}
 function musicBuffEnd(){if(!musicBuffSession)return;clearInterval(musicBuffSession.clock);musicBuffSession=null;if($('music-begin'))$('music-begin').hidden=false;if($('music-finish'))$('music-finish').hidden=true;if($('music-timer'))$('music-timer').textContent='';const overlay=$('music-overlay');if(overlay)overlay.innerHTML='';musicBuffStopPerformance();save()}
 function musicBuffStopPerformance(){const stage=$('music-stage'),overlay=$('music-overlay');if(stage)stage.classList.remove('pulse','acting','hop','spin','riff','performing');if(overlay)overlay.innerHTML='';if(musicBuffSession)musicBuffSession.playing=null}
 function musicBuffPulse(skillId){const overlay=$('music-overlay'),stage=$('music-stage');if(!overlay||!stage)return;musicBuffStopPerformance();overlay.innerHTML=musicBuffOverlay(skillId);const move=['hop','spin','riff'][Math.floor(Math.random()*3)];void stage.offsetWidth;stage.classList.add('pulse','acting','performing',move);if(musicBuffSession)musicBuffSession.playing=skillId}
@@ -3744,28 +4222,41 @@ function archiveCandidate(w,arc,mode,seconds){
  const hits=w.details.filter(e=>Number(e.credited)>0).map(e=>({id:String(e.id),name:String(e.name||e.id),time:Math.max(0,Number(e.time)-Number(w.start)),count:Number(e.credited)}));
  return hits.length?{arc,mode,seconds,hits,source:String(w.r?.id||''),title:String(w.r?.title||w.r?.name||''),gate:w.gate||null,...(mode==='repeatable'&&[1,2,3].includes(w.timeShiftPolicy)?{timeShiftPolicy:w.timeShiftPolicy}:{})}:null;
 }
-function archiveExtract(r){
- const summary={version:1,dps:null,awards:[],collectibles:{},rotations:[],medians:{},playerNames:[],createdAt:Date.now(),tuanEvidence:achTuanArchiveEvidence(r)};
- const p=chosenPlayer(r);if(p&&typeof achStoreExtra==='function')try{achStoreExtra(r,p)}catch(error){console.warn('Additional achievement evidence could not be retained',error)}if(p){summary.playerNames.push(p.name);summary.dps=participantStats(r,p).dps;summary.arcanaByEncounter=rhEncounterArcanaLabel(r,p);}
- const seenAwards=new Set(),awardCounts=new Map();const addAward=(e,key)=>{if(seenAwards.has(key))return;seenAwards.add(key);const type=String(e.type);const old=awardCounts.get(type)||{type,title:String(e.title||type),count:0};old.count++;awardCounts.set(type,old)};
- // Existing saved milestone events are authoritative and are banked once per report.
- for(const e of state.metricMilestones||[]){if(e.reportId!==r.id||!e.type)continue;const key=String(e.id||[e.type,e.attemptKey||'',e.encounter||''].join('|'));addAward(e,key);}
- // Also evaluate reports that have not yet generated saved milestone entries.
- try{for(const e of vaultEventsForImport(r)){const key=String(e.id||[e.reportId,e.player,e.type,e.attemptKey||''].join('|'));addAward(e,key);}}catch(error){console.warn('Archive achievement evaluation skipped',error)}
- summary.awards=[...awardCounts.values()];
- if(p&&r.provenance==='companion-v1')for(const c of D.collectibles||[]){try{const rows=gateForTarget(r,c.gate).map(a=>{const result=awardFor(r,c,p,a);return {run:r.title||r.name,reportId:r.id,player:p.name,...result}});summary.collectibles[c.id]={delta:rows.reduce((a,x)=>a+(x.delta===1||x.delta===-1?x.delta:0),0),qualified:rows.filter(x=>x.delta===1||x.delta===-1).length};}catch(error){console.warn('Archive collectible evaluation skipped',error)}}
- if(p&&typeof rhBuild==='function'){
+function archiveRotationProjection(r,p){
+ const summary={medians:{},rotations:[]}; if(p&&typeof rhBuild==='function'){
   const oldReports=state.reports,oldArcana=state.arcana,oldSauce=state.settings?.secretSauce;
   try{state.settings??={};state.settings.secretSauce=true;state.reports=[r];const arcs=Object.keys(RH_ARCANA).filter(arc=>rhEligible(arc,false).some(x=>x.r===r&&x.p.entityId===p.entityId));for(const arc of arcs){state.arcana=arc;const base=archiveSkillBaseline(r,p,arc);const result=rhBuild(false);for(const [id,ref] of result.baseline||[]){if(!base[id]&&Number(ref.value)>0)base[id]={value:Number(ref.value),name:String(ref.name||id),estimated:true}}summary.medians[arc]=base;for(const mode of ['best','repeatable'])for(const seconds of [10,30,60]){const c=archiveCandidate(result[mode]?.[seconds],arc,mode,seconds);if(c)summary.rotations.push(c)}}}
   catch(error){console.warn('Archive highlight extraction skipped',error)}finally{state.reports=oldReports;state.arcana=oldArcana;state.settings.secretSauce=oldSauce;}
  }
  return summary;
 }
+async function archiveRotationAsync(r,characterName,signal=null){
+ const worker=typeof window!=='undefined'?window.MIDIR_COMBAT_WORKER:null;
+ if(!characterName?.trim()||!worker?.available())return null;
+ const handle=worker.start('archive',{characterName,arcana:'',reports:[r],burstComparisons:[]},[]);
+ const cancel=()=>handle.cancel();signal?.addEventListener('abort',cancel,{once:true});if(signal?.aborted)cancel();
+ try{const result=await handle.promise;if(!result||!result.medians||!Array.isArray(result.rotations))throw Error('Invalid archive rotation result');return result;}
+ catch(error){if(signal?.aborted)throw Error('Backup cancelled.');console.warn('Archive worker unavailable; using local scorer',error);return null;}
+ finally{signal?.removeEventListener('abort',cancel);}
+}
+function archiveExtract(r,prepared=null,priorHistory=null){
+ const summary={version:1,dps:null,awards:[],collectibles:{},rotations:[],medians:{},playerNames:[],createdAt:Date.now(),tuanEvidence:achTuanArchiveEvidence(r)};
+ const p=chosenPlayer(r);if(p&&typeof achStoreExtra==='function')try{achStoreExtra(r,p)}catch(error){console.warn('Additional achievement evidence could not be retained',error)}if(p){summary.playerNames.push(p.name);summary.dps=participantStats(r,p).dps;summary.arcanaByEncounter=rhEncounterArcanaLabel(r,p);}
+ const seenAwards=new Set(),awardCounts=new Map();const addAward=(e,key)=>{if(seenAwards.has(key))return;seenAwards.add(key);const type=String(e.type);const old=awardCounts.get(type)||{type,title:String(e.title||type),count:0};old.count++;awardCounts.set(type,old)};
+ // Existing saved milestone events are authoritative and are banked once per report.
+ for(const e of state.metricMilestones||[]){if(e.reportId!==r.id||!e.type)continue;const key=String(e.id||[e.type,e.attemptKey||'',e.encounter||''].join('|'));addAward(e,key);}
+ // Also evaluate reports that have not yet generated saved milestone entries.
+ try{for(const e of vaultEventsForImport(r,priorHistory)){const key=String(e.id||[e.reportId,e.player,e.type,e.attemptKey||''].join('|'));addAward(e,key);}}catch(error){console.warn('Archive achievement evaluation skipped',error)}
+ summary.awards=[...awardCounts.values()];
+ if(p&&r.provenance==='companion-v1')for(const c of D.collectibles||[]){try{const rows=gateForTarget(r,c.gate).map(a=>{const result=awardFor(r,c,p,a);return {run:r.title||r.name,reportId:r.id,player:p.name,...result}});summary.collectibles[c.id]={delta:rows.reduce((a,x)=>a+(x.delta===1||x.delta===-1?x.delta:0),0),qualified:rows.filter(x=>x.delta===1||x.delta===-1).length};}catch(error){console.warn('Archive collectible evaluation skipped',error)}}
+ if(prepared){summary.medians=prepared.medians;summary.rotations=prepared.rotations;}else{const projection=archiveRotationProjection(r,p);summary.medians=projection.medians;summary.rotations=projection.rotations;}
+ return summary;
+}
 function archiveCredit(r){
  const l=archiveLedger(),summary=r.archiveSummary;if(!summary)return false;
  const existing=l.sources[r.id];
  const signature=hash(JSON.stringify([summary.awards||[],summary.collectibles||{},summary.medians||{},summary.rotations||[]]));
- if(existing?.signature===signature)return false;
+ if(existing?.signature===signature){const date=achRecordingDate(r);if(date!=null&&existing.recordingDate!==date){existing.recordingDate=date;return true;}return false;}
  const awarded={...existing?.awardCredits};
  for(const e of summary.awards||[]){const k=String(e.type||'');if(!k)continue;
   const recorded=Math.max(0,Number(e.count)||0),old=Number(awarded[k])||0;
@@ -3778,7 +4269,7 @@ function archiveCredit(r){
   col.delta+=next.delta-old.delta;col.qualified+=next.qualified-old.qualified;
   collectibleCredits[id]=next;
  }
- l.sources[r.id]={name:r.name,date:r.importedAt||Date.now(),signature,awardCredits:awarded,collectibleCredits};
+ l.sources[r.id]={name:r.name,date:r.importedAt||Date.now(),recordingDate:achRecordingDate(r)??achAbsoluteDate(existing?.recordingDate),signature,awardCredits:awarded,collectibleCredits};
  // Only newly archived evidence changes medians; re-scoring a winner never changes awards.
  for(const [arc,skills] of Object.entries(summary.medians||{})){
   const med=l.skillMedians[arc]??={};for(const [id,item] of Object.entries(skills))if(Number(item.value)>0)med[id]={value:Number(item.value),name:String(item.name||id),source:r.id,estimated:item.estimated===true};
@@ -3816,11 +4307,11 @@ async function archivePurgeRecovery(id){
  })}finally{db.close()}
 }
 async function archiveCompactAll(){
- if(archiveBusy||!reportDbReady||reportStorageBlocked)return;
+ if(archiveBusy||!reportDbReady||reportStorageBlocked||reportDetailsDeferred)return;
  archiveBusy=true;try{
  state.settings??={};
  if(!state.reports.some(r=>reportIsArchived(r)))return;
- for(const r of state.reports){if(!reportIsArchived(r)||!r.retainOriginalHtml||r.archiveCompact)continue;if(!r.archiveSummary){r.archiveSummary=archiveExtract(r);await reportDbWriteBatch([r]);}if(archiveCredit(r)){state.metricMilestones=state.metricMilestones.filter(e=>e.reportId!==r.id);if(!save())throw Error('Archive credits could not be saved; original report retained');}}
+ for(const r of state.reports){if(!reportIsArchived(r)||!r.retainOriginalHtml||r.archiveCompact)continue;if(!r.archiveSummary){const character=state.characterName,prepared=await archiveRotationAsync(r,character);if(!state.reports.includes(r)||!reportIsArchived(r))continue;r.archiveSummary=archiveExtract(r,character===state.characterName?prepared:null);await reportDbWriteBatch([r]);}if(archiveCredit(r)){state.metricMilestones=state.metricMilestones.filter(e=>e.reportId!==r.id);if(!save())throw Error('Archive credits could not be saved; original report retained');}}
  if(!state.reports.some(r=>reportIsArchived(r)&&!r.retainOriginalHtml))return;
  if(!state.settings.archiveCompactApproved){
   if(state.settings.archiveCompactionDeferred)return;
@@ -3841,7 +4332,9 @@ async function archiveCompactAll(){
     const compact={...r,archiveDigest:await archiveParsedFingerprint(cold),archiveFileDigest:cold.archiveFileDigest||null,htmlSaved:false};
     await reportDbWriteBatch([compact]);state.reports[i]=compact;changed=true;purge.push(r.id);continue;
    }
-   const summary=archiveExtract(r);
+   const character=state.characterName,prepared=typeof archiveRotationAsync==='function'?await archiveRotationAsync(r,character):null;
+   if(state.reports[i]!==r||!reportIsArchived(r))continue;
+   const summary=archiveExtract(r,character===state.characterName?prepared:null);
    const compact=await archiveCompactWrite(r,summary);state.reports[i]=compact;
    archiveCredit(compact);state.metricMilestones=state.metricMilestones.filter(e=>e.reportId!==r.id);
    changed=true;purge.push(r.id);
@@ -3851,7 +4344,7 @@ async function archiveCompactAll(){
   for(const id of purge){try{await archivePurgeRecovery(id)}catch(e){console.warn('Archive recovery purge deferred:',id,e)}}
  }finally{archiveBusy=false}
 }
-async function archiveToggle(id){const r=state.reports.find(x=>x.id===id);if(!r)return;
+async function archiveToggle(id){if(archiveBusy)return message('Finish the current archive operation first.');const r=state.reports.find(x=>x.id===id);if(!r)return;
  if(r.retainOriginalHtml&&!r.archiveCompact){r.archived=!reportIsArchived(r);r.archiveReason=r.archived?'manual':null;if(!r.archived){state.reports=state.reports.filter(x=>x!==r);state.reports.push(r);reportAutoArchive()}await reportDbWriteBatch(state.reports);save();await archiveCompactAll();render();return;}
  if(reportIsArchived(r)){
   archiveRestoreId=r.id;archiveFilePicker.value='';archiveFilePicker.click();return;
@@ -3864,19 +4357,20 @@ async function archiveToggle(id){const r=state.reports.find(x=>x.id===id);if(!r)
  }catch(error){message('Unable to archive report: '+error.message)}
 }
 async function archiveRestoreFromFile(file,id){
+ if(archiveBusy)throw Error('Finish the current archive operation first.');
  if(typeof companionMobileMode==='function'&&companionMobileMode()&&!(await companionMobileImportCheck([file],'reactivation')))throw Error('File selection cancelled.');
  const old=state.reports.find(r=>r.id===id);
  if(!old||!reportIsArchived(old))throw Error('Archived session not found.');
  if(file.size>90*1024*1024)throw Error('Selected file exceeds the 90 MB single-import safety limit.');
  const contents=await file.text();
- const restored=/\.ndjson$/i.test(file.name)?cleanExport(window.MIDIR_SESSION_IMPORT.convert(contents,file.name).comp,null,file.name):parseReport(contents,file.name);
+ const restored=typeof parseRecordingAsync==='function'?await parseRecordingAsync(contents,file.name):(/\.ndjson$/i.test(file.name)?cleanExport(window.MIDIR_SESSION_IMPORT.convert(contents,file.name).comp,null,file.name):parseReport(contents,file.name));
  const digest=await archiveParsedFingerprint(restored);
  const fileDigest=await archiveFileFingerprint(contents);
  // Strong, evidence-based identity, never just a matching name or date.
  if(old.archiveDigest){if(digest!==old.archiveDigest)throw Error('Wrong export: the parsed report fingerprint does not match the archived session.');}
  else if(old.archiveFileDigest){if(fileDigest!==old.archiveFileDigest)throw Error('Wrong export: the original file fingerprint does not match.');}
  else throw Error('This older archive has no verified identity. It cannot be reactivated automatically; restore a full 277 backup first.');
- const oldIndex=state.reports.indexOf(old);
+ const oldIndex=state.reports.indexOf(old);if(oldIndex<0||archiveBusy||!reportIsArchived(old))throw Error('Archived session changed; retry reactivation.');
  const original={...old};const previousReports=state.reports.map(r=>({...r}));
  restored.id=old.id;restored.importedAt=Date.now();restored.archived=false;restored.archiveReason=null;
  restored.archiveCompact=false;restored.archiveSummary=null;restored.sourceFingerprint=old.sourceFingerprint;restored.bundleIdentity=old.bundleIdentity||null;restored.bundleHistory=old.bundleHistory||[];if(/\.html?$/i.test(file.name)&&old.bundleIdentity&&!old.playerScope){const identity=await MIDIR_BUNDLE.identify(contents);if(identity?.id===old.bundleIdentity.id&&identity.payloadHash===old.bundleIdentity.payloadHash){restored.bundleIdentity=identity;restored.bundleHistory=bundleHistory(old,identity).filter(x=>x.payloadHash!==identity.payloadHash||x.scopeKey===identity.scopeKey)}}restored.retainOriginalHtml=old.retainOriginalHtml===true||old.archiveReason==='standard-backup';restored.bundleFileHash=old.bundleFileHash||null;
@@ -3907,7 +4401,8 @@ function archiveOverviewHtml(){
  return `<div class="card archive-overview"><h3>Lifetime archive summary</h3><p class="hint">Earned award credits are independent of rotation comparisons. The individual milestone history beyond 30 active reports is not retained.</p><p><strong>Banked achievements / awards</strong> · ${awards.length} types, ${awards.reduce((sum,[,a])=>sum+a.count,0)} credits</p><details><summary>Show banked awards</summary>${awards.length?awards.map(([,a])=>`<span class="hint">${esc(a.title)} ×${fmt(a.count)}</span>`).join(' · '):'<p class="hint">No banked awards yet.</p>'}</details>${collect?`<p class="hint">${collect}</p>`:''}<p><label>Archived Rotation Highlights Arcana <select id="archive-arcana">${arcs.map(a=>`<option value="${a}" ${archiveSelectedArcana===a?'selected':''}>${esc(RH_ARCANA[a])}</option>`).join('')}</select></label></p>${records}<p class="hint">All compared sequences use the same current archive median per skill. Missing newer skill values use the stored fallback median. Updating these values cannot award achievements.</p></div>`;
 }
 
-const reportStorageReady=reportStorageInitialize().then(hydrateBurstRotationEvidence).finally(()=>render());
+const reportStorageReady=reportStorageInitialize().then(async()=>{if(reportStorageBlocked)return;if(reportDbReady&&state.settings?.secretSauce!==true){if(!reportDetailsDeferred)releaseReportDetails();return;}if(reportDetailsDeferred){if(reportCurrentRouteNeedsEvidence()&&!rhBoundedRoute()&&!vaultIndexedRoute())await ensureReportDetails();return;}await hydrateBurstRotationEvidence();await achPreparePersistentProjection();}).finally(()=>{reportStartupPending=false;render()});
+reportStorageReady.then(()=>{perfHydrated=performance.now()-perfBoot;},()=>{perfHydrated=performance.now()-perfBoot;});
 
 // Positioning Lab: keyboard rotation independent of field dragging.
 document.addEventListener('keydown',e=>{if(state.page!=='rotation'||rotationView!=='position'||!positionIntroSeen)return;if(e.altKey||e.ctrlKey||e.metaKey||e.target.closest('input,select,textarea'))return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();positionSandbox.angle=((positionSandbox.angle+(e.key==='ArrowRight'?5:-5)+540)%360)-180;const input=$('pos-angle'),label=$('pos-angle-value');if(input)input.value=positionSandbox.angle;if(label)label.textContent=positionSandbox.angle+'°';positionSandbox.eliminated.clear();posPaint();}},true);
@@ -3961,12 +4456,13 @@ function rhEncounterArcanaLabel(r,p){
  const items=windows.map(w=>{const identified=rhEncounterArcana(r,p,w);const arc=identified.arc?RH_ARCANA[identified.arc]:'Unresolved Arcana';return `Gate ${w.gate||'?'}: ${arc}${identified.evidence==='session-fallback'?' (session label)':''}`;});
  return [...new Set(items)].join(' · ');
 }
-function rhEligible(key=state.arcana,includeBursts=true){
- const name=String(state.characterName||'').trim().toLowerCase();if(!name)return [];
- const reports=(state.reports||[]).flatMap(r=>(r.players||[]).filter(p=>String(p.name||'').trim().toLowerCase()===name&&
+function rhEligible(key=state.arcana,includeBursts=true){return rhEligibleFrom(state.reports,state.burstComparisons,String(state.characterName||'').trim().toLowerCase(),key,includeBursts);}
+function rhEligibleFrom(records,comparisons,name,key,includeBursts=true,options=null){
+ if(!name)return [];
+ const reports=(records||[]).flatMap((r,i)=>(r.players||[]).filter(p=>String(p.name||'').trim().toLowerCase()===name&&
   (r.damageHitEvents?.some(e=>String(e.playerId)===String(p.entityId))||r.skillUseEvents?.some(e=>String(e.playerId)===String(p.entityId))||Array.isArray(p.damageEvents)&&p.damageEvents.length)
- ).map(p=>({r,p})));
- const bursts=includeBursts?(window.MIDIR_BURST_COMPARISON?.rotationSources(state.burstComparisons,reports,name)||[]):[];
+ ).map((p,j)=>({r,p,...(options?{order:[0,options.reportOrder[i],j]}:{})})));
+ const bursts=includeBursts?(window.MIDIR_BURST_COMPARISON?.rotationSources(comparisons,reports,name,options)||[]):[];
  return [...reports,...bursts].filter(x=>rhEncounter(x).some(win=>rhEncounterArcana(x.r,x.p,win).arc===key));
 }
 function rhEncounter(x){
@@ -4102,35 +4598,151 @@ function rhCrossesReset(resets,start,end){
  // End is exclusive; an onset at the start belongs to the new epoch.
  return resets.some(t=>t>start&&t<end);
 }
-function rhBuild(includeBursts=true,collectAchievementComparisons=false){
- const eligible=rhEligible(state.arcana,includeBursts),pieces=[];
- for(const x of eligible)for(const win of rhEncounter(x)){
-  if(rhEncounterArcana(x.r,x.p,win).arc!==state.arcana)continue;
-  const events=[];const hits=x.r.damageHitEvents||[],bossIds=new Set(win.targetIds.map(String));
-  const preciseAvailable=x.r.damageHitSchemaVersion===1||hits.length>0;
+// The encounter events are sorted once at construction. Preserve the exact
+// half-open window and original tie order; malformed legacy times fall back
+// to the previous filter rather than assuming they are sorted.
+function rhEventRange(events){
+ const sorted=events.every((e,i)=>Number.isFinite(e.time)&&(!i||events[i-1].time<=e.time));
+ const lower=t=>{let lo=0,hi=events.length;while(lo<hi){const m=(lo+hi)>>>1;if(events[m].time<t)lo=m+1;else hi=m;}return lo;};
+ return (start,end)=>sorted&&Number.isFinite(start)&&Number.isFinite(end)?events.slice(lower(start),lower(end)):events.filter(e=>e.time>=start&&e.time<end);
+}
+// Descriptors retain only raw evidence references and encounter boundaries. Materialize
+// hit/activation scratch for one encounter at a time; shared baselines still span all.
+function rhWindowEvents(x,win,precise,referenceTarget=false){
+ const events=[];const hits=x.r.damageHitEvents||[],bossIds=new Set(win.targetIds.map(String));
+ const preciseAvailable=precise;
   if(preciseAvailable){for(const h of hits){const time=h.relativeMs/1000;if(String(h.playerId)!==String(x.p.entityId)||String(h.skillId)==='9999'||!bossIds.has(String(h.targetId))||time<win.start||time>win.end)continue;
-   events.push({time,id:h.skillId,hits:1,crits:h.critical?1:0,damage:h.damage,critical:h.critical,precise:true});
+   events.push({time,id:h.skillId,hits:1,crits:h.critical?1:0,damage:h.damage,critical:h.critical,precise:true,...(referenceTarget?{targetId:String(h.targetId)}:{})});
   }}else{for(const group of x.p.damageEvents||[]){const time=Number(group.time);if(!Number.isFinite(time)||time<win.start||time>win.end)continue;
    for(const sk of group.skills||[]){const id=rhSkillId(sk),hits=rhSafe(sk.hits??sk.hitCount);if(!id||!hits)continue;
     events.push({time,id,hits,crits:Math.min(hits,rhSafe(sk.crits??sk.critCount))});
    }}}
-  if(events.length){
-   const scopeEvidence=window.MIDIR_SKILL_EVIDENCE?.collect(x.r,x.p.entityId,win.start,win.end);
-   const useEvents=window.MIDIR_SKILL_USES?.recognize(x.r,x.p.entityId,{start:win.start,end:win.end,targetIds:win.targetIds})||[];
-   const bachramResets=rhBachramResets(x.p);
-   const cooldownUseEvents=bachramResets.some(t=>t<=win.end)?(window.MIDIR_SKILL_USES?.recognize(x.r,x.p.entityId,{start:win.start,end:win.end,targetIds:win.targetIds,resetTimes:bachramResets})||[]):useEvents;
-   pieces.push({...win,r:x.r,p:x.p,events:events.sort((a,b)=>a.time-b.time),precise:preciseAvailable,
-    uses:(x.r.skillUseEvents||[]).filter(u=>u.playerId===x.p.entityId&&u.relativeMs/1000>=win.start&&u.relativeMs/1000<=win.end),
-    useEvents,cooldownUseEvents,actionBursts:window.MIDIR_SKILL_EVIDENCE?.actionBursts(scopeEvidence?.actions||[])||[],
-    conditionHints:rhConditionHints(x.r,x.p.entityId,win.start,win.end,win.targetIds),overrideIntervals:rhOverrideIntervals(x.p),bachramResets});
+ return events.sort((a,b)=>a.time-b.time);
+}
+function rhWindowUses(win){return window.MIDIR_SKILL_USES?.recognize(win.r,win.p.entityId,{start:win.start,end:win.end,targetIds:win.targetIds})||[];}
+function rhMaterialize(win,excludedIds){
+ const x=win,events=rhWindowEvents(x,win,win.precise).filter(e=>!excludedIds.has(String(e.id)));
+ const scopeEvidence=window.MIDIR_SKILL_EVIDENCE?.collect(x.r,x.p.entityId,win.start,win.end);
+ const useEvents=rhWindowUses(win),bachramResets=rhBachramResets(x.p);
+ const cooldownUseEvents=bachramResets.some(t=>t<=win.end)?(window.MIDIR_SKILL_USES?.recognize(x.r,x.p.entityId,{start:win.start,end:win.end,targetIds:win.targetIds,resetTimes:bachramResets})||[]):useEvents;
+ // Keep public result field ordering stable for exact differential tests.
+ const {precise,...descriptor}=win;
+ return {...descriptor,events,precise,uses:(x.r.skillUseEvents||[]).filter(u=>u.playerId===x.p.entityId&&u.relativeMs/1000>=win.start&&u.relativeMs/1000<=win.end),useEvents,cooldownUseEvents,actionBursts:window.MIDIR_SKILL_EVIDENCE?.actionBursts(scopeEvidence?.actions||[])||[],conditionHints:rhConditionHints(x.r,x.p.entityId,win.start,win.end,win.targetIds),overrideIntervals:rhOverrideIntervals(x.p),bachramResets};
+}
+// Sufficient statistics for a damage reference: separate ordinary and critical
+// counts and exact damage totals. Never average per-record means equally.
+function rhSampleRow(map,id){if(!map.has(id))map.set(id,{n:0,d:0,c:0,cd:0});return map.get(id);}
+function rhMergeSamples(into,from){for(const [id,o] of from){const dst=rhSampleRow(into,id);dst.n+=o.n;dst.d+=o.d;dst.c+=o.c;dst.cd+=o.cd;}return into;}
+// Use existing recording provenance. Unknown dates sort before all proven dates;
+// never substitute the import time. Each recording retains whole sample totals.
+function rhReferenceIdentity(r){
+ const start=Number(r.sessionStart)*1000;
+ return r.burstWindow?(r.burstIdentity||r):(r.sessionStart!=null&&Number.isFinite(start)&&start>0?String(start):r);
+}
+function rhReferenceDate(r){
+ const n=r.burstWindow?Number(r.recordingDate):Number(r.sessionStart)*1000;
+ return Number.isFinite(n)&&n>0?n:-Infinity;
+}
+function rhReferenceGroups(entries){
+ const groups=new Map();
+ for(const entry of entries){const key=rhReferenceIdentity(entry.r);let g=groups.get(key);
+  if(!g){g={key,date:rhReferenceDate(entry.r),tie:String(typeof key==='string'?key:entry.r.id??''),entries:[],samples:new Map()};groups.set(key,g);}
+  const date=rhReferenceDate(entry.r);if(date!==-Infinity)g.date=g.date===-Infinity?date:Math.min(g.date,date);g.entries.push(entry);
+ }
+ return [...groups.values()];
+}
+// Keep a chronological suffix of whole recording summaries, not a fractional
+// estimate of an old recording. The capacity is per skill and counts both hit
+// types: max(100, twice the largest deduplicated recording contribution).
+function rhRecentReference(groups){
+ const perSkill=new Map(),observed=new Map();
+ for(const g of groups)for(const [id,o] of g.samples){if(o.n+o.c<=0)continue;const rows=perSkill.get(id)||[];rows.push({date:g.date,tie:g.tie,o});perSkill.set(id,rows);}
+ for(const [id,rows] of perSkill){
+  rows.sort((a,b)=>a.date===b.date?(a.tie<b.tie?-1:a.tie>b.tie?1:0):a.date<b.date?-1:1);
+  // Replay chronological additions so an evicted old group cannot reappear
+  // merely because a newer large contribution expands the capacity later.
+  let first=0,count=0,largest=0;
+  for(let i=0;i<rows.length;i++){
+   const added=rows[i].o.n+rows[i].o.c;count+=added;largest=Math.max(largest,added);
+   while(count>Math.max(100,2*largest)&&first<i){const dropped=rows[first++].o,weight=dropped.n+dropped.c;count-=weight;
+    if(weight===largest){largest=0;for(let j=first;j<=i;j++)largest=Math.max(largest,rows[j].o.n+rows[j].o.c);}
+   }
+  }
+  const total=rhSampleRow(observed,id);for(let i=first;i<rows.length;i++){const o=rows[i].o;total.n+=o.n;total.d+=o.d;total.c+=o.c;total.cd+=o.cd;}
+ }
+ return observed;
+}
+// Reconcile only potentially overlapping source windows within a recording.
+// The temporary multiplicity table is released before processing the next session.
+function rhPreciseGroups(selected,excludedIds,selectedSkillIds){
+ const groups=rhReferenceGroups(selected.filter(e=>e.precise));
+ for(const g of groups){
+  // Full reports establish known target identities before synthetic burst scopes.
+  g.entries.sort((a,b)=>Number(!!a.r.burstWindow)-Number(!!b.r.burstWindow));
+  const ranges=g.entries.map(e=>{const offset=e.r.burstWindow?e.r.burstOffset:e.r.sessionStart!=null?Number(e.r.sessionStart)*1000:null;return offset!=null&&Number.isFinite(Number(offset))?[Math.round(Number(offset)+e.start*1000),Math.round(Number(offset)+e.end*1000),Number(offset)]:null;});
+  const overlapping=ranges.map((r,i)=>r?ranges.filter((other,j)=>j!==i&&other&&r[0]<=other[1]&&r[1]>=other[0]):[]);
+  const seen=new Map(),fullSeen=new Map();
+  for(let i=0;i<g.entries.length;i++){const entry=g.entries[i],local=new Map(),range=ranges[i];
+   for(const h of rhWindowEvents(entry,entry,true,true)){
+    if(excludedIds.has(String(h.id)))continue;selectedSkillIds.add(String(h.id));
+    if(entry.r.burstWindow&&h.critical==null)continue;
+    const stamp=range?Math.round(range[2]+h.time*1000):null;
+    if(stamp!=null&&overlapping[i].some(([a,b])=>stamp>=a&&stamp<=b)){
+     const k=JSON.stringify([stamp,String(h.id),h.damage,h.critical]);
+     const exact=entry.r.burstWindow?k:JSON.stringify([k,h.targetId]);
+     const n=(local.get(exact)||0)+1;local.set(exact,n);
+     if(entry.r.burstWindow){if(n<=(seen.get(k)||0))continue;seen.set(k,n);}
+     else{if(n<=(fullSeen.get(exact)||0))continue;fullSeen.set(exact,n);seen.set(k,(seen.get(k)||0)+1);}
+    }
+    const o=rhSampleRow(g.samples,h.id);if(h.critical){o.c++;o.cd+=h.damage;}else{o.n++;o.d+=h.damage;}
+   }
   }
  }
+ return groups;
+}
+function rhPreciseReference(selected,excludedIds,selectedSkillIds){return rhRecentReference(rhPreciseGroups(selected,excludedIds,selectedSkillIds));}
+// Interactive shortlist only. Reuse source provenance; never store a second hit ledger.
+// Unversioned legacy sources are not safe to mark evaluated across revisions.
+function rhShortlistSource(e){
+ const r=e.r,revision=r.burstWindow?r.id:(r.bundleFileHash||r.bundleIdentity?.payloadHash||r.archiveDigest);
+ if(!r.id||!revision)return null;
+ return JSON.stringify([r.id,revision,r.burstWindow?r.burstIdentity:r.sessionStart,r.burstOffset??null,r.burstSeconds??null,String(e.p.entityId),e.start,e.end,e.targetIds.map(String).sort()]);
+}
+function rhShortlistGroup(e){const k=rhReferenceIdentity(e.r);return typeof k==='string'?k:String(e.r.id||rhShortlistSource(e)||'');}
+function rhShortlistPlan(prior,selected){
+ const valid=prior?.version===1&&Array.isArray(prior.known)&&prior.known.every(k=>typeof k==='string')&&prior.rows&&typeof prior.rows==='object';
+ const known=new Set(valid?prior.known:[]),current=new Set(),allowed=new Map(),ranked={};
+ for(const e of selected){const k=rhShortlistSource(e);if(k)current.add(k);}
+ if(valid)for(const mode of ['best','repeatable'])for(const seconds of [10,30,60]){
+  const bucket=mode+':'+seconds;const rows=prior.rows[bucket];if(!Array.isArray(rows))continue;
+  for(const row of rows.slice(0,3)){if(typeof row?.source!=='string'||!current.has(row.source)||!Number.isFinite(row.start))continue;const key=JSON.stringify([row.source,bucket]);if(!allowed.has(key))allowed.set(key,new Set());allowed.get(key).add(row.start);}
+ }
+ const isKnown=e=>{const k=rhShortlistSource(e);return k!=null&&known.has(k);};
+ const permits=(e,mode,seconds,start)=>!isKnown(e)||allowed.get(JSON.stringify([rhShortlistSource(e),mode+':'+seconds]))?.has(start)===true;
+ const starts=(e,seconds,all)=>{if(!isKnown(e))return all;const key=rhShortlistSource(e);return new Set(['best','repeatable'].flatMap(mode=>[...(allowed.get(JSON.stringify([key,mode+':'+seconds]))||[]) ]).filter(t=>all.has(t)));};
+ const has=e=>!isKnown(e)||['best','repeatable'].some(mode=>[10,30,60].some(seconds=>allowed.has(JSON.stringify([rhShortlistSource(e),mode+':'+seconds]))));
+ const add=(e,mode,seconds,start,score)=>{if(!(score>0))return;const bucket=mode+':'+seconds,source=rhShortlistSource(e),group=rhShortlistGroup(e),rows=ranked[bucket]??=[];const old=rows.findIndex(r=>r.group===group);if(old>=0){if(rows[old].score>=score)return;rows.splice(old,1);}rows.push({source,group,start,score});rows.sort((a,b)=>b.score-a.score);if(rows.length>3)rows.length=3;};
+ const finish=()=>({version:1,known:[...current].sort(),rows:Object.fromEntries(Object.entries(ranked).map(([key,rows])=>[key,rows.filter(r=>r.source!=null).map(({source,start})=>({source,start}))]))});
+ return {permits,starts,has,add,finish};
+}
+function rhPieces(eligible,arcana=state.arcana){const pieces=[];
+ for(const x of eligible)for(const [wi,win] of rhEncounter(x).entries()){
+  if(rhEncounterArcana(x.r,x.p,win).arc!==arcana)continue;
+  const precise=x.r.damageHitSchemaVersion===1||(x.r.damageHitEvents||[]).length>0;
+  if(rhWindowEvents(x,win,precise).length)pieces.push({...win,r:x.r,p:x.p,precise,...(x.order?{order:[...x.order,wi]}:{})});
+ }
+ return pieces;
+}
+function rhSelect(pieces){
  // A precise boss-recipient hit is stronger scope evidence than a Gate 2 label.
  // Consider every qualifying gate with actual boss-target hits. Only fall back
  // to Gate 2 when there are no such precise windows anywhere in the reports.
  const bossOnly=pieces.some(p=>p.precise);
  const gate2=!bossOnly&&pieces.some(p=>p.gate===2);
  const selected=bossOnly?pieces.filter(p=>p.precise):gate2?pieces.filter(p=>p.gate===2):pieces;
+ return {selected,bossOnly,gate2};
+}
+function rhReferenceInputs(selected){
  const observed=new Map(),skillNames=new Map();
  for(const entry of selected)for(const s of entry.p.skills||[]){const id=rhSkillId(s);if(!id)continue;
   const hits=rhSafe(s.hitCount??s.hits),crits=Math.min(hits,rhSafe(s.criticalHits??s.critCount));const non=hits-crits,damage=rhSafe(s.nonCriticalDamage),critDamage=rhSafe(s.criticalDamage);
@@ -4140,22 +4752,29 @@ function rhBuild(includeBursts=true,collectAchievementComparisons=false){
  // Passive chance procs must not be treated as deliberate rotation actions.
  const excludedName=name=>/^(redoubled offensive|flare|blast)$/.test(String(name||'').trim().toLowerCase());
  const excludedIds=new Set([...skillNames].filter(([,name])=>excludedName(name)).map(([id])=>String(id)));
- for(const part of pieces)part.events=part.events.filter(e=>!excludedIds.has(String(e.id)));
+ const selectedSkillIds=new Set();
   // Prefer actual boss-recipient hit observations for shared non-crit reference values.
  // This prevents damage to summoned enemies from influencing the skill baseline.
  if(selected.some(x=>x.precise)){
-  observed.clear();const seenBurstHits=new Map();for(const entry of selected.filter(e=>e.precise)){const localCounts=new Map();for(const h of entry.events){
-   if(entry.r.burstWindow&&h.critical==null)continue;
-   const identity=entry.r.burstWindow?entry.r.burstIdentity:entry.r.sessionStart!=null?String(Number(entry.r.sessionStart)*1000):'';
-   const offset=entry.r.burstWindow?entry.r.burstOffset:entry.r.sessionStart!=null?Number(entry.r.sessionStart)*1000:null;
-   if(identity&&offset!=null){const k=JSON.stringify([identity,Math.round(offset+h.time*1000),String(h.id),h.damage,h.critical]);const n=(localCounts.get(k)||0)+1;localCounts.set(k,n);if(entry.r.burstWindow&&n<=(seenBurstHits.get(k)||0))continue;seenBurstHits.set(k,Math.max(n,seenBurstHits.get(k)||0));}
-   if(!observed.has(h.id))observed.set(h.id,{n:0,d:0,c:0,cd:0});const o=observed.get(h.id);
-   if(h.critical){o.c++;o.cd+=h.damage;}else{o.n++;o.d+=h.damage;}
-  }}
+  observed.clear();rhMergeSamples(observed,rhPreciseReference(selected,excludedIds,selectedSkillIds));
  }
- for(const entry of selected)for(const u of entry.useEvents||[])if(u.skillName&&!skillNames.has(u.skillId))skillNames.set(u.skillId,u.skillName);
+ for(const entry of selected){
+  if(!entry.precise)for(const e of rhWindowEvents(entry,entry,false))if(!excludedIds.has(String(e.id)))selectedSkillIds.add(String(e.id));
+  for(const u of rhWindowUses(entry))if(u.skillName&&!skillNames.has(u.skillId))skillNames.set(u.skillId,u.skillName);
+ }
+ return {observed,skillNames,excludedIds,selectedSkillIds};
+}
+function rhBuild(includeBursts=true,collectAchievementComparisons=false,retention=undefined){
+ const eligible=rhEligible(state.arcana,includeBursts),{selected,bossOnly,gate2}=rhSelect(rhPieces(eligible));
+ const gen=rhScorePrepared({eligibleCount:eligible.length,selected,bossOnly,gate2,...rhReferenceInputs(selected)},collectAchievementComparisons,retention);
+ let next=gen.next();while(!next.done)next=gen.next(next.value);return next.value;
+}
+// The same scorer drives both in-memory and bounded readers. Only a descriptor
+// selected by the existing shortlist is requested from the reader.
+function* rhScorePrepared(prepared,collectAchievementComparisons=false,retention=undefined,compact=false){
+ const {eligibleCount,selected,bossOnly,gate2,observed,skillNames,excludedIds,selectedSkillIds}=prepared;
  const baseline=new Map();
- const selectedSkillIds=new Set(selected.flatMap(part=>part.events.map(e=>String(e.id))));
+
  // The character has one critical-damage multiplier shared across skills.
  // Infer that multiplier from skills with BOTH ordinary and critical evidence.
  // Weighted median resists noisy small samples; this is an estimate, not proof.
@@ -4232,38 +4851,58 @@ function rhBuild(includeBursts=true,collectAchievementComparisons=false){
   }
   return false;
  }
- const best={10:null,30:null,60:null},repeatable={10:null,30:null,60:null},achievementRecords=new Map();
+ const shortlist=retention===undefined||collectAchievementComparisons?null:rhShortlistPlan(retention,selected);
+ const best={10:null,30:null,60:null},repeatable={10:null,30:null,60:null},achievementRecords=new Map(),datedScores=new Map();
+ const dateScore=(stamp,mode,seconds,score,precise)=>{if(stamp==null||!(score>0))return;let row=datedScores.get(stamp);if(!row){row={best:{},repeatable:{}};datedScores.set(stamp,row)}const old=row[mode][seconds];if(!old||score>old.score)row[mode][seconds]={score,precise};};
  const overrideFiltered={10:0,30:0,60:0},uncertainFiltered={10:0,30:0,60:0};
- for(const part of selected){part.cooldownEvidence=rhCooldownEvidence(part,skillNames,state.arcana,rhRule,strikes);
-  part.skillNameById=Object.fromEntries(skillNames);
-  part.timeShiftUses=(part.r.skillUseEvents||[]).filter(u=>String(u.playerId)===String(part.p.entityId)&&String(u.skillId)==='58005'&&u.relativeMs!=null&&Number.isFinite(Number(u.relativeMs))).map(u=>Number(u.relativeMs)/1000); }
- for(const win of selected)for(const seconds of [10,30,60]){
+ const skillNameById=Object.fromEntries(skillNames);
+ for(const summary of selected){
+  if(shortlist&&!shortlist.has(summary))continue;
+  const descriptor=yield summary;
+  const win=rhMaterialize(descriptor,excludedIds);
+  // Only a single encounter's scratch credit map is needed at a time.
+  // Winning windows retain the same public result fields as before.
+  win.cooldownEvidence=rhCooldownEvidence(win,skillNames,state.arcana,rhRule,strikes);
+  win.skillNameById=skillNameById;
+  win.timeShiftUses=(win.r.skillUseEvents||[]).filter(u=>String(u.playerId)===String(win.p.entityId)&&String(u.skillId)==='58005'&&u.relativeMs!=null&&Number.isFinite(Number(u.relativeMs))).map(u=>Number(u.relativeMs)/1000);
+  const eventRange=rhEventRange(win.events),usesBySkill=new Map(),activationByEvent=new Map();
+  for(const u of win.uses||[]){const k=String(u.skillId);if(!usesBySkill.has(k))usesBySkill.set(k,[]);usesBySkill.get(k).push(u)}
+  // Activation identity is independent of candidate start; only the count
+  // resets per candidate. Preserve the original packet order, including ties.
+  if(!bb)for(const e of win.events){if(!e.precise)continue;const rule=rhRule(e.id);if(rule?.unrestrictedHits||rule?.dot)continue;
+   const uses=usesBySkill.get(String(e.id))||[];let use;for(let i=uses.length-1;i>=0;i--){const u=uses[i],t=u.relativeMs/1000;if(t<=e.time&&t>=e.time-30){use=u;break;}}
+   const group=use?`use:${use.atMs||use.relativeMs}`:`second:${Math.floor(e.time)}`;
+   activationByEvent.set(e,{key:String(e.id)+':'+group,max:(rule?.maxStrikesPerAppearance??1)+(state.arcana==='ag'?1:0)});
+  }
+  const unresolvedUse=t=>!win.overrideIntervals.some(c=>c.end>c.start&&t>=c.start-1&&t<c.end);
+  const overrides=[...(win.uses||[]).map(u=>({skillId:u.skillId,skillName:u.skillName,time:Number(u.relativeMs)/1000})),...(win.actionBursts||[]).map(a=>({skillId:a.skillId,skillName:a.skillName,time:Number(a.relativeMs)/1000}))];
+  const unresolvedTimes=[...overrides.filter(u=>(String(u.skillId)==='58005'||/time shift/i.test(String(u.skillName||skillNames.get(String(u.skillId))||'')))&&unresolvedUse(u.time)).map(u=>u.time),...win.timeShiftUses.filter(unresolvedUse)];
+  for(const seconds of [10,30,60]){
   if(win.end-win.start<seconds)continue;
+  const recordingDate=collectAchievementComparisons?achRecordingDate(win.r):null;
   const candidates=new Set([win.start,win.end-seconds]);for(const e of win.events){candidates.add(Math.max(win.start,Math.min(win.end-seconds,e.time)));candidates.add(Math.max(win.start,Math.min(win.end-seconds,e.time-seconds+0.0001)));}
   const repeatStarts=new Set(candidates);
   // Include the edges of clean regions so an otherwise eligible window is
   // not missed simply because there is no hit at the condition boundary.
   for(const c of win.overrideIntervals){for(const t of [c.start-seconds,c.end])if(t>=win.start&&t<=win.end-seconds)repeatStarts.add(t);}
   for(const reset of win.bachramResets){for(const t of [reset-seconds,reset])if(t>=win.start&&t<=win.end-seconds)repeatStarts.add(t);}
-  for(const start of repeatStarts){const events=win.events.filter(e=>e.time>=start&&e.time<start+seconds);if(!events.length||invalidByVerifiedRule(events,win.uses?.filter(u=>u.relativeMs/1000>=start&&u.relativeMs/1000<start+seconds)))continue;
+  for(const start of shortlist?shortlist.starts(descriptor,seconds,repeatStarts):repeatStarts){const events=eventRange(start,start+seconds);if(!events.length||invalidByVerifiedRule(events,win.uses?.filter(u=>u.relativeMs/1000>=start&&u.relativeMs/1000<start+seconds)))continue;
    // For precise hits, a grouped bucket/use can strike a boss more than once.
    // Credit up to the verified hit budget per inferred skill activation, but do
    // not let additional targets or repeat packets masquerade as extra casts.
    const perActivation=new Map();
-   const usesBySkill=new Map();for(const u of win.uses||[]){const k=String(u.skillId);if(!usesBySkill.has(k))usesBySkill.set(k,[]);usesBySkill.get(k).push(u)}
    const preciseAllowance=e=>{
-     if(!e.precise||bb)return 1;
-     const rule=rhRule(e.id);if(rule?.unrestrictedHits||rule?.dot)return 1;
-     const cap=rule?.maxStrikesPerAppearance??1;
-     const max=cap+(state.arcana==='ag'?1:0);
-     const uses=(usesBySkill.get(String(e.id))||[]).filter(u=>u.relativeMs/1000<=e.time&&u.relativeMs/1000>=e.time-30);
-     const use=uses[uses.length-1];const group=use?`use:${use.atMs||use.relativeMs}`:`second:${Math.floor(e.time)}`;
-     const k=String(e.id)+':'+group;const count=perActivation.get(k)||0;perActivation.set(k,count+1);
+     const activation=activationByEvent.get(e);if(!activation)return 1;
+     const {key,max}=activation,count=perActivation.get(key)||0;perActivation.set(key,count+1);
      return count<max?1:0;
    };
 
    let score=0,hasEstimate=false;const details=[];for(const e of events){const ref=baseline.get(e.id);if(!ref)continue;const credited=e.precise?preciseAllowance(e):strikes(e);if(credited<=0)continue;score+=credited*ref.value;hasEstimate ||= ref.estimated;details.push({...e,credited,normalized:credited*ref.value,name:skillNames.get(e.id)||'Unidentified skill',estimated:ref.estimated});}
-   if(score>0&&candidates.has(start)&&(!best[seconds]||score>best[seconds].score))best[seconds]={...win,start,seconds,score,details,hasEstimate};
+   if(recordingDate!=null&&candidates.has(start))dateScore(recordingDate,'best',seconds,score,win.precise);
+   if(score>0&&candidates.has(start)&&(!shortlist||shortlist.permits(descriptor,'best',seconds,start))){
+    shortlist?.add(descriptor,'best',seconds,start,score);
+    if(!best[seconds]||score>best[seconds].score)best[seconds]=rhKeepWindow({...win,start,seconds,score,details,hasEstimate},compact);
+   }
    // Rank a separate cooldown-respecting *candidate*. Unknown cooldowns do
    // not erase useful evidence from known skills such as Hand of Restoration.
    // This is NOT a verified cast sequence and deliberately omits unscored hits.
@@ -4285,20 +4924,95 @@ function rhBuild(includeBursts=true,collectAchievementComparisons=false){
      name:skillNames.get(String(e.id))||'Unidentified skill',estimated:ref.estimated,
      evidence:budget.anchored?'timing-observation-and-hits':'damage-hit-inferred'});
    }
-   const exceptions=/time shift/i;
-   const overrides=[...(win.uses||[]).map(u=>({skillId:u.skillId,skillName:u.skillName,
-    time:Number(u.relativeMs)/1000})),...(win.actionBursts||[]).map(a=>({skillId:a.skillId,skillName:a.skillName,time:Number(a.relativeMs)/1000}))];
-   const unresolvedUse=t=>!win.overrideIntervals.some(c=>c.end>c.start&&t>=c.start-1&&t<c.end);
-   const hasOverride=overrides.some(u=>(String(u.skillId)==='58005'||exceptions.test(String(u.skillName||skillNames.get(String(u.skillId))||'')))&&unresolvedUse(u.time)&&u.time>=start-60&&u.time<start+seconds)||
-    win.timeShiftUses.some(t=>unresolvedUse(t)&&t>=start-60&&t<start+seconds);
+   const hasOverride=unresolvedTimes.some(t=>t>=start-60&&t<start+seconds);
    if(collectAchievementComparisons&&!hasOverride&&repeatScore>0&&win.precise){const stamp=win.r.burstWindow?Number(win.r.burstIdentity):Number(win.r.sessionStart)*1000;if(Number.isFinite(stamp)&&stamp>1e12){const a=achievementRecords.get(stamp)||{};a[seconds]=Math.max(a[seconds]||0,repeatScore);achievementRecords.set(stamp,a);}}
-   if(!hasOverride&&repeatScore>0&&(!repeatable[seconds]||repeatScore>repeatable[seconds].score))
-    repeatable[seconds]={...win,useEvents:win.cooldownUseEvents,start,seconds,score:repeatScore,details:repeatDetails,
-     unscoredHits,hasEstimate:repeatEstimate,timeShiftPolicy:3,evidenceTier:'hit-inferred-cooldown-budget'};
+   if(recordingDate!=null&&!hasOverride)dateScore(recordingDate,'repeatable',seconds,repeatScore,win.precise);
+   if(!hasOverride&&repeatScore>0&&(!shortlist||shortlist.permits(descriptor,'repeatable',seconds,start))){
+    shortlist?.add(descriptor,'repeatable',seconds,start,repeatScore);
+    if(!repeatable[seconds]||repeatScore>repeatable[seconds].score)repeatable[seconds]=rhKeepWindow({...win,useEvents:win.cooldownUseEvents,start,seconds,score:repeatScore,details:repeatDetails,
+     unscoredHits,hasEstimate:repeatEstimate,timeShiftPolicy:3,evidenceTier:'hit-inferred-cooldown-budget'},compact);
+   }
   }
+  }
+  // Candidate results shallow-copy their winning map; discard the scratch
+  // reference on the encounter itself before processing the next encounter.
+  delete win.cooldownEvidence;
  }
- let improved=false;const prior={};for(const [,row] of [...achievementRecords].sort((a,b)=>a[0]-b[0]))for(const seconds of [10,30,60]){if(prior[seconds]>0&&row[seconds]>=1.1*prior[seconds])improved=true;prior[seconds]=Math.max(prior[seconds]||0,row[seconds]||0);}
- return {best,repeatable,bossOnly,gate2,eligible:eligible.length,encounters:selected.length,baseline,overrideFiltered,uncertainFiltered,improved};
+ let improved=false,improvedDate=null;const prior={};for(const [stamp,row] of [...achievementRecords].sort((a,b)=>a[0]-b[0]))for(const seconds of [10,30,60]){if(prior[seconds]>0&&row[seconds]>=1.1*prior[seconds]){improved=true;improvedDate??=stamp;}prior[seconds]=Math.max(prior[seconds]||0,row[seconds]||0);}
+ return {best,repeatable,bossOnly,gate2,eligible:eligibleCount,encounters:selected.length,baseline,overrideFiltered,uncertainFiltered,improved,improvedDate,datedScores,...(shortlist?{shortlist:shortlist.finish()}:{})};
+}
+// Keep only the fields consumed by interactive display; do not retain a full
+// report or encounter scratch through a winning candidate.
+function rhKeepWindow(w,compact){if(!compact)return w;if(compact==='awards')return {score:w.score,precise:w.precise,start:w.start,targetIds:w.targetIds,r:{id:w.r.id,burstWindow:w.r.burstWindow},details:w.details.map(h=>({time:h.time}))};return {score:w.score,precise:w.precise,start:w.start,target:w.target,gate:w.gate,r:{name:w.r.name,burstWindow:w.r.burstWindow,burstSeconds:w.r.burstSeconds},details:w.details,hasEstimate:w.hasEstimate,useEvents:w.useEvents,skillNameById:w.skillNameById,unscoredHits:w.unscoredHits};}
+// Derived recording-group summaries are rebuildable, not profile evidence.
+// Preserve full-source then comparison order, including equal-score ties.
+function rhOrder(a,b){for(let i=0;i<Math.max(a.length,b.length);i++){const d=(a[i]??-1)-(b[i]??-1);if(d)return d;}return 0;}
+function rhGroupKey(identity){return 'session:'+String(identity||'');}
+function rhResolveDescriptor(pieces,descriptor){const detail=pieces.find(e=>rhOrder(e.order,descriptor.order)===0);if(!detail||rhShortlistSource(detail)!==rhShortlistSource(descriptor)||detail.start!==descriptor.start||detail.end!==descriptor.end||detail.precise!==descriptor.precise)throw Error('Saved recording changed during analysis');return detail;}
+function rhBoundedGroups(entries,comparisons,name){
+ const groups=new Map(),get=key=>{if(!groups.has(key))groups.set(key,{key,entries:[],orders:[],comparison:false});return groups.get(key);};
+ for(const [i,r] of entries.entries()){if(r.archiveCompact)continue;const t=Number(r.sessionStart)*1000,key=r.sessionStart!=null&&Number.isFinite(t)&&t>0?rhGroupKey(t):'report:'+r.id;const g=get(key);g.entries.push(r);g.orders.push(i);}
+ const api=window.MIDIR_BURST_COMPARISON;
+ for(const entry of comparisons||[]){if(entry.backupFileOmitted)continue;for(const row of api.windows(api.cache.get(entry.id))){if(String(row.name||'').trim().toLowerCase()!==name||!row.hits?.length)continue;const identity=row.sessionStartMs!=null?String(row.sessionStartMs):row.recordingId||row.sessionId||'';get(rhGroupKey(identity)).comparison=true;}}
+ return [...groups.values()];
+}
+function rhFirstNames(rows){const names=new Map();for(const [id,name] of rows)if(!names.has(id))names.set(id,name);return names;}
+function rhDescriptorSummary(e){
+ const r=e.r;return {order:e.order,precise:e.precise,start:e.start,end:e.end,targetIds:e.targetIds,gate:e.gate,
+  r:{id:r.id,sessionStart:r.sessionStart,burstWindow:r.burstWindow,burstIdentity:r.burstIdentity,burstOffset:r.burstOffset,burstSeconds:r.burstSeconds,recordingDate:r.recordingDate,bundleFileHash:r.bundleFileHash,bundleIdentity:r.bundleIdentity?{payloadHash:r.bundleIdentity.payloadHash}:null,archiveDigest:r.archiveDigest},p:{entityId:e.p.entityId},
+  skills:(e.p.skills||[]).map(s=>({skillId:s.skillId,id:s.id,name:s.name,hitCount:s.hitCount,hits:s.hits,criticalHits:s.criticalHits,critCount:s.critCount,nonCriticalDamage:s.nonCriticalDamage,criticalDamage:s.criticalDamage})),
+  uses:[...rhFirstNames(rhWindowUses(e).filter(u=>u.skillName).map(u=>[u.skillId,u.skillName]))],legacyIds:e.precise?[]:[...new Set(rhWindowEvents(e,e,false).map(h=>String(h.id)))]};
+}
+function rhGroupSummary(eligible,pieces){
+ const ids=new Set(),groups=rhPreciseGroups(pieces.filter(e=>e.precise),new Set(),ids);
+ return {version:1,eligible:eligible.length,pieces:pieces.map(rhDescriptorSummary),preciseGroups:groups.map(g=>({date:g.date,tie:g.tie,order:g.entries.map(e=>e.order).sort(rhOrder)[0],samples:g.samples})),preciseIds:[...ids],craftNames:eligible.map(({r,p,order})=>({order,names:[...new Map([...(p.skills||[]).filter(s=>(s.skillId??s.id)!=null&&s.name).map(s=>[String(s.skillId??s.id),s.name]),...(r.skillUseEvents||[]).filter(u=>u.skillName&&u.skillId!=null).map(u=>[String(u.skillId),u.skillName])])]}))};
+}
+function rhMergeGroupSummaries(summaries){
+ const pieces=summaries.flatMap(({summary,group})=>summary.pieces.map(e=>({...e,group:group.key}))).sort((a,b)=>rhOrder(a.order,b.order));
+ const {selected,bossOnly,gate2}=rhSelect(pieces),observed=new Map(),skillNames=new Map(),selectedSkillIds=new Set();
+ for(const e of selected)for(const s of e.skills){const id=rhSkillId(s);if(!id)continue;const hits=rhSafe(s.hitCount??s.hits),crits=Math.min(hits,rhSafe(s.criticalHits??s.critCount)),o=rhSampleRow(observed,id);o.n+=hits-crits;o.d+=rhSafe(s.nonCriticalDamage);o.c+=crits;o.cd+=rhSafe(s.criticalDamage);if(s.name)skillNames.set(id,String(s.name));}
+ const excludedIds=new Set([...skillNames].filter(([,name])=>/^(redoubled offensive|flare|blast)$/.test(String(name||'').trim().toLowerCase())).map(([id])=>String(id)));
+ if(bossOnly){observed.clear();const groups=summaries.flatMap(x=>x.summary.preciseGroups).sort((a,b)=>rhOrder(a.order,b.order)).map(g=>({...g,samples:new Map([...g.samples].filter(([id])=>!excludedIds.has(String(id))))}));rhMergeSamples(observed,rhRecentReference(groups));for(const {summary} of summaries)for(const id of summary.preciseIds)if(!excludedIds.has(String(id)))selectedSkillIds.add(String(id));}
+ for(const e of selected){for(const id of e.legacyIds)if(!excludedIds.has(id))selectedSkillIds.add(id);for(const [id,name] of e.uses)if(!skillNames.has(id))skillNames.set(id,name);}
+ const craftNames=new Map();for(const row of summaries.flatMap(x=>x.summary.craftNames).sort((a,b)=>rhOrder(a.order,b.order)))for(const [id,name] of row.names)craftNames.set(id,name);
+ return {selected,bossOnly,gate2,observed,skillNames,excludedIds,selectedSkillIds,eligibleCount:summaries.reduce((n,x)=>n+x.summary.eligible,0),craftNames};
+}
+// One recording identity at a time (all overlapping scopes for that identity).
+// No permanent per-hit ledger; cache misses, legacy identities and changed
+// sources are rebuilt from structured evidence. No mutation of global reports.
+async function rhBoundedCompute({entries,comparisons,name,arcana,retention,read,cacheRead,cacheWrite,signature,current,pause,referenceOnly=false,scoreWorker=null}){
+ const groups=name?rhBoundedGroups(entries,comparisons,name):[],byKey=new Map(groups.map(g=>[g.key,g])),summaries=[];
+ const check=()=>{if(!current())throw Error('Rotation calculation cancelled');};
+ const load=async g=>{const records=[];for(const entry of g.entries){check();const r=await read(entry);check();if(!r||r.id!==entry.id||r.sessionStart!==entry.sessionStart||(entry.rhRevision&&r.rhRevision!==entry.rhRevision)||(entry.bundleFileHash&&r.bundleFileHash!==entry.bundleFileHash)||r.archiveCompact||!Array.isArray(r.players)||!Array.isArray(r.targets))throw Error('Saved recording is unavailable or changed');records.push(r);}const eligible=rhEligibleFrom(records,comparisons,name,arcana,true,{reportOrder:g.orders,accept:id=>rhGroupKey(id)===g.key});return {eligible,pieces:rhPieces(eligible,arcana)};};
+ for(const g of groups){check();const key=await signature(g);check();let summary=key?await cacheRead(g,key):null;check();if(!summary||summary.version!==1){const loaded=await load(g);summary=rhGroupSummary(loaded.eligible,loaded.pieces);if(key){check();await cacheWrite(g,key,summary);}}summaries.push({group:g,summary});await pause();}
+ check();const prepared=rhMergeGroupSummaries(summaries);
+ if(referenceOnly)return {eligible:prepared.eligibleCount};
+ const readGroup=async key=>{check();const group=byKey.get(key);if(!group)throw Error('Unknown recording group');const loaded=await load(group);check();return loaded.pieces;};
+ if(scoreWorker){try{const result=await scoreWorker(prepared,retention,readGroup);check();return {...result,craftNames:prepared.craftNames};}catch(error){check();console.warn('Bounded combat worker unavailable; using bounded local scorer',error);}}
+ const gen=rhScorePrepared(prepared,false,retention,true);let next=gen.next(),loaded=null,last=null;
+ while(!next.done){check();const descriptor=next.value;if(last!==descriptor.group){loaded=null;last=descriptor.group;loaded=await readGroup(last);}check();next=gen.next(rhResolveDescriptor(loaded,descriptor));await pause();}
+ check();return {...next.value,craftNames:prepared.craftNames};
+}
+// Historical award scoring never uses the interactive shortlist. Group summaries
+// retain the exact source order and the globally selected baseline for each Arcana.
+// The read callback is supplied by the worker transport or an indexed reader.
+async function rhBoundedAwards(entries,comparisons,name,read,pause=async()=>{}){
+ if(!name)return [];
+ const groups=rhBoundedGroups(entries,comparisons,name),byKey=new Map(groups.map(g=>[g.key,g])),arcs=Object.keys(RH_ARCANA),summaries=new Map(arcs.map(a=>[a,[]]));
+ const load=async g=>{const records=[];for(const e of g.entries){const r=await read(e);if(!r||r.id!==e.id)throw Error('Saved recording changed during award calculation');records.push(r);}return records;};
+ const pieces=(g,records,arc)=>{const eligible=rhEligibleFrom(records,comparisons,name,arc,true,{reportOrder:g.orders,accept:id=>rhGroupKey(id)===g.key});return {eligible,pieces:rhPieces(eligible,arc)};};
+ for(const g of groups){const records=await load(g);for(const arc of arcs){const x=pieces(g,records,arc);if(x.eligible.length)summaries.get(arc).push({group:g,summary:rhGroupSummary(x.eligible,x.pieces)});}await pause();}
+ const rows=[],original=state.arcana;
+ try{for(const arc of arcs){const list=summaries.get(arc);if(!list.length)continue;state.arcana=arc;const prepared=rhMergeGroupSummaries(list),gen=rhScorePrepared(prepared,true,undefined,'awards');let next=gen.next(),loaded=null,last=null;
+  while(!next.done){const descriptor=next.value;if(last!==descriptor.group){loaded=null;last=descriptor.group;const g=byKey.get(last);loaded=pieces(g,await load(g),arc).pieces;}next=gen.next(rhResolveDescriptor(loaded,descriptor));await pause();}
+  rows.push(next.value);
+ }}finally{state.arcana=original;}
+ return rows;
+}
+async function achStreamProjection(read,pause=async()=>{}){
+ const drive=async gen=>{let next=gen.next();while(!next.done){next=gen.next(await read(next.value));await pause();}return next.value;};
+ const name=String(state.characterName||'').trim().toLowerCase(),rhRows=await rhBoundedAwards(state.reports,state.burstComparisons,name,read,pause),combat=await drive(achCombatSteps(rhRows)),extra=await drive(achExtraSteps()),dates=achImportedDates(combat,extra),rows=[];
+ achImportedRewards({...combat,extra},(id,ok)=>{if(ok)rows.push([id,dates.get(id)??null]);});return {rows,facts:state.achievementCombatFacts||{}};
 }
 // The exporter labels Wireless Puppet activations with an " AI" suffix.
 // For Melodic Puppeteer these are active Acts, not passive procs. Preserve
@@ -4348,7 +5062,13 @@ function rhVisualTimeline(w, actions, displayDetails, seconds, mode="best"){
  const uid='rh-view-'+mode+'-'+seconds;
  return `<div class="rh-visual"><div class="rh-view-options"><input type="radio" id="${uid}-stream" name="${uid}" checked><label for="${uid}-stream">Single stream</label><input type="radio" id="${uid}-tracks" name="${uid}"><label for="${uid}-tracks">Skill tracks</label></div><div class="rh-stream-panel"><p class="hint">Skill Uses · ${events.length} in this window</p>${stream}</div><div class="rh-tracks-panel"><p class="hint">Position follows recorded time. Each recognized skill gets its own track; hover or focus a tile for timestamps and hits.</p>${tracks}</div><p class="hint">✦ indicates critical hits. Skill Uses with no damage appear dimmed; multi-hit skills appear once per recognized use.</p></div>`;
 }
-function rotationHighlightsView(){const result=rhBuild(),key=state.arcana;
+function rhShortlistScope(){return JSON.stringify([String(state.characterName||'').trim().toLowerCase(),state.arcana]);}
+function rhReadShortlist(){return state.rotationShortlists?.[rhShortlistScope()]||null;}
+function rhStoreShortlist(value){if(!value||value.version!==1)return;const key=rhShortlistScope();if(JSON.stringify(rhReadShortlist())===JSON.stringify(value))return;
+ state.rotationShortlists={...(state.rotationShortlists||{}),[key]:value};save();
+}
+function rhInteractiveBuild(){const result=rhBuild(true,false,rhReadShortlist());rhStoreShortlist(result.shortlist);return result;}
+function rotationHighlightsView(){const result=rhBackgroundResult('highlights')||rhInteractiveBuild(),key=state.arcana;
  const panel=(seconds,mode="best")=>{const w=result[mode][seconds];if(!w)return `<section class="card"><h3>${esc(window.MIDIR_I18N?.t(`${seconds}-second ${seconds<=30?'Peak Burst':'Peak Rotation'}`)||`${seconds}-second ${seconds<=30?'Peak Burst':'Peak Rotation'}`)}</h3><p class="muted">${mode==='repeatable'?(result.uncertainFiltered[seconds]?'Unresolved override timing; re-import original evidence.':result.overrideFiltered[seconds]?'No qualifying window outside Time Shift and between Bachram Boost resets.':'No boss hits within the selected cooldown and hit rules.'):'No recorded peak yet.'}</p></section>`;
   const dotLabels=['live wire','pulse of purification','pledge of penance'];const dotGroups=new Map();const displayDetails=[];for(const e of w.details){const name=String(e.name||'').toLowerCase();if(dotLabels.some(x=>name.includes(x))){const key=String(e.id);if(!dotGroups.has(key)){const row={...e,time:w.start,dot:true};dotGroups.set(key,row);displayDetails.push(row);}else{const row=dotGroups.get(key);row.credited+=e.credited;row.normalized+=e.normalized;row.crits+=e.crits;}}else displayDetails.push(e);}displayDetails.sort((a,b)=>a.time-b.time);const details=displayDetails.map(e=>`<div class="rh-hit"><span class="rh-time">+${(e.time-w.start).toFixed(2)}s</span><span>${esc(e.name)}${e.dot?' · damage over time (combined)':''} ${key==='bb'&&e.crits?' <strong class="gold">✦ '+e.crits+' crit'+(e.crits===1?'':'s')+'</strong>':''}</span><span>${fmt(e.credited)} hit${e.credited===1?'':'s'} · ${fmt(Math.round(e.normalized))}</span></div>`).join('');
   const actions=rhEvidenceTimelineActions(w,seconds);
@@ -4360,13 +5080,132 @@ function rotationHighlightsView(){const result=rhBuild(),key=state.arcana;
   const actionPanel=actions.length?`<details class="rh-actions"><summary>Skill Uses · ${actions.length}</summary><div class="rh-sequence">${actionRows}</div></details>`:'';
   return `<section class="card"><h3>${esc(window.MIDIR_I18N?.t(`${seconds}-second ${seconds<=30?'Burst':'Rotation'} · ${mode==='repeatable'?'Cooldown-aware':'Recorded peak'}`)||`${seconds}-second ${seconds<=30?'Burst':'Rotation'} · ${mode==='repeatable'?'Cooldown-aware':'Recorded peak'}`)}</h3><div class="rh-metric"><strong>${fmt(Math.round(w.score))}</strong><span>Boss Damage Score</span></div><p>${esc(w.target)} · Gate ${w.gate||'—'} · ${rhClock(w.start)}–${rhClock(w.start+seconds)}</p><p class="hint">${esc(w.r.name)}${w.r.burstWindow?` · ${esc((window.MIDIR_I18N?.t("Exported window · limited history")||"Exported window · limited history")+` (${w.r.burstSeconds||30}s)`)}`:""} · ${w.details.length} recorded boss-hit events${w.hasEstimate?' · includes estimated non-critical averages':''}</p>${excludedNotice}${visualTimeline}${actionPanel}<details><summary>Damage Timeline</summary><div class="rh-sequence">${details}</div></details></section>`;
  };
- return `<h2>${esc(RH_ARCANA[key]||key)} · Rotation Highlights</h2><p class="muted">Your strongest recorded boss-hit sequences, with per-skill cooldown and hit-count rules. Skill resets and temporary cooldown overrides may affect these windows. Using a shared non-critical damage baseline across eligible runs of ${esc(state.characterName||'your character')} as this Arcana.</p><p class="hint">${result.eligible} imported player evidence source(s) · ${result.encounters} qualifying boss interval(s) · ${result.bossOnly?'Boss-only hit evidence prioritized':result.gate2?'Boss-only hits unavailable; Gate 2 prioritized':'Boss-only hits and Gate 2 unavailable; using other encounter windows'}. ${key==='bb'?'Blazing Brawler preserves all registered hits and marks critical hits; cooldown anomalies are not rejected.':'Single-target-equivalent strikes use conservative caps; recorded hits are scored without assuming general skill cooldowns.'} Boss-target hits are used when available. Skill Uses include skills without damage when their identifying signatures are available. Rules can be tuned as more recordings become available.</p><div class="rh-results">${panel(10)}${panel(30)}${panel(60)}</div><h3>Cooldown-aware Rotation Highlights</h3><p class="hint">Time Shift windows are excluded. Bachram Boost resets cooldowns once; windows may begin or end at that reset, but cannot cross it. Other cooldowns and hit limits use current skill rules. Missing condition evidence does not prove either effect was absent.</p><p class="hint">Burst exports provide only 30 seconds of evidence; unresolved override timing prevents cooldown-aware scoring.</p><div class="rh-results">${panel(10,"repeatable")}${panel(30,"repeatable")}${panel(60,"repeatable")}</div><p class="hint">Midir 45 records are filtered to observed boss target IDs. When precise hits are absent, results are approximate one-second hit sequences and may include other targets.</p>`;
+ return `<h2>${esc(RH_ARCANA[key]||key)} · Rotation Highlights</h2><p class="muted">Your strongest recorded boss-hit sequences, with per-skill cooldown and hit-count rules. Skill resets and temporary cooldown overrides may affect these windows. Using a shared non-critical damage baseline across eligible runs of ${esc(state.characterName||'your character')} as this Arcana. Precise references favor recent recordings using a per-skill budget of 100 hits or twice the largest retained recording sample, whichever is greater. Up to three distinct rotation candidates per duration and mode carry forward; new recordings can challenge them at current reference damage.</p><p class="hint">${result.eligible} imported player evidence source(s) · ${result.encounters} qualifying boss interval(s) · ${result.bossOnly?'Boss-only hit evidence prioritized':result.gate2?'Boss-only hits unavailable; Gate 2 prioritized':'Boss-only hits and Gate 2 unavailable; using other encounter windows'}. ${key==='bb'?'Blazing Brawler preserves all registered hits and marks critical hits; cooldown anomalies are not rejected.':'Single-target-equivalent strikes use conservative caps; recorded hits are scored without assuming general skill cooldowns.'} Boss-target hits are used when available. Skill Uses include skills without damage when their identifying signatures are available. Rules can be tuned as more recordings become available.</p><div class="rh-results">${panel(10)}${panel(30)}${panel(60)}</div><h3>Cooldown-aware Rotation Highlights</h3><p class="hint">Time Shift windows are excluded. Bachram Boost resets cooldowns once; windows may begin or end at that reset, but cannot cross it. Other cooldowns and hit limits use current skill rules. Missing condition evidence does not prove either effect was absent.</p><p class="hint">Burst exports supply independent 10-, 30- or 60-second windows; unresolved override timing prevents cooldown-aware scoring.</p><div class="rh-results">${panel(10,"repeatable")}${panel(30,"repeatable")}${panel(60,"repeatable")}</div><p class="hint">Midir 45 records are filtered to observed boss target IDs. When precise hits are absent, results are approximate one-second hit sequences and may include other targets.</p>`;
+}
+
+// Background Rotation Highlights and the rotation component of imported awards.
+// Never pass index-only reports to the scorer; keep a synchronous portable fallback.
+function rhBackgroundMatches(job,kind){return !!job&&job.kind===kind&&(kind!=='highlights'||job.arcana===state.arcana)&&job.generation===achProjectionGeneration&&achSameSnapshot(job.snapshot,achCombatSnapshot())&&(kind!=='projection'||job.aux===achProjectionInputs());}
+function rhBackgroundResult(kind){if(kind==='highlights'&&typeof rhBoundedResult==='function'){const bounded=rhBoundedResult();if(bounded?.baseline)return bounded;}return rhBackgroundMatches(rhBackground,kind)?rhBackground.result||null:null;}
+function rhBackgroundClear(){const old=rhBackground;rhBackground=null;old?.handle?.cancel();}
+function rhBackgroundGate(on){
+ const kind=on&&state.page==='rotation'&&['highlights','craft'].includes(rotationView)?'highlights':on&&state.page==='vault'?'projection':null;
+ if(!kind||reportDetailsDeferred||reportStorageBlocked||backupBusy||bundleImportBusy||bundleSelectionBusy||archiveBusy||!state.characterName.trim()||!window.MIDIR_COMBAT_WORKER?.available()||!(state.reports.length||state.burstComparisons?.length)){rhBackgroundClear();return false;}
+ if(kind==='projection'&&((achImportedProjectionCache?.combat===achievementCombatCache?.value&&achImportedProjectionCache?.key===achProjectionInputs()&&achSameSnapshot(achievementCombatCache,achCombatSnapshot()))||(achWorkerProjection?.aux===achProjectionInputs()&&achSameSnapshot(achWorkerProjection.snapshot,achCombatSnapshot()))||(achPersistentTicket?.rows&&achPersistentTicket.aux===achProjectionInputs()&&achSameSnapshot(achPersistentTicket.snapshot,achCombatSnapshot())))){rhBackgroundClear();return false;}
+ if(!rhBackgroundMatches(rhBackground,kind)){
+  rhBackgroundClear();const job={kind,arcana:state.arcana,generation:achProjectionGeneration,snapshot:achCombatSnapshot(),aux:kind==='projection'?achProjectionInputs():null,pending:true};rhBackground=job;
+  // Paint before feeding individually acknowledged records. No worker on portable file://.
+  setTimeout(()=>{if(rhBackground!==job||!rhBackgroundMatches(job,kind)){if(rhBackground===job){rhBackgroundClear();render();}return;}try{
+   const comparisons=state.burstComparisons||[],cache=window.MIDIR_BURST_COMPARISON?.cache;
+   job.handle=window.MIDIR_COMBAT_WORKER.start(kind,{characterName:state.characterName,arcana:job.arcana,reports:state.reports,burstComparisons:comparisons,...(kind==='highlights'?{rotationShortlist:rhReadShortlist()}:{}),achievementCombatFacts:state.achievementCombatFacts||{},checklistOrder:window.MIDIR_SG_OATH?.exportState?.()?.checklist?.order},comparisons.filter(e=>!e.backupFileOmitted&&cache?.has(e.id)).map(e=>[e.id,cache.get(e.id)]));
+   job.handle.promise.then(result=>{
+    if(rhBackground!==job||!rhBackgroundMatches(job,kind))return;
+    if(kind==='projection'){
+     if(!achProjectionAllowedRows(result?.rows)||!result.facts||typeof result.facts!=='object'||Array.isArray(result.facts))return;
+     if(JSON.stringify(state.achievementCombatFacts||{})!==JSON.stringify(result.facts)){state.achievementCombatFacts=result.facts;save();}
+     achWorkerProjection={snapshot:achCombatSnapshot(),aux:achProjectionInputs(),rows:result.rows};job.aux=achWorkerProjection.aux;void achPersistProjection(result.rows);
+    }else{rhStoreShortlist(result.shortlist);job.result=result;}
+   },()=>{job.result=null;}).finally(()=>{job.pending=false;job.handle=null;if(rhBackground!==job)return;if(!rhBackgroundMatches(job,kind))rhBackgroundClear();render();});
+  }catch{job.pending=false;render();}},0);
+ }
+ if(!rhBackground.pending)return false;
+ $('app').innerHTML=pane(kind==='highlights'?(rotationView==='craft'?'Rotation Crafter':'Rotation Highlights'):'The Vault','<p role="status" class="hint">'+esc(window.MIDIR_I18N?.t('Calculating recorded results…')||'Calculating recorded results…')+'</p>'+(kind==='highlights'?'<button type="button" id="rh-worker-back">← Arcana Simulators</button>':'<button type="button" id="rh-worker-settings">'+esc(window.MIDIR_I18N?.t('Settings')||'Settings')+'</button>'));
+ $('rh-worker-back')?.addEventListener('click',()=>{rotationView='home';render();});$('rh-worker-settings')?.addEventListener('click',()=>page('settings'));return true;
+}
+// Local derived cache. IndexedDB transactions store a complete group atomically;
+// an interrupted migration can resume at the next missing group. Cache failure
+// must not affect originals or profile backups. Restore changes the epoch.
+// Index-backed Vault view: cache small character-scoped facts, never a second
+// report library. A revision/epoch change invalidates the individual entry.
+function vaultIndexedRoute(){
+ return state.settings?.secretSauce===true&&state.page==='vault'&&reportDbReady&&reportDetailsDeferred&&!reportStorageBlocked&&!!window.MIDIR_COMBAT_WORKER?.available()&&state.reports.filter(r=>!reportIsArchived(r)).length<=companionActiveReportLimit()&&state.reports.every(r=>{
+  if(r.bundleIdentity&&Number.parseInt(r.bundleIdentity.exporterVersion,10)>=51&&!r.playerScope&&r.htmlSaved&&!r.archiveCompact)return false;
+  if(r.archiveCompact)return !!r.archiveDigest&&!!archiveLedger().sources[r.id];
+  return (!reportIsArchived(r)||r.retainOriginalHtml&&!!r.archiveSummary&&!!archiveLedger().sources[r.id])&&!!(r.rhRevision||r.bundleFileHash||r.archiveFileDigest||r.archiveDigest);
+ });
+}
+function vaultIndexedClear(){if(typeof vaultIndexedJob==='undefined')return;const old=vaultIndexedJob;vaultIndexedJob=null;old?.handle?.cancel();}
+function vaultIndexedMatches(job){return !!job&&vaultIndexedRoute()&&job.owner===state&&job.generation===achProjectionGeneration&&job.aux===achProjectionInputs()&&achSameSnapshot(job.snapshot,achCombatSnapshot());}
+function vaultIndexedResult(){return vaultIndexedMatches(vaultIndexedJob)?vaultIndexedJob.result:null;}
+function vaultFactsRecord(r){
+ const p=chosenPlayer(r),collectibles={};
+ if(!r.archiveCompact&&p&&r.provenance==='companion-v1')for(const c of D.collectibles){const seen=new Set();collectibles[c.id]=[];for(const a of gateForTarget(r,c.gate)){const key=[r.id,c.id,a.key,p.entityId||p.name].join('|');if(seen.has(key))continue;seen.add(key);collectibles[c.id].push({run:r.title,reportId:r.id,player:p.name,...awardFor(r,c,p,a)});}}
+ return {present:!!p,stats:p?participantStats(r,p):null,arcana:p?rhEncounterArcanaLabel(r,p):null,history:r.archiveCompact?null:vaultHistoryRecord(r),collectibles,needsArchive:r.archived==null&&!reportIsFull(r)};
+}
+async function vaultReadFacts(entry,name,current){
+ const key=['midir-vault-facts-v1',name,entry.id],sig=await archiveDigest(JSON.stringify([1,state.rhCacheEpoch||'',Intl.DateTimeFormat().resolvedOptions().locale,reportIndexEntry(entry)]));
+ const saved=await rhCacheAccess('readonly',key);if(!current())throw Error('Vault calculation cancelled');
+ if(saved?.signature===sig&&saved?.summary?.hash&&saved.summary.collectibles)return saved.summary;
+ const r=await readIndexedDetail(entry);if(!current())throw Error('Vault calculation cancelled');const summary={...vaultFactsRecord(r),hash:await archiveDigest(JSON.stringify(r))};
+ if(!current())throw Error('Vault calculation cancelled');await rhCacheAccess('readwrite',key,{signature:sig,summary});return summary;
+}
+async function vaultIndexedRun(job){
+ const current=()=>vaultIndexedJob===job&&vaultIndexedMatches(job)&&!bundleImportBusy&&!bundleSelectionBusy&&!archiveBusy&&!backupBusy,check=()=>{if(!current())throw Error('Vault calculation cancelled');},api=window.MIDIR_BURST_COMPARISON,entries=state.reports.slice(),comparisons=state.burstComparisons||[],name=String(state.characterName||'').trim().toLowerCase();
+ // Load only bounded comparison imports (separate existing limit of 20), never standalone report bodies here.
+ for(const entry of comparisons){check();if(entry.backupFileOmitted)continue;if(!api.cache.has(entry.id)){const raw=await readHtml(entry.id);check();const parsed=JSON.parse(raw);if(parsed?.kind!=='midir-burst-comparison'||!Array.isArray(parsed.players))throw Error('Comparison evidence unavailable');api.cache.set(entry.id,parsed);}job.snapshot=achCombatSnapshot();}
+ const facts=new Map(),hashes=[];for(const entry of entries){check();const summary=await vaultReadFacts(entry,name,current);check();if(summary.needsArchive&&!reportIsArchived(entry)&&!entry.archiveCompact)throw Error('Archive classification needs repair');facts.set(entry.id,summary);hashes.push(summary.hash);await MIDIR_BUNDLE.pause();}
+ for(const entry of comparisons){check();hashes.push(await archiveDigest(JSON.stringify([entry,entry.backupFileOmitted?null:api.cache.get(entry.id)])));}
+ const evidence=await archiveDigest(JSON.stringify([entries.length,comparisons.length,hashes]));check();
+ // Only the active (capped) set needs detailed current-report milestone evaluation.
+ if(name)await rebuildOwnedMilestonesBounded(entries.map(e=>facts.get(e.id).history),current);check();
+ let rows=null;try{const raw=localStorage.getItem(ACH_PROJECTION_STORAGE),saved=raw&&raw.length<=ACH_PROJECTION_MAX?JSON.parse(raw):null;if(saved?.rules===ACH_PROJECTION_RULES&&achProjectionAllowedRows(saved.rows)&&saved.key===await achProjectionKey(evidence,job.aux)&&saved.checksum===await archiveDigest(JSON.stringify(saved.rows)))rows=saved.rows;}catch{}
+ check();if(rows===null){
+  if(name&&(entries.length||comparisons.length)){job.handle=window.MIDIR_COMBAT_WORKER.start('projection',{characterName:state.characterName,arcana:state.arcana,reports:entries,burstComparisons:comparisons,achievementCombatFacts:state.achievementCombatFacts||{},checklistOrder:window.MIDIR_SG_OATH?.exportState?.()?.checklist?.order,readReport:async entry=>{check();const r=await readIndexedDetail(entry);check();return r;}},comparisons.filter(e=>!e.backupFileOmitted&&api.cache.has(e.id)).map(e=>[e.id,api.cache.get(e.id)]));let projected;try{projected=await job.handle.promise;}finally{job.handle=null;}check();if(!achProjectionAllowedRows(projected?.rows)||!projected.facts||typeof projected.facts!=='object'||Array.isArray(projected.facts))throw Error('Invalid award projection');state.achievementCombatFacts=projected.facts;rows=projected.rows;
+  }else rows=[];
+  job.aux=achProjectionInputs();job.snapshot=achCombatSnapshot();check();
+  try{const key=await achProjectionKey(evidence,job.aux),checksum=await archiveDigest(JSON.stringify(rows)),raw=JSON.stringify({rules:ACH_PROJECTION_RULES,key,checksum,rows});check();if(raw.length<=ACH_PROJECTION_MAX)localStorage.setItem(ACH_PROJECTION_STORAGE,raw);}catch(e){check();}
+ }
+ check();if(!save())throw Error('Could not save milestone projection');achWorkerProjection={snapshot:achCombatSnapshot(),aux:achProjectionInputs(),rows};job.aux=achWorkerProjection.aux;job.snapshot=achWorkerProjection.snapshot;
+ return {facts,present:[...facts.values()].filter(x=>x.present).length};
+}
+function vaultIndexedGate(on){
+ if(!on||!vaultIndexedRoute()){vaultIndexedClear();return false;}
+ if(vaultIndexedFallback||reportStartupPending||reportDetailsLoading||backupBusy||bundleImportBusy||bundleSelectionBusy||archiveBusy)return false;
+ if(!vaultIndexedMatches(vaultIndexedJob)){vaultIndexedClear();const job={owner:state,generation:achProjectionGeneration,snapshot:achCombatSnapshot(),aux:achProjectionInputs(),pending:true,result:null};vaultIndexedJob=job;
+  setTimeout(async()=>{try{if(vaultIndexedJob!==job||!vaultIndexedMatches(job))return;job.result=await vaultIndexedRun(job);}catch(e){if(vaultIndexedJob===job){vaultIndexedFallback=true;console.warn('Indexed Vault unavailable; using full evidence fallback',e);}}finally{job.pending=false;if(vaultIndexedJob===job)render();}},0);
+ }
+ if(!vaultIndexedJob.pending)return false;
+ $('app').innerHTML=pane('The Vault','<p role="status" class="hint">'+esc(window.MIDIR_I18N?.t('Calculating recorded results…')||'Calculating recorded results…')+'</p><button type="button" id="vault-indexed-back">'+esc(window.MIDIR_I18N?.t('Settings')||'Settings')+'</button>');$('vault-indexed-back')?.addEventListener('click',()=>page('settings'));return true;
+}
+function vaultCharacterCount(){return vaultIndexedResult()?.present??state.reports.filter(r=>chosenPlayer(r)).length;}
+async function rhCacheAccess(mode,key,value){let db;try{db=await openVaultDb();return await new Promise((resolve,reject)=>{const tx=db.transaction('cold',mode),os=tx.objectStore('cold'),q=mode==='readonly'?os.get(key):os.put(value,key);let result; q.onsuccess=()=>{result=q.result;};tx.oncomplete=()=>resolve(result);tx.onabort=tx.onerror=()=>reject(tx.error||Error('Reference cache unavailable'));});}catch{return null;}finally{db?.close();}}
+async function rhCachePrune(scope,active=new Set()){let db;try{db=await openVaultDb();await new Promise((resolve,reject)=>{const tx=db.transaction('cold','readwrite'),os=tx.objectStore('cold'),q=os.openKeyCursor();tx.oncomplete=resolve;tx.onabort=tx.onerror=()=>reject(tx.error);q.onsuccess=()=>{const c=q.result;if(!c)return;const k=c.key;if(Array.isArray(k)&&((k[0]==='midir-rh-summary-v1'&&(!scope||(k[1]===scope[0]&&k[2]===scope[1]&&!active.has(k[3]))))||(!scope&&k[0]==='midir-vault-facts-v1')))os.delete(k);c.continue();};});}catch{/* Derived cache cleanup cannot block evidence access. */}finally{db?.close();}}
+function rhBoundedRoute(){return state.settings?.secretSauce===true&&state.page==='rotation'&&['reference','highlights','craft'].includes(rotationView)&&reportDbReady&&reportDetailsDeferred&&!reportStorageBlocked;}
+function rhBoundedClear(){const old=rhBoundedJob;rhBoundedJob=null;old?.handle?.cancel();}
+function rhBoundedSnapshot(){return {state,refs:state.reports.slice(),comparisonKey:JSON.stringify(state.burstComparisons||[]),name:String(state.characterName||'').trim().toLowerCase(),arcana:state.arcana,generation:achProjectionGeneration};}
+function rhBoundedMatches(job){if(!job||!rhBoundedRoute()||job.snapshot.state!==state||job.snapshot.arcana!==state.arcana||job.snapshot.name!==String(state.characterName||'').trim().toLowerCase()||job.snapshot.generation!==achProjectionGeneration)return false;const s=job.snapshot;return s.comparisonKey===JSON.stringify(state.burstComparisons||[])&&s.refs.length===state.reports.length&&s.refs.every((r,i)=>r===state.reports[i]);}
+function rhBoundedResult(){if(typeof rhBoundedJob==='undefined')return null;return rhBoundedMatches(rhBoundedJob)?rhBoundedJob.result||null:null;}
+function rhDisplayEligible(){return rhBoundedResult()?.eligible??rhEligible().length;}
+async function rhBoundedRun(job){
+ const {snapshot:s,referenceOnly}=job,comparisons=state.burstComparisons||[],api=window.MIDIR_BURST_COMPARISON,current=()=>rhBoundedJob===job&&rhBoundedMatches(job);
+ // Read comparison evidence without hydrating standalone reports. Keep the
+ // existing reconciliation contract, including positive Time Shift evidence.
+ for(const entry of comparisons){if(!current())throw Error('Rotation calculation cancelled');if(entry.backupFileOmitted)continue;if(!api.cache.has(entry.id)){const raw=await readHtml(entry.id);if(!current())throw Error('Rotation calculation cancelled');const parsed=JSON.parse(raw);if(parsed?.kind!=='midir-burst-comparison'||!Array.isArray(parsed.players))throw Error('Comparison evidence unavailable');api.cache.set(entry.id,parsed);}}
+ const comparisonHashes=[];for(const e of comparisons){if(!current())throw Error('Rotation calculation cancelled');comparisonHashes.push(await archiveDigest(JSON.stringify([e,e.backupFileOmitted?null:api.cache.get(e.id)])));}const comparisonDigest=comparisonHashes.length?await archiveDigest(JSON.stringify(comparisonHashes)):'';
+ const key=g=>['midir-rh-summary-v1',s.name,s.arcana,g.key];
+ const signature=async g=>{if(g.entries.some(r=>!r.rhRevision&&!r.bundleFileHash&&!r.archiveFileDigest&&!r.archiveDigest))return null;return archiveDigest(JSON.stringify([1,state.rhCacheEpoch||'',g.orders,g.entries.map(reportIndexEntry),g.comparison?comparisonDigest:'']));};
+ const scoreWorker=window.MIDIR_COMBAT_WORKER?.available()&&window.MIDIR_COMBAT_WORKER?.startBounded?async(prepared,retention,readGroup)=>{job.handle=window.MIDIR_COMBAT_WORKER.startBounded(s.arcana,prepared,retention,readGroup);try{return await job.handle.promise;}finally{job.handle=null;}}:null;
+ const result=await rhBoundedCompute({entries:s.refs,comparisons,name:s.name,arcana:s.arcana,retention:rhReadShortlist(),read:e=>reportDbRead(e.id),signature,current,pause:()=>new Promise(resolve=>setTimeout(resolve,0)),referenceOnly,scoreWorker,
+  cacheRead:async(g,sig)=>{const row=await rhCacheAccess('readonly',key(g));return row?.signature===sig?row.summary:null;},cacheWrite:(g,sig,summary)=>rhCacheAccess('readwrite',key(g),{signature:sig,summary})});
+ if(current())await rhCachePrune([s.name,s.arcana],new Set(rhBoundedGroups(s.refs,comparisons,s.name).map(g=>g.key)));return result;
+}
+function rhBoundedGate(on){
+ if(!on||!rhBoundedRoute()){rhBoundedClear();return false;}
+ if(reportStartupPending||reportDetailsLoading||backupBusy||bundleImportBusy||bundleSelectionBusy||archiveBusy)return false;
+ const referenceOnly=rotationView==='reference';
+ if(!rhBoundedMatches(rhBoundedJob)||(!referenceOnly&&rhBoundedJob.referenceOnly&&!rhBoundedJob.failed)){
+  rhBoundedClear();const job={snapshot:rhBoundedSnapshot(),referenceOnly,pending:true,result:null,failed:false};rhBoundedJob=job;
+  setTimeout(async()=>{try{if(!rhBoundedMatches(job)||rhBoundedJob!==job)return;job.result=await rhBoundedRun(job);if(rhBoundedJob!==job||!rhBoundedMatches(job))return;if(!referenceOnly)rhStoreShortlist(job.result.shortlist);}catch(error){if(rhBoundedJob===job){job.failed=true;rhBoundedFallback=true;console.warn('Bounded rotation reader unavailable; using full evidence fallback',error);}}finally{job.pending=false;if(rhBoundedJob===job)render();}},0);
+ }
+ if(!rhBoundedJob.pending)return false;
+ $('app').innerHTML=pane(esc(window.MIDIR_I18N?.t(referenceOnly?'Arcana Simulators':rotationView==='craft'?'Rotation Crafter':'Rotation Highlights')||'Arcana Simulators'),'<p role="status" class="hint">'+esc(window.MIDIR_I18N?.t('Calculating recorded results…')||'Calculating recorded results…')+'</p><button type="button" id="rh-bounded-back">← '+esc(window.MIDIR_I18N?.t('Settings')||'Settings')+'</button>');
+ $('rh-bounded-back')?.addEventListener('click',()=>page('settings'));return true;
 }
 const rhReferenceOriginal=referencePage;
-referencePage=function(){let html=rhReferenceOriginal();if(!rhEligible().length)return html;const item=`<button class="rotation-shortcut" data-act="hub:highlights"><strong>Rotation Highlights</strong><span>${esc(window.MIDIR_I18N?.t("Best normalized 10-, 30- and 60-second boss rotations")||"Best normalized 10-, 30- and 60-second boss rotations")} · ${esc(RH_ARCANA[state.arcana])}</span></button>`;return html.replace('<button class="rotation-shortcut" data-act="hub:craft">',item+'<button class="rotation-shortcut" data-act="hub:craft">');};
+referencePage=function(){let html=rhReferenceOriginal();if(!rhDisplayEligible())return html;const item=`<button class="rotation-shortcut" data-act="hub:highlights"><strong>Rotation Highlights</strong><span>${esc(window.MIDIR_I18N?.t("Best normalized 10-, 30- and 60-second boss rotations")||"Best normalized 10-, 30- and 60-second boss rotations")} · ${esc(RH_ARCANA[state.arcana])}</span></button>`;return html.replace('<button class="rotation-shortcut" data-act="hub:craft">',item+'<button class="rotation-shortcut" data-act="hub:craft">');};
 // The earlier selector wrapper calls referencePage() dynamically, so routing remains intact.
 const rhHubOriginal=rotationHub;
-rotationHub=function(){if(rotationView==='highlights')return `<div class="rotation-back"><button data-act="hub:home">← Arcana Simulators</button></div>`+(rhEligible().length?rotationHighlightsView():'<p>No matching character and Arcana data imported.</p>');return rhHubOriginal()};
+rotationHub=function(){if(rotationView==='highlights')return `<div class="rotation-back"><button data-act="hub:home">← Arcana Simulators</button></div>`+(rhDisplayEligible()?rotationHighlightsView():'<p>No matching character and Arcana data imported.</p>');return rhHubOriginal()};
 rotation=rotationHub;
 
 // Companion 152: frame challenge is a separate mode within the existing AS / AG positioning labs.
@@ -4402,7 +5241,7 @@ bind=function(){
  if(state.arcana==='ev'&&rotationView==='ev-defense')window.MIDIR_EV_DEFENSE.bind();
  if(state.arcana==='as'&&rotationView==='as-invaders')window.MIDIR_AS_INVADERS.bind();
 };
-action=function(s){if(s.startsWith('hub:')&&rotationView==='as-invaders')window.MIDIR_AS_INVADERS.leave();return asciPreviousAction(s);};
+action=function(s){if(s.startsWith('hub:')&&rotationView==='as-invaders')window.MIDIR_AS_INVADERS?.leave?.();return asciPreviousAction(s);};
 rotation=rotationHub;
 
 
@@ -4410,6 +5249,14 @@ rotation=rotationHub;
  * from the UI; disabling Secret Sauce changes discoverability, not stored data.
  * Preference fields live under state.settings and are automatically included in
  * the existing full-profile backup / restore flow. */
+const companionBackgrounds={
+ midnight:['#0c111b','#172838','#172130','#1d2b3b','#344359'],
+ charcoal:['#101114','#292b31','#202226','#292c31','#44474f'],
+ ocean:['#071a26','#153c50','#102c3b','#18394a','#385b70'],
+ forest:['#0b1914','#203d2d','#192b23','#243b2d','#42604e'],
+ amethyst:['#171121','#38284c','#271e36','#332644','#59466b'],
+ ember:['#211310','#462820','#30211e','#412c25','#6a493e']
+};
 const companionAccentColors={
  teal:{accent:'#5ad2c3',gold:'#f2bb65'},
  blue:{accent:'#70b9ff',gold:'#f2c67b'},
@@ -4422,7 +5269,7 @@ function companionPrefs(){
  const opt=(state.settings&&typeof state.settings==='object'&&!Array.isArray(state.settings))?state.settings:{};
  const accent=Object.hasOwn(companionAccentColors,opt.accentColor)?opt.accentColor:'teal';
  const detail=Number(opt.detailedTooltipSeconds);
- return {secretSauce:opt.secretSauce===true,accentColor:accent,
+ return {secretSauce:opt.secretSauce===true,accentColor:accent,backgroundTheme:Object.hasOwn(companionBackgrounds,opt.backgroundTheme)?opt.backgroundTheme:'midnight',
    detailedTooltipSeconds:[3,5,8,12,15,20].includes(detail)?detail:8,
    runeOrientation:opt.runeOrientation==='vertical'?'vertical':'horizontal',textSize:opt.textSize==='large'?'large':'normal',reduceMotion:opt.reduceMotion===true};
 }
@@ -4430,14 +5277,17 @@ function companionApplyAppearance(){
  const opt=companionPrefs(),palette=companionAccentColors[opt.accentColor],root=document.documentElement;
  root.style.setProperty('--accent',palette.accent);
  root.style.setProperty('--gold',palette.gold);
+ const bg=companionBackgrounds[opt.backgroundTheme];['--bg','--bg-glow','--panel','--panel2','--line'].forEach((key,i)=>root.style.setProperty(key,bg[i]));
+ root.dataset.companionBackground=opt.backgroundTheme;
+ document.querySelector('meta[name="theme-color"]')?.setAttribute('content',bg[0]);
  root.dataset.companionTextSize=opt.textSize;
  root.dataset.runeOrientation=opt.runeOrientation;
  root.dataset.companionReduceMotion=opt.reduceMotion?'on':'off';
  root.dataset.companionSecret=opt.secretSauce?'on':'off';
  window.MIDIR_COMPANION_PREFS={detailedTooltipSeconds:opt.detailedTooltipSeconds};
  const heading=document.querySelector('header h1');
- if(heading)heading.innerHTML=opt.secretSauce?'Midir <span>Companion</span>':'Mabinogi <span>Companion</span>';
- document.title=opt.secretSauce?'Midir Companion — The Vault & Training':'Mabinogi Companion — Practice & Play';
+ if(heading)heading.innerHTML=opt.secretSauce?'Midir <span>Companion</span>':'Arcana <span>Companion</span>';
+ document.title=opt.secretSauce?'Midir Companion — The Vault & Training':'Arcana Companion — Practice & Play';
 }
 function settingsPage(){
  const cfg=companionPrefs();
@@ -4445,6 +5295,7 @@ function settingsPage(){
  return `<div class="settings-page"><div class="settings-title"><div><p class="eyebrow">COMPANION PREFERENCES</p><h2>Settings</h2><p class="muted">Customize your training space. Changes are saved automatically.</p></div><button type="button" data-act="settings-close">Return to practice</button></div>
  <section class="card settings-section"><h3>Appearance</h3>
  <fieldset class="settings-color-choices"><legend>Accent color</legend><div class="settings-swatch-grid">${palettes.map(([id,label])=>`<label class="settings-swatch ${cfg.accentColor===id?'is-selected':''}"><input type="radio" name="companion-accent" value="${id}" data-setting="accentColor" ${cfg.accentColor===id?'checked':''}><span class="settings-swatch-dot" style="background:${companionAccentColors[id].accent}"></span><span>${label}</span></label>`).join('')}</div></fieldset>
+ <fieldset class="settings-color-choices"><legend>Background theme</legend><div class="settings-swatch-grid">${[['midnight','Midnight'],['charcoal','Charcoal'],['ocean','Deep Ocean'],['forest','Deep Forest'],['amethyst','Amethyst'],['ember','Ember']].map(([id,label])=>`<label class="settings-swatch ${cfg.backgroundTheme===id?'is-selected':''}"><input type="radio" name="companion-background" value="${id}" data-setting="backgroundTheme" ${cfg.backgroundTheme===id?'checked':''}><span class="settings-swatch-dot" style="background:${companionBackgrounds[id][1]};border:1px solid ${companionBackgrounds[id][4]}"></span><span>${label}</span></label>`).join('')}</div></fieldset>
  <div class="settings-control"><label for="companion-text-size"><strong>Text size</strong><small>Increase the interface text if you prefer.</small></label><select id="companion-text-size" data-setting="textSize"><option value="normal" ${cfg.textSize==='normal'?'selected':''}>Standard</option><option value="large" ${cfg.textSize==='large'?'selected':''}>Larger</option></select></div>
  <div class="settings-control"><label for="companion-rune-orientation"><strong>Rune orientation</strong><small>Display Ogham stones horizontally or vertically.</small></label><select id="companion-rune-orientation" data-setting="runeOrientation"><option value="horizontal" ${cfg.runeOrientation==='horizontal'?'selected':''}>Horizontal (game)</option><option value="vertical" ${cfg.runeOrientation==='vertical'?'selected':''}>Vertical (traditional)</option></select></div>
  <label class="settings-toggle"><span><strong>Reduce motion</strong><small>Minimize decorative animations and transitions.</small></span><input type="checkbox" data-setting="reduceMotion" ${cfg.reduceMotion?'checked':''}></label>
@@ -4452,23 +5303,35 @@ function settingsPage(){
  <section class="card settings-section"><h3>Help & tooltips</h3>
  <div class="settings-control"><label for="companion-detail-delay"><strong>Detailed tooltip delay</strong><small>Controls the extended numerical help in Tower Range Lab. Normal tooltips still appear quickly.</small></label><select id="companion-detail-delay" data-setting="detailedTooltipSeconds">${[3,5,8,12,15,20].map(n=>`<option value="${n}" ${cfg.detailedTooltipSeconds===n?'selected':''}>${n} seconds${n===8?' (default)':''}</option>`).join('')}</select></div>
  </section>
+ ${typeof deliverySettingsMarkup==='function'?deliverySettingsMarkup():''}
  <section class="card settings-section"><h3>Your progress</h3><p class="hint">Keep your games, training records, workshop progress, and preferences safe.${cfg.secretSauce?' Choose Standard for progress or Transfer for a device move.':''}</p><div class="button-row"><button type="button" class="primary" data-act="backup" ${backupBusy?'disabled':''}>Backup</button></div></section>
- <section class="card settings-section settings-secret"><h3>Advanced features</h3><p class="hint">Optional collections and session tools can be hidden when you only want games and practice.</p><label class="settings-toggle settings-secret-toggle"><span><strong>See Secret Sauce</strong><small>Show Midir imports, report-based achievements, collectibles, and performance highlights. The Achievement Book is always available.</small></span><input type="checkbox" id="companion-secret-sauce" data-setting="secretSauce" ${cfg.secretSauce?'checked':''}></label><p class="hint">Hidden features and their saved progress are not deleted. This setting is saved with your profile. Restoring while it is off keeps it off.</p></section>
+ <section class="card settings-section"><h3>Storage &amp; Performance</h3><p class="hint">Local measurements from this device. No personal data is sent anywhere.</p><label class="settings-toggle"><span><strong>Start in lightweight Settings</strong><small>Skip the Vault on launch and load features when needed.</small></span><input type="checkbox" data-setting="lightweightStartup" ${state.settings?.lightweightStartup===true?'checked':''}></label><p id="performance-status" class="hint" role="status" aria-live="polite">Select Refresh to measure storage.</p><div class="button-row"><button type="button" data-act="performance-refresh">Refresh</button><button type="button" data-act="storage-persist">Request persistent storage</button><button type="button" data-act="backup-temp-clean">Clear old temporary backup data</button>${cfg.secretSauce?`<button type="button" data-act="report-memory-release" ${reportDetailsDeferred||!reportDbReady||reportStorageBlocked||backupBusy||reportDetailsLoading||reportStartupPending||bundleImportBusy||bundleSelectionBusy||archiveBusy?'disabled':''}>Release loaded recording data</button>`:''}</div>${cfg.secretSauce?`<p class="hint">${reportDetailsDeferred?'Recording details are not loaded in memory.':'Recording details are loaded. Release them without deleting saved data; analysis views will load them again.'}</p>`:''}</section>
+ ${cfg.secretSauce?recordingLibraryMarkup():''}
+ <section class="card settings-section settings-secret"><h3>Advanced features</h3><p class="hint">Optional collections and session tools can be hidden when you only want games and practice.</p><label class="settings-toggle settings-secret-toggle"><span><strong>See Secret Sauce</strong><small>${cfg.secretSauce?'Show Midir imports, report-based achievements, collectibles, and performance highlights. The Achievement Book is always available.':'Unlock additional collections and tools. The Achievement Book is always available.'}</small></span><input type="checkbox" id="companion-secret-sauce" data-setting="secretSauce" ${cfg.secretSauce?'checked':''}></label><p class="hint">Hidden features and their saved progress are not deleted. This setting is saved with your profile. Restoring while it is off keeps it off.</p></section>
  </div>`;
 }
-function companionSettingsChange(field,el){
+async function companionSettingsChange(field,el){
  if(!state.settings||typeof state.settings!=='object'||Array.isArray(state.settings))state.settings={};
- const opt=companionPrefs();
- if(field==='secretSauce')state.settings.secretSauce=!!el.checked;
+ const opt=companionPrefs(),oldLightweight=state.settings.lightweightStartup;
+ if(field==='secretSauce'){
+  if(backupBusy||bundleImportBusy||bundleSelectionBusy||archiveBusy||archiveBulkBusy||reportDetailsLoading||reportStartupPending){el.checked=opt.secretSauce;return;}
+  // Settings is independent of recorded evidence; activation is validated when an evidence view is opened.
+  if(reportStorageBlocked){el.checked=opt.secretSauce;return;}
+  state.settings.secretSauce=!!el.checked;
+ }
  else if(field==='accentColor'&&Object.hasOwn(companionAccentColors,el.value))state.settings.accentColor=el.value;
+ else if(field==='backgroundTheme'&&Object.hasOwn(companionBackgrounds,el.value))state.settings.backgroundTheme=el.value;
  else if(field==='detailedTooltipSeconds'&&[3,5,8,12,15,20].includes(Number(el.value)))state.settings.detailedTooltipSeconds=Number(el.value);
  else if(field==='textSize'&&['normal','large'].includes(el.value))state.settings.textSize=el.value;
  else if(field==='runeOrientation'&&['horizontal','vertical'].includes(el.value))state.settings.runeOrientation=el.value;
  else if(field==='reduceMotion')state.settings.reduceMotion=!!el.checked;
+ else if(field==='lightweightStartup')state.settings.lightweightStartup=!!el.checked;
+ else if(/^achievementGrade[0-4]$/.test(field)){deliverySaveGrade(Number(field.slice(-1)),!!el.checked);return render();}
+ else if(field==='achievementRestorePopups'){const old=state.settings.achievementRestorePopups;state.settings.achievementRestorePopups=!!el.checked;if(save()===false)state.settings.achievementRestorePopups=old;return render();}
  else return;
  // Vault and the Achievement Book stay accessible with Secret Sauce off.
- if(save()!==false){companionApplyAppearance();render();}
- else {state.settings.secretSauce=opt.secretSauce;if(field==='runeOrientation')state.settings.runeOrientation=opt.runeOrientation;render();}
+ if(save()!==false){if(field==='secretSauce'&&!el.checked){archiveSelection.clear();releaseReportDetails();}companionApplyAppearance();render();}
+ else {state.settings.secretSauce=opt.secretSauce;if(field==='backgroundTheme')state.settings.backgroundTheme=opt.backgroundTheme;if(field==='accentColor')state.settings.accentColor=opt.accentColor;if(field==='lightweightStartup'){if(oldLightweight===undefined)delete state.settings.lightweightStartup;else state.settings.lightweightStartup=oldLightweight;}if(field==='runeOrientation')state.settings.runeOrientation=opt.runeOrientation;render();}
 }
 // The Settings link is accessible only from the slide-out menu.
 const companionSidebarContents=sidebarContents;
@@ -4478,16 +5341,36 @@ sidebarContents=function(){return companionSidebarContents().replace('</div><h2>
 const companionPreviousRender=render;
 render=function(){
  const on=companionPrefs().secretSauce;
+ if(archiveBulkBusy&&state.page==='vault')return;
+ // Normalize the hub before the evidence gate, including the Overview's two-step navigation.
+ if(lastHubArcana!==state.arcana){rotationView='reference';lastHubArcana=state.arcana}
+ if(state.page!=='vault')achievementBookModel=null;
  if(!on&&['imports','records','encounter'].includes(state.page))state.page='vault';
  if(!on&&rotationView==='highlights')rotationView='home';
  companionApplyAppearance();
+ const rotationEvidenceRoute=on&&state.page==='rotation'&&['reference','highlights','craft'].includes(rotationView);
+ if(!rotationEvidenceRoute)rhBoundedFallback=false;
+ // Release already-hydrated, revision-identified persisted reports before
+ // switching to rotation analysis. Legacy/unversioned libraries keep the
+ // established hydrated path until explicitly released; never retry a failed
+ // bounded route by repeatedly discarding the full fallback.
+ if((rotationEvidenceRoute&&!rhBoundedFallback||!reportCurrentRouteNeedsEvidence())&&reportDbReady&&!reportDetailsDeferred&&!reportStorageBlocked&&!reportStartupPending&&!reportDetailsLoading&&!backupBusy&&!bundleImportBusy&&!bundleSelectionBusy&&!archiveBusy&&state.reports.length&&state.reports.every(r=>r.archiveCompact||r.rhRevision||r.bundleFileHash||r.archiveDigest))releaseReportDetails();
+ if(state.page!=='vault')vaultIndexedFallback=false;
+ if(vaultIndexedGate(on))return;
+ if(rhBoundedGate(on))return;
+ const boundedReady=(rhBoundedRoute()&&rhBoundedResult()!=null)||vaultIndexedResult()!=null;
+ if(!boundedReady&&on&&!reportStorageBlocked&&(reportDetailsDeferred||reportStartupPending||reportDetailsLoading)&&reportCurrentRouteNeedsEvidence()){
+  requestReportRouteDetails();
+  $('app').innerHTML=pane('The Vault','<p class="hint" role="status">'+esc(window.MIDIR_I18N?.t(reportStorageBlocked?'Saved data could not be opened. Reload Companion to retry.':'Loading saved data…')||(reportStorageBlocked?'Saved data could not be opened. Reload Companion to retry.':'Loading saved data…'))+'</p>');return;
+ }
+ if(rhBackgroundGate(on))return;
  const reportPicker=$('reports-picker');if(reportPicker)reportPicker.disabled=!on;
  syncBackupDialogMode();
  companionPreviousRender();
  for(const b of document.querySelectorAll('nav [data-page="vault"]')){
    b.hidden=false;b.setAttribute('aria-hidden','false');b.style.display='';
  }
- if(state.page==='settings')document.querySelector('nav button.active')?.classList.remove('active');
+ if(state.page==='settings'){document.querySelector('nav button.active')?.classList.remove('active');recordingLibraryMount();}
 };
 const companionPreviousPage=page;
 page=function(name){
@@ -4498,15 +5381,21 @@ page=function(name){
 const companionPreviousAction=action;
 action=function(code){
  const enabled=companionPrefs().secretSauce;
+ if(archiveBulkBusy&&/^(?:archive-|vault-archive:|vault-remove:|remove:|character-save$|pick$|backup$|restore$|report-memory-release$)/.test(code))return message(archiveTr('Finish the current archive operation first.'));
+ if(enabled&&reportDetailsDeferred&&state.page==='vault'&&/^(?:vault-archive:|vault-remove:|remove:|character-save$|archive-compact-optin$)/.test(code)){if(backupBusy||bundleImportBusy||bundleSelectionBusy||archiveBusy)return message('Finish the current import before changing saved reports.');const owner=state;vaultIndexedFallback=true;vaultIndexedClear();return ensureReportDetails().then(ok=>{if(ok&&state===owner&&state.page==='vault')return companionPreviousAction(code);if(!ok)message('Saved data could not be opened. Reload Companion to retry.');});}
  if(code==='settings-close')return page('rotation');
- if(!enabled&&(code==='pick'||code==='inspect'||code.startsWith('vault-')||code==='vault-open'||code==='vault-inline'||code.startsWith('hub:highlights')))
+ if(code==='performance-refresh')return refreshPerformanceStatus();
+ if(code==='backup-temp-clean')return cleanupOldBackupData();
+ if(code==='report-memory-release'){if(!enabled||state.page!=='settings'||backupBusy||reportDetailsLoading||reportStartupPending||bundleImportBusy||bundleSelectionBusy||archiveBusy)return;releaseReportDetails();render();return;}
+ if(!enabled&&(code.startsWith('archive-select-')||code.startsWith('archive-return-')||code.startsWith('archive-delete-')||code==='pick'||code==='inspect'||code.startsWith('vault-')||code==='vault-open'||code==='vault-inline'||code.startsWith('hub:highlights')))
    return message('Enable additional features from Settings to open this section.');
  return companionPreviousAction(code);
 };
 const companionPreviousBind=bind;
 bind=function(){
  companionPreviousBind();
- $('achievement-book-jump')?.addEventListener('change',e=>{achievementBookPage=Math.max(0,Math.min(achievementBookPages().length-1,Number(e.target.value)||0));catalogOpenId=null;render();$('achievement-book-jump')?.focus({preventScroll:true});});
+ bindAchievementBookJump();bindVaultLazyPanels();
+ if(companionPrefs().secretSauce&&showReportArchive&&state.page==='vault')document.querySelectorAll('[data-archive-select]').forEach(el=>el.addEventListener('change',()=>{archiveSelectedRows();if(el.checked)archiveSelection.add(el.dataset.archiveSelect);else archiveSelection.delete(el.dataset.archiveSelect);render();document.querySelectorAll('[data-archive-select]').forEach(next=>{if(next.dataset.archiveSelect===el.dataset.archiveSelect)next.focus({preventScroll:true});});}));
  if(state.page==='settings'){
   document.querySelectorAll('[data-setting]').forEach(el=>el.addEventListener('change',()=>companionSettingsChange(el.dataset.setting,el)));
  }
@@ -4529,7 +5418,7 @@ rotation=function(){
 const vertragRenderPrevious=render;
 render=function(){
  vertragRenderPrevious();
- window.MIDIR_VERTRAG.mount();
+ window.MIDIR_VERTRAG?.mount?.();
 };
 // Apply all preferences and hide optional features on the initial page, too.
 // Companion 281: mobile report reader, ten active imports, and touch-ready SG Oath checklist.
@@ -4541,9 +5430,9 @@ const MIDIR_MOBILE_ENABLED_GAMES=['vertrag','craft','theta','position','ag-posit
 const mobilePreviousAction=action;
 action=function(code){
  if(companionMobileMode()&&code==='mobile-open-settings')return page('settings');
- if(companionMobileMode()&&code.startsWith('mobile-tool:')){const target=code.slice(12),routes={'sg-full':['sg','oath'],'sg-quick':['sg','oath'],'music-calc':['hs','music-lie'],special:['ag','special'],erg:['mp','erg']};if(!Object.prototype.hasOwnProperty.call(routes,target))return;const [arc,view]=routes[target];state.arcana=arc;state.page='rotation';rotationView=view;lastHubArcana=arc;if(target==='sg-full'||target==='sg-quick'){sg.page=target==='sg-full'?'full':'quick';sg.mode=sg.page;sg.prep=sgPrepByMode[sg.page]}save();return render()}
+ if(companionMobileMode()&&code.startsWith('mobile-tool:')){const target=code.slice(12),routes={'sg-full':['sg','oath'],'sg-quick':['sg','oath'],'music-calc':['hs','music-lie'],special:['ag','special'],erg:['mp','erg']};if(!Object.prototype.hasOwnProperty.call(routes,target))return;const [arc,view]=routes[target];finishInteractivePractice();state.arcana=arc;state.page='rotation';rotationView=view;lastHubArcana=arc;if(target==='sg-full'||target==='sg-quick'){sg.page=target==='sg-full'?'full':'quick';sg.mode=sg.page;sg.prep=sgPrepByMode[sg.page]}save();return render()}
  if(companionMobileMode()&&code==='mobile-sg-checklist'){
-  state.arcana='sg';state.page='rotation';rotationView='oath';lastHubArcana='sg';sg.page='checklist';sg.checkMode=sg.checkMode==='quick'?'quick':'full';
+  finishInteractivePractice();state.arcana='sg';state.page='rotation';rotationView='oath';lastHubArcana='sg';sg.page='checklist';sg.checkMode=sg.checkMode==='quick'?'quick':'full';
   save();return render();
  }
  if(companionMobileMode()&&code.startsWith('hub:')&&MIDIR_MOBILE_DESKTOP_ONLY.has(code.slice(4))){
@@ -4587,7 +5476,7 @@ render=function(){
 // 0.3.12b: Midir-46.b leaderboard comparisons remain outside combat reports,
 // encounter awards, archived rotations, and full-session 60-second evidence.
 if(!Array.isArray(state.burstComparisons))state.burstComparisons=[];
-async function hydrateBurstRotationEvidence(){const cache=window.MIDIR_BURST_COMPARISON.cache;cache.clear();for(const entry of state.burstComparisons||[]){if(entry.backupFileOmitted)continue;try{const raw=await readHtml(entry.id);const parsed=JSON.parse(raw);if(parsed?.kind==='midir-burst-comparison'&&Array.isArray(parsed.players))cache.set(entry.id,parsed);}catch(e){console.warn('Burst evidence unavailable',e)}}}
+async function hydrateBurstRotationEvidence(){achInvalidateDerived();const cache=window.MIDIR_BURST_COMPARISON.cache;cache.clear();for(const entry of state.burstComparisons||[]){if(entry.backupFileOmitted)continue;try{const raw=await readHtml(entry.id);const parsed=JSON.parse(raw);if(parsed?.kind==='midir-burst-comparison'&&Array.isArray(parsed.players))cache.set(entry.id,parsed);}catch(e){console.warn('Burst evidence unavailable',e)}}}
 
 let burstViewId=null,burstViewPlayer=0,burstViewDuration=30;
 const burstLabels={
@@ -4618,10 +5507,10 @@ function renderBurstComparison(c){const durations=[10,30,60].filter(d=>d===30?c.
 async function openBurst(id){const host=$('burst-comparison-detail');if(!host)return;host.textContent='…';try{const raw=await readHtml(id);if(!raw)throw Error('Comparison evidence unavailable. Re-import original file.');const data=JSON.parse(raw);if(data.kind!=='midir-burst-comparison')throw Error('Unexpected comparison evidence format');burstViewId=id;
  const draw=()=>{if(!host.isConnected)return;host.innerHTML=renderBurstComparison(data);host.querySelector('#burst-duration')?.addEventListener('change',e=>{burstViewDuration=Number(e.target.value)||30;burstViewPlayer=0;draw()});host.querySelector('#burst-player')?.addEventListener('change',e=>{burstViewPlayer=Number(e.target.value)||0;draw()})};draw();
  }catch(e){host.textContent=e.message}}
-async function importBurst(file,text){if(file.size>90*1024*1024)throw Error('Comparison file exceeds the import safety limit');if(!(await companionMobileImportCheck([file],'comparisons')))throw Error('Import cancelled');const parsed=window.MIDIR_BURST_COMPARISON.read(text,file.name);const id='burst-'+hash(text.slice(0,8192)+'|'+file.size+'|'+text.slice(-8192));const existing=state.burstComparisons.find(b=>b.id===id);if(existing){if(!existing.backupFileOmitted&&window.MIDIR_BURST_COMPARISON.cache.get(id)?.rotationEvidenceVersion&&window.MIDIR_BURST_COMPARISON.cache.get(id)?.musicEvidenceVersion&&window.MIDIR_BURST_COMPARISON.cache.get(id)?.durationEvidenceVersion)throw Error('Comparison already imported');await storeHtml(id,JSON.stringify(parsed));window.MIDIR_BURST_COMPARISON.cache.set(id,parsed);existing.backupFileOmitted=false;existing.playerCount=new Set(window.MIDIR_BURST_COMPARISON.windows(parsed).map(p=>p.name.trim().toLowerCase())).size;save();return existing.playerCount;}if(state.burstComparisons.length>=20)throw Error('Maximum 20 saved comparisons; remove an older comparison first');await storeHtml(id,JSON.stringify(parsed));state.burstComparisons.push({id,name:file.name,arcana:parsed.arcana,playerCount:new Set(window.MIDIR_BURST_COMPARISON.windows(parsed).map(p=>p.name.trim().toLowerCase())).size,importedAt:Date.now()});if(!save()){state.burstComparisons.pop();await removeHtml(id);throw Error('Could not save comparison index')}window.MIDIR_BURST_COMPARISON.cache.set(id,parsed);return new Set(window.MIDIR_BURST_COMPARISON.windows(parsed).map(p=>p.name.trim().toLowerCase())).size}
+async function importBurst(file,text){if(file.size>90*1024*1024)throw Error('Comparison file exceeds the import safety limit');if(!(await companionMobileImportCheck([file],'comparisons')))throw Error('Import cancelled');const parsed=window.MIDIR_BURST_COMPARISON.read(text,file.name);const id='burst-'+hash(text.slice(0,8192)+'|'+file.size+'|'+text.slice(-8192));const existing=state.burstComparisons.find(b=>b.id===id);if(existing){if(!existing.backupFileOmitted&&!window.MIDIR_BURST_COMPARISON.cache.has(id)){try{const old=JSON.parse(await readHtml(id));if(old?.kind==='midir-burst-comparison')window.MIDIR_BURST_COMPARISON.cache.set(id,old);}catch{}}if(!existing.backupFileOmitted&&window.MIDIR_BURST_COMPARISON.cache.get(id)?.rotationEvidenceVersion&&window.MIDIR_BURST_COMPARISON.cache.get(id)?.musicEvidenceVersion&&window.MIDIR_BURST_COMPARISON.cache.get(id)?.durationEvidenceVersion)throw Error('Comparison already imported');await storeHtml(id,JSON.stringify(parsed));window.MIDIR_BURST_COMPARISON.cache.set(id,parsed);existing.backupFileOmitted=false;existing.playerCount=new Set(window.MIDIR_BURST_COMPARISON.windows(parsed).map(p=>p.name.trim().toLowerCase())).size;save();return existing.playerCount;}if(state.burstComparisons.length>=20)throw Error('Maximum 20 saved comparisons; remove an older comparison first');await storeHtml(id,JSON.stringify(parsed));state.burstComparisons.push({id,name:file.name,arcana:parsed.arcana,playerCount:new Set(window.MIDIR_BURST_COMPARISON.windows(parsed).map(p=>p.name.trim().toLowerCase())).size,importedAt:Date.now()});if(!save()){state.burstComparisons.pop();await removeHtml(id);throw Error('Could not save comparison index')}window.MIDIR_BURST_COMPARISON.cache.set(id,parsed);return new Set(window.MIDIR_BURST_COMPARISON.windows(parsed).map(p=>p.name.trim().toLowerCase())).size}
 const previousVaultFileSelection=filesSelectedVault;
 let bundleSelectionBusy=false;
-filesSelectedVault=async function(files){if(!companionPrefs().secretSauce)return;if(backupBusy){bundleMessage('Finish preparing the profile backup before importing.');return}if(bundleSelectionBusy){bundleMessage('An import is already in progress.');return}bundleSelectionBusy=true;try{await reportStorageReady;const normal=[],failure=[];let imported=0;for(const file of files){if(!/\.html?$/i.test(file.name)){normal.push(file);continue}try{const preview=await file.slice(0,Math.min(file.size,512*1024)).text();if(!window.MIDIR_BURST_COMPARISON?.isComparison(preview)){normal.push(file);continue}imported+=await importBurst(file,await file.text());}catch(e){failure.push(file.name+': '+e.message)}}if(normal.length){const result=await previousVaultFileSelection(normal);if(failure.length||imported)bundleMessage(bundleStatus(result||bundleCounts())+' · '+(imported?`${imported} comparison player(s) imported. `:'')+failure.join(' · '));return result;}else if(imported||failure.length){render();bundleMessage(`${imported} comparison player(s) imported. ${failure.join(' · ')}`)}}finally{bundleSelectionBusy=false}};
+filesSelectedVault=async function(files){if(!companionPrefs().secretSauce)return;if(backupBusy){bundleMessage('Finish preparing the profile backup before importing.');return}if(bundleSelectionBusy||archiveBusy){bundleMessage('An import or archive operation is already in progress.');return}bundleSelectionBusy=true;try{await reportStorageReady;if(reportStorageBlocked||!await prepareIndexedImport()){bundleMessage('Saved data could not be opened. Reload Companion to retry.');return;}const normal=[],failure=[];let imported=0;for(const file of files){if(!/\.html?$/i.test(file.name)){normal.push(file);continue}try{const preview=await file.slice(0,Math.min(file.size,512*1024)).text();if(!window.MIDIR_BURST_COMPARISON?.isComparison(preview)){normal.push(file);continue}imported+=await importBurst(file,await file.text());}catch(e){failure.push(file.name+': '+e.message)}}if(normal.length){const result=await previousVaultFileSelection(normal);if(failure.length||imported)bundleMessage(bundleStatus(result||bundleCounts())+' · '+(imported?`${imported} comparison player(s) imported. `:'')+failure.join(' · '));return result;}else if(imported||failure.length){render();bundleMessage(`${imported} comparison player(s) imported. ${failure.join(' · ')}`)}}finally{bundleSelectionBusy=false;if(reportDetailsDeferred)render();}};
 filesSelected=filesSelectedVault;
 const actionBeforeBurst=action;action=function(s){if(s==='burst-close'){burstViewId=null;$('burst-comparison-detail')?.replaceChildren();return}if(s.startsWith('burst-open:')){burstViewPlayer=0;burstViewDuration=30;return openBurst(s.slice(11))}if(s.startsWith('burst-remove:')){if(backupBusy)return message('Finish preparing the profile backup first.');const id=s.slice(13);state.burstComparisons=state.burstComparisons.filter(x=>x.id!==id);window.MIDIR_BURST_COMPARISON.cache.delete(id);save();removeHtml(id);render();return}return actionBeforeBurst(s)};
 
@@ -4641,8 +5530,9 @@ window.addEventListener('midir-ogham-open-sim',()=>{
 // One Item Type selector controls normal reforges, Echostone stimulants and
 // independent Ogham rune rerolls. The old three-button mode row is retired.
 let oghamEvMode='reforge',oghamPreviousEquipCategory='Hat';
-const oghamReforgeRenderOriginal=window.MIDIR_REFORGE.render;
-window.MIDIR_REFORGE.render=function(){
+let boundReforgeApi=null;
+function bindReforgeApi(){const api=window.MIDIR_REFORGE;if(!api||api===boundReforgeApi)return;boundReforgeApi=api;const oghamReforgeRenderOriginal=api.render;
+api.render=function(){
  const root=$('reforge-sim-root');if(!root)return;
  const categories=['Hat','Body','Shoe','Glove','Weapon','Shield','Orb','Spellbook','Tool','Accessory','Echostone','Rune'];
  if(oghamEvMode==='ogham'){
@@ -4668,9 +5558,110 @@ window.MIDIR_REFORGE.render=function(){
   }
  }
  window.MIDIR_I18N?.apply?.(root);
-};
+};}
+bindReforgeApi();
 const oghamRenderOriginal=render;
-render=function(){oghamRenderOriginal();if(state.page==='rotation'&&rotationView==='ogham')window.MIDIR_OGHAM.mount(state.ogham,state.arcana,save);};
+render=function(){oghamRenderOriginal();if(state.page==='rotation'&&rotationView==='ogham')window.MIDIR_OGHAM.mount(state.ogham,state.arcana,save);if(perfFirstRender===null)perfFirstRender=performance.now();};
+// Do not render a progress-dependent view until every required feature API is available.
+const lazyRenderOriginal=render;let lazyRenderTicket=0;
+render=function(){
+ const ticket=++lazyRenderTicket,loader=window.MIDIR_LAZY_FEATURES;
+ const view=lastHubArcana===state.arcana?rotationView:'reference',keys=loader?.required(state.page,view)||[];
+ if(state.page!=='rotation'||view!=='reforge')window.MIDIR_REFORGE?.releasePool?.();
+ if(state.page!=='vault')vaultIndexedClear();
+ if(state.page!=='rotation'||!['reference','highlights','craft'].includes(view))rhBoundedClear();
+ if(!reportStorageBlocked&&keys.some(key=>!loader.ready(key))){
+  rhBackgroundClear();
+  const tr=x=>window.MIDIR_I18N?.t(x)||x;
+  $('app').innerHTML=pane(tr('Loading feature…'),'<p class="hint" role="status">'+esc(tr('Loading feature…'))+'</p><button type="button" id="lazy-feature-back">'+esc(tr('Settings'))+'</button>');
+  $('lazy-feature-back')?.addEventListener('click',()=>page('settings'));
+  loader.ensure(keys).then(()=>{if(ticket===lazyRenderTicket)render();},()=>{if(ticket!==lazyRenderTicket)return;$('app').innerHTML=pane(tr('Feature unavailable'),'<p role="alert">'+esc(tr('Could not load feature. Check offline availability and retry.'))+'</p><div class="button-row"><button id="lazy-feature-retry">'+esc(tr('Retry'))+'</button><button id="lazy-feature-back">'+esc(tr('Settings'))+'</button></div>');$('lazy-feature-retry')?.addEventListener('click',()=>render());$('lazy-feature-back')?.addEventListener('click',()=>page('settings'));});return;
+ }
+ bindLitanyApi();bindReforgeApi();
+ lazyRenderOriginal();
+};
+// Achievement delivery is presentation-only. Persist compact occurrence watermarks and
+// pending notifications separately from profile backups; never retain report evidence.
+const DELIVERY_KEY='midir-achievement-delivery-v1';
+const deliveryDefinitions=new Map(achievementKinds.map(k=>[k.id,k]));
+function deliveryNumber(n){return Number.isSafeInteger(n)&&n>0?n:0;}
+function deliveryAllowed(id){const k=deliveryDefinitions.get(id);if(!k||k.planned||(!companionPrefs().secretSauce&&achBookCombat(k)))return false;
+ if(achBookGrade(k)!==5&&state.settings?.achievementPopups?.[achBookGrade(k)]===false)return false;
+ // Collection thresholds that are not available in ordinary mode must not leak.
+ if(!companionPrefs().secretSauce&&/^achievement-\d+$/.test(id)){const owned=achOwnedIds(),count=achPublicKinds().filter(x=>!x.planned&&!achMeta(x.id)&&owned.has(x.id)).length;if(Number(id.split('-')[1])>count)return false;}return true;}
+function deliverySettingsMarkup(){const tr=x=>esc(window.MIDIR_I18N?.t(x)||x);return `<section class="card settings-section"><h3>${tr('Achievement notifications')}</h3><p class="hint">${tr('Choose which prestige grades appear on screen. All achievements are still saved in your book.')}</p>${ACH_BOOK_GRADES.slice(0,5).map((name,i)=>`<label class="settings-toggle"><span><strong>${tr(name)}${companionPrefs().secretSauce&&ACH_COMBAT_GRADES[i]!==name?' / '+tr(ACH_COMBAT_GRADES[i]):''}</strong></span><input type="checkbox" data-setting="achievementGrade${i}" ${state.settings?.achievementPopups?.[i]!==false?'checked':''}></label>`).join('')}<label class="settings-toggle"><span><strong>${tr('Profile restore celebrations')}</strong><small>${tr('Welcome back! Replay earned achievements after restoring a profile.')}</small></span><input type="checkbox" data-setting="achievementRestorePopups" ${state.settings?.achievementRestorePopups!==false?'checked':''}></label></section>`;}
+// A recording can migrate from the milestone list into the archive ledger. Reconcile
+// counts by existing source identity, never count the same source twice. Local and
+// projection awards have a single occurrence; archive credits can be repeatable.
+function deliverySaveGrade(grade,enabled){
+ if(!Number.isInteger(grade)||grade<0||grade>4)return false;
+ const prior=state.settings.achievementPopups,oldAwards=state.minigameUnlocked,grades=Array.from({length:5},(_,i)=>prior?.[i]!==false),changed=grades[grade]!==enabled;
+ grades[grade]=enabled;state.settings.achievementPopups=grades;
+ const id='secret-notifications-dio',award=deliveryDefinitions.get(id),fresh=changed&&!enabled&&!(oldAwards||[]).some(x=>x.type===id);
+ if(fresh)state.minigameUnlocked=[...(oldAwards||[]),{id:'minigame:'+id,type:id,title:award.name,detail:award.description,date:Date.now(),dateSource:'local',encounter:'Settings',player:state.characterName||'Player'}];
+ if(save()===false){state.settings.achievementPopups=prior;state.minigameUnlocked=oldAwards;return false;}
+ if(fresh){const key=JSON.stringify([id,'local']);delivery.seen.set(key,1);deliveryEnqueue(id,1);deliveryPersist();}
+ deliveryWake();return true;
+}
+function deliverySnapshot(localOnly=false){const rows=new Map(),put=(id,source,n)=>{if(!deliveryDefinitions.has(id)||!deliveryNumber(n))return;const key=JSON.stringify([id,source]);rows.set(key,Math.max(rows.get(key)||0,n));};
+ for(const e of state.minigameUnlocked||[])if(!localOnly||!achBookCombat(deliveryDefinitions.get(e.type)||{id:e.type}))put(e.type,'local',1);
+ if(localOnly)return rows;
+ const current=new Map(),banked=new Map();for(const e of state.metricMilestones||[]){if(!deliveryDefinitions.has(e.type))continue;const key=JSON.stringify([e.type,e.reportId||'milestone']);current.set(key,(current.get(key)||0)+1);}
+ for(const [source,record] of Object.entries(state.archiveLedger?.sources||{}))for(const [id,n] of Object.entries(record?.awardCredits||{})){if(!deliveryNumber(n))continue;put(id,source,n);banked.set(id,(banked.get(id)||0)+n);}
+ for(const [key,n] of current){const [id,source]=JSON.parse(key);put(id,source,n);}
+ for(const [id,record] of Object.entries(state.archiveLedger?.awards||{}))put(id,'banked-unattributed',Math.max(0,deliveryNumber(record?.count)-(banked.get(id)||0)));
+ return rows;
+}
+function deliveryLoad(){try{const raw=JSON.parse(localStorage.getItem(DELIVERY_KEY)||'null');if(raw?.version!==1||!Array.isArray(raw.seen)||!Array.isArray(raw.pending))return null;const seen=new Map();for(const [key,n] of raw.seen){const [id,source]=JSON.parse(key);if(deliveryDefinitions.has(id)&&typeof source==='string'&&deliveryNumber(n))seen.set(key,n);}const pending=[];for(const r of raw.pending){if(!deliveryDefinitions.has(r?.id)||!deliveryNumber(r.total)||!Number.isSafeInteger(r.done)||r.done<0||r.done>=r.total)continue;if(!pending.some(x=>x.id===r.id))pending.push({id:r.id,total:r.total,done:r.done});}return {seen,pending,restoreMute:raw.restoreMute===true};}catch{return null;}}
+let delivery=deliveryLoad()||{seen:deliverySnapshot(),pending:[],restoreMute:false},deliveryActive=null,deliveryTimer=0,deliveryProgressTimer=0,deliveryWakeTimer=0,deliveryEvaluating=false,deliveryCapturePending=false;
+function deliveryPersist(){try{localStorage.setItem(DELIVERY_KEY,JSON.stringify({version:1,seen:[...delivery.seen],pending:delivery.pending,restoreMute:delivery.restoreMute}));}catch{/* presentation cache cannot invalidate earned progress */}}
+function deliveryEnqueue(id,n){if(!deliveryNumber(n)||!deliveryAllowed(id))return;const existing=delivery.pending.find(r=>r.id===id);if(existing)existing.total+=n;else delivery.pending.push({id,total:n,done:0});}
+function deliveryCapture(localOnly=false,mute=false){let changed=false;for(const [key,n] of deliverySnapshot(localOnly)){const previous=delivery.seen.get(key)||0;if(n<=previous)continue;const [id]=JSON.parse(key);delivery.seen.set(key,n);changed=true;if(!mute&&!(delivery.restoreMute&&achBookCombat(deliveryDefinitions.get(id))))deliveryEnqueue(id,n-previous);}
+ if(!localOnly&&companionPrefs().secretSauce&&delivery.restoreMute){delivery.restoreMute=false;changed=true;}if(changed)deliveryPersist();deliveryWake();}
+function deliveryBusy(){return backupBusy||bundleImportBusy||bundleSelectionBusy||archiveBusy||reportStorageBlocked;}
+function deliveryPlaying(){if(state.page==='vault'||state.page==='settings')return false;
+ // Unknown/open-ended practice is conservatively considered active; do not impose a
+ // pause or end condition on a sandbox. Explicit lifecycle APIs expose real pauses/results.
+ if(state.page!=='rotation')return state.page==='debuff'||state.page==='encounter';
+ if(rotationView==='craft')return !!craftSession;
+ if(rotationView==='music-lie')return !!musicBuffSession;
+ const games=[['#theta-root','MIDIR_THETA'],['.asci-wrap','MIDIR_AS_INVADERS'],['.evtd','MIDIR_EV_DEFENSE'],['#vt-root','MIDIR_VERTRAG'],['#bb-bandit-root','MIDIR_BB'],['#herb-collection-field','MIDIR_HERBS'],['#mp-rhythm-root','MIDIR_MP_RHYTHM'],['#fb-host','MIDIR_FRAMES'],['#ek-pig-canvas','MIDIR_PIG']];
+ for(const [selector,api] of games)if(document.querySelector(selector)&&typeof window[api]?.achievementPlaying==='function')return !!window[api].achievementPlaying();
+ return !['reference','home','highlights'].includes(rotationView);}
+function deliveryGroup(id){const grade=achBookGrade(deliveryDefinitions.get(id));return grade<2?0:grade===2?1:2;}
+function deliveryCard(id,n,major=false){const k=deliveryDefinitions.get(id),g=achBookGrade(k),name=(achBookCombat(k)?ACH_COMBAT_GRADES:ACH_BOOK_GRADES)[g],tr=x=>esc(window.MIDIR_I18N?.t(x)||x);return `<article class="delivery-card delivery-grade-${g}" data-award-id="${esc(id)}"><span class="delivery-crest" aria-hidden="true">${esc(k.icon)}</span><div class="delivery-copy"><span class="delivery-grade">${tr(name)}</span><strong>${tr(k.name)}</strong>${major?`<p>${tr(k.description)}</p>`:''}</div>${n>1?`<span class="delivery-multiplier">×${n}</span>`:''}</article>`;}
+function deliveryRemove(){clearTimeout(deliveryTimer);deliveryTimer=0;const active=deliveryActive;deliveryActive=null;if(active?.node){if(active.node.open)active.node.close();active.node.remove();}return active;}
+function deliveryComplete(){const active=deliveryRemove();if(!active)return;for(const shown of active.rows){const row=delivery.pending.find(r=>r.id===shown.id);if(!row)continue;row.done+=shown.count;if(row.done>=row.total)delivery.pending=delivery.pending.filter(r=>r!==row);}deliveryPersist();deliveryWake();}
+function deliveryCapacity(){const cols=innerWidth<380?2:innerWidth<620?2:innerWidth<950?3:4;const rows=Math.max(1,Math.min(3,Math.floor((innerHeight-100)/124)));return cols*rows;}
+function deliveryPump(){deliveryWakeTimer=0;
+ if(!deliveryBusy()&&!deliveryActive&&deliveryCapturePending){deliveryCapturePending=false;deliveryCapture(false);}
+ const before=delivery.pending.length;delivery.pending=delivery.pending.filter(r=>deliveryAllowed(r.id));if(before!==delivery.pending.length)deliveryPersist();
+ if(deliveryActive&&(deliveryActive.rows.some(r=>!deliveryAllowed(r.id))||(deliveryActive.group!==2&&deliveryActive.vault!==(state.page==='vault'||state.page==='settings'))))deliveryRemove();
+ if(deliveryActive)return;if(!delivery.pending.length&&!deliveryCapturePending)return;
+ if(deliveryBusy()||document.hidden||document.querySelector('dialog[open],.achievement-book-dialog,.mobile-report-overlay')){deliveryWake(350);return;}
+ if(!delivery.pending.length)return;
+ const vault=state.page==='vault'||state.page==='settings',group=Math.min(...delivery.pending.map(r=>deliveryGroup(r.id)));
+ // Do not let a pending high-grade celebration bypass lower grades.
+ if(group===2&&deliveryPlaying()){deliveryWake(350);return;}
+ const candidates=delivery.pending.filter(r=>deliveryGroup(r.id)===group).sort((a,b)=>achBookGrade(deliveryDefinitions.get(a.id))-achBookGrade(deliveryDefinitions.get(b.id)));
+ const selected=candidates.slice(0,group===0&&vault?deliveryCapacity():1),rows=selected.map(r=>({id:r.id,count:group===2?1:r.total-r.done}));
+ const node=document.createElement(group===2?'dialog':'div'),tr=x=>esc(window.MIDIR_I18N?.t(x)||x);
+ node.className='achievement-delivery '+(group===2?'delivery-celebration':vault?(group===0?'delivery-grid':'delivery-center'):'delivery-toast')+(group===1?' delivery-prominent':'');
+ if(group===2){const r=selected[0],g=achBookGrade(deliveryDefinitions.get(r.id));node.classList.add('delivery-celebration-'+g);node.setAttribute('aria-label',window.MIDIR_I18N?.t('Achievement unlocked')||'Achievement unlocked');node.innerHTML=`<div class="delivery-rays" aria-hidden="true"></div><div class="delivery-ceremony"><p class="delivery-kicker">${tr('Achievement unlocked')}</p>${deliveryCard(r.id,r.done+1,true)}<button type="button" class="primary delivery-confirm">${tr('Continue')}</button></div>`;node.addEventListener('cancel',e=>e.preventDefault());node.addEventListener('keydown',e=>{e.stopPropagation();});node.addEventListener('keyup',e=>{e.stopPropagation();});node.querySelector('button').addEventListener('click',deliveryComplete);
+ }else{node.setAttribute('role','status');node.setAttribute('aria-live','polite');node.innerHTML=`<div class="delivery-cards">${selected.map(r=>deliveryCard(r.id,r.total-r.done)).join('')}</div>`;}
+ document.body.appendChild(node);deliveryActive={node,rows,group,vault};if(group===2){node.showModal();node.querySelector('button').focus({preventScroll:true});}else deliveryTimer=setTimeout(deliveryComplete,group===1?4300:vault?4200:3000);}
+function deliveryWake(delay=0){if(deliveryWakeTimer)return;deliveryWakeTimer=setTimeout(deliveryPump,delay);}
+function deliveryProgress(){if(deliveryEvaluating||deliveryProgressTimer||deliveryBusy())return;deliveryProgressTimer=setTimeout(async()=>{deliveryProgressTimer=0;if(deliveryBusy())return;deliveryEvaluating=true;const owner=state;try{const loader=window.MIDIR_LAZY_FEATURES,keys=loader?.progressRequired?.(owner)||[];if(keys.some(k=>!loader.ready(k)))try{await loader.ensure(keys);}catch{/* unavailable catalogs are not evidence of an award; unrelated local awards still evaluate */}if(owner!==state||deliveryBusy())return;minigameAwards(false);deliveryCapture(true);}finally{deliveryEvaluating=false;}},500);}
+function deliveryCatalog(){if(deliveryBusy()){deliveryCapturePending=true;deliveryWake(350);return;}deliveryCapture(false);}
+function deliveryRestored(){deliveryRemove();delivery={seen:new Map(),pending:[],restoreMute:state.settings?.achievementRestorePopups===false};deliveryEvaluating=true;try{minigameAwards(false);deliveryCapture(false,state.settings?.achievementRestorePopups===false);if(state.settings?.achievementRestorePopups===false)delivery.restoreMute=true;}finally{deliveryEvaluating=false;deliveryPersist();}deliveryWake();}
+window.MIDIR_ACHIEVEMENT_DELIVERY={progress:deliveryProgress,catalog:deliveryCatalog,restored:deliveryRestored,refresh:()=>{deliveryWake();}};
+// Observe route and pause changes only to wake the presentation queue. No polling of
+// award evidence, and no eager feature initialization. Existing modal dialogs take precedence.
+const deliveryPreviousRender=render;render=function(){deliveryPreviousRender();deliveryWake();};
+document.addEventListener('close',deliveryWake,true);document.addEventListener('visibilitychange',()=>deliveryWake());
+// Existing known awards seed the watermark on upgrade; only explicit restore replays them.
+deliveryPersist();deliveryWake();
+
 companionApplyAppearance();
 render();
 

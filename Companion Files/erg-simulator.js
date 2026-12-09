@@ -10,7 +10,7 @@ let st={weapons:[],activeId:null,weapon:'Control Bars',route:'B',attempts:0,noti
 try{const loaded=JSON.parse(localStorage.getItem(KEY));if(loaded&&typeof loaded==='object')st={...st,...loaded}}catch{}
 st.weapons=Array.isArray(st.weapons)?st.weapons:[];
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));window.MIDIR_ACHIEVEMENT_DELIVERY?.progress()}catch{}};
 const active=()=>st.weapons.find(w=>w.id===st.activeId)||null;
 function validate(w){return w&&['B','A','S'].includes(w.route)&&LEVELS.includes(w.level)}
 function makeWeapon(type,route='B',lines=[]){return{id:'erg-'+Date.now()+'-'+st.nextId++,type,route,level:5,lines:lines.map(x=>({...x})),failures:0,stackCount:0,failProgress:0,totalTaps:0,saved:false,createdAt:new Date().toISOString()}}

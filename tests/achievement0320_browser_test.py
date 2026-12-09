@@ -1,4 +1,4 @@
-"""0.3.20 Achievement Book: chapter jump, visibility, responsive layout and real public records."""
+"""0.3.20 Achievement Book: bookmark navigation, visibility, responsive layout and real public records."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1]
@@ -26,21 +26,25 @@ with sync_playwright() as p:
   assert pg.locator('.achievement-book-dialog').is_visible()
   assert pg.locator('.achievement-book-footer').is_visible()
   assert pg.locator('.achievement-book-footer').count()==1
-  jump=pg.locator('#achievement-book-jump')
-  assert not any('DPS' in x for x in jump.locator('option').all_text_contents())
-  herb=next(i for i,x in enumerate(jump.locator('option').all_text_contents()) if 'Herb Collection' in x)
-  jump.select_option(str(herb));assert 'Herb Collection' in pg.locator('.achievement-book-page-title').first.inner_text()
-  assert pg.locator('.achievement-book-entry.catalog-earned').count()>0
-  jump.select_option('0')
+  assert pg.locator('.chronicle-cover').is_visible()
+  assert pg.locator('.chronicle-tab-combat').count()==0
+  def navigate_award(id):
+   section,grade={'herb-life-5000':('gathering',2),'rhythm-hard':('games',3),'frames-both':('games',4),'pig-runs-50':('games',3)}[id]
+   pg.locator(f'[data-act="achievement-book-section:{section}"]').click()
+   pg.locator(f'.chronicle-chapter.chronicle-grade-{grade}').click()
+   entry=pg.locator(f'[data-act="catalog-details:{id}"]')
+   for _ in range(12):
+    if entry.count():return entry
+    pg.locator('[data-act="achievement-book-next"]').click()
+   raise AssertionError(id)
+  assert 'catalog-earned' in navigate_award('herb-life-5000').get_attribute('class')
+  pg.locator('[data-act="achievement-book-cover"]').click() if not pg.locator('.chronicle-cover').count() else None
   prev=pg.locator('[data-act="achievement-book-prev"]');nxt=pg.locator('[data-act="achievement-book-next"]')
-  assert prev.is_disabled()
-  assert nxt.is_enabled()
-  pg.locator('.achievement-book-entry').first.click()
-  assert pg.locator('.achievement-book-detail-page h3').count()==1,'Achievement detail failed'
-  pg.locator('[data-act="achievement-book-next"]').click()
-  assert 'Page 2 of' in pg.locator('.achievement-book-footer').inner_text(),'Next page failed'
-  pg.locator('[data-act="achievement-book-prev"]').click()
-  assert 'Page 1 of' in pg.locator('.achievement-book-footer').inner_text(),'Previous page failed'
+  assert prev.is_disabled() and nxt.is_enabled()
+  nxt.click();assert pg.locator('.chronicle-chapters').count()==1
+  pg.locator('.chronicle-chapter').first.click();pg.locator('.achievement-book-entry').first.click()
+  assert pg.locator('.achievement-book-detail-page h3').count()==1
+  before=pg.locator('.achievement-book-entry').first.get_attribute('data-act');nxt.click();assert pg.locator('.achievement-book-entry').first.get_attribute('data-act')!=before;prev.click();assert pg.locator('.achievement-book-entry').first.get_attribute('data-act')==before
   # On narrow phones, all chapter navigation stays in the viewport while book scrolls.
   rect=pg.locator('.achievement-book-footer').bounding_box()
   assert rect and rect['y']>=0 and rect['y']+rect['height']<=height+2,('Footer clipped',rect)
@@ -55,11 +59,14 @@ with sync_playwright() as p:
   pg.locator('#companion-secret-sauce').click()
   pg.locator('nav [data-page="vault"]').click()
   pg.locator('[data-act="achievement-book-open"]').click()
-  jump=pg.locator('#achievement-book-jump')
-  names=jump.locator('option').all_text_contents()
-  assert any('Recorded Peak' in x for x in names) and any('Cooldown Aware' in x for x in names)
-  jump.select_option(str(len(names)-1));assert pg.locator('[data-act="achievement-book-next"]').is_disabled()
+  assert pg.locator('.chronicle-tab-combat').count()==1
+  pg.locator('[data-act="achievement-book-section:combat"]').click()
+  assert 'Frontline' in pg.locator('.chronicle-chapters').inner_text()
+  pg.locator('.chronicle-chapter').last.click()
+  while pg.locator('[data-act="achievement-book-next"]').is_enabled():pg.locator('[data-act="achievement-book-next"]').click()
   assert pg.locator('.achievement-book-entry').count()>0
+  assert pg.locator('[data-act="achievement-book-next"]').is_disabled()
+  assert pg.locator('.chronicle-body').evaluate("e=>e.style.getPropertyValue('--book-right')")=='0px'
   assert pg.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
   assert not errors,errors
   print('PASS Achievement Book chapter selection, public/advanced visibility and earned records',width,flush=True)

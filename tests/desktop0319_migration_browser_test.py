@@ -18,7 +18,7 @@ app=app.replace("prepare:()=>location.protocol==='file:'", "prepare:()=>window._
 needle='companionApplyAppearance();\nrender();\n\n})();';assert needle in app
 app=app.replace(needle,'window.__migrationAudit={ready:reportStorageReady,state:()=>state,save,render,backup:vaultFullBackup};\n'+needle)
 pwa='(function(location,history){'+(root/'Companion Files/pwa.js').read_text()+'})(window.__migrationLocation,{replaceState(){}});'
-origin='https://random17ame.github.io';path='/Midir-Companion-App/Midir%20Companion.html';nonce='1'*32
+origin='https://arcana.example.invalid';path='/';nonce='1'*32
 with sync_playwright() as pw:
  b=pw.chromium.launch(headless=True,executable_path='/usr/bin/chromium',args=['--no-sandbox','--disable-dev-shm-usage'])
  def setup(protocol='file:',mobile=False,installed=False,hash='',width=1200,full=True,android=False,ipad=False,ios_chrome=False):
@@ -30,7 +30,7 @@ with sync_playwright() as pw:
   if full:
    for name in scripts:page.add_script_tag(content=app if name=='app.js' else (root/'Companion Files'/name).read_text())
    page.evaluate('()=>__migrationAudit.ready')
-  page.add_script_tag(content=pwa);return page,errors
+  page.evaluate("window.ARCANA_HOST_URL='https://arcana.example.invalid/'");page.add_script_tag(content=pwa);return page,errors
  pg,errors=setup();assert pg.locator('#midir-desktop-install').is_visible()
  pg.evaluate('()=>{const s=__migrationAudit.state();s.characterName="Migration fixture";s.settings.secretSauce=false;s.marks=[{text:"Keep me",date:1}];MIDIR_HERBS.addHerbs("base",12);__migrationAudit.save();__migrationAudit.render()}')
  assert pg.evaluate('async()=>await __migrationAudit.backup("transfer")==null')

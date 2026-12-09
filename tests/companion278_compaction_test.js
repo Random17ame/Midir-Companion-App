@@ -16,7 +16,7 @@ function makeContext(saveSucceeds){
  const state={settings:{archiveCompactApproved:true},reports:[full],metricMilestones:[{id:'a',reportId:'old'}]};
  stored.details.set('old',full);stored.reports.set('old','<html>original</html>');
  const ctx={state,console,Promise,Date,Error,JSON,Object,Array,Set,Number,String,Map,Math,
-  reportDbReady:true,reportStorageBlocked:false,reportIsArchived:r=>r.archived===true,
+  reportDbReady:true,reportStorageBlocked:false,reportDetailsDeferred:false,reportDetailsLoading:null,reportIsArchived:r=>r.archived===true,
   reportIndexEntry:r=>({id:r.id,name:r.name,archived:r.archived}),
   archiveParsedFingerprint:async()=>('a'.repeat(64)),archiveRecoverCredits:()=>false,
   archiveExtract:()=>({awards:[{type:'first',count:1}],medians:{},rotations:[],collectibles:{}}),

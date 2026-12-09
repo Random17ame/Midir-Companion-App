@@ -1,0 +1,10 @@
+'use strict';
+const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
+const app=fs.readFileSync(require('path').join(__dirname,'../Companion Files/app.js'),'utf8');
+let combat={rhRows:[]},order=['a'],extraCalls=0,dateCalls=0,rewardCalls=0;
+const state={achievementCombatFacts:{}};
+const cx={state,window:{MIDIR_SG_OATH:{exportState:()=>({checklist:{order}})}},achCombat:()=>combat,achExtraCombat:()=>{extraCalls++;state.achievementCombatFacts.test??=1;return {}},achImportedDates:()=>{dateCalls++;return new Map([['a',1700000000000]])},achImportedRewards:(_,reward)=>{rewardCalls++;reward('a',true);reward('unknown',true);reward('not-earned',false)}};
+vm.createContext(cx);vm.runInContext(app.slice(app.indexOf('let achImportedProjectionCache='),app.indexOf('function minigameAwards('))+'\nthis.project=achImportedProjection;',cx);
+const a=cx.project();assert.equal(a[0][1],1700000000000);assert.equal(a[1][1],null);assert.equal(cx.project(),a);assert.equal(extraCalls,1);assert.equal(dateCalls,1);assert.equal(rewardCalls,1);
+combat={rhRows:[]};assert.notEqual(cx.project(),a);assert.equal(extraCalls,2);state.achievementCombatFacts.test=2;cx.project();assert.equal(extraCalls,3);order=['b'];cx.project();assert.equal(extraCalls,4);cx.project();assert.equal(extraCalls,4);
+console.log('PASS: imported projection reused in-session; evidence snapshot, banked facts and checklist changes invalidate; proven/unknown dates preserved');

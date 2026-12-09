@@ -4,7 +4,7 @@ const start=app.indexOf(' const baseline=new Map();',app.indexOf('function rhBui
 const end=app.indexOf(' // Only enforce constraints verified',start);
 assert(start>0&&end>start);
 const block=app.slice(start,end);
-function evaluate(observations){const context={observed:new Map(observations),excludedIds:new Set(),selected:[{events:observations.map(x=>({id:x[0]}))}]};vm.createContext(context);vm.runInContext(block+';this.result=baseline;',context);return context.result;}
+function evaluate(observations){const context={observed:new Map(observations),excludedIds:new Set(),selectedSkillIds:new Set(observations.map(x=>x[0])),selected:[{events:observations.map(x=>({id:x[0]}))}]};vm.createContext(context);vm.runInContext(block+';this.result=baseline;',context);return context.result;}
 let base=evaluate([['magnum',{n:4,d:72,c:2,cd:108}],['critOnly',{n:0,d:0,c:2,cd:540}]]);
 assert.equal(base.get('magnum').value,18,'ordinary reference');
 assert.equal(base.get('critOnly').value,90,'crit only must divide by same multiplier (3x)');

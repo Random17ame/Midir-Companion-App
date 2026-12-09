@@ -10,8 +10,9 @@ assert "?3:0" in source
 assert 'mp-act-bonus' not in source and 'actBonus' not in source
 assert 'touch-chorus' in source and 'data-mp-skill' in source
 # Test hook is injected into evaluated source, never shipped.
-source=source.replace('window.MIDIR_MP_RHYTHM={view,onRender,exportState,importState};',
-'''window.__mp_test={state,skillCooldownSeconds,TOUCH_SKILLS,hit};window.MIDIR_MP_RHYTHM={view,onRender,exportState,importState};''')
+marker='window.MIDIR_MP_RHYTHM={'
+assert marker in source
+source=source.replace(marker,'window.__mp_test={state,skillCooldownSeconds,TOUCH_SKILLS,hit};'+marker,1)
 with sync_playwright() as playwright:
  browser=playwright.chromium.launch(headless=True,executable_path='/usr/bin/chromium',args=['--no-sandbox'])
  for width,height in [(390,844),(844,390),(1200,850)]:
