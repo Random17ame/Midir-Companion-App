@@ -1,6 +1,6 @@
 # Crom Bás Invaders
 
-**Applies to:** Arcana Companion 0.4.0.
+**Applies to:** Arcana Companion 0.4.1h.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
@@ -42,6 +42,16 @@ The mobile movement pad can switch between analog and D-pad, sharing its saved d
 New actual-cycle challenge records: untouched clear and budget build; Magnum-only boss HP damage permits mandatory elemental damage to separate Glas mechanic targets. Irusan lifetime wins use the existing boss counters.
 
 Crom game artwork is initialized on first view entry or run start rather than at application startup. All existing sprite sheets, frame coordinates and fallback drawing paths are unchanged.
+
+## Responsiveness
+
+Crom Bás avoids replacing identical HUD markup. Original simulation and rewards are unchanged.
+
+The running hotbar retains its button elements during cooldown changes; only changed slots and control state are updated.
+
+## Glas entry requirement
+
+At wave 20, 40 or 50 (and the equivalent later cycle stages), the player must have unlocked Ignis Plume, Aqua Volley, Terra Scourge and Ventus Howl. If any is missing, the encounter clock stops and Glas delivers three taunting dialogue panels that identify the missing skills and send the player back to camp. Rewards from preceding waves are retained; the rejected boss is not counted as defeated. Temporary elemental charge percentages are not an entry condition. Tower Tickets bought in camp grant two tickets even if the Tower Lab module has not yet initialized. [1]
 
 ## Source references
 

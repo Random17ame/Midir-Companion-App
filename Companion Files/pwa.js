@@ -78,6 +78,9 @@ if('serviceWorker' in navigator&&window.isSecureContext&&location.protocol!=='fi
  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();pending=e;installControls()});
  window.addEventListener('appinstalled',()=>{installed=true;pending=null;installControls()});
  for(const mode of ['standalone','fullscreen','minimal-ui','window-controls-overlay'])matchMedia(`(display-mode: ${mode})`).addEventListener?.('change',installControls);
- window.addEventListener('load',()=>navigator.serviceWorker.register('../service-worker.js',{scope:'../'}).catch(err=>console.warn('Companion offline installation unavailable:',err)));
+ window.addEventListener('load',()=>navigator.serviceWorker.register('../service-worker.js',{scope:'../',updateViaCache:'none'}).then(reg=>{
+  const show=()=>{let note=document.getElementById('pwa-update-ready');if(!reg.waiting||!navigator.serviceWorker.controller){note?.remove();return;}if(!note){note=document.createElement('p');note.id='pwa-update-ready';note.className='hint';note.setAttribute('role','status');note.textContent='Update ready. Close all Companion tabs and windows, then reopen.';document.body.appendChild(note);translate();}};
+  reg.addEventListener('updatefound',()=>reg.installing?.addEventListener('statechange',show));navigator.serviceWorker.addEventListener('controllerchange',show);show();
+ }).catch(err=>console.warn('Companion offline installation unavailable:',err)));
 }
 })();

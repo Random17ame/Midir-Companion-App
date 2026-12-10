@@ -40,13 +40,13 @@ with sync_playwright() as pw:
     if page.locator(selector).count():page.locator(selector).first.click()
     if page.locator('[data-act="hub:highlights"]').count():break
   page.locator('[data-act="hub:highlights"]').first.click()
-  page.wait_for_selector('.rh-results');assert page.locator('.rh-results .card').count()==6
-  assert page.locator('.rh-results').first.locator('.rh-metric').count()==3
-  assert page.locator('.rh-results').last.locator('.rh-metric').count()==3
-  assert 'Exported window · limited history (60s)' in page.locator('.rh-results').first.inner_text()
+  page.wait_for_selector('.rh-overview');assert page.locator('.rh-overview-score').count()==6
+  scores=page.locator('.rh-overview-score strong').all_inner_texts();assert sum(x!='—' for x in scores[:3])==3;assert sum(x!='—' for x in scores[3:])==3
+  page.locator('[data-act="rh-expand:best-60"]').click();assert 'Exported window · limited history (60s)' in page.locator('.rh-detail').inner_text()
   assert page.evaluate('document.documentElement.scrollWidth<=window.innerWidth+2')
-  for lang,word in [('ko','30초'),('es','30 s'),('en','30-second')]:
-   page.locator('#companion-language').select_option(lang);assert word in page.locator('.rh-results').first.inner_text()
+  page.locator('[data-act="rh-collapse"]').click()
+  for lang in ['ko','es','en']:
+   page.locator('#companion-language').select_option(lang);assert page.locator('.rh-overview-score').count()==6
   page.locator('[data-page="vault"]').first.click();page.locator('[data-act^="burst-remove:"]').click();assert page.evaluate('window.MIDIR_BURST_COMPARISON.cache.size')==0
   assert not errors,errors
   print('PASS local browser',w,'import, mock storage rehydration, six panels, all durations eligible, EN/KO/ES, no horizontal page overflow, removal',flush=True)

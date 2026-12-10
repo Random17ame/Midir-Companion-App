@@ -1,4 +1,4 @@
-# Arcana Companion 0.4.0 — Documentation
+# Arcana Companion 0.4.1h — Documentation
 
 This is the authoritative current-state documentation. Feature guides describe implemented behavior; release notes and the changelog retain history. Some developer references contain achievement spoilers and optional-feature details.
 
@@ -16,10 +16,26 @@ This is the authoritative current-state documentation. Feature guides describe i
 
 - [Cloudflare release deployment setup](CLOUDFLARE-DEPLOYMENT.md)
 
-[0.4.0 — Arcana Companion](RELEASE-0.4.0.md). Rebranding, background palettes and independent distribution.
+[0.4.1h — Pig Pursuit balance controls](RELEASE-0.4.1H.md).
 
 ## Release history and change records
 
+- [0.4.1g — Tower Lab, Pig Pursuit and Glas encounter fixes](RELEASE-0.4.1G.md)
+
+- [0.4.1f — Gameplay responsiveness](RELEASE-0.4.1F.md)
+
+- [0.4.1e — Idle feature preparation](RELEASE-0.4.1E.md)
+
+- [0.4.1d — Shared recording analysis](RELEASE-0.4.1D.md)
+
+- [0.4.1c — Incremental rendering and gameplay-aware processing](RELEASE-0.4.1C.md)
+
+- [0.4.1b — Responsiveness and cached launch](RELEASE-0.4.1B.md)
+
+- [0.4.1a — Equal Arcana eligibility](RELEASE-0.4.1a.md)
+- [0.4.1 — Arcana Distinctions](RELEASE-0.4.1.md)
+- [0.4.0b — Compact rotation views and batch archiving](RELEASE-0.4.0B.md)
+- [0.4.0a — Responsive views and presentation](RELEASE-0.4.0A.md)
 - [0.4.0 — Arcana Companion](RELEASE-0.4.0.md)
 
 - [0.3.36g — Quality and session lifecycle](RELEASE-0.3.36G.md)

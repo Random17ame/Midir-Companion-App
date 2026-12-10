@@ -33,7 +33,11 @@ jobs:
           [[ "$PAGES_BRANCH" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]*$ ]]
           test -n "$PAGES_HOST"
           python3 tools/build-pages.py "$RUNNER_TEMP/arcana-pages" --host "$PAGES_HOST" --release "$RELEASE_TAG"
+          python3 tests/performance041b_asset_test.py
           node tests/quality0336g_offline_test.js
+          node tests/performance041e_warmup_test.js
+          node tests/performance041f_craft_test.js
+          node tests/pig041h_balance_test.js
           node tests/arcana040_archive_test.js
           node tests/localization0310_vm_test.js
       - name: Deploy production release

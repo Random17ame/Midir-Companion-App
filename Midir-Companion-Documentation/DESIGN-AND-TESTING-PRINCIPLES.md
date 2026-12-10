@@ -1,4 +1,4 @@
-# Current design and verification principles — 0.4.0
+# Current design and verification principles — 0.4.1h
 
 ## Achievement date provenance and mobile storage
 
@@ -21,9 +21,13 @@ Disposable achievement projections must never replace the earned ledger or be in
 
 Reference aggregation must preserve exact ordinary/critical sample totals and counts, recording provenance and existing overlap multiplicity. Do not use a best hit or unweighted average of recording means. Retain original evidence for timed candidate/achievement evaluation, and do not infer sample counts for legacy medians. Generated import and archive workers must match canonical parser/scorer source, preserve local fallback, and reject stale/conflicting operations.
 
+## Gameplay responsiveness
+
+Keep active input targets mounted, update only changed HUD values, and coalesce visual drag updates without delaying the model or final release. Judge timing against the authoritative monotonic game clock, not the latest visual frame. Preserve hitboxes, cadence, rewards and artwork. Verify behavior at portrait, landscape and desktop sizes; do not claim physical-device latency or FPS from synthetic work counts.
+
 ## Release versioning
 
-- User-authorized milestone 0.4.0 supersedes 0.3.37. Subsequent new features increment the numeric patch and reset the letter (0.4.0 → 0.4.1). Minor adjustments, fixes, visual and compatibility updates increment the letter (0.4.0 → 0.4.0a).
+- User-authorized milestone 0.4.0 supersedes 0.3.37. Subsequent new features increment the numeric patch and reset the letter (0.4.0b → 0.4.1). Minor adjustments, fixes, visual and compatibility updates increment the letter (0.4.1 → 0.4.1h).
 - Each completed cumulative release updates the visible version, archive name, shell/art cache IDs, current guide/index headers, versioned release notes, numbered-source changelog and verification record. Keep historical release/test identifiers and persisted schema versions intact.
 
 ## Documentation contract
@@ -65,3 +69,15 @@ For combat scorer changes, regenerate the worker core with `python tools/build-c
 When adding deferred features, preserve their cross-feature dependencies and load every progress API before Vault evaluation or backup/restore. Keep scripts in the offline shell, share pending requests, provide a retry path, and reject stale navigation. Verify independent and progress-dependent routes at narrow widths using [the deferred-loading regression](../tests/lazy0333_browser_test.py). Keep disk-backed count increases separate from Blob/legacy limits; test late-record retrieval and rollback before changing restore bounds.
 
 Rotation reference and retention changes require regression coverage for chronological whole-group eviction, dynamic capacity, source overlap, old winners at current reference damage, and independent historical achievement eligibility. Invalidate the shortlist policy version when its candidate validation rules become incompatible.
+
+## Performance guardrails
+
+Calculate on changed inputs, not page visits. Prefer persisted results and targeted DOM updates; keep valid existing results visible during refresh. Avoid full-profile writes on ordinary navigation. Preserve durable writes for critical progression, purchases, imports and restoration. Never trade correctness for a faster benchmark. Initial goals (not device-certified): immediate feedback within 50 ms, warm navigation within 100 ms, cached launch within 1 second, and 60 FPS where hardware supports it. Measure cold and warm routes separately and report storage/worker doubles versus native devices explicitly.
+
+Preserve existing artwork, sprites, icons, their dimensions and visual placement unless an explicit artwork change is requested. Do not recompress, convert, resize, or replace artwork for performance work. Verify asset bytes and preserve the artwork cache identity across code-only releases.
+
+
+Recorded-analysis performance changes must verify exact cold/warm result and historical-award parity, revision invalidation, bounded raw working-set eviction and oversized fallback. Shared derived caches must remain disposable, locally scoped and excluded from backups.
+
+
+Speculative feature initialization must remain scoped to a visible intended or previously used route, share foreground requests, obey device and interaction gates, and never initiate evidence processing. A speculative provider is not proof of saved progression. Test quiet timing, request deduplication, route cancellation, low-memory/data-saving gates, failure recovery and ordinary startup.

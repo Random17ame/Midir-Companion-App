@@ -35,14 +35,14 @@ with sync_playwright() as p:
   assert 'Arcana Companion' in pg.title() and pg.locator('header h1').inner_text()=='Arcana Companion'
   assert pg.locator('[data-setting="backgroundTheme"]').count()==6
   accent=pg.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()")
-  backgrounds=set()
+  backgrounds=set();buttons=set()
   for name in ('charcoal','ocean','forest','amethyst','ember','midnight'):
    pg.locator(f'[data-setting="backgroundTheme"][value="{name}"]').check()
    assert pg.evaluate("document.documentElement.dataset.companionBackground")==name
    assert pg.evaluate("JSON.parse(localStorage.getItem('midir-companion-01')).settings.backgroundTheme")==name
    assert pg.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()")==accent
-   backgrounds.add(pg.evaluate("getComputedStyle(document.body).backgroundImage"))
-  assert len(backgrounds)==6
+   backgrounds.add(pg.evaluate("getComputedStyle(document.body).backgroundImage"));buttons.add(pg.evaluate("getComputedStyle(document.querySelector('#overview-toggle')).backgroundColor"))
+  assert len(backgrounds)==6 and len(buttons)==6
   check('settings-themes');pg.locator('[data-setting="backgroundTheme"][value="amethyst"]').check()
   pg.locator('[data-setting="accentColor"][value="rose"]').check();assert pg.evaluate("document.documentElement.dataset.companionBackground")== 'amethyst'
   pg.locator('nav [data-page="debuff"]').click();check('debuff-theme');assert pg.evaluate("document.documentElement.dataset.companionBackground")== 'amethyst'

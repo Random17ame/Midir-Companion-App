@@ -8,6 +8,41 @@ function achRecordingDate(r){return r?.burstWindow?achAbsoluteDate(r.recordingDa
 function achBurstDate(p){return achAbsoluteDate(p?.sessionStartMs)??achAbsoluteDate(p?.startAtMs);}
 function achDateOrder(r){return achRecordingDate(r)??(Number(r?.importedAt)||0);}
 function achDatedOrder(a,b){return (a.date??Infinity)-(b.date??Infinity)||0;}
+
+// Damage distinctions use the same observed damage groups as the encounter viewer;
+// exact hit timestamps (all exported personal targets) for full-length burst windows.
+function distinctionBestWindow(hits,length,duration){
+ const limit=Math.max(0,duration-length);let left=0,right=0,sum=0,best=0,bestStart=0;
+ for(let i=0;i<hits.length;i++){const start=Math.min(limit,Math.max(0,hits[i].t));while(left<right&&hits[left].t<start)sum-=hits[left++].damage;while(right<hits.length&&hits[right].t<start+length)sum+=hits[right++].damage;if(sum>best){best=sum;bestStart=start;}}
+ return {damage:best,start:bestStart};
+}
+function distinctionRawReport(r,p){
+ if(r.provenance!=='companion-v1'||r.archiveCompact||r.burstWindow||!p?.entityId)return [];
+ const A=window.MIDIR_ANALYSIS,rows=[],date=achRecordingDate(r),source=String(r.sessionStart??r.bundleIdentity?.id??r.id),pid=String(p.entityId);
+ const all=(r.damageHitEvents||[]).filter(h=>String(h.playerId)===pid&&h.relativeMs!=null&&h.relativeMs!==''&&Number.isFinite(Number(h.relativeMs))&&Number.isFinite(Number(h.damage))&&Number(h.damage)>0).map(h=>({t:Number(h.relativeMs),damage:Number(h.damage)})).sort((a,b)=>a.t-b.t);
+ for(const w of A.encounters(r)){
+  const stats=A.personalWindow(r,w,p),evidence=rhEncounterArcana(r,p,w),arc=evidence.evidence==='encounter-skill'?evidence.arc:null;
+  const meta={date,source,reportId:r.id,reportName:r.name,context:w.name,arc,player:p.name,scope:r.targetScope||'recorded',start:w.start};
+  // A valid short clear counts; a truncated attempt must not inflate encounter DPS.
+  const complete=w.clear&&w.spawnObserved&&w.duration>0;
+  if((complete||w.duration>=10)&&stats?.dps>0&&Number.isFinite(stats.dps))rows.push({...meta,mode:'encounter',seconds:0,value:stats.dps,low:complete&&r.targetScope==='all-targets'});
+  const hits=all.filter(h=>h.t>=w.start*1000&&h.t<w.end*1000).map(h=>({t:h.t-w.start*1000,damage:h.damage}));
+  if(hits.length)for(const d of [10,30,60])if(w.duration>=d){const best=distinctionBestWindow(hits,d*1000,w.duration*1000);if(best.damage>0)rows.push({...meta,mode:'burst',seconds:d,start:w.start+best.start/1000,value:best.damage/d,low:complete&&r.targetScope==='all-targets'});}
+ }
+ return rows;
+}
+function distinctionRawComparison(entry,data,name){
+ const rows=[];for(const p of window.MIDIR_BURST_COMPARISON.windows(data)){
+  if(String(p.name||'').trim().toLowerCase()!==name||!p.hits?.length||![10,30,60].includes(p.windowSeconds))continue;
+  const date=achBurstDate(p),source=String(p.sessionStartMs!=null?p.sessionStartMs/1000:p.recordingId||p.sessionId||entry.id),arc=rhArcana(p.arcana||data.arcana);
+  // Check exclusive skill evidence, including conflicting evidence, rather than trust the export label.
+  const actor={entityId:'p',arcana:arc,skills:p.skillStats||[]},r={skillUseEvents:(p.uses||[]).map(u=>({...u,playerId:'p',relativeMs:u.t})),damageHitEvents:p.hits.map(h=>({...h,playerId:'p',targetId:'b',relativeMs:h.t}))},identified=rhEncounterArcana(r,actor,{start:0,end:p.windowSeconds,targetIds:['b']});
+  const meta={date,source,reportId:entry.id,reportName:entry.name,context:p.targets?.map(t=>t.name).filter(Boolean).join(' / ')||'Exported burst window',arc:identified.evidence==='encounter-skill'?identified.arc:null,player:p.name,scope:'exported-window',low:false};
+  for(const d of [10,30,60])if(d<=p.windowSeconds){const best=window.MIDIR_BURST_COMPARISON.bestWindow(p.hits,d*1000,p.windowSeconds*1000);const damage=d===p.windowSeconds?(p.recordedTotal??p.derivedTotal):best.damage;if(damage>0&&Number.isFinite(damage))rows.push({...meta,mode:'burst',seconds:d,start:(p.startAtMs??0)/1000+best.start/1000,value:damage/d});}
+ }
+ return rows;
+}
+
 // Achievement evidence is deliberately separate from traditional report awards and archive medians.
 function achIntervals(rows,ids,start=-Infinity,end=Infinity){
  const out=[];for(const c of rows||[]){if(!ids.includes(Number(c.conditionId))||c.start==null||c.end==null||c.start===''||c.end==='')continue;const a=Math.max(start,Number(c.start)),b=Math.min(end,Number(c.end));if(Number.isFinite(a)&&Number.isFinite(b)&&b>a)out.push([a,b]);}
@@ -825,14 +860,16 @@ function* rhScorePrepared(prepared,collectAchievementComparisons=false,retention
   return false;
  }
  const shortlist=retention===undefined||collectAchievementComparisons?null:rhShortlistPlan(retention,selected);
- const best={10:null,30:null,60:null},repeatable={10:null,30:null,60:null},achievementRecords=new Map(),datedScores=new Map();
- const dateScore=(stamp,mode,seconds,score,precise)=>{if(stamp==null||!(score>0))return;let row=datedScores.get(stamp);if(!row){row={best:{},repeatable:{}};datedScores.set(stamp,row)}const old=row[mode][seconds];if(!old||score>old.score)row[mode][seconds]={score,precise};};
+ const best={10:null,30:null,60:null},repeatable={10:null,30:null,60:null},achievementRecords=new Map(),datedScores=new Map(),distinctionScores=new Map();
+ let distinctionMeta=null;
+ const dateScore=(stamp,mode,seconds,score,precise,start)=>{if(precise&&score>0&&distinctionMeta){const {source,arc}=distinctionMeta,k=JSON.stringify([source,arc,mode,seconds]);const old=distinctionScores.get(k);if(!old||score/seconds>old.value)distinctionScores.set(k,{...distinctionMeta,mode,seconds,value:score/seconds,start,date:stamp});}if(stamp==null||!(score>0))return;let row=datedScores.get(stamp);if(!row){row={best:{},repeatable:{}};datedScores.set(stamp,row)}const old=row[mode][seconds];if(!old||score>old.score)row[mode][seconds]={score,precise};};
  const overrideFiltered={10:0,30:0,60:0},uncertainFiltered={10:0,30:0,60:0};
  const skillNameById=Object.fromEntries(skillNames);
  for(const summary of selected){
   if(shortlist&&!shortlist.has(summary))continue;
   const descriptor=yield summary;
   const win=rhMaterialize(descriptor,excludedIds);
+  if(collectAchievementComparisons){const a=rhEncounterArcana(win.r,win.p,win),source=String(win.r.burstWindow?(win.r.burstIdentity||win.r.id):win.r.sessionStart??win.r.bundleIdentity?.id??win.r.id);distinctionMeta={source,reportId:win.r.id,reportName:win.r.name,context:win.target||'Recorded boss',arc:a.evidence==='encounter-skill'?a.arc:null,player:win.p.name,scope:'normalized-boss',low:!win.r.burstWindow&&win.r.targetScope==='all-targets'&&window.MIDIR_ANALYSIS?.encounters(win.r).some(e=>e.clear&&e.spawnObserved&&e.start===win.start&&e.end===win.end)};}else distinctionMeta=null;
   // Only a single encounter's scratch credit map is needed at a time.
   // Winning windows retain the same public result fields as before.
   win.cooldownEvidence=rhCooldownEvidence(win,skillNames,state.arcana,rhRule,strikes);
@@ -871,8 +908,8 @@ function* rhScorePrepared(prepared,collectAchievementComparisons=false,retention
    };
 
    let score=0,hasEstimate=false;const details=[];for(const e of events){const ref=baseline.get(e.id);if(!ref)continue;const credited=e.precise?preciseAllowance(e):strikes(e);if(credited<=0)continue;score+=credited*ref.value;hasEstimate ||= ref.estimated;details.push({...e,credited,normalized:credited*ref.value,name:skillNames.get(e.id)||'Unidentified skill',estimated:ref.estimated});}
-   if(recordingDate!=null&&candidates.has(start))dateScore(recordingDate,'best',seconds,score,win.precise);
-   if(score>0&&candidates.has(start)&&(!shortlist||shortlist.permits(descriptor,'best',seconds,start))){
+   if(recordingDate!=null)dateScore(recordingDate,'best',seconds,score,win.precise,start);
+   if(score>0&&(!shortlist||shortlist.permits(descriptor,'best',seconds,start)||shortlist.permits(descriptor,'repeatable',seconds,start))){
     shortlist?.add(descriptor,'best',seconds,start,score);
     if(!best[seconds]||score>best[seconds].score)best[seconds]=rhKeepWindow({...win,start,seconds,score,details,hasEstimate},compact);
    }
@@ -899,8 +936,12 @@ function* rhScorePrepared(prepared,collectAchievementComparisons=false,retention
    }
    const hasOverride=unresolvedTimes.some(t=>t>=start-60&&t<start+seconds);
    if(collectAchievementComparisons&&!hasOverride&&repeatScore>0&&win.precise){const stamp=win.r.burstWindow?Number(win.r.burstIdentity):Number(win.r.sessionStart)*1000;if(Number.isFinite(stamp)&&stamp>1e12){const a=achievementRecords.get(stamp)||{};a[seconds]=Math.max(a[seconds]||0,repeatScore);achievementRecords.set(stamp,a);}}
-   if(recordingDate!=null&&!hasOverride)dateScore(recordingDate,'repeatable',seconds,repeatScore,win.precise);
+   if(recordingDate!=null&&!hasOverride)dateScore(recordingDate,'repeatable',seconds,repeatScore,win.precise,start);
    if(!hasOverride&&repeatScore>0&&(!shortlist||shortlist.permits(descriptor,'repeatable',seconds,start))){
+    // A cooldown-qualified window is also recorded evidence. When its verified
+    // activation budgets credit more than the coarse peak grouping, carry the
+    // actual credited hits into the peak (not a fabricated score clamp).
+    if(repeatScore>score){if(recordingDate!=null)dateScore(recordingDate,'best',seconds,repeatScore,win.precise,start);shortlist?.add(descriptor,'best',seconds,start,repeatScore);if(!best[seconds]||repeatScore>best[seconds].score)best[seconds]=rhKeepWindow({...win,useEvents:win.cooldownUseEvents,start,seconds,score:repeatScore,details:repeatDetails,hasEstimate:repeatEstimate},compact);}
     shortlist?.add(descriptor,'repeatable',seconds,start,repeatScore);
     if(!repeatable[seconds]||repeatScore>repeatable[seconds].score)repeatable[seconds]=rhKeepWindow({...win,useEvents:win.cooldownUseEvents,start,seconds,score:repeatScore,details:repeatDetails,
      unscoredHits,hasEstimate:repeatEstimate,timeShiftPolicy:3,evidenceTier:'hit-inferred-cooldown-budget'},compact);
@@ -912,7 +953,7 @@ function* rhScorePrepared(prepared,collectAchievementComparisons=false,retention
   delete win.cooldownEvidence;
  }
  let improved=false,improvedDate=null;const prior={};for(const [stamp,row] of [...achievementRecords].sort((a,b)=>a[0]-b[0]))for(const seconds of [10,30,60]){if(prior[seconds]>0&&row[seconds]>=1.1*prior[seconds]){improved=true;improvedDate??=stamp;}prior[seconds]=Math.max(prior[seconds]||0,row[seconds]||0);}
- return {best,repeatable,bossOnly,gate2,eligible:eligibleCount,encounters:selected.length,baseline,overrideFiltered,uncertainFiltered,improved,improvedDate,datedScores,...(shortlist?{shortlist:shortlist.finish()}:{})};
+ return {best,repeatable,bossOnly,gate2,eligible:eligibleCount,encounters:selected.length,baseline,overrideFiltered,uncertainFiltered,improved,improvedDate,datedScores,...(collectAchievementComparisons?{distinctionScores:[...distinctionScores.values()]}:{}),...(shortlist?{shortlist:shortlist.finish()}:{})};
 }
 // Keep only the fields consumed by interactive display; do not retain a full
 // report or encounter scratch through a winning candidate.
@@ -922,11 +963,11 @@ function rhKeepWindow(w,compact){if(!compact)return w;if(compact==='awards')retu
 function rhOrder(a,b){for(let i=0;i<Math.max(a.length,b.length);i++){const d=(a[i]??-1)-(b[i]??-1);if(d)return d;}return 0;}
 function rhGroupKey(identity){return 'session:'+String(identity||'');}
 function rhResolveDescriptor(pieces,descriptor){const detail=pieces.find(e=>rhOrder(e.order,descriptor.order)===0);if(!detail||rhShortlistSource(detail)!==rhShortlistSource(descriptor)||detail.start!==descriptor.start||detail.end!==descriptor.end||detail.precise!==descriptor.precise)throw Error('Saved recording changed during analysis');return detail;}
-function rhBoundedGroups(entries,comparisons,name){
+function rhBoundedGroups(entries,comparisons,name,comparisonCache=window.MIDIR_BURST_COMPARISON?.cache){
  const groups=new Map(),get=key=>{if(!groups.has(key))groups.set(key,{key,entries:[],orders:[],comparison:false});return groups.get(key);};
  for(const [i,r] of entries.entries()){if(r.archiveCompact)continue;const t=Number(r.sessionStart)*1000,key=r.sessionStart!=null&&Number.isFinite(t)&&t>0?rhGroupKey(t):'report:'+r.id;const g=get(key);g.entries.push(r);g.orders.push(i);}
  const api=window.MIDIR_BURST_COMPARISON;
- for(const entry of comparisons||[]){if(entry.backupFileOmitted)continue;for(const row of api.windows(api.cache.get(entry.id))){if(String(row.name||'').trim().toLowerCase()!==name||!row.hits?.length)continue;const identity=row.sessionStartMs!=null?String(row.sessionStartMs):row.recordingId||row.sessionId||'';get(rhGroupKey(identity)).comparison=true;}}
+ for(const entry of comparisons||[]){if(entry.backupFileOmitted)continue;for(const row of api.windows(comparisonCache?.get(entry.id))){if(String(row.name||'').trim().toLowerCase()!==name||!row.hits?.length)continue;const identity=row.sessionStartMs!=null?String(row.sessionStartMs):row.recordingId||row.sessionId||'';get(rhGroupKey(identity)).comparison=true;}}
  return [...groups.values()];
 }
 function rhFirstNames(rows){const names=new Map();for(const [id,name] of rows)if(!names.has(id))names.set(id,name);return names;}
@@ -969,12 +1010,17 @@ async function rhBoundedCompute({entries,comparisons,name,arcana,retention,read,
 // Historical award scoring never uses the interactive shortlist. Group summaries
 // retain the exact source order and the globally selected baseline for each Arcana.
 // The read callback is supplied by the worker transport or an indexed reader.
-async function rhBoundedAwards(entries,comparisons,name,read,pause=async()=>{}){
+function rhValidSharedSummary(value){
+ return value?.version===1&&Array.isArray(value.arcs)&&value.arcs.length<=Object.keys(RH_ARCANA).length&&new Set(value.arcs.map(x=>x?.[0])).size===value.arcs.length&&value.arcs.every(x=>{const a=x?.[0],s=x?.[1];return Array.isArray(x)&&x.length===2&&Object.hasOwn(RH_ARCANA,a)&&s?.version===1&&Number.isSafeInteger(s.eligible)&&s.eligible>0&&Array.isArray(s.pieces)&&Array.isArray(s.preciseGroups)&&s.preciseGroups.every(g=>g?.samples instanceof Map)&&Array.isArray(s.preciseIds)&&Array.isArray(s.craftNames);});
+}
+async function rhBoundedAwards(entries,comparisons,name,read,pause=async()=>{},shared=null){
  if(!name)return [];
  const groups=rhBoundedGroups(entries,comparisons,name),byKey=new Map(groups.map(g=>[g.key,g])),arcs=Object.keys(RH_ARCANA),summaries=new Map(arcs.map(a=>[a,[]]));
  const load=async g=>{const records=[];for(const e of g.entries){const r=await read(e);if(!r||r.id!==e.id)throw Error('Saved recording changed during award calculation');records.push(r);}return records;};
  const pieces=(g,records,arc)=>{const eligible=rhEligibleFrom(records,comparisons,name,arc,true,{reportOrder:g.orders,accept:id=>rhGroupKey(id)===g.key});return {eligible,pieces:rhPieces(eligible,arc)};};
- for(const g of groups){const records=await load(g);for(const arc of arcs){const x=pieces(g,records,arc);if(x.eligible.length)summaries.get(arc).push({group:g,summary:rhGroupSummary(x.eligible,x.pieces)});}await pause();}
+ for(const g of groups){let value=shared?await shared.read(g.key):null;
+  if(!rhValidSharedSummary(value)){const records=await load(g),rows=[];for(const arc of arcs){const x=pieces(g,records,arc);if(x.eligible.length)rows.push([arc,rhGroupSummary(x.eligible,x.pieces)]);}value={version:1,arcs:rows};if(shared)await shared.write(g.key,value);}
+  for(const [arc,summary] of value.arcs)summaries.get(arc).push({group:g,summary});await pause();}
  const rows=[],original=state.arcana;
  try{for(const arc of arcs){const list=summaries.get(arc);if(!list.length)continue;state.arcana=arc;const prepared=rhMergeGroupSummaries(list),gen=rhScorePrepared(prepared,true,undefined,'awards');let next=gen.next(),loaded=null,last=null;
   while(!next.done){const descriptor=next.value;if(last!==descriptor.group){loaded=null;last=descriptor.group;const g=byKey.get(last);loaded=pieces(g,await load(g),arc).pieces;}next=gen.next(rhResolveDescriptor(loaded,descriptor));await pause();}
@@ -982,10 +1028,32 @@ async function rhBoundedAwards(entries,comparisons,name,read,pause=async()=>{}){
  }}finally{state.arcana=original;}
  return rows;
 }
-async function achStreamProjection(read,pause=async()=>{}){
+// Job-local conservative working-set estimate, not a persistent report store.
+// Bound record count and estimated cost; oversized records stream as before.
+function achReadReuse(limit=8*1024*1024,maxEntries=8){
+ const records=new Map();let used=0;
+ function estimate(value,budget,depth=0){
+  if(depth>32||budget<64)return Infinity;
+  let cost=64;if(typeof value==='string')return cost+value.length*2;
+  if(value===null||typeof value==='number'||typeof value==='boolean'||value===undefined)return cost;
+  if(typeof value!=='object')return Infinity;
+  if(Array.isArray(value)){for(let i=0;i<value.length;i++){cost+=estimate(value[i],budget-cost,depth+1);if(cost>budget)return Infinity;}return cost;}
+  const proto=Object.getPrototypeOf(value);if(proto!==null&&proto!==Object.prototype)return Infinity;
+  for(const key in value){if(!Object.prototype.hasOwnProperty.call(value,key))continue;cost+=32+key.length*2+estimate(value[key],budget-cost-32-key.length*2,depth+1);if(cost>budget)return Infinity;}
+  return cost;
+ }
+ function remove(id){const hit=records.get(id);if(!hit)return;records.delete(id);used-=hit.cost;return hit.record;}
+ return {put(record){if(!record||typeof record.id!=='string')return;remove(record.id);const cost=estimate(record,limit);if(!Number.isFinite(cost)||cost>limit)return;while(records.size&&(records.size>=maxEntries||used+cost>limit))remove(records.keys().next().value);if(maxEntries<1)return;records.set(record.id,{record,cost});used+=cost;},
+ get(id){const hit=records.get(id);if(!hit)return;records.delete(id);records.set(id,hit);return hit.record;},take:remove,clear(){records.clear();used=0;},stats:()=>({entries:records.size,estimatedBytes:used})};
+}
+async function achStreamProjection(read,pause=async()=>{},shared=null){
+ const reuse=achReadReuse(),source=read;
+ read=async entry=>{const hit=reuse.get(entry.id);if(hit)return hit;const record=await source(entry);if(record?.id===entry.id)reuse.put(record);return record;};
+ try{
  const drive=async gen=>{let next=gen.next();while(!next.done){next=gen.next(await read(next.value));await pause();}return next.value;};
- const name=String(state.characterName||'').trim().toLowerCase(),rhRows=await rhBoundedAwards(state.reports,state.burstComparisons,name,read,pause),combat=await drive(achCombatSteps(rhRows)),extra=await drive(achExtraSteps()),dates=achImportedDates(combat,extra),rows=[];
- achImportedRewards({...combat,extra},(id,ok)=>{if(ok)rows.push([id,dates.get(id)??null]);});return {rows,facts:state.achievementCombatFacts||{}};
+ const name=String(state.characterName||'').trim().toLowerCase(),rhRows=await rhBoundedAwards(state.reports,state.burstComparisons,name,read,pause,shared),combat=await drive(achCombatSteps(rhRows)),extra=await drive(achExtraSteps()),dates=achImportedDates(combat,extra),rows=[];
+ achImportedRewards({...combat,extra},(id,ok)=>{if(ok)rows.push([id,dates.get(id)??null]);});return {rows,facts:state.achievementCombatFacts||{},distinctions:rhRows.flatMap(r=>r.distinctionScores||[])};
+ }finally{reuse.clear();}
 }
 
 function archiveMedian(values){const a=values.filter(x=>Number.isFinite(x)&&x>0).sort((a,b)=>a-b);if(!a.length)return null;const m=Math.floor(a.length/2);return a.length%2?a[m]:(a[m-1]+a[m])/2}
@@ -1021,26 +1089,28 @@ function projectWindow(w,kind){if(!w)return w;const out={score:w.score,precise:w
 function project(row,kind){const {best,repeatable,datedScores,improved,improvedDate,baseline,eligible,encounters,bossOnly,gate2,overrideFiltered,uncertainFiltered,shortlist}=row;const windows=x=>Object.fromEntries(Object.entries(x).map(([d,w])=>[d,projectWindow(w,kind)]));return {best:windows(best),repeatable:windows(repeatable),...(kind==='awards'?{datedScores,improved,improvedDate}:{baseline,eligible,encounters,bossOnly,gate2,overrideFiltered,uncertainFiltered,...(shortlist?{shortlist}:{})})};}
 // Feed one eligible record or comparison per acknowledged message, then score the complete pool.
 let kind=null,boundedIterator=null,boundedNeed=null,boundedPieces=null,boundedGroup=null,projectionNeed=null,projectionRunning=false;
-function projectionRead(entry){if(projectionNeed)throw Error('Concurrent award read');return new Promise((resolve,reject)=>{projectionNeed={id:entry.id,resolve,reject};self.postMessage({protocol:1,release:'0.4.0',needReport:entry.id});});}
-function projectionFinish(result,error){state=null;projectionRunning=false;projectionNeed=null;window.MIDIR_BURST_COMPARISON.cache.clear();self.postMessage({protocol:1,release:'0.4.0',...(error?{error:error.message||String(error)}:{result})});}
+function projectionRead(entry){if(projectionNeed)throw Error('Concurrent award read');return new Promise((resolve,reject)=>{projectionNeed={id:entry.id,resolve,reject};self.postMessage({protocol:1,release:'0.4.1h',needReport:entry.id});});}
+function projectionSummary(op,group,value){if(projectionNeed)throw Error('Concurrent award read');return new Promise((resolve,reject)=>{projectionNeed={group,op,resolve,reject};self.postMessage({protocol:1,release:'0.4.1h',summaryGroup:group,summaryOp:op,value});});}
+function projectionFinish(result,error){state=null;projectionRunning=false;projectionNeed=null;window.MIDIR_BURST_COMPARISON.cache.clear();self.postMessage({protocol:1,release:'0.4.1h',...(error?{error:error.message||String(error)}:{result})});}
 function boundedAdvance(next){
- while(!next.done){const descriptor=next.value;if(descriptor.group!==boundedGroup||!boundedPieces){boundedPieces=null;boundedGroup=null;boundedNeed=descriptor;self.postMessage({protocol:1,release:'0.4.0',need:descriptor.group});return;}next=boundedIterator.next(rhResolveDescriptor(boundedPieces,descriptor));}
- self.postMessage({protocol:1,release:'0.4.0',result:next.value});boundedIterator=null;boundedNeed=null;boundedPieces=null;boundedGroup=null;state=null;
+ while(!next.done){const descriptor=next.value;if(descriptor.group!==boundedGroup||!boundedPieces){boundedPieces=null;boundedGroup=null;boundedNeed=descriptor;self.postMessage({protocol:1,release:'0.4.1h',need:descriptor.group});return;}next=boundedIterator.next(rhResolveDescriptor(boundedPieces,descriptor));}
+ self.postMessage({protocol:1,release:'0.4.1h',result:next.value});boundedIterator=null;boundedNeed=null;boundedPieces=null;boundedGroup=null;state=null;
 }
 self.onmessage=({data:m})=>{try{
- if(m.protocol!==1||m.release!=='0.4.0')throw Error('Combat worker protocol mismatch');
+ if(m.protocol!==1||m.release!=='0.4.1h')throw Error('Combat worker protocol mismatch');
  const cache=window.MIDIR_BURST_COMPARISON.cache;
  if(m.op==='bounded-start'){if(state||!m.prepared)throw Error('Invalid bounded worker start');state={arcana:m.arcana};kind='bounded';boundedIterator=rhScorePrepared(m.prepared,false,m.retention,true);boundedAdvance(boundedIterator.next());return;}
  else if(m.op==='bounded-group'){if(kind!=='bounded'||!boundedIterator||m.group!==boundedNeed?.group||!Array.isArray(m.pieces))throw Error('Invalid bounded recording group');boundedGroup=m.group;boundedPieces=m.pieces;boundedAdvance(boundedIterator.next(rhResolveDescriptor(boundedPieces,boundedNeed)));return;}
  else if(m.op==='start'){if(state||!['awards','highlights','projection','archive'].includes(m.kind))throw Error('Invalid combat worker start');kind=m.kind;state={...m.state,reports:[]};cache.clear();}
  else if(!state)throw Error('Combat worker not initialized');
  else if(m.op==='projection-record'){if(!projectionRunning||!projectionNeed||m.record?.id!==projectionNeed.id)throw Error('Unexpected award recording');const pending=projectionNeed;projectionNeed=null;pending.resolve(m.record);return;}
+ else if(m.op==='projection-summary'){if(!projectionRunning||!projectionNeed||m.group!==projectionNeed.group||m.summaryOp!==projectionNeed.op)throw Error('Unexpected summary response');const pending=projectionNeed;projectionNeed=null;pending.resolve(m.value);return;}
  else if(m.op==='record'){if(kind==='projection')throw Error('Projection must stream on demand');state.reports.push(m.record);}
  else if(m.op==='comparison')cache.set(m.entry[0],m.entry[1]);
  else if(m.op==='run'){
-  if(kind==='projection'){if(projectionRunning||!Array.isArray(state.reportIndex))throw Error('Invalid award projection start');state.reports=state.reportIndex;delete state.reportIndex;projectionRunning=true;achStreamProjection(projectionRead).then(result=>projectionFinish(result),error=>projectionFinish(null,error));return;}
+  if(kind==='projection'){if(projectionRunning||!Array.isArray(state.reportIndex))throw Error('Invalid award projection start');state.reports=state.reportIndex;delete state.reportIndex;projectionRunning=true;achStreamProjection(projectionRead,undefined,state.sharedSummaries?{read:group=>projectionSummary('read',group),write:(group,value)=>projectionSummary('write',group,value)}:null).then(result=>projectionFinish(result),error=>projectionFinish(null,error));return;}
   let result;if(kind==='archive'){const record=state.reports[0];result=archiveRotationProjection(record,chosenPlayer(record));}else if(kind==='awards'){result=[];for(const arc of Object.keys(RH_ARCANA)){state.arcana=arc;if(rhEligible(arc).length)result.push(project(rhBuild(true,true),'awards'));}}else result=project(rhBuild(true,false,state.rotationShortlist),'highlights');
-  self.postMessage({protocol:1,release:'0.4.0',result});state=null;cache.clear();return;
+  self.postMessage({protocol:1,release:'0.4.1h',result});state=null;cache.clear();return;
  }else throw Error('Unsupported combat worker operation');
- self.postMessage({protocol:1,release:'0.4.0',ack:true});
- }catch(e){if(projectionRunning){const pending=projectionNeed;projectionNeed=null;if(pending){pending.reject(e);return;}projectionFinish(null,e);return;}state=null;boundedIterator=null;boundedNeed=null;boundedPieces=null;boundedGroup=null;window.MIDIR_BURST_COMPARISON.cache.clear();self.postMessage({protocol:1,release:'0.4.0',error:e.message||String(e)});}};
+ self.postMessage({protocol:1,release:'0.4.1h',ack:true});
+ }catch(e){if(projectionRunning){const pending=projectionNeed;projectionNeed=null;if(pending){pending.reject(e);return;}projectionFinish(null,e);return;}state=null;boundedIterator=null;boundedNeed=null;boundedPieces=null;boundedGroup=null;window.MIDIR_BURST_COMPARISON.cache.clear();self.postMessage({protocol:1,release:'0.4.1h',error:e.message||String(e)});}};

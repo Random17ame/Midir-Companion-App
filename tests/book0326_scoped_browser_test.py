@@ -18,7 +18,11 @@ with sync_playwright() as p:
   pg=b.new_page(viewport={'width':w,'height':h},has_touch=w<500,is_mobile=w<500);pg.set_default_timeout(5000);errors=[];pg.on('pageerror',lambda e:errors.append(str(e)))
   pg.set_content('<meta name="viewport" content="width=device-width,initial-scale=1"><div id="catalog"></div><div id="sentinel">Unchanged Vault</div>');pg.add_style_tag(content=(root/'Companion Files/styles.css').read_text());pg.add_script_tag(content=(root/'Companion Files/i18n.js').read_text());pg.add_script_tag(content=script)
   pg.evaluate('window.originalSentinel=document.getElementById("sentinel")')
-  def click(act):pg.locator(f'[data-act="{act}"]').click()
+  def click(act):
+   target=pg.locator(f'[data-act="{act}"]')
+   if act.startswith('achievement-book-section:') and w<500:
+    before=pg.evaluate('achievementBookPage');target.tap();assert pg.evaluate('achievementBookPage')==before;assert pg.locator('.chronicle-bookmark-tooltip').is_visible();target.tap()
+   else:target.click()
   def grade(n):pg.locator(f'.chronicle-chapter.chronicle-grade-{n}').click()
   def stack():return pg.locator('.chronicle-body').evaluate("e=>[parseInt(e.style.getPropertyValue('--book-left')),parseInt(e.style.getPropertyValue('--book-right'))]")
   def check_geometry():
@@ -26,11 +30,11 @@ with sync_playwright() as p:
    assert pg.locator('.chronicle-spread').evaluate('e=>e.scrollWidth<=e.clientWidth+1')
   click('achievement-book-open');assert pg.locator('.chronicle-cover').is_visible();assert pg.locator('.chronicle-tabs-left button').count()==0;assert pg.locator('.chronicle-tabs-right button').count()==5;assert stack()==[0,15];assert pg.locator('.chronicle-tab-combat').count()==0
   if w==1200:
-   pg.locator('.chronicle-tab-journey').hover();pg.locator('.chronicle-chapters').wait_for();assert pg.locator('.chronicle-cover').count()==0
+   pg.locator('.chronicle-tab-journey').hover();pg.wait_for_timeout(450);assert pg.locator('.chronicle-cover').is_visible();assert pg.locator('.chronicle-bookmark-tooltip').is_visible();click('achievement-book-section:journey');pg.locator('.chronicle-chapters').wait_for()
   else:click('achievement-book-section:journey')
   grade(0);pg.locator('.achievement-book-entry').first.click();assert pg.locator('.achievement-book-detail-page h3').is_visible();check_geometry()
   click('achievement-book-shelf');assert pg.locator('.chronicle-shelf').is_visible();assert pg.locator('[data-act="achievement-book-filter:combat"]').count()==0
-  search=pg.locator('#chronicle-shelf-search');
+  assert pg.locator('.chronicle-volume').evaluate_all('els=>new Set(els.map(e=>e.offsetHeight)).size>1');search=pg.locator('#chronicle-shelf-search');
   for lang in ['ko','es','en']:
    pg.evaluate('l=>MIDIR_I18N.set(l)',lang);search.fill(pg.evaluate("MIDIR_I18N.t('Herb Gathering')"));assert pg.locator('.chronicle-volume:visible').count()==1;assert pg.locator('.chronicle-shelf').evaluate('e=>e.scrollWidth<=e.clientWidth+1')
   search.fill('herb');assert pg.locator('.chronicle-volume:visible').count()==1
@@ -43,7 +47,7 @@ with sync_playwright() as p:
   assert pg.locator('.catalog-locked .achievement-book-entry-icon').first.evaluate("e=>getComputedStyle(e,'::before').animationName")=='none'
   pg.emulate_media(reduced_motion='reduce');assert pg.locator('[data-act="catalog-details:chapter-completionist"] .achievement-book-entry-icon').evaluate("e=>getComputedStyle(e,'::before').animationName")=='none';pg.emulate_media(reduced_motion='no-preference')
   if w==1200:
-   pg.locator('.chronicle-tab-equipment').hover();pg.locator('.achievement-book-page-title span').filter(has_text='Equipment & Crafting').wait_for()
+   pg.locator('.chronicle-tab-equipment').hover();pg.wait_for_timeout(450);assert pg.locator('.chronicle-bookmark-tooltip').is_visible();click('achievement-book-section:equipment');pg.locator('.achievement-book-page-title span').filter(has_text='Equipment & Crafting').wait_for()
   else:click('achievement-book-section:equipment')
   assert pg.locator('.chronicle-tabs-left button').count()==4;assert stack()[0]>0
   grade(5);assert pg.locator('[data-act="catalog-details:secret-erg-rare"]').count()==1;assert pg.locator('[data-act="catalog-details:secret-rune-roll"]').count()==0

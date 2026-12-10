@@ -1,6 +1,6 @@
 # Archives, profiles and backup
 
-**Applies to:** Arcana Companion 0.4.0.
+**Applies to:** Arcana Companion 0.4.1h.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
@@ -13,10 +13,12 @@
 
 ## Reactivation and duplicates
 
+- Active Imported Reports has per-report checkboxes, Select all active reports across pages, Clear selection and Archive selected reports. One confirmation commits selected flags with rollback, then runs archive maintenance once. Protected originals stay intact; legacy compaction retains consent and recovery requirements. Single protected archive/reactivate operations share the same bounded controller.
+
 - In the Report Archive, Select all archived reports selects across every page; individual checkboxes and Clear selection adjust the set. Bulk deletion confirms once and commits the index before reclaiming original/detail/cold bytes; banked lifetime records remain. Bulk return reactivates the newest eligible protected reports up to the existing device cap (30 desktop, 10 mobile), and compact-only sources still require individually verified originals. Compact and overflow selections remain archived.
 
 - Protected archived reports can return to active directly; compact-only report reactivation requires selecting the original compatible report file and passing its evidence fingerprint check. Importing the same recording should not award a second lifetime credit.
-- The local archive uses browser-side IndexedDB where supported; browser site data removal can erase saved reports. Existing indexed profiles initially keep their lightweight index. Vault and other complete-evidence tools hydrate and validate the full library when opening an evidence-dependent route or importing; independent games and Settings do not require hydration. The advanced Settings control **Release loaded recording data** and disabling advanced tools after a successful save release runtime detail references. Missing details block evidence access and backup rather than silently discarding indexed records. This does not reduce the stored original data or cache quota. Advanced Settings also offers a read-only index browser and single-record inspection, with an optional lightweight startup preference.
+- The local archive uses browser-side IndexedDB where supported; browser site data removal can erase saved reports. Existing indexed profiles initially keep their lightweight index. Eligible indexed hosted routes use bounded evidence reads and cached compact facts; legacy or recovery routes may still hydrate the full library. Independent games and Settings do not require hydration. The advanced Settings control **Release loaded recording data** and disabling advanced tools after a successful save release runtime detail references. Missing details block evidence access and backup rather than silently discarding indexed records. This does not reduce the stored original data or cache quota. Advanced Settings also offers a read-only index browser and single-record inspection, with an optional lightweight startup preference.
 
 - The rotation-reference cache is derived and separate from original evidence, profile backups and archive credit. It is rebuilt incrementally on demand; restore discards cached summaries and reconstructs them from available structured evidence.
 

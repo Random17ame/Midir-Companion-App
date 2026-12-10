@@ -1,6 +1,6 @@
 # Vault and report imports
 
-**Applies to:** Arcana Companion 0.4.0.
+**Applies to:** Arcana Companion 0.4.1h.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
@@ -26,10 +26,12 @@ Current producer contract: [Midir 51 specification](../reference/midir-51/SESSIO
 
 ## Vault and report viewing
 
+- Pending recording calculations keep the Vault shell, indexed report list, import and personal milestone controls available. An indeterminate progress indicator identifies pending work; unavailable counts and scores use dashes, and dependent award details wait for a valid projection. Preserve character drafts, scroll and open history panels when results arrive. Completed compact results are reused across navigation until their inputs change. Import feedback remains visible without a full-page busy screen.
+
 - Rotation reference summaries are rebuilt lazily for new or revised recording groups when an advanced rotation route needs them. Indexed imports commit individual reports and rebuild milestones through sequential reads. Eligible hosted Vault profiles prepare cached compact facts and streamed awards without full-library hydration. Scope recovery and destructive legacy compaction retain the full-evidence fallback; import parsing and original HTML retention are unchanged.
 
 - Advanced **Settings → Saved recordings → Browse saved recordings** searches the lightweight report index by file name, encounter or local recording date; newest imports appear first, ten per page. Inspect data loads one detailed record and reuses the existing Skill Uses table and timeline for player/attempt selections; opening a saved report uses the existing sandboxed full-screen reader. Compact archives cannot be inspected without their original export. This read-only panel does not import, reassign, archive, remove, score cross-record achievements or hydrate the full library.
-- Closed Encounter-Specific Records and Earned Milestones panels do not calculate or render history until first opened. Once filled, the panel retains its DOM during close/reopen; a full Vault render refreshes it. Achievement Book navigation does not rerender the Vault.
+- Closed Encounter-Specific Records and Earned Milestones panels do not calculate or render history until first opened; independent history and report reads show local progress without blocking the page. Once filled, the panel retains its DOM during close/reopen; a full Vault render refreshes it. Achievement Book navigation does not rerender the Vault.
 - The Vault and read-only personal milestones are available without enabling advanced features. **Settings → See Secret Sauce** reveals the import controls, detailed report viewing, further analysis and related awards.
 - Saved original HTML reports can be opened interactively; the phone reader provides full-screen viewing, scatter jump, display zoom, fit and close controls. Desktop supports inline and new-tab options. ZIP and identified HTML reports remain viewable in the Archive; previously compacted archives require the original export to reactivate.
 
@@ -47,6 +49,10 @@ Personal Bests HTML comparison exports embedding `script#burst-data` use a **sep
 For future negative-condition achievements, the structured player object may supply explicit complete `conditionCoverage` spans in relative seconds; absence without coverage is unknown. This optional producer contract requires real-export verification. Timed raw player and target conditions remain authoritative.
 
 The ZIP reader uses file slices for its directory, local headers and individual entries rather than buffering the entire compressed archive. The ordinary report-import safety limits and evidence checks are unchanged. The separate profile restore path has its own disk-backed backup contract.
+
+## Responsiveness
+
+The Vault initializes only saved or already loaded progression providers. The Book remains available while recorded results are pending. Indexed milestone input/checksum stamps avoid redundant detailed evaluation; changed evidence invalidates the stamp. Report selection updates in place.
 
 ## Source references
 

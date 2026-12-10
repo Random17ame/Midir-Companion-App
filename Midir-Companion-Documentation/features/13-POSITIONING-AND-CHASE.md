@@ -1,6 +1,6 @@
 # Positioning, frame challenges and chase games
 
-**Applies to:** Arcana Companion 0.4.0.
+**Applies to:** Arcana Companion 0.4.1h.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
@@ -26,7 +26,7 @@ Count unique discovered regions excluding Camp within each hunt; revisiting a re
 
 ## Pig Pursuit mobile inputs
 
-Pig Pursuit uses independent touch sticks: the carrot-direction stick points the pig toward a target while the rider-balance stick applies an opposite lean for stability. Both can be manipulated simultaneously. The desktop mouse/keyboard inputs, difficulty selection, collectible effects, world collisions and score model are unchanged. Physical-phone multitouch responsiveness is pending.
+Pig Pursuit uses independent touch sticks: the carrot-direction stick points the pig toward a target while the rider-balance stick applies an opposite lean for stability. Both can be manipulated simultaneously. The desktop mouse steers independently of WASD or arrow-key balance. Difficulty selection, collectible effects, world collisions and score values are unchanged. Physical-phone multitouch responsiveness is pending.
 
 **References:** `Companion Files/ek-pig-pursuit.js`, `Companion Files/styles.css`, `tests/mobile038_pig_ev_test.py`.
 
@@ -49,6 +49,20 @@ Sources: [1] `Companion Files/bb-bandit-flip.js`; [2] `Companion Files/reforge-s
 ## Mastery records and evidence
 
 Pig Pursuit persists lifetime completed runs, dodges, loot bags and best Hard survival separately from its twelve recent runs. Existing data supplies only a lower bound. AS/AG Frame Bowling persist independent strike, spare, streak, clean/bonus/perfect game and AG propagated field-chain records. See [achievement rules](11-ACHIEVEMENTS-AND-RECORDS.md).
+
+## Responsiveness
+
+Pig Pursuit avoids redundant HUD text writes; reward values are unchanged. Route fatigue is described below.
+
+Frame Bowling updates drag coordinates immediately and batches arena painting to animation frames, flushing the final position on release. Pig Pursuit skips unchanged status and balance HUD writes.
+
+## Pig Pursuit balance and falls
+
+The HUD and arena display the correction arrow and exact WASD key(s); the direction is relative to the screen, not the pig's heading. Normal uses four cardinal directions and Hard also uses diagonals. Hold the indicated key(s) or point the balance stick in that direction, then release when centered. Each recovery gives a short neutral interval before a different direction is selected. Pressure rises independently of steering, even while standing still, and increases with speed; incorrect input can worsen it. At zero remaining balance the ride ends immediately, even with hearts, shield or obstacle invulnerability remaining. The completed survival result and earned rewards are saved normally. The rider leans around the fixed saddle instead of sliding off it; existing artwork is unchanged. [2]
+
+## Pig Pursuit route fatigue
+
+Travel through fresh ground to keep the pig moving. A half-second sample of recent coarse route cells detects prolonged circling, figure-eight repetition or standing still; cells expire after 120 seconds. Normal mode warns after six seconds without fresh ground and loses a heart after ten seconds, then one per four seconds of continuing repetition. Hard maze mode allows 24 seconds before fatigue damage (warning four seconds earlier). New ground resets the timer; new pickup spawns pause during warning. Existing movement, obstacle collision, reward values and historical records remain intact. [2]
 
 ## Source references
 

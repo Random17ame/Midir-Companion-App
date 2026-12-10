@@ -2,8 +2,8 @@
 const D=window.MIDIR_DATA,$=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),fmt=n=>Number(n||0).toLocaleString(),safeNum=n=>Number.isFinite(Number(n))?Number(n):null;
 const perfBoot=performance.now();let perfFirstRender=null,perfHydrated=null;
 const storeKey='midir-companion-01';let state;try{state=JSON.parse(localStorage.getItem(storeKey)||'{}')}catch{state={}};state={arcana:'as',page:'vault',reports:[],drillHistory:[],academyHistory:[],marks:[],settings:{ddStage:0,ddMinutes:2,ddInterval:20,asDuration:60},asSkillSettings:{},asSequence:'3 1 2 1 4 1 3 4 5',...state};if(!Array.isArray(state.reports))state.reports=[];if(!Array.isArray(state.metricMilestones))state.metricMilestones=[];if(!Array.isArray(state.academySetAside))state.academySetAside=[];if(!state.archiveLedger||typeof state.archiveLedger!=='object')state.archiveLedger={version:1,awards:{},skillMedians:{},winners:{},sources:{}};state.page=state.settings?.lightweightStartup===true?'settings':'vault';if(typeof state.characterName!=='string')state.characterName='';const runtime={timers:[],drill:null,as:null,scenario:0,answer:null,academy:0,academyChoice:null,academyReveal:false,position:0,attack:'cone',facing:0,reportSelection:0};
-function save(){if(reportStorageBlocked){message('Report storage needs recovery; profile saves are paused to protect existing reports.');return false}try{const payload=reportDbReady?{...state,reports:state.reports.map(reportIndexEntry),reportStorage:'indexeddb-v2'}:state;localStorage.setItem(storeKey,JSON.stringify(payload));window.MIDIR_ACHIEVEMENT_DELIVERY?.progress();return true}catch{message('Storage is full or unavailable. Export a backup of your profile.');return false}}function message(s){let el=$('notice');if(el){el.textContent=s;el.hidden=false;}else console.info(s)}function later(fn,ms){const t=setTimeout(fn,ms);runtime.timers.push(t);return t}function interval(fn,ms){const t=setInterval(fn,ms);runtime.timers.push(t);return t}function stopTimers(){runtime.timers.forEach(t=>{clearTimeout(t);clearInterval(t)});runtime.timers=[];runtime.as=null}
-function pane(title,body,extra=''){return `<section class="card ${extra}"><h2>${title}</h2>${body}</section>`}function buttons(arr){return '<div class="button-row">'+arr.map(([label,fn,cls=''])=>`<button class="${cls}" data-act="${fn}">${label}</button>`).join('')+'</div>'}function notice(){return '<div class="notice" id="notice" hidden></div>'}function page(name){if(name==='encounter')name='vault';if(name!==state.page)finishInteractivePractice();stopTimers();state.page=name;save();document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===name));render()}
+function save(){if(reportStorageBlocked){message('Report storage needs recovery; profile saves are paused to protect existing reports.');return false}try{const payload=reportDbReady?{...state,reports:state.reports.map(reportIndexEntry),reportStorage:'indexeddb-v2'}:state;localStorage.setItem(storeKey,JSON.stringify(payload));window.MIDIR_ACHIEVEMENT_DELIVERY?.progress();window.MIDIR_DISTINCTIONS?.saved();return true}catch{message('Storage is full or unavailable. Export a backup of your profile.');return false}}function message(s){let el=$('notice');if(el){el.textContent=s;el.hidden=false;}else console.info(s)}function later(fn,ms){const t=setTimeout(fn,ms);runtime.timers.push(t);return t}function interval(fn,ms){const t=setInterval(fn,ms);runtime.timers.push(t);return t}function stopTimers(){runtime.timers.forEach(t=>{clearTimeout(t);clearInterval(t)});runtime.timers=[];runtime.as=null}
+function pane(title,body,extra=''){return `<section class="card ${extra}"><h2>${title}</h2>${body}</section>`}function buttons(arr){return '<div class="button-row">'+arr.map(([label,fn,cls=''])=>`<button class="${cls}" data-act="${fn}">${label}</button>`).join('')+'</div>'}function notice(){return '<div class="notice" id="notice" hidden></div>'}function page(name){if(name==='encounter')name='vault';if(name!==state.page)finishInteractivePractice();stopTimers();state.page=name;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===name));render()}
 function render(){const p=state.page;const views={home,imports,rotation,debuff,encounter,records,vault,settings:settingsPage};$('app').innerHTML=(views[p]||home)()+notice();bind();window.MIDIR_THETA?.mount?.();window.MIDIR_I18N?.apply(document);}
 function home(){return `<h2>Your practice space</h2><p class="muted">Train away from the encounter, then bring the decisions back into the game. You decide whether a drill was good enough.</p><div class="grid">${[['Arcana Simulators','DD Subject Theta rhythm or AS keyboard fluency','rotation'],['Debuff Academy','Guided rotation, effect library, flashcards, and missing-debuff drills','debuff'],['Personal Records','Progress notes and verified-only collectibles','records'],['Midir Reports',state.reports.length+' imported report(s)','imports']].map(c=>`<section class="card"><h3>${c[0]}</h3><p class="muted">${c[1]}</p>${buttons([['Open','page:'+c[2],'primary']])}</section>`).join('')}</div>${pane('Ground rules','<p>These tools offer snapshot builder, not a performance verdict. Hit events are not automatically cast counts; unobserved deaths, mechanics, casts, and debuffs remain unknown. Find your rhythm and build confidence.</p>')}`}
 function imports(){let rs=state.reports;return `<h2>Imported Midir reports</h2><p class="muted">Read Midir-45 standalone HTML (also accepts earlier structured Midir reports) (embedded <code>script#data</code>). Legacy HTML reports remain useful for damage and HP but cannot verify deaths or collectibles. Files stay in this browser.</p><div class="card drop" id="drop"><h3>Drop Midir export files here</h3><p>.json or offline .html · select multiple</p>${buttons([['Choose files','pick','primary'],['Backup','backup']])}</div><div class="grid">${rs.map((r,i)=>`<div class="card"><div class="row between"><h3>${esc(r.name)}</h3><span class="pill">${r.version?'v'+r.version:'legacy'}</span></div><p>${esc(r.encounter)} · ${fmt(r.duration)}s</p><p class="hint">${r.players.length} player(s) · ${r.targets.length} target(s) · ${r.provenance==='companion-v1'?'Structured companion':'Report-only, limited evidence'}</p>${buttons([['Inspect','inspect:'+i],['Remove','remove:'+i,'danger']])}</div>`).join('')||'<div class="card"><p>No reports yet. Training modules work without imports.</p></div>'}</div><div id="report-detail"></div>`}
@@ -71,7 +71,7 @@ async function filesSelected(files){let ok=0,fail=[];for(const f of files){if(f.
 let skillInspectReportId='',skillInspectPlayerId='',skillInspectAttempt='session';
 function inspectReport(i){
  const r=state.reports[i];if(!r)return;
- if(typeof reportDetailsDeferred!=='undefined'&&reportDetailsDeferred){skillInspectReportId=r.id;const host=$('report-detail'),owner=state; if(!host)return;host.textContent=window.MIDIR_I18N?.t('Loading saved data…')||'Loading saved data…';void readIndexedDetail(r).then(detail=>{if(state!==owner||state.reports[i]!==r||skillInspectReportId!==r.id||!host.isConnected||state.page!=='vault')return;const selection={player:'',attempt:'session'},draw=()=>{if(host.isConnected)renderReportInspection(detail,host,selection,next=>{Object.assign(selection,next);draw();});};draw();}).catch(e=>{if(host.isConnected&&skillInspectReportId===r.id)host.textContent=window.MIDIR_I18N?.t('Saved data could not be opened. Reload Companion to retry.')||'Saved data could not be opened. Reload Companion to retry.';});return;}
+ if(typeof reportDetailsDeferred!=='undefined'&&reportDetailsDeferred){skillInspectReportId=r.id;const host=$('report-detail'),owner=state; if(!host)return;host.innerHTML=localLoadingMarkup('Loading saved data…');void readIndexedDetail(r).then(detail=>{if(state!==owner||state.reports[i]!==r||skillInspectReportId!==r.id||!host.isConnected||state.page!=='vault')return;const selection={player:'',attempt:'session'},draw=()=>{if(host.isConnected)renderReportInspection(detail,host,selection,next=>{Object.assign(selection,next);draw();});};draw();}).catch(e=>{if(host.isConnected&&skillInspectReportId===r.id)host.textContent=window.MIDIR_I18N?.t('Saved data could not be opened. Reload Companion to retry.')||'Saved data could not be opened. Reload Companion to retry.';});return;}
  if(skillInspectReportId!==r.id){skillInspectReportId=r.id;skillInspectPlayerId='';skillInspectAttempt='session';}
  return renderReportInspection(r,$('report-detail'),{player:skillInspectPlayerId,attempt:skillInspectAttempt},selection=>{skillInspectPlayerId=selection.player;skillInspectAttempt=selection.attempt;inspectReport(i)});
 }
@@ -255,7 +255,7 @@ if(u.mode==='missing')return renderMissing();
 return back}
 
 function encounter(){return `<h2>Encounter Study · Bri Leith</h2><p class="muted">Prepare for the mechanics with the greatest consequences. Rehearse critical windows without clearing earlier gates.</p><div class="grid">${D.encounters.map((e,i)=>`<div class="card"><h3>${esc(e.name)}</h3><p>${esc(e.description)}</p>${buttons([['View focus','encounter:'+i]])}</div>`).join('')}</div><div id="encounter-extra"></div>${pane('Teaching priorities',`<p><strong>Gate 3 80%:</strong> Learn the three-halo coordination. <strong>Gate 3 40%:</strong> Repeat disciplined execution across five halo kills; a single loss may cascade into a wipe. <strong>Gate 3 60%:</strong> Learn the group's strategy in context; death here is not a Halo Badge penalty.</p><p class="hint">This is encounter preparation, not a 3D mechanic simulator. HP percentages alone do not prove detailed mechanic boundaries when telemetry is sparse.</p>`)}`}
-function records(){const r=state.reports;return `<h2>Personal Records & Achievements</h2><p class="muted">Celebrations are separate from drills. Every run has something worth remembering.</p><div class="grid">${D.collectibles.map(c=>{const events=computeCollectibleEvents(c);const balance=events.reduce((sum,x)=>sum+x.delta,0);return `<section class="card record"><small>BRI LEITH · GATE ${c.gate}</small><h3 class="gold">${esc(c.name)}</h3><div class="stat">${balance>=0?'+':''}${balance}</div><p><em>${esc(c.flavor)}</em></p><p class="hint">${events.filter(e=>e.delta!==null).length} recorded result(s). No floor-at-zero assumption.</p>${buttons([['See Awards','evidence:'+c.id]])}</section>`}).join('')}</div>${pane('Player-owned milestones',`<p>Mark an improvement you recognized yourself. These are personal notes, not tool-certified records.</p><div class="row"><input id="milestone" placeholder="e.g. Thunderblight rhythm feels automatic" style="flex:1;min-width:230px">${buttons([['Save milestone','milestone-save','primary']])}</div>${state.marks.slice().reverse().map(m=>`<div class="lesson">${esc(m.text)} <small>${new Date(m.date).toLocaleDateString()}</small></div>`).join('')||'<p class="hint">No personal notes yet.</p>'}`)}${pane('Recent training',`<div class="scroll"><table><tr><th>When</th><th>Experience</th><th>Note</th></tr>${state.drillHistory.slice(-10).reverse().map(d=>`<tr><td>${new Date(d.date).toLocaleDateString()}</td><td>${d.type==='dd'?'DD legacy stage '+(d.stage+1):'AS key practice'}</td><td>${d.type==='dd'?esc(d.mode):d.actions+' simulated actions'}</td></tr>`).join('')||'<tr><td colspan="3">No drill history yet</td></tr>'}</table></div>`)}<div id="record-evidence"></div>`}
+function records(){const r=state.reports;return `<h2>Personal Records & Achievements</h2><p class="muted">Celebrations are separate from drills. Every run has something worth remembering.</p><div class="grid">${D.collectibles.map(c=>{const events=computeCollectibleEvents(c);const balance=events.reduce((sum,x)=>sum+x.delta,0);return `<section class="card record"><small>BRI LEITH · GATE ${c.gate}</small><h3 class="gold">${esc(c.name)}</h3><div class="stat">${recordedShell?'—':(balance>=0?'+':'')+balance}</div><p><em>${esc(c.flavor)}</em></p><p class="hint">${recordedShell?'—':events.filter(e=>e.delta!==null).length} recorded result(s). No floor-at-zero assumption.</p>${buttons([['See Awards','evidence:'+c.id]])}</section>`}).join('')}</div>${pane('Player-owned milestones',`<p>Mark an improvement you recognized yourself. These are personal notes, not tool-certified records.</p><div class="row"><input id="milestone" placeholder="e.g. Thunderblight rhythm feels automatic" style="flex:1;min-width:230px">${buttons([['Save milestone','milestone-save','primary']])}</div>${state.marks.slice().reverse().map(m=>`<div class="lesson">${esc(m.text)} <small>${new Date(m.date).toLocaleDateString()}</small></div>`).join('')||'<p class="hint">No personal notes yet.</p>'}`)}${pane('Recent training',`<div class="scroll"><table><tr><th>When</th><th>Experience</th><th>Note</th></tr>${state.drillHistory.slice(-10).reverse().map(d=>`<tr><td>${new Date(d.date).toLocaleDateString()}</td><td>${d.type==='dd'?'DD legacy stage '+(d.stage+1):'AS key practice'}</td><td>${d.type==='dd'?esc(d.mode):d.actions+' simulated actions'}</td></tr>`).join('')||'<tr><td colspan="3">No drill history yet</td></tr>'}</table></div>`)}<div id="record-evidence"></div>`}
 /* Reward engine is intentionally strict: only complete evidence permits ±1. Each import is deduplicated and each distinct verified attempt is counted once. */
 function hpIntervals(target,percent){if(!target||!Array.isArray(target.hp)||target.hp.length<2)return null;let a=target.hp.map(h=>({t:h.time,p:100*h.currentHp/h.maxHp})).sort((x,y)=>x.t-y.t);const eps=.25;let intervals=[],begin=null,last=null;for(let i=0;i<a.length;i++){let hit=Math.abs(a[i].p-percent)<=eps;if(hit){if(begin===null)begin=a[i].t;last=a[i].t}else if(begin!==null){if(last>begin)intervals.push([begin,last]);begin=null;last=null}}if(begin!==null&&last>begin)intervals.push([begin,last]);return intervals.length?intervals:null}
 function gateForTarget(r,gate){const targets=r.targets||[];
@@ -405,20 +405,30 @@ let reportDbReady=false,reportStorageBlocked=false,reportPageNumber=0;
 // An indexed profile can run ordinary features without reading any report details.
 let reportDetailsDeferred=state.reportStorage==='indexeddb-v2',reportDetailsLoading=null,reportStartupPending=state.settings?.secretSauce===true;
 const reportPageSize=10;let reportArchivePage=0,showReportArchive=false;
-let archiveSelectionOwner=null,archiveBulkBusy=false,archiveBulkFeedback='';const archiveSelection=new Set();
+let archiveSelectionOwner=null,archiveBulkBusy=false,archiveBulkFeedback='';const archiveSelection=new Set(),activeArchiveSelection=new Set();
 const archiveTr=x=>window.MIDIR_I18N?.t(x)||x;
-function archiveSelectedRows(){if(archiveSelectionOwner!==state){archiveSelection.clear();archiveBulkFeedback='';archiveSelectionOwner=state;}const rows=state.reports.filter(reportIsArchived);const ids=new Set(rows.map(r=>r.id));for(const id of archiveSelection)if(!ids.has(id))archiveSelection.delete(id);return rows.filter(r=>archiveSelection.has(r.id));}
+function archiveSelectedRows(){if(archiveSelectionOwner!==state){archiveSelection.clear();activeArchiveSelection.clear();archiveBulkFeedback='';archiveSelectionOwner=state;}const rows=state.reports.filter(reportIsArchived);const ids=new Set(rows.map(r=>r.id));for(const id of archiveSelection)if(!ids.has(id))archiveSelection.delete(id);return rows.filter(r=>archiveSelection.has(r.id));}
+function activeArchiveSelectedRows(){archiveSelectedRows();const rows=state.reports.filter(r=>!reportIsArchived(r));const ids=new Set(rows.map(r=>r.id));for(const id of activeArchiveSelection)if(!ids.has(id))activeArchiveSelection.delete(id);return rows.filter(r=>activeArchiveSelection.has(r.id));}
+function activeArchiveSelectionMarkup(rows){const count=activeArchiveSelectedRows().length;return `<div class="card archive-selection"><div class="button-row"><button type="button" data-act="active-select-all" ${!rows.length||archiveBusy||archiveBulkBusy?'disabled':''}>${count===rows.length&&count?'Clear selection':'Select all active reports'}</button><span class="hint" role="status"><span data-archive-selection-count>${fmt(count)} / ${fmt(rows.length)}</span> <span>Selected reports</span></span><button type="button" data-act="archive-active-selected" ${!count||archiveBusy||archiveBulkBusy?'disabled':''}>Archive selected reports</button></div>${archiveBulkFeedback?`<p class="hint" role="status">${esc(archiveBulkFeedback)}</p>`:''}</div>`;}
 function archiveCanBulkReturn(r){return r.retainOriginalHtml&&!r.archiveCompact;}
-function archiveSelectionMarkup(rows){const selected=archiveSelectedRows(),count=selected.length,eligible=selected.filter(archiveCanBulkReturn).length;return `<div class="card archive-selection"><div class="button-row"><button type="button" data-act="archive-select-all" ${!rows.length||archiveBusy?'disabled':''}>${count===rows.length&&count?'Clear selection':'Select all archived reports'}</button><span class="hint" role="status"><span>${fmt(count)} / ${fmt(rows.length)}</span> <span>Selected reports</span></span></div><div class="button-row"><button type="button" data-act="archive-return-selected" ${!eligible||archiveBusy?'disabled':''}>Return selected to active</button><button type="button" class="danger" data-act="archive-delete-selected" ${!count||archiveBusy?'disabled':''}>Delete selected reports</button></div><p class="hint">Active report limits still apply. Compact archives require the original export to return to active.</p>${archiveBulkFeedback?`<p class="hint" role="status">${esc(archiveBulkFeedback)}</p>`:''}</div>`;}
-async function archiveBulk(mode){
- if(!companionPrefs().secretSauce||!showReportArchive||state.page!=='vault'||archiveBusy||backupBusy||bundleImportBusy||bundleSelectionBusy||reportDetailsLoading||reportStartupPending||reportStorageBlocked)return;
- const selected=archiveSelectedRows();if(!selected.length)return;
+function archiveSelectionMarkup(rows){const selected=archiveSelectedRows(),count=selected.length,eligible=selected.filter(archiveCanBulkReturn).length;return `<div class="card archive-selection"><div class="button-row"><button type="button" data-act="archive-select-all" ${!rows.length||archiveBusy||archiveBulkBusy?'disabled':''}>${count===rows.length&&count?'Clear selection':'Select all archived reports'}</button><span class="hint" role="status"><span data-archive-selection-count>${fmt(count)} / ${fmt(rows.length)}</span> <span>Selected reports</span></span></div><div class="button-row"><button type="button" data-act="archive-return-selected" ${!eligible||archiveBusy||archiveBulkBusy?'disabled':''}>Return selected to active</button><button type="button" class="danger" data-act="archive-delete-selected" ${!count||archiveBusy||archiveBulkBusy?'disabled':''}>Delete selected reports</button></div><p class="hint">Active report limits still apply. Compact archives require the original export to return to active.</p>${archiveBulkFeedback?`<p class="hint" role="status">${esc(archiveBulkFeedback)}</p>`:''}</div>`;}
+function refreshArchiveSelectionUi(){
+ const archived=showReportArchive,rows=state.reports.filter(r=>reportIsArchived(r)===archived),selected=archived?archiveSelectedRows():activeArchiveSelectedRows(),count=selected.length,busy=archiveBusy||archiveBulkBusy,ids=new Set(selected.map(r=>r.id)),attr=archived?'data-archive-select':'data-active-select';
+ for(const el of document.querySelectorAll('[data-archive-selection-count]'))el.textContent=fmt(count)+' / '+fmt(rows.length);
+ const select=document.querySelector('[data-act="'+(archived?'archive-select-all':'active-select-all')+'"]');if(select){select.textContent=archiveTr(count&&count===rows.length?'Clear selection':archived?'Select all archived reports':'Select all active reports');select.disabled=busy||!rows.length;}
+ for(const [action,allowed] of [['archive-active-selected',count],['archive-delete-selected',count],['archive-return-selected',selected.some(archiveCanBulkReturn)]]){const el=document.querySelector('[data-act="'+action+'"]');if(el)el.disabled=busy||!allowed;}
+ for(const el of document.querySelectorAll('['+attr+']')){el.checked=ids.has(el.getAttribute(attr));el.disabled=busy;}
+}
+async function archiveBulk(mode,single=null){
+ if(!companionPrefs().secretSauce||(!single&&(mode==='archive'?showReportArchive:!showReportArchive))||state.page!=='vault'||archiveBusy||archiveBulkBusy||backupBusy||bundleImportBusy||bundleSelectionBusy||reportDetailsLoading||reportStartupPending||reportStorageBlocked)return;
+ const selected=single?[single]:mode==='archive'?activeArchiveSelectedRows():archiveSelectedRows();if(!selected.length)return;
  const eligible=selected.filter(archiveCanBulkReturn),limit=companionActiveReportLimit();
  const chosen=mode==='return'?eligible.slice(-limit):selected;if(!chosen.length)return;
- const count=chosen.length,question=mode==='return'?'Return selected reports to Active? The newest eligible reports take priority; the active limit remains in force. Compact archives stay archived.':'Permanently delete selected archived reports? Banked achievements and rotation records remain. Deleted evidence requires an external backup to recover.';
- if(!confirm(`${archiveTr(question)}\n${fmt(count)} / ${fmt(selected.length)}`))return;
+ const count=chosen.length,question=mode==='archive'?'Archive selected active reports? Protected originals are retained. Legacy imports may require the original export to reactivate if compacted.':mode==='return'?'Return selected reports to Active? The newest eligible reports take priority; the active limit remains in force. Compact archives stay archived.':'Permanently delete selected archived reports? Banked achievements and rotation records remain. Deleted evidence requires an external backup to recover.';
+ if((mode!=='archive'||!single)&&!confirm(`${archiveTr(question)}\n${fmt(count)} / ${fmt(selected.length)}`))return;
  const owner=state,oldRows=state.reports,oldMilestones=state.metricMilestones,ids=new Set(chosen.map(r=>r.id));archiveBusy=true;archiveBulkBusy=true;let feedback='',committed=false;
- for(const el of document.querySelectorAll('[data-archive-select],.archive-selection button'))el.disabled=true;
+ for(const el of document.querySelectorAll('[data-archive-select],[data-active-select],.archive-selection button,[data-act^="vault-archive:"]'))el.disabled=true;
+ archiveBulkFeedback=archiveTr('Updating selected reports…');render();
  try{
   if(mode==='delete'){
    state.reports=oldRows.filter(r=>!ids.has(r.id));state.metricMilestones=oldMilestones.filter(e=>!ids.has(e.reportId));
@@ -431,22 +441,23 @@ async function archiveBulk(mode){
    feedback=archiveTr(failed?'Some removed report files could not be cleared from storage.':'Selected archived reports deleted.');return;
   }
   // Reorder only the requested intact sources, then apply the existing active cap.
-  const candidates=[...oldRows.filter(r=>!ids.has(r.id)),...chosen];const next=candidates.map(r=>ids.has(r.id)?{...r,archived:false,archiveReason:null}:r);
+  const candidates=mode==='archive'?oldRows:[...oldRows.filter(r=>!ids.has(r.id)),...chosen];const next=candidates.map(r=>ids.has(r.id)?{...r,archived:mode==='archive',archiveReason:mode==='archive'?'manual':null}:r);
   let active=0;for(let i=next.length-1;i>=0;i--){const row=next[i];if(!reportIsArchived(row)&&++active>limit)next[i]={...row,archived:true,archiveReason:'active-cap'};}
   const changed=next.filter((row,i)=>row!==candidates[i]);
   // Save the index only after storing the changed detail flags, never store a lightweight index as detail.
   const written=[];try{if(reportDbReady)for(const row of changed){const old=oldRows.find(r=>r.id===row.id),detail=reportDetailsDeferred?await readIndexedDetail(old):old;await reportDbWriteBatch([{...detail,archived:row.archived,archiveReason:row.archiveReason}]);written.push(old);await MIDIR_BUNDLE.pause();}
    if(state!==owner)throw Error('Saved recordings changed during milestone rebuild');state.reports=next;achInvalidateDerived();if(!save())throw Error(archiveTr('Profile storage is full; archived entry kept.'));
   }catch(e){state.reports=oldRows;for(const old of written){try{const detail=reportDetailsDeferred?await readIndexedDetail(old):old;await reportDbWriteBatch([{...detail,archived:old.archived,archiveReason:old.archiveReason}]);}catch(error){console.warn('Archive flag rollback failed',error);reportStorageBlocked=true;}}throw e;}
-  committed=true;for(const id of ids)archiveSelection.delete(id);
-  feedback=archiveTr('Selected eligible reports returned to active.');
+  committed=true;for(const id of ids){archiveSelection.delete(id);activeArchiveSelection.delete(id);}
+  feedback=archiveTr(mode==='archive'?(single?'Report archived.':'Selected reports archived.'):'Selected eligible reports returned to active.');
  }catch(e){feedback=archiveTr('Archive operation could not be completed.')+' '+e.message;}
  finally{
   if(committed&&state===owner){try{
    if(mode==='delete'&&state.characterName.trim()){const previous=state.metricMilestones;if(reportDetailsDeferred)await rebuildOwnedMilestonesBounded(await vaultReadHistory());else rebuildOwnedMilestones();if(!save()){state.metricMilestones=previous;throw Error('Milestone refresh could not be saved');}}
-   if(mode==='return'&&reportDbReady){if(reportDetailsDeferred){const history=await vaultReadHistory();archiveBusy=false;await archiveProtectedBounded(history);}else{archiveBusy=false;await archiveCompactAll();}}
+   if((mode==='return'||mode==='archive')&&reportDbReady){if(reportDetailsDeferred){if(mode==='archive'&&chosen.some(r=>!r.retainOriginalHtml&&!r.archiveCompact)){archiveBusy=false;if(!await ensureReportDetails())throw Error('Local report storage needs recovery');}else{const history=await vaultReadHistory();archiveBusy=false;await archiveProtectedBounded(history);}}else{archiveBusy=false;await archiveCompactAll();}}
   }catch(e){feedback+=' '+archiveTr('Archive maintenance will need to be retried.')+' '+e.message;}}
   archiveBusy=false;archiveBulkBusy=false;archiveBulkFeedback=feedback;reportArchivePage=Math.min(reportArchivePage,Math.max(0,Math.ceil(state.reports.filter(reportIsArchived).length/reportPageSize)-1));
+  if(typeof reportPageNumber!=='undefined')reportPageNumber=Math.min(reportPageNumber,Math.max(0,Math.ceil(state.reports.filter(r=>!reportIsArchived(r)).length/reportPageSize)-1));
   if(state===owner&&state.page==='vault'){render();message(feedback);}else if(feedback)message(feedback);
  }
 }
@@ -518,12 +529,11 @@ function releaseReportDetails(){
  state.reports=state.reports.map(reportIndexEntry);reportDetailsDeferred=true;
  window.MIDIR_BURST_COMPARISON?.cache?.clear();achInvalidateDerived();
 }
-// Only known independent routes may use the report index. Reference and Crafter
-// also consume recorded damage evidence, so they must never see partial records.
+// Reference is navigation-only; only Highlights and Crafter consume recorded damage evidence.
 function reportRouteNeedsEvidence(page,view,advanced){
  if(!advanced)return false;
  if(page==='settings'||page==='debuff')return false;
- if(page==='rotation')return !['position','ag-position','litany','music-lie','music-calc','special','reforge','rhythm','erg','herbs','pig','bb-bandit','oath','theta','drill','as-invaders','ev-defense','vertrag','ogham'].includes(view);
+ if(page==='rotation')return !['reference','position','ag-position','litany','music-lie','music-calc','special','reforge','rhythm','erg','herbs','pig','bb-bandit','oath','theta','drill','as-invaders','ev-defense','vertrag','ogham'].includes(view);
  return true;
 }
 function reportCurrentRouteNeedsEvidence(){return reportRouteNeedsEvidence(state.page,lastHubArcana===state.arcana?rotationView:'reference',state.settings?.secretSauce===true);}
@@ -863,7 +873,7 @@ async function viewReportInline(id){
   render();
   const host=$('vault-inline-content');
   if(!host)return;
-  host.textContent='Loading archived report…';
+  host.innerHTML=localLoadingMarkup('Loading archived report…');
   try{
     const html=await readHtml(id);
     if(vaultViewerId!==id||!$('vault-inline-content'))return;
@@ -1031,7 +1041,7 @@ async function importVaultReport(f,c){
  r.id=prior?.id||(identity?'bundle-'+identity.id:'r'+hash(fingerprint+'|'+Date.now()+'|'+Math.random()));if(identity&&!prior&&state.reports.some(x=>x.id===r.id))throw Error('Conflicting local recording key');while(!prior&&state.reports.some(x=>x.id===r.id))r.id='r'+hash(r.id+'|'+Math.random());r.importedAt=prior?.importedAt||Date.now();r.archived=prior?.archived??null;r.archiveReason=prior?.archiveReason||null;r.isHtml=htmlFile||!!prior?.isHtml;r.htmlSaved=htmlFile||!!prior?.htmlSaved;
  if(prior?.archiveCompact){r.archiveSummary=prior.archiveSummary;r.archiveDigest=prior.archiveDigest;r.archiveFileDigest=prior.archiveFileDigest;r.archived=false;r.archiveReason=null;}r.retainOriginalHtml=r.retainOriginalHtml||!!prior?.retainOriginalHtml||!!prior?.archiveCompact&&htmlFile;r.bundleIdentity=r.bundleIdentity||prior?.bundleIdentity||null;
  if(!htmlFile&&prior?.bundleFileHash)r.bundleFileHash=prior.bundleFileHash;
- await bundleWriteRecord(r,htmlFile?content:null,prior);if(htmlFile&&!r.htmlSaved)c.errors.push(f.name+': original HTML storage unavailable; data-only legacy import');c.changed=true;if(!prior)c.imported++;else if(stableOutcome)c[stableOutcome]++;else c.revised++;
+ await bundleWriteRecord(r,htmlFile?content:null,prior);if(htmlFile&&!r.htmlSaved)c.errors.push(f.name+': original HTML storage unavailable; data-only legacy import');c.changed=true;window.MIDIR_DISTINCTIONS?.changed();if(!prior)c.imported++;else if(stableOutcome)c[stableOutcome]++;else c.revised++;
 }
 // Bounded import starts with an index and commits one full detail per input.
 // Older identity scope repair is left to the established recovery path.
@@ -1043,7 +1053,7 @@ async function prepareIndexedImport(){
  if(!reportDetailsDeferred)releaseReportDetails();return true;
 }
 async function readIndexedDetail(entry){const r=await reportDbRead(entry.id);if(!r||r.id!==entry.id)throw Error('Missing stored report '+entry.id);return r;}
-async function vaultReadHistory(entries=state.reports){const rows=[];for(const entry of entries){if(entry.archiveCompact){rows.push(null);continue;}const r=reportDetailsDeferred?await readIndexedDetail(entry):entry;rows.push(vaultHistoryRecord(r));await MIDIR_BUNDLE.pause();}return rows;}
+async function vaultReadHistory(entries=state.reports){const rows=[];for(const entry of entries){if(entry.archiveCompact){rows.push(null);continue;}if(reportDetailsDeferred&&(entry.rhRevision||entry.bundleFileHash||entry.archiveDigest)&&typeof vaultReadFacts==='function'){const fact=await vaultReadFacts(entry,String(state.characterName||'').trim().toLowerCase(),()=>state.reports.includes(entry));rows.push(fact.history);}else{const r=reportDetailsDeferred?await readIndexedDetail(entry):entry;rows.push(vaultHistoryRecord(r));}await MIDIR_BUNDLE.pause();}return rows;}
 async function rebuildOwnedMilestonesBounded(history,guard=()=>true){
  const owner=state,name=state.characterName,entries=state.reports.slice(),next=(state.metricMilestones||[]).filter(x=>!x.reportId),ids=new Set(next.map(x=>x.id));
  const current=()=>guard()&&owner===state&&name===state.characterName&&entries.length===state.reports.length&&entries.every((r,i)=>r===state.reports[i]);
@@ -1078,10 +1088,10 @@ function bundleMessage(text){bundleFeedback=text;const el=$("bundle-import-statu
 async function filesSelectedVault(files){
  if(bundleImportBusy||archiveBusy){bundleMessage('An import or archive operation is already in progress.');return}bundleImportBusy=true;bundleMessage('Preparing import…');const c=bundleCounts(),previousMilestones=new Set(state.metricMilestones.map(x=>x.id));
  try{await reportStorageReady;if(reportStorageBlocked||!await prepareIndexedImport())throw Error('Local report storage needs recovery');if(!(await companionMobileImportCheck(files,'reports')))return;
-  for(const f of files){try{if(/\.zip$/i.test(f.name)){const z=await MIDIR_BUNDLE.open(f,{mobile:companionMobileMode()});if(companionMobileMode()&&!(await companionMobileImportCheck([{size:z.total},...Array.from({length:Math.max(0,z.count-1)},()=>({size:0}))],'reports')))continue;let done=0;for await(const item of z.reports()){bundleMessage(`${f.name}: ${++done}/${z.count} · ${bundleStatus(c)}`);try{await importVaultReport(item,c)}catch(e){c.rejected++;c.errors.push(item.name+': '+e.message)}await MIDIR_BUNDLE.pause()}}
+  for(const [fi,f] of files.entries()){bundleMessage(`${fi+1}/${files.length} · ${f.name}`);try{if(/\.zip$/i.test(f.name)){const z=await MIDIR_BUNDLE.open(f,{mobile:companionMobileMode()});if(companionMobileMode()&&!(await companionMobileImportCheck([{size:z.total},...Array.from({length:Math.max(0,z.count-1)},()=>({size:0}))],'reports')))continue;let done=0;for await(const item of z.reports()){bundleMessage(`${f.name}: ${++done}/${z.count} · ${bundleStatus(c)}`);try{await importVaultReport(item,c)}catch(e){c.rejected++;c.errors.push(item.name+': '+e.message)}await MIDIR_BUNDLE.pause()}}
    else{if(f.size>90*1024*1024)throw Error('File exceeds 90 MB safety limit');await importVaultReport(f,c)}
   }catch(e){c.rejected++;c.errors.push(f.name+': '+e.message)}}
-  if(c.changed){let events;if(reportDetailsDeferred)events=await finalizeIndexedImport(previousMilestones);else{rebuildOwnedMilestones();events=state.metricMilestones.filter(e=>!previousMilestones.has(e.id));if(reportAutoArchive()&&reportDbReady)await reportDbWriteBatch(state.reports);if(!save())throw Error('Report index finalization failed; committed reports remain stored');await archiveCompactAll();}render();celebration(events)}
+  if(c.changed){bundleMessage('Calculating recorded results…');let events;if(reportDetailsDeferred)events=await finalizeIndexedImport(previousMilestones);else{rebuildOwnedMilestones();events=state.metricMilestones.filter(e=>!previousMilestones.has(e.id));if(reportAutoArchive()&&reportDbReady)await reportDbWriteBatch(state.reports);if(!save())throw Error('Report index finalization failed; committed reports remain stored');await archiveCompactAll();}celebration(events)}
  }catch(e){c.rejected++;c.errors.push(e.message)}finally{bundleImportBusy=false;render();bundleMessage(bundleStatus(c));}return c;
 }
 filesSelected=filesSelectedVault;
@@ -1648,6 +1658,41 @@ function achRecordingDate(r){return r?.burstWindow?achAbsoluteDate(r.recordingDa
 function achBurstDate(p){return achAbsoluteDate(p?.sessionStartMs)??achAbsoluteDate(p?.startAtMs);}
 function achDateOrder(r){return achRecordingDate(r)??(Number(r?.importedAt)||0);}
 function achDatedOrder(a,b){return (a.date??Infinity)-(b.date??Infinity)||0;}
+
+// Damage distinctions use the same observed damage groups as the encounter viewer;
+// exact hit timestamps (all exported personal targets) for full-length burst windows.
+function distinctionBestWindow(hits,length,duration){
+ const limit=Math.max(0,duration-length);let left=0,right=0,sum=0,best=0,bestStart=0;
+ for(let i=0;i<hits.length;i++){const start=Math.min(limit,Math.max(0,hits[i].t));while(left<right&&hits[left].t<start)sum-=hits[left++].damage;while(right<hits.length&&hits[right].t<start+length)sum+=hits[right++].damage;if(sum>best){best=sum;bestStart=start;}}
+ return {damage:best,start:bestStart};
+}
+function distinctionRawReport(r,p){
+ if(r.provenance!=='companion-v1'||r.archiveCompact||r.burstWindow||!p?.entityId)return [];
+ const A=window.MIDIR_ANALYSIS,rows=[],date=achRecordingDate(r),source=String(r.sessionStart??r.bundleIdentity?.id??r.id),pid=String(p.entityId);
+ const all=(r.damageHitEvents||[]).filter(h=>String(h.playerId)===pid&&h.relativeMs!=null&&h.relativeMs!==''&&Number.isFinite(Number(h.relativeMs))&&Number.isFinite(Number(h.damage))&&Number(h.damage)>0).map(h=>({t:Number(h.relativeMs),damage:Number(h.damage)})).sort((a,b)=>a.t-b.t);
+ for(const w of A.encounters(r)){
+  const stats=A.personalWindow(r,w,p),evidence=rhEncounterArcana(r,p,w),arc=evidence.evidence==='encounter-skill'?evidence.arc:null;
+  const meta={date,source,reportId:r.id,reportName:r.name,context:w.name,arc,player:p.name,scope:r.targetScope||'recorded',start:w.start};
+  // A valid short clear counts; a truncated attempt must not inflate encounter DPS.
+  const complete=w.clear&&w.spawnObserved&&w.duration>0;
+  if((complete||w.duration>=10)&&stats?.dps>0&&Number.isFinite(stats.dps))rows.push({...meta,mode:'encounter',seconds:0,value:stats.dps,low:complete&&r.targetScope==='all-targets'});
+  const hits=all.filter(h=>h.t>=w.start*1000&&h.t<w.end*1000).map(h=>({t:h.t-w.start*1000,damage:h.damage}));
+  if(hits.length)for(const d of [10,30,60])if(w.duration>=d){const best=distinctionBestWindow(hits,d*1000,w.duration*1000);if(best.damage>0)rows.push({...meta,mode:'burst',seconds:d,start:w.start+best.start/1000,value:best.damage/d,low:complete&&r.targetScope==='all-targets'});}
+ }
+ return rows;
+}
+function distinctionRawComparison(entry,data,name){
+ const rows=[];for(const p of window.MIDIR_BURST_COMPARISON.windows(data)){
+  if(String(p.name||'').trim().toLowerCase()!==name||!p.hits?.length||![10,30,60].includes(p.windowSeconds))continue;
+  const date=achBurstDate(p),source=String(p.sessionStartMs!=null?p.sessionStartMs/1000:p.recordingId||p.sessionId||entry.id),arc=rhArcana(p.arcana||data.arcana);
+  // Check exclusive skill evidence, including conflicting evidence, rather than trust the export label.
+  const actor={entityId:'p',arcana:arc,skills:p.skillStats||[]},r={skillUseEvents:(p.uses||[]).map(u=>({...u,playerId:'p',relativeMs:u.t})),damageHitEvents:p.hits.map(h=>({...h,playerId:'p',targetId:'b',relativeMs:h.t}))},identified=rhEncounterArcana(r,actor,{start:0,end:p.windowSeconds,targetIds:['b']});
+  const meta={date,source,reportId:entry.id,reportName:entry.name,context:p.targets?.map(t=>t.name).filter(Boolean).join(' / ')||'Exported burst window',arc:identified.evidence==='encounter-skill'?identified.arc:null,player:p.name,scope:'exported-window',low:false};
+  for(const d of [10,30,60])if(d<=p.windowSeconds){const best=window.MIDIR_BURST_COMPARISON.bestWindow(p.hits,d*1000,p.windowSeconds*1000);const damage=d===p.windowSeconds?(p.recordedTotal??p.derivedTotal):best.damage;if(damage>0&&Number.isFinite(damage))rows.push({...meta,mode:'burst',seconds:d,start:(p.startAtMs??0)/1000+best.start/1000,value:damage/d});}
+ }
+ return rows;
+}
+
 // Achievement evidence is deliberately separate from traditional report awards and archive medians.
 function achIntervals(rows,ids,start=-Infinity,end=Infinity){
  const out=[];for(const c of rows||[]){if(!ids.includes(Number(c.conditionId))||c.start==null||c.end==null||c.start===''||c.end==='')continue;const a=Math.max(start,Number(c.start)),b=Math.min(end,Number(c.end));if(Number.isFinite(a)&&Number.isFinite(b)&&b>a)out.push([a,b]);}
@@ -2004,11 +2049,11 @@ function achImportedDates(combat,extra){
 // Derived results only. This small, replaceable, release-scoped cache is NOT an earned
 // achievement ledger and is deliberately outside the profile and backup payload.
 let achImportedProjectionCache=null,achWorkerProjection=null;
-const ACH_PROJECTION_STORAGE='midir-companion-derived-awards-v1',ACH_PROJECTION_RULES='0.4.0',ACH_PROJECTION_MAX=32768;
+const ACH_PROJECTION_STORAGE='midir-companion-derived-awards-v1',ACH_PROJECTION_RULES='0.4.1h',ACH_PROJECTION_MAX=32768;
 let achPersistentTicket=null,achProjectionGeneration=0;
 function achProjectionInputs(){return JSON.stringify([String(state.characterName||''),Intl.DateTimeFormat().resolvedOptions().locale,state.achievementCombatFacts||{},window.MIDIR_SG_OATH?.exportState?.()?.checklist?.order]);}
 function achPersistentAvailable(){try{return typeof localStorage!=='undefined'&&typeof archiveDigest==='function'&&typeof achCombatSnapshot==='function'&&typeof reportDetailsDeferred!=='undefined'&&reportDbReady&&!reportDetailsDeferred&&!reportStorageBlocked;}catch{return false;}}
-function achInvalidateDerived(){if(typeof rhBackgroundClear==='function')rhBackgroundClear();if(typeof rhBoundedClear==='function')rhBoundedClear();if(typeof vaultIndexedClear==='function')vaultIndexedClear();achProjectionGeneration++;achPersistentTicket=null;achImportedProjectionCache=null;achWorkerProjection=null;achievementCombatCache=null;achExtraReportCache=new WeakMap();}
+function achInvalidateDerived(){if(typeof window!=='undefined')window.MIDIR_DISTINCTIONS?.changed();rhInteractiveCache=null;if(typeof rhCompletedRoutes!=='undefined')rhCompletedRoutes.clear();if(typeof rhBackgroundClear==='function')rhBackgroundClear();if(typeof rhBoundedClear==='function')rhBoundedClear();if(typeof vaultIndexedClear==='function')vaultIndexedClear();achProjectionGeneration++;achPersistentTicket=null;achImportedProjectionCache=null;achWorkerProjection=null;achievementCombatCache=null;achExtraReportCache=new WeakMap();}
 function achProjectionAllowedRows(rows){
  if(!Array.isArray(rows)||rows.length>549)return false;
  const allowed=new Set(),seen=new Set();achImportedRewards({rhRows:[],rhDps:{},coord:achNewCoord(),extra:{}},id=>allowed.add(id));
@@ -2058,7 +2103,7 @@ function achImportedProjection(){
  if(achImportedProjectionCache?.combat===combat&&achImportedProjectionCache.key===key)return achImportedProjectionCache.rows;
  const extra=achExtraCombat(),dates=achImportedDates(combat,extra),rows=[];
  achImportedRewards({...combat,extra},(id,ok)=>{if(ok)rows.push([id,dates.get(id)??null]);});
- achImportedProjectionCache={combat,key:achProjectionInputs(),rows};void achPersistProjection(rows);return rows;
+ achImportedProjectionCache={combat,key:achProjectionInputs(),rows};if(typeof window!=='undefined')window.MIDIR_DISTINCTIONS?.fallback(combat,extra,rows);void achPersistProjection(rows);return rows;
 }
 function minigameAwards(includeImported=true){
  const awards=[],when=Date.now(),add=(id,title,detail,date=when,dateSource='local')=>awards.push({id:'minigame:'+id,type:id,title,detail,date,dateSource,encounter:'Arcana Minigames',player:state.characterName||'Player'});
@@ -2411,7 +2456,8 @@ function minigameAwards(includeImported=true){
  reward("combat-academy-practice",has("academy-all-groups")&&((state.metricMilestones||[]).some(x=>x.type==="debuff-variety")||state.archiveLedger?.awards?.["debuff-variety"]));
  }
  // Collection awards only count underlying achievements, avoiding self-unlock loops.
- const distinct=new Set([...(state.metricMilestones||[]).map(x=>x.type),...Object.keys(state.archiveLedger?.awards||{}),...(state.minigameUnlocked||[]).map(x=>x.type),...awards.map(x=>x.type)] .filter(id=>!achMeta(id)&&(companionPrefs().secretSauce?achievementKinds:achPublicKinds()).some(k=>k.id===id&&!k.planned)));
+ const eligibleIds=new Set((companionPrefs().secretSauce?achievementKinds:achPublicKinds()).filter(k=>!k.planned).map(k=>k.id));
+ const distinct=new Set([...(state.metricMilestones||[]).map(x=>x.type),...Object.keys(state.archiveLedger?.awards||{}),...(state.minigameUnlocked||[]).map(x=>x.type),...awards.map(x=>x.type)].filter(id=>!achMeta(id)&&eligibleIds.has(id)));
  for(const [id,n] of [['achievement-25',25],['achievement-50',50],['achievement-100',100],['achievement-150',150],['achievement-200',200],['achievement-250',250],['achievement-300',300],['achievement-400',400],['achievement-425',425]])reward(id,distinct.size>=n);
  let correctedPig=false;const history=Array.isArray(state.minigameUnlocked)?state.minigameUnlocked.map(x=>{const match=/^pig-time-(15|30|60|90)$/.exec(x.type);if(match&&/or less/i.test(x.detail||'')){correctedPig=true;return {...x,detail:`Survive at least ${match[1]} seconds in Pig Pursuit.`};}return x;}):[];
  const existing=new Set(history.map(x=>x.type));const fresh=awards.filter(x=>!existing.has(x.type));
@@ -2428,7 +2474,9 @@ const ACH_BOOK_GROUPS=[
  {id:'games',name:'Games & Challenges',detail:'Trials of skill and perseverance',icon:'🎲',match:id=>/^(as-|ev-|pig-|rhythm-|frames-)/.test(id)},
  {id:'gathering',name:'Gathering & Exploration',detail:'Gathering adventures',icon:'🌿',match:id=>/^(herb-|bandit-)/.test(id)},
  {id:'equipment',name:'Equipment & Crafting',detail:'Upgrade your arsenal',icon:'⚒',match:id=>/^(erg-|reforge-|auction-|special-|ogham-)/.test(id)},
- {id:'combat',name:'Combat',detail:'Chronicles of recorded battles',icon:'⚔',match:()=>false}
+ {id:'combat',name:'Combat',detail:'Chronicles of recorded battles',icon:'⚔',match:()=>false},
+ {id:'damage-records',name:'Damage Records',detail:'Actual recorded damage per second',icon:'💥',match:()=>false},
+ {id:'rotation-mastery',name:'Rotation Mastery',detail:'Normalized non-critical rotation damage',icon:'◎',match:()=>false}
 ];
 const ACH_BOOK_GRADES=['Achievement','Noble','Heroic','Legendary','Mythic','Secret'];
 const ACH_COMBAT_GRADES=['Frontline','Wartorn','Conqueror','Immortal','Mythic','Secret'];
@@ -2473,10 +2521,38 @@ achBookGradeSeries("burst-both-",["1m 3m 5m", "10m 20m 30m", "50m 69m 70m 90m", 
 achBookGradeSeries("burst-partyPall-",["50m 100m", "200m 300m", "500m 700m 900m", "1000m 1500m", "2000m"]);
 achBookGradeSeries("burst-partyBoth-",["50m 100m", "200m 300m", "500m 700m 900m", "1000m 1500m", "2000m"]);
 achBookGradeSeries('music-',['97 strength-50','march strength-70','perfect strength-90','strength-100']);
+
+const DISTINCTION_ARCS={as:'Alchemic Sharpshooter',dd:'Dark Diviner',ek:'Elemental Knight',hs:'Harmonic Saint',sg:'Sacred Guardian',ev:'Explosive Vanguard',ag:'Arsenal Gunner',fa:'Forbidden Alchemist',mp:'Melodic Puppeteer',bb:'Blazing Brawler'};
+const DISTINCTION_THRESHOLDS=[30000,42000,60000,69000,90000,180000,300000,420000,500000,666000,700000,900000,1000000,1210000,1337000,3000000,4000000,5000000,6900000,7000000,9000000,10000000];
+const DISTINCTION_TYPES=[['encounter',0],['burst',10],['burst',30],['burst',60],['best',0],['repeatable',0]];
+function distinctionLabel(mode,seconds=0){return mode==='encounter'?'Encounter DPS':mode==='burst'?`${seconds}s Burst DPS`:mode==='best'?'Recorded Peak':'Cooldown Aware';}
+function distinctionId(arc,mode,seconds,threshold){return !arc&&['best','repeatable'].includes(mode)?`rh-dps-${mode}-${threshold}`:`distinction-${arc||'overall'}-${mode}${mode==='burst'?'-'+seconds:''}-${threshold}`;}
+function distinctionGrade(n){return n>=9000000?4:n>=3000000?3:n>=900000?2:n>=180000?1:0;}
+const DISTINCTION_REVERSALS=[
+ {id:'weapon',mode:'encounter',high:500000,low:10000,name:'Have You Tried Equipping a Weapon?'},
+ {id:'duality',mode:'encounter',high:1000000,low:50000,name:'The Duality of Milletians'},
+ {id:'bark',mode:'burst',high:3000000,low:100000,name:'All Bark, No Bite'},
+ {id:'gear',mode:'burst',high:5000000,low:50000,name:'Uninstalled My Gear'},
+ {id:'amnesia',mode:'best',high:500000,low:25000,name:'Muscle Amnesia'},
+ {id:'unaware',mode:'repeatable',high:300000,low:10000,name:'Cooldown Unaware'},
+ {id:'dog',mode:'best',high:1000000,low:50000,name:'My Dog Ate My Rotation'},
+ {id:'zero',mode:'burst',high:5000000,low:10000,name:'From Hero to Zero'}];
+for(const [arc,label] of [[null,'Overall'],...Object.entries(DISTINCTION_ARCS)]){
+ for(const [mode,seconds] of DISTINCTION_TYPES)for(const n of DISTINCTION_THRESHOLDS){
+  if(arc&&n>4000000)continue;
+  const id=distinctionId(arc,mode,seconds,n),category=mode==='encounter'||mode==='burst'?'damage-records':'rotation-mastery';
+  let k=achievementKinds.find(x=>x.id===id);if(!k){k={id,name:`${label} · ${distinctionLabel(mode,seconds)} · ${n.toLocaleString('en-US')}`,description:`${category==='damage-records'?'Reach actual recorded DPS.':'Reach normalized non-critical rotation DPS.'}`,icon:category==='damage-records'?'⚔':'◎'};achievementKinds.push(k);ACH_BOOK_GRADE_BY_ID.set(id,arc&&n===4000000?4:distinctionGrade(n));}
+  Object.assign(k,{distinction:{arc,mode,seconds,threshold:n,category}});
+ }
+ if(arc)for(const n of [1,10,25,50,100]){const id=`distinction-${arc}-clears-${n}`;achievementKinds.push({id,name:`${label} · ${n} verified clears`,description:'Complete verified boss encounters with this Arcana.',icon:'♜',distinction:{arc,mode:'clears',threshold:n,category:'combat'}});ACH_BOOK_GRADE_BY_ID.set(id,[1,10,25,50,100].indexOf(n));}
+ if(arc){const id=`distinction-${arc}-improvement`;achievementKinds.push({id,name:`${label} · Better Than Yesterday`,description:'Improve a matching cooldown-aware rotation by at least 10%.',icon:'↗',distinction:{arc,mode:'improvement',category:'rotation-mastery'}});ACH_BOOK_GRADE_BY_ID.set(id,2);}
+}
+for(const rule of DISTINCTION_REVERSALS){const id='distinction-reversal-'+rule.id;achievementKinds.push({id,name:rule.name,description:'Record a low positive performance after a qualifying high performance with the same character, Arcana and measurement.',icon:'🥔',hidden:true,distinction:{mode:rule.mode,category:['encounter','burst'].includes(rule.mode)?'damage-records':'rotation-mastery',reversal:true,high:rule.high,low:rule.low}});}
+
 const ACH_BOOK_PUBLIC_IDS=new Set(achPublicKinds().map(k=>k.id));
 function achBookCombat(k){return !ACH_BOOK_PUBLIC_IDS.has(k.id);}
 function achBookGrade(k){return k.hidden?5:(ACH_BOOK_GRADE_BY_ID.get(k.id)??0);}
-function achBookSection(k){if(achBookCombat(k))return 'combat';const id=k.id.replace(/^secret-/,'').replace(/^rune-/,'ogham-').replace(/^upgrade-/,'special-').replace(/^frame-/,'frames-').replace(/^crom-/,'as-');return ACH_BOOK_GROUPS.find(g=>g.match(id))?.id||(id.startsWith('theta-')?'training':'journey');}
+function achBookSection(k){if(achBookCombat(k))return k.distinction?.category||'combat';const id=k.id.replace(/^secret-/,'').replace(/^rune-/,'ogham-').replace(/^upgrade-/,'special-').replace(/^frame-/,'frames-').replace(/^crom-/,'as-');return ACH_BOOK_GROUPS.find(g=>g.match(id))?.id||(id.startsWith('theta-')?'training':'journey');}
 let achievementBookPage=-1,achievementBookOpen=false;
 // Midir-import-derived achievements begin with first-clear and are hidden in game-only mode.
 // The underlying records are retained so enabling Secret Sauce restores the full collection.
@@ -2488,7 +2564,7 @@ function visibleAchievementKinds(){const secret=companionPrefs().secretSauce,own
 function achievementBookPages(available=visibleAchievementKinds()){
  const result=[];
  for(const group of ACH_BOOK_GROUPS){const entries=available.filter(k=>achBookSection(k)===group.id);if(!entries.length)continue;
- const grades=group.id==='combat'?ACH_COMBAT_GRADES:ACH_BOOK_GRADES;
+ const grades=['combat','damage-records','rotation-mastery'].includes(group.id)?ACH_COMBAT_GRADES:ACH_BOOK_GRADES;
  result.push({name:group.name,detail:group.detail,section:group.id,index:true,entries:[]});
  for(let grade=0;grade<grades.length;grade++){const rows=entries.filter(k=>achBookGrade(k)===grade);
  for(let i=0;i<rows.length;i+=12)result.push({name:group.name,detail:group.detail,section:group.id,grade,label:grades[grade],entries:rows.slice(i,i+12)});
@@ -2497,34 +2573,36 @@ function achievementBookPages(available=visibleAchievementKinds()){
 }
 // Shelf tags are independent of primary chapter and award eligibility. A shared award can appear in multiple volumes.
 const ACH_BOOK_FEATURES=[
- ['herb','Herb Gathering','🌿','herbs/base.png'],['bandit','Bandit Hunt','🗺'],['pig','Pig Pursuit','🐷'],['as','Crom Bás Invaders','🏹'],['ev','Tower Range Lab','💥'],['theta','Theta Containment','🔮'],['vertrag','Vertrag Survival','🛡'],['rhythm','Cutting Chorus','🎵'],['frames','Frame Bowling','🎳'],['academy','Debuff Academy','📜'],['craft','Rotation Crafter','⚔'],['oath','Oath Workshop','🛡'],['music','Music & Equipment','🎼'],['litany','Litany Calculator','✚'],['erg','Erg','⚒'],['reforge','Reforge','💎'],['special','Special Upgrade','🔥'],['ogham','Ogham Runes','᚛'],['auction','Auction House','💰'],['collection','Exploration & Collections','🧭'],['combat','Combat','⚔']
+ ['herb','Herb Gathering','🌿','herbs/base.png'],['bandit','Bandit Hunt','🗺'],['pig','Pig Pursuit','🐷'],['as','Crom Bás Invaders','🏹'],['ev','Tower Range Lab','💥'],['theta','Theta Containment','🔮'],['vertrag','Vertrag Survival','🛡'],['rhythm','Cutting Chorus','🎵'],['frames','Frame Bowling','🎳'],['academy','Debuff Academy','📜'],['craft','Rotation Crafter','⚔'],['oath','Oath Workshop','🛡'],['music','Music & Equipment','🎼'],['litany','Litany Calculator','✚'],['erg','Erg','⚒'],['reforge','Reforge','💎'],['special','Special Upgrade','🔥'],['ogham','Ogham Runes','᚛'],['auction','Auction House','💰'],['collection','Exploration & Collections','🧭'],['combat','Combat','⚔'],['damage-records','Damage Records','⚔'],['rotation-mastery','Rotation Mastery','◎']
 ];
 const ACH_BOOK_ARCANA=[['as','Alchemic Sharpshooter','bow'],['dd','Dark Diviner','staff'],['ek','Elemental Knight','two-handed-sword'],['hs','Harmonic Saint','healing-wand'],['sg','Sacred Guardian','lance'],['ev','Explosive Vanguard','cylinder'],['ag','Arsenal Gunner','dual-guns'],['fa','Forbidden Alchemist','cylinder'],['mp','Melodic Puppeteer','control-bars'],['bb','Blazing Brawler','knuckles']];
 const ACH_BOOK_SHARED={
  'cross-erg-reforge':'erg reforge','cross-oath-ev':'oath ev','cross-pig-bandit':'pig bandit','cross-herb-erg':'herb erg','cross-collector':'reforge erg','cross-rhythm':'theta rhythm','cross-bullet':'as ev','cross-aim':'as frames','cross-unbreakable':'oath vertrag','cross-outdoors':'herb bandit pig','cross-farm':'herb reforge','cross-botany':'herb ogham','cross-industry':'erg special reforge','cross-equipped':'ogham erg reforge','cross-millionaire':'bandit auction','cross-jack':'as ev pig bandit herb rhythm vertrag theta frames','cross-master':'as ev pig bandit herb rhythm vertrag theta frames','cross-honest-work':'herb bandit','chapter-herb':'herb','chapter-bandit':'bandit','chapter-ogham':'ogham','chapter-sacred':'oath vertrag','combat-academy-practice':'academy','combat-oath-prep':'oath','combat-oath-chain':'oath'
 };
-function achBookTags(k){const id=k.id,normalized=id.replace(/^secret-/,'').replace(/^rune-/,'ogham-').replace(/^upgrade-/,'special-').replace(/^frame-/,'frames-').replace(/^crom-/,'as-');const tags=new Set((ACH_BOOK_SHARED[id]||'').split(' ').filter(Boolean));
+const achBookTagCache=new WeakMap();
+function achBookTags(k){const cached=achBookTagCache.get(k);if(cached)return cached;const id=k.id,normalized=id.replace(/^secret-/,'').replace(/^rune-/,'ogham-').replace(/^upgrade-/,'special-').replace(/^frame-/,'frames-').replace(/^crom-/,'as-');const tags=new Set((ACH_BOOK_SHARED[id]||'').split(' ').filter(Boolean));
+ if(k.distinction){tags.add('combat');if(k.distinction.category!=='combat')tags.add(k.distinction.category);if(k.distinction.arc)tags.add('arcana-'+k.distinction.arc);achBookTagCache.set(k,tags);return tags;}
  if(achBookCombat(k))tags.add('combat');else {const f=ACH_BOOK_FEATURES.find(([key])=>normalized.startsWith(key+'-'));if(f)tags.add(f[0]);if(achBookSection(k)==='journey')tags.add('collection');}
  if(/^music-modeled-(party-healing|healing)-/.test(id)){tags.delete('music');tags.add('litany');}
  const arcs={as:['as','frames'],ev:['ev'],sg:['oath','vertrag'],hs:['music','litany'],ag:['frames'],dd:['theta'],ek:['pig'],bb:['bandit'],fa:['herb'],mp:['rhythm']};
  // General sandbox and Arcana exploration awards can be achieved with any Arcana; other tags require feature-specific evidence.
  for(const [key,name] of ACH_BOOK_ARCANA){if((arcs[key]||[]).some(t=>tags.has(t)&&!(t==='frames'&&((key==='as'&&id==='frames-chain')||(key==='ag'&&id==='cross-aim'))))||tags.has('craft')||(!achBookCombat(k)&&/^arcana-/.test(id))|| (achBookCombat(k)&&k.description.toLowerCase().includes(name.toLowerCase())))tags.add('arcana-'+key);}
- return tags;
+ achBookTagCache.set(k,tags);return tags;
 }
 function achBookShelfVolumes(available){const tagged=new Map();for(const k of available)for(const id of achBookTags(k)){if(!tagged.has(id))tagged.set(id,[]);tagged.get(id).push(k);}return [...ACH_BOOK_FEATURES,...ACH_BOOK_ARCANA.map(([key,name,asset])=>['arcana-'+key,name,'✦','equipment/'+asset+'.png'])].map(([id,name,icon,asset])=>({id,name,icon,asset,entries:tagged.get(id)||[]})).filter(v=>v.entries.length);}
 let achievementBookShelf=false,achievementBookFilter='',achievementBookShelfQuery='';
 function achBookSetFilter(id){const m=achievementBookModel,v=id&&m.volumes.find(v=>v.id===id);if(id&&!v)return;achievementBookFilter=v?.id||'';m.pages=achievementBookPages(v?v.entries:m.available);achievementBookShelf=false;achBookNavigate(-1);}
-function achBookShelfMarkup(model,tr){const volumes=model.volumes;return `<div class="chronicle-shelf"><h2>${tr('Bookshelf')}</h2><p>${tr('Find a volume by game, feature or Arcana.')}</p><input id="chronicle-shelf-search" type="search" placeholder="${tr('Search volumes')}" aria-label="${tr('Search volumes')}" value="${esc(achievementBookShelfQuery)}"><div class="chronicle-shelf-grid">${volumes.map((v,i)=>`<button class="chronicle-volume" style="--spine:${i%5}" data-act="achievement-book-filter:${v.id}" data-volume-name="${tr(v.name)}" title="${tr(v.name)}"><span class="chronicle-volume-icon" aria-hidden="true">${v.asset?`<img src="assets/${v.asset}" loading="lazy" alt="">`:v.icon}</span><strong>${tr(v.name)}</strong><small>${v.entries.filter(k=>!k.planned&&model.earned.has(k.id)).length} / ${v.entries.filter(k=>!k.planned).length}</small></button>`).join('')}</div><p class="chronicle-shelf-empty" hidden>${tr('No matching volumes.')}</p></div>`;}
+function achBookShelfMarkup(model,tr){const volumes=model.volumes;return `<div class="chronicle-shelf"><h2>${tr('Bookshelf')}</h2><p>${tr('Find a volume by game, feature or Arcana.')}</p><input id="chronicle-shelf-search" type="search" placeholder="${tr('Search volumes')}" aria-label="${tr('Search volumes')}" value="${esc(achievementBookShelfQuery)}"><div class="chronicle-shelf-grid">${volumes.map((v,i)=>`<button class="chronicle-volume" style="--spine:${i%5};--book-width:${[92,108,84,118,98][i%5]}px;--book-height:${[142,161,132,170,151,157,138][i%7]}px;--book-lean:${[0,-1,0,1,0,-2,0][i%7]}deg" data-act="achievement-book-filter:${v.id}" data-volume-name="${tr(v.name)}" title="${tr(v.name)}"><span class="chronicle-volume-icon" aria-hidden="true">${v.asset?`<img src="assets/${v.asset}" loading="lazy" alt="">`:v.icon}</span><strong>${tr(v.name)}</strong><small>${v.entries.filter(k=>!k.planned&&model.earned.has(k.id)).length} / ${v.entries.filter(k=>!k.planned).length}</small></button>`).join('')}</div><p class="chronicle-shelf-empty" hidden>${tr('No matching volumes.')}</p></div>`;}
 function achBookShelfSearch(dialog){const input=dialog.querySelector('#chronicle-shelf-search');if(!input)return;const apply=()=>{achievementBookShelfQuery=input.value;const q=input.value.trim().toLocaleLowerCase();let matches=0;for(const b of dialog.querySelectorAll('.chronicle-volume')){const name=b.dataset.volumeName||'',local=b.querySelector('strong')?.textContent||'',id=b.dataset.act.split(':')[1];b.hidden=!!q&&![name,local,id].some(x=>x.toLocaleLowerCase().includes(q));if(!b.hidden)matches++;}dialog.querySelector('.chronicle-shelf-empty').hidden=matches>0;};input.addEventListener('input',apply);apply();}
 
 let achievementBookModel=null;
 // Keep only the requested most-recent rows; ties preserve source order.
 function achRecentRows(rows,limit,eligible=()=>true){const out=[];for(const e of rows){if(!eligible(e))continue;const t=Number(e.date)||0;let i=out.findIndex(x=>(Number(x.date)||0)<t);if(i<0)i=out.length;if(i>=limit)continue;out.splice(i,0,e);if(out.length>limit)out.pop();}return out;}
-function achievementCatalogHtml(){
+function achievementCatalogHtml(savedOnly=false){
  const ledger=archiveLedger(),reports=new Map(state.reports.map(r=>[r.id,r])),bankedDates=new Map();
  for(const [id,source] of Object.entries(ledger.sources)){const date=achRecordingDate(reports.get(id))??achAbsoluteDate(source.recordingDate);if(date==null)continue;for(const [type,count] of Object.entries(source.awardCredits||{}))if(count>0)bankedDates.set(type,Math.min(date,bankedDates.get(type)??Infinity));}
  const banked=Object.entries(ledger.awards).map(([type,v])=>({type,title:v.title||type,detail:'Banked lifetime archive achievement · '+v.count+' qualified credits',evidence:'archived-session-credit',date:bankedDates.get(type)??null,dateSource:'recording'}));
- const milestones=(state.metricMilestones||[]).map(e=>e.reportId?{...e,date:achRecordingDate(reports.get(e.reportId))??(e.dateSource==='recording'?achAbsoluteDate(e.date):null),dateSource:'recording'}:e);const owned=[...milestones,...banked,...minigameAwards()];window.MIDIR_ACHIEVEMENT_DELIVERY?.catalog();
+ const milestones=(state.metricMilestones||[]).map(e=>e.reportId?{...e,date:achRecordingDate(reports.get(e.reportId))??(e.dateSource==='recording'?achAbsoluteDate(e.date):null),dateSource:'recording'}:e);const owned=[...milestones,...banked,...(savedOnly?(state.minigameUnlocked||[]):minigameAwards())];if(!savedOnly)window.MIDIR_ACHIEVEMENT_DELIVERY?.catalog();
  const ownedIds=new Set(owned.map(e=>e.type));const publicCount=achPublicKinds().filter(k=>!k.planned&&!achMeta(k.id)&&ownedIds.has(k.id)).length;const eligibleOwned=owned.filter(e=>companionPrefs().secretSauce||!/^achievement-\d+$/.test(e.type)||Number(e.type.split("-")[1])<=publicCount);const earned=new Map();for(const e of eligibleOwned){if(!earned.has(e.type))earned.set(e.type,[]);earned.get(e.type).push(e)}
  const available=visibleAchievementKinds();
  const total=available.filter(k=>!k.planned).length;
@@ -2532,9 +2610,9 @@ function achievementCatalogHtml(){
  const visibleIds=new Set(available.filter(k=>!k.planned).map(k=>k.id)),recent=achRecentRows(eligibleOwned,5,e=>visibleIds.has(e.type));
  const latest=recent.length?recent.map(e=>{const k=achievementKinds.find(x=>x.id===e.type);return `<div class="achievement-recent-card"><span class="achievement-recent-icon" aria-hidden="true">${k.icon}</span><span class="achievement-recent-copy"><strong>${esc(k.name)}</strong><small>${esc(e.title&&e.title!==k.name?e.title:k.description)}</small></span></div>`}).join(''):'<span class="hint">Your latest achievements will appear here.</span>';
  if(achievementBookModel?.mode!==companionPrefs().secretSauce||achievementBookModel?.owner!==state){achievementBookPage=-1;catalogOpenId=null;achievementBookShelf=false;achievementBookFilter="";achievementBookShelfQuery="";}
- const volumes=achBookShelfVolumes(available);
+ const volumes=achievementBookOpen?achBookShelfVolumes(available):[];
  const volume=achievementBookFilter&&volumes.find(v=>v.id===achievementBookFilter);if(!volume)achievementBookFilter="";
- achievementBookModel={owner:state,mode:companionPrefs().secretSauce,available,earned,volumes,pages:achievementBookPages(volume?volume.entries:available)};
+ achievementBookModel={owner:state,mode:companionPrefs().secretSauce,available,earned,volumes,pages:achievementBookOpen?achievementBookPages(volume?volume.entries:available):[]};
  return `<div class="catalog-summary"><span><strong>${count} / ${total}</strong> achievements discovered</span></div>
  <div class="achievement-recent"><strong>Latest achievements</strong><div class="achievement-recent-strip">${latest}</div></div>
  <button class="achievement-book-launch" data-act="achievement-book-open"><span aria-hidden="true">📖</span><span>Open Achievement Book <small>${count}/${total} discovered</small></span></button>
@@ -2551,16 +2629,24 @@ function achievementBookMarkup(model){
  const gradeClass=k=>`chronicle-grade-${achBookGrade(k)}`;
  const contents=pg?.entries.map(k=>{const records=earned.get(k.id)||[];return `<button class="achievement-book-entry ${gradeClass(k)} ${records.length?'catalog-earned':'catalog-locked'} ${selected?.id===k.id?'catalog-selected':''}" data-act="catalog-details:${k.id}"><span class="achievement-book-entry-icon" aria-hidden="true">${k.icon}</span><strong>${tr(k.name)}</strong><small>${tr(records.length?'Earned ✓':k.planned?'Coming soon':'Not yet')}</small></button>`}).join('')||'';
  const chapterIndex=pg?.index?Array.from(new Set(pages.filter(p=>p.section===pg.section&&!p.index).map(p=>p.grade))).map(grade=>{const idx=pages.findIndex(p=>p.section===pg.section&&p.grade===grade),chapter=pages[idx],entries=pages.filter(p=>p.section===pg.section&&p.grade===grade).flatMap(p=>p.entries).filter(k=>!k.planned);return `<button class="chronicle-chapter chronicle-grade-${grade}" data-act="achievement-book-chapter:${idx}"><span class="chronicle-grade-mark" aria-hidden="true">${['✦','❖','⚔','♛','✧','✺'][grade]}</span><strong>${tr(chapter.label)}</strong><small>${entries.filter(k=>earned.has(k.id)).length} / ${entries.length}</small></button>`}).join(''):'';
- const spread=achievementBookShelf?'':cover?`<div class="chronicle-cover"><div class="chronicle-cover-border"><span aria-hidden="true" class="chronicle-cover-seal">✧</span><h2>${tr(filterName||'Book of Heroics')}</h2><p>${tr('A chronicle of your accomplishments')}</p><span aria-hidden="true">❦</span><p>${tr('Choose a bookmark to open a section.')}</p></div></div>`:`<div class="achievement-book-page"><div class="achievement-book-page-title"><span>${tr(pg.name)}</span><small>${tr(pg.index?'Chapter index':pg.label)}</small></div>${pg.index?`<div class="chronicle-chapters">${chapterIndex}</div>`:`<div class="achievement-book-grid">${contents}</div>`}</div><div class="achievement-book-page achievement-book-detail-page ${selected?gradeClass(selected):''} ${matches.length?'chronicle-detail-earned':''}">${selected?`<div class="achievement-book-detail-icon">${selected.icon}</div><h3>${tr(selected.name)}</h3><p>${tr(selected.description)}</p><strong>${tr(matches.length?'Unlocked':'Not yet unlocked')}</strong>${matches.length?`<div class="achievement-book-unlocks">${achRecentRows(matches,3).map(e=>`<small>${tr(e.detail||e.title||'Award earned')}${e.date?' · '+new Date(e.date).toLocaleDateString():''}</small>`).join('')}</div>`:''}`:`<div class="achievement-book-placeholder"><span aria-hidden="true">✦</span><h3>${tr(pg.index?pg.name:pg.label)}</h3><p>${tr(pg.index?pg.detail:'Choose an achievement to see its story.')}</p>${pg.index?`<p>${tr('Choose a chapter to continue.')}</p>`:`<strong>${pg.entries.filter(k=>earned.has(k.id)).length} / ${pg.entries.filter(k=>!k.planned).length} <span>${tr('discovered')}</span></strong>`}</div>`}</div>`;
+ const spread=achievementBookShelf?'':cover?`<div class="chronicle-cover"><div class="chronicle-cover-border"><span aria-hidden="true" class="chronicle-cover-seal">✧</span><h2>${tr(filterName||'Book of Heroics')}</h2><p>${tr('A chronicle of your accomplishments')}</p><span aria-hidden="true">❦</span><p>${tr('Choose a bookmark to open a section.')}</p></div></div>`:`<div class="achievement-book-page"><div class="achievement-book-page-title"><span>${tr(pg.name)}</span><small>${tr(pg.index?'Chapter index':pg.label)}</small></div>${pg.index?`<div class="chronicle-chapters">${chapterIndex}</div>`:`<div class="achievement-book-grid">${contents}</div>`}</div><div class="achievement-book-page achievement-book-detail-page ${selected?gradeClass(selected):''} ${matches.length?'chronicle-detail-earned':''}">${selected?`<div class="achievement-book-detail-icon">${selected.icon}</div><h3>${tr(selected.name)}</h3>${typeof distinctionBookDetail==='function'?distinctionBookDetail(selected,matches):''}<p>${tr(selected.description)}</p><strong>${tr(matches.length?'Unlocked':'Not yet unlocked')}</strong>${matches.length?`<div class="achievement-book-unlocks">${achRecentRows(matches,3).map(e=>`<small>${tr(e.detail||e.title||'Award earned')}${e.date?' · '+new Date(e.date).toLocaleDateString():''}</small>`).join('')}</div>`:''}`:`<div class="achievement-book-placeholder"><span aria-hidden="true">✦</span><h3>${tr(pg.index?pg.name:pg.label)}</h3><p>${tr(pg.index?pg.detail:'Choose an achievement to see its story.')}</p>${pg.index?`<p>${tr('Choose a chapter to continue.')}</p>`:`<strong>${pg.entries.filter(k=>earned.has(k.id)).length} / ${pg.entries.filter(k=>!k.planned).length} <span>${tr('discovered')}</span></strong>`}</div>`}</div>`;
  return `<div class="achievement-book-overlay" role="presentation"><div class="achievement-book-dialog chronicle-dialog ${cover?'chronicle-closed':''}" role="dialog" aria-modal="true" aria-label="${tr('Achievement Book')}" tabindex="-1"><div class="achievement-book-head"><strong><span aria-hidden="true">📖</span> <span>${tr(filterName||'Achievement Book')}</span></strong><div class="chronicle-head-actions"><button data-act="achievement-book-shelf" aria-pressed="${achievementBookShelf}">${tr('Bookshelf')}</button>${achievementBookFilter?`<button data-act="achievement-book-filter:all">${tr('Full book')}</button>`:''}<button class="achievement-book-close" data-act="achievement-book-close" aria-label="${tr('Close Achievement Book')}">✕</button></div></div>${achievementBookShelf?achBookShelfMarkup(model,tr):`<div class="chronicle-body" style="--book-left:${left}px;--book-right:${right}px"><div role="navigation" class="chronicle-tabs chronicle-tabs-left" aria-label="${tr('Earlier sections')}">${tabs('left')}</div><div class="achievement-book-spread chronicle-spread">${spread}</div><div role="navigation" class="chronicle-tabs chronicle-tabs-right" aria-label="${tr('Current and later sections')}">${tabs('right')}</div></div><div class="achievement-book-footer"><button data-act="achievement-book-prev" ${cover?'disabled':''}>${tr('← Previous')}</button><button data-act="achievement-book-cover" ${cover?'disabled':''}>${tr('Cover')}</button><button data-act="achievement-book-index" ${cover||pg.index?'disabled':''}>${tr('Chapter index')}</button><button data-act="achievement-book-next" ${achievementBookPage===pages.length-1?'disabled':''}>${tr('Next →')}</button></div>`}</div></div>`;
 }
 function achievementBookPageCount(){return achievementBookModel?.owner===state&&achievementBookModel.mode===companionPrefs().secretSauce?achievementBookModel.pages.length:achievementBookPages().length;}
 function achBookNavigate(index,focus){achievementBookPage=Math.max(-1,Math.min(achievementBookPageCount()-1,index));catalogOpenId=null;updateAchievementBook();const dialog=document.querySelector('.chronicle-dialog');const target=focus&&dialog?.querySelector(focus);(target&&!target.disabled?target:dialog)?.focus({preventScroll:true});}
 function bindAchievementBookJump(){
  const dialog=document.querySelector('.chronicle-dialog');if(!dialog||dialog.dataset.bound)return;dialog.dataset.bound='1';achBookShelfSearch(dialog);
- // Mouse movement (not synthetic pointer-enter after a DOM swap) starts a short hover preview.
- // Moving off the tab cancels it; touch and keyboard use normal button activation.
- if(window.matchMedia('(hover:hover) and (pointer:fine)').matches){for(const tab of dialog.querySelectorAll('.chronicle-tab')){let timer=null;tab.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||e.buttons||timer!==null)return;const id=tab.dataset.act.split(':')[1],index=achievementBookModel.pages.findIndex(p=>p.section===id&&p.index);if(index<0||index===achievementBookPage)return;timer=setTimeout(()=>{timer=null;if(tab.isConnected&&achievementBookOpen)achBookNavigate(index);},300);});tab.addEventListener('pointerleave',()=>{clearTimeout(timer);timer=null;});}}
+ // A single tooltip outside the scrolling tab rails avoids clipping.
+ const tip=document.createElement('div');tip.className='chronicle-bookmark-tooltip';tip.setAttribute('role','tooltip');tip.hidden=true;dialog.append(tip);
+ let preview=null,touchTab=null,pointerType='';
+ const hide=()=>{tip.hidden=true;preview=null;};
+ const show=tab=>{preview=tab;tip.textContent=window.MIDIR_I18N?.t(tab.getAttribute('aria-label'))||tab.getAttribute('aria-label');tip.hidden=false;const b=tab.getBoundingClientRect(),d=dialog.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=Math.max(4,Math.min(d.width-w-4,tab.closest('.chronicle-tabs-left')?b.right-d.left+5:b.left-d.left-w-5))+'px';tip.style.top=Math.max(4,Math.min(d.height-h-4,b.top-d.top+(b.height-h)/2))+'px';};
+ for(const tab of dialog.querySelectorAll('.chronicle-tab')){
+  tab.removeAttribute('title');tab.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')show(tab);});tab.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&preview===tab&&document.activeElement!==tab)hide();});tab.addEventListener('focus',()=>show(tab));tab.addEventListener('blur',()=>{if(preview===tab)hide();});
+  tab.addEventListener('pointerdown',e=>{pointerType=e.pointerType;});
+  tab.addEventListener('click',e=>{const touch=pointerType==='touch'||pointerType==='pen'||(e.detail>0&&window.matchMedia('(pointer:coarse)').matches);pointerType='';if(touch&&touchTab!==tab){e.preventDefault();e.stopImmediatePropagation();touchTab=tab;show(tab);return;}touchTab=null;hide();},true);
+ }
+ dialog.addEventListener('pointerdown',e=>{if(!e.target.closest('.chronicle-tab')){touchTab=null;hide();}});
  dialog.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();dialog.querySelector('.achievement-book-close')?.click();}if(e.key==='Tab'){const nodes=[...dialog.querySelectorAll('button:not(:disabled):not([hidden]),input:not([disabled])')];if(!nodes.length)return;const first=nodes[0],last=nodes[nodes.length-1];if(e.shiftKey&&(document.activeElement===first||document.activeElement===dialog)){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
 }
 function updateAchievementBook(){
@@ -2607,9 +2693,9 @@ function vaultMilestoneRows(){return state.metricMilestones.slice().reverse().ma
 function bindVaultLazyPanels(){
  for(const panel of document.querySelectorAll('[data-vault-lazy]')){
   panel.addEventListener('toggle',()=>{
-   if(!panel.open||panel.dataset.ready||panel.dataset.loading)return;
+   if(!panel.open||panel.dataset.ready||panel.dataset.loading)return;if(document.querySelector('.recorded-progress')){panel.querySelector('[data-vault-lazy-body]').textContent=window.MIDIR_I18N?.t('Calculating recorded results…')||'Calculating recorded results…';return;}
    const body=panel.querySelector('[data-vault-lazy-body]');if(!body)return;
-   panel.dataset.loading='true';body.textContent=window.MIDIR_I18N?.t('Loading saved data…')||'Loading saved data…';
+   panel.dataset.loading='true';body.innerHTML=localLoadingMarkup('Loading saved data…');
    setTimeout(async()=>{
     try{if(!panel.isConnected||!panel.open||state.page!=='vault'||!companionPrefs().secretSauce)return;let html;if(panel.dataset.vaultLazy==='encounters'&&typeof reportDetailsDeferred!=='undefined'&&reportDetailsDeferred){const owner=state,gen=encounterRecordSteps();let next=gen.next();while(!next.done){const r=await readIndexedDetail(next.value);if(owner!==state||!panel.isConnected||!panel.open||state.page!=='vault'||!companionPrefs().secretSauce)return;next=gen.next(r);await MIDIR_BUNDLE.pause();}html=next.value;}else html=panel.dataset.vaultLazy==='encounters'?encounterRecordsHtml():vaultMilestoneRows();if(!panel.isConnected||!panel.open)return;body.innerHTML=html;panel.dataset.ready='true';window.MIDIR_I18N?.apply(body);}
     catch(e){body.textContent=window.MIDIR_I18N?.t('Saved data could not be opened. Reload Companion to retry.')||'Saved data could not be opened. Reload Companion to retry.';console.warn('History panel deferred:',e);}finally{delete panel.dataset.loading;}
@@ -2617,6 +2703,12 @@ function bindVaultLazyPanels(){
   });
  }
 }
+function localLoadingMarkup(label){const text=esc(window.MIDIR_I18N?.t(label)||label);return `<div class="local-loading" role="status"><span>${text}</span><progress aria-label="${text}"></progress></div>`;}
+let recordedShell=false;
+function recordedStatus(){if(reportStorageBlocked)return '<div class="recorded-progress" role="alert">Saved data could not be opened. Reload Companion to retry.</div>';const label=archiveBulkBusy?'Updating selected reports…':'Calculating recorded results…';return `<div class="recorded-progress" role="status"><span>${label}</span><progress aria-label="${label}"></progress></div>`;}
+function recordedDraft(){const app=$('app');if(!app?.querySelector('.recorded-progress')||app.dataset.recordedRoute!==state.page+':'+(state.page==='rotation'?rotationView:''))return null;return {scroll:window.scrollY,fields:['vault-character-name','milestone','milestone-edit-input'].map(id=>[id,$(id)?.value]).filter(x=>x[1]!=null),focus:document.activeElement?.id,folds:[...app.querySelectorAll('[data-vault-lazy][open]')].map(el=>el.dataset.vaultLazy)};}
+function recordedRestore(draft){if(!draft)return;for(const [id,value] of draft.fields){const el=$(id);if(el){el.value=value;if(id==='vault-character-name')syncCharacterDraftUi();}}for(const key of draft.folds){const panel=document.querySelector(`[data-vault-lazy="${key}"]`);if(panel)panel.open=true;}if(draft.focus&&$(draft.focus))$(draft.focus).focus({preventScroll:true});window.scrollTo(0,draft.scroll);}
+function renderRecordedShell(){const draft=recordedDraft();recordedShell=true;try{companionPreviousRender();const app=$('app');app.dataset.recordedRoute=state.page+':'+(state.page==='rotation'?rotationView:'');app.insertAdjacentHTML('afterbegin',recordedStatus());window.MIDIR_I18N?.apply(app);recordedRestore(draft);}finally{recordedShell=false;}return true;}
 function vault(){
  if(!companionPrefs().secretSauce){
   const notes=state.marks.map((m,i)=>({m,i})).reverse().map(({m,i})=>`<div class="lesson personal-milestone"><strong>${esc(m.text)}</strong> <small class="hint">${new Date(m.date).toLocaleDateString()}</small></div>`).join('')||'<p class="hint">No personal milestones yet.</p>';
@@ -2624,19 +2716,19 @@ function vault(){
   <section class="vault-section"><h2>Achievement Book</h2><p class="hint">Achievements earned through games, training, and collections.</p>${achievementCatalogHtml()}</section>
   <section class="vault-section"><h2>Personal milestones</h2>${notes}</section>`;
  }
- const collectibles=D.collectibles.map(c=>{const events=computeCollectibleEvents(c),balance=events.reduce((sum,x)=>sum+x.delta,0);return `<article class="card record"><small>BRI LEITH · GATE ${c.gate}</small><div class="award-heading"><h3 class="gold">${esc(c.name)}</h3><img class="award-illustration" src="assets/awards/${c.gate===1?'giant-boots':c.gate===2?'bottled-horsepower':'halo-badges'}.png" alt="${esc(c.name)} collectible artwork" loading="lazy"></div><div class="stat">${balance>=0?'+':''}${balance}</div><p><em>${esc(c.flavor)}</em></p><p class="hint">${events.filter(e=>e.delta!==null).length} recorded result(s)</p><div class="button-row"><button data-act="evidence:${c.id}" aria-expanded="${openAwardId===c.id?'true':'false'}">See Awards</button></div></article>`}).join('');
+ const collectibles=D.collectibles.map(c=>{const events=recordedShell?[]:computeCollectibleEvents(c),balance=events.reduce((sum,x)=>sum+x.delta,0);return `<article class="card record"><small>BRI LEITH · GATE ${c.gate}</small><div class="award-heading"><h3 class="gold">${esc(c.name)}</h3><img class="award-illustration" src="assets/awards/${c.gate===1?'giant-boots':c.gate===2?'bottled-horsepower':'halo-badges'}.png" alt="${esc(c.name)} collectible artwork" loading="lazy"></div><div class="stat">${recordedShell?'—':(balance>=0?'+':'')+balance}</div><p><em>${esc(c.flavor)}</em></p><p class="hint">${recordedShell?'—':events.filter(e=>e.delta!==null).length} recorded result(s)</p><div class="button-row"><button data-act="evidence:${c.id}" ${recordedShell?'disabled':''} aria-expanded="${openAwardId===c.id?'true':'false'}">See Awards</button></div></article>`}).join('');
  const personal=state.marks.map((m,i)=>({m,i})).reverse().map(({m,i})=>`<div class="lesson personal-milestone"><div class="row" style="align-items:center;justify-content:space-between;gap:10px"><div style="flex:1;min-width:160px"><strong>${esc(m.text)}</strong> <small class="hint">${new Date(m.date).toLocaleDateString()}</small></div><div class="milestone-inline-actions"><button data-act="milestone-edit:${i}" aria-label="Edit milestone">Edit</button><button class="danger" data-act="milestone-remove:${i}" aria-label="Remove milestone">Remove</button></div></div>${milestoneEditIndex===i?`<div class="row milestone-edit-row"><input id="milestone-edit-input" value="${esc(m.text)}" maxlength="240" style="flex:1;min-width:200px" aria-label="Edit personal milestone"><button class="primary" data-act="milestone-update:${i}">Save changes</button><button data-act="milestone-cancel">Cancel</button></div>`:''}</div>`).join('')||'<p class="hint">No personal milestones recorded yet.</p>';
- const catalog=achievementCatalogHtml();
+ const catalog=achievementCatalogHtml(recordedShell);
  const activeReportRows=state.reports.filter(r=>!reportIsArchived(r)).reverse();
  const archiveReportRows=state.reports.filter(reportIsArchived).reverse();
- if(showReportArchive)archiveSelectedRows();
+ if(showReportArchive)archiveSelectedRows();else activeArchiveSelectedRows();
  const showing=showReportArchive?archiveReportRows:activeReportRows;
  const currentPage=showReportArchive?reportArchivePage:reportPageNumber;
  const pageCount=Math.max(1,Math.ceil(showing.length/reportPageSize));
  const indexed=typeof vaultIndexedResult==='function'?vaultIndexedResult():null;
- const reports=showing.slice(Math.min(currentPage,pageCount-1)*reportPageSize,(Math.min(currentPage,pageCount-1)+1)*reportPageSize).map(r=>{const fact=indexed?.facts.get(r.id),player=fact?null:chosenPlayer(r),stats=fact?fact.stats:player?participantStats(r,player):null;
+ const reports=showing.slice(Math.min(currentPage,pageCount-1)*reportPageSize,(Math.min(currentPage,pageCount-1)+1)*reportPageSize).map(r=>{const fact=indexed?.facts.get(r.id),player=fact||recordedShell?null:chosenPlayer(r),stats=fact?fact.stats:player?participantStats(r,player):null;
  const index=state.reports.indexOf(r);
- return `<div class="vault-report-entry" data-report-id="${esc(r.id)}">${showReportArchive?`<label class="archive-row-select"><input type="checkbox" data-archive-select="${esc(r.id)}" ${archiveSelection.has(r.id)?'checked':''} ${archiveBusy?'disabled':''}> Select report</label>`:''}<div class="vault-run vault-run-static"><span class="vault-run-title">${esc(r.encounter)}</span><span>${esc(vaultDate(r))}</span><span>${esc(fact?.arcana??(player?rhEncounterArcanaLabel(r,player):(r.archiveSummary?.arcanaByEncounter||r.archiveSummary?.playerNames?.join(', ')||'Character not found')))}</span><span>${stats?.dps!==null&&stats?.dps!==undefined?fmt(Math.round(stats.dps))+' recording DPS':r.archiveSummary?.dps!=null?fmt(Math.round(r.archiveSummary.dps))+' recorded DPS':'Personal DPS unavailable'}</span><span>${esc(r.name)}</span></div>${state.reports.some(other=>other!==r&&!(other.bundleIdentity&&r.bundleIdentity)&&(other.sourceFingerprint&&other.sourceFingerprint===r.sourceFingerprint||(!other.archiveCompact&&!r.archiveCompact&&window.MIDIR_ANALYSIS.possibleRepeat(other,r))))?'<p class="hint vault-repeat-notice">⚠ Possible repeat of another saved session · Kept separately, awards count for both. Remove either import if desired.</p>':''}<div class="button-row vault-report-actions">${r.archiveCompact?'<span class="hint">Compact archive · original export required to reactivate</span>':''}${r.htmlSaved&&!r.archiveCompact?`<button class="primary" data-act="vault-inline:${r.id}">${companionMobileMode()?'Open full-screen report':'View report here'}</button><button data-act="vault-open:${r.id}">${companionMobileMode()?'Open report reader':'Open in new tab ↗'}</button>`:''}${r.archiveCompact?'':`<button data-act="inspect:${index}">Inspect data</button>`}<button data-act="vault-archive:${r.id}">${reportIsArchived(r)?'Return to active':'Archive'}</button><button class="danger" data-act="vault-remove:${r.id}" aria-label="Remove imported report ${esc(r.name)}">Remove import</button>${!r.htmlSaved?`<span class="hint">Original interactive HTML not retained in Companion.</span>`:''}</div></div>`;
+ return `<div class="vault-report-entry" data-report-id="${esc(r.id)}">${`<label class="archive-row-select"><input type="checkbox" ${showReportArchive?'data-archive-select':'data-active-select'}="${esc(r.id)}" ${(showReportArchive?archiveSelection:activeArchiveSelection).has(r.id)?'checked':''} ${archiveBusy||archiveBulkBusy?'disabled':''}> Select report</label>`}<div class="vault-run vault-run-static"><span class="vault-run-title">${esc(r.encounter)}</span><span>${esc(vaultDate(r))}</span><span>${esc(fact?.arcana??(recordedShell?'—':player?rhEncounterArcanaLabel(r,player):(r.archiveSummary?.arcanaByEncounter||r.archiveSummary?.playerNames?.join(', ')||'Character not found')))}</span><span>${stats?.dps!==null&&stats?.dps!==undefined?fmt(Math.round(stats.dps))+' recording DPS':r.archiveSummary?.dps!=null?fmt(Math.round(r.archiveSummary.dps))+' recorded DPS':recordedShell?'—':'Personal DPS unavailable'}</span><span>${esc(r.name)}</span></div>${!recordedShell&&state.reports.some(other=>other!==r&&!(other.bundleIdentity&&r.bundleIdentity)&&(other.sourceFingerprint&&other.sourceFingerprint===r.sourceFingerprint||(!other.archiveCompact&&!r.archiveCompact&&window.MIDIR_ANALYSIS.possibleRepeat(other,r))))?'<p class="hint vault-repeat-notice">⚠ Possible repeat of another saved session · Kept separately, awards count for both. Remove either import if desired.</p>':''}<div class="button-row vault-report-actions">${r.archiveCompact?'<span class="hint">Compact archive · original export required to reactivate</span>':''}${r.htmlSaved&&!r.archiveCompact?`<button class="primary" data-act="vault-inline:${r.id}">${companionMobileMode()?'Open full-screen report':'View report here'}</button><button data-act="vault-open:${r.id}">${companionMobileMode()?'Open report reader':'Open in new tab ↗'}</button>`:''}${r.archiveCompact?'':`<button data-act="inspect:${index}">Inspect data</button>`}<button data-act="vault-archive:${r.id}" ${archiveBusy||archiveBulkBusy?'disabled':''}>${reportIsArchived(r)?'Return to active':'Archive'}</button><button class="danger" data-act="vault-remove:${r.id}" ${archiveBusy||archiveBulkBusy?'disabled':''} aria-label="Remove imported report ${esc(r.name)}">Remove import</button>${!r.htmlSaved?`<span class="hint">Original interactive HTML not retained in Companion.</span>`:''}</div></div>`;
  }).join('')||'<p class="hint">No reports yet. Your next adventure awaits!</p>';
  const active=state.reports.find(r=>r.id===vaultViewerId);
  const inlineViewer=active?`<div class="vault-inline-viewer"><div class="vault-inline-toolbar"><div><strong>${esc(active.encounter)}</strong><small>${esc(active.name)}</small></div><div class="button-row"><button data-act="vault-open:${active.id}">Open in new tab ↗</button><button data-act="vault-close">Minimize / Close</button></div></div><div id="vault-inline-content" class="vault-inline-content" aria-live="polite">Loading report…</div></div>`:'';
@@ -2645,15 +2737,17 @@ function vault(){
  <section class="vault-section" aria-labelledby="vault-import-title"><h2 id="vault-import-title">Add to Your Vault</h2><div class="vault-input-grid"><div class="card drop vault-import-card" id="drop"><h3>Import Midir Reports</h3><p>Bring your adventures into the Vault.</p><details class="ui-more-help"><summary>Which files?</summary><p>Use exported Midir HTML reports, session ZIP bundles, or NDJSON recordings. ZIP reports retain their original interactive HTML. Restore a Companion backup using Backup.</p></details><div class="compact-actions"><button class="primary" data-act="pick">Import sessions / reports</button><button class="subtle" data-act="backup" ${backupBusy?'disabled':''}>Backup</button></div><p id="bundle-import-status" class="hint" role="status" aria-live="polite" ${bundleFeedback?'':'hidden'}>${esc(bundleFeedback)}</p></div><div class="card vault-milestone-card"><h3>My Milestones</h3><p class="hint">Save a moment worth remembering.</p><div class="row"><input id="milestone" placeholder="A personal achievement worth remembering" maxlength="240" style="flex:1;min-width:180px">${buttons([['Save milestone','milestone-save','primary']])}</div></div></div><div class="card vault-saved-milestones"><h3>Saved Milestones</h3><div class="personal-milestone-list">${personal}</div></div></section>
  <section class="vault-section" aria-labelledby="vault-records-title"><h2 id="vault-records-title">Personal Records & Milestones</h2><p class="hint">Your best moments, all in one place.</p>${pane('Achievement Catalog',catalog)}<details class="card vault-fold" data-vault-lazy="encounters"><summary>Encounter-Specific Records &amp; Debuff Contributions</summary><div data-vault-lazy-body></div></details><details class="card vault-fold" data-vault-lazy="milestones"><summary>Earned Milestones</summary><div data-vault-lazy-body></div></details></section>
  <section class="vault-section" aria-labelledby="vault-storage-title"><h2 id="vault-storage-title">Storage Management</h2><div class="card"><p id="storage-status" class="hint">Calculating local storage…</p><p class="hint">Your progress stays on this device. Keep a backup!</p><details class="ui-more-help"><summary>Backup help</summary><p>Standard saves progress and report history. Transfer also includes stored report files. Keep your original Midir exports too. Clearing browser data may remove local progress.</p></details><div class="button-row"><button data-act="storage-refresh">Refresh capacity</button><button data-act="storage-persist">Request persistent storage</button></div></div></section>
- <section class="vault-section" aria-labelledby="vault-reports-title"><h2 id="vault-reports-title">${showReportArchive?'Report Archive':'Active Imported Reports'} <small>(${showing.length})</small></h2><p class="hint">Active reports show the newest fully equipped imports. Older or incomplete reports are kept in the archive, not deleted. Archived reports retain independent achievement credits and rolling best rotation sequences; ZIP and identified HTML imports retain full reports and original HTML; older imports may be compacted with consent. Keep your exports and backups.</p><div class="button-row"><button data-act="report-active" ${!showReportArchive?'disabled':''}>Active reports (${activeReportRows.length})</button><button data-act="report-archive" ${showReportArchive?'disabled':''}>Archive (${archiveReportRows.length})</button></div>${showReportArchive?archiveSelectionMarkup(archiveReportRows)+archiveOverviewHtml():''}${showReportArchive&&state.settings?.archiveCompactionDeferred?'<p class="hint">Disk-space compaction is paused until approved. <button data-act="archive-compact-optin">Enable compact archiving</button></p>':''}${activeReportRows.length>=20?`<p class="hint"><strong>Backup recommended:</strong> You have at least 20 active imports. Protect your history before adding more.</p>`:''}${inlineViewer}<div id="report-detail"></div>${pane('Saved Reports',reports)}<div class="button-row"><button data-act="report-prev" ${currentPage===0?'disabled':''}>Previous 10</button><span class="hint">Page ${currentPage+1} of ${Math.max(1,Math.ceil(showing.length/reportPageSize))}</span><button data-act="report-next" ${(currentPage+1)*reportPageSize>=showing.length?'disabled':''}>Next 10</button></div></section>`;
+ <section class="vault-section" aria-labelledby="vault-reports-title"><h2 id="vault-reports-title">${showReportArchive?'Report Archive':'Active Imported Reports'} <small>(${showing.length})</small></h2><p class="hint">Active reports show the newest fully equipped imports. Older or incomplete reports are kept in the archive, not deleted. Archived reports retain independent achievement credits and rolling best rotation sequences; ZIP and identified HTML imports retain full reports and original HTML; older imports may be compacted with consent. Keep your exports and backups.</p><div class="button-row"><button data-act="report-active" ${!showReportArchive?'disabled':''}>Active reports (${activeReportRows.length})</button><button data-act="report-archive" ${showReportArchive?'disabled':''}>Archive (${archiveReportRows.length})</button></div>${showReportArchive?archiveSelectionMarkup(archiveReportRows)+archiveOverviewHtml():activeArchiveSelectionMarkup(activeReportRows)}${showReportArchive&&state.settings?.archiveCompactionDeferred?'<p class="hint">Disk-space compaction is paused until approved. <button data-act="archive-compact-optin">Enable compact archiving</button></p>':''}${activeReportRows.length>=20?`<p class="hint"><strong>Backup recommended:</strong> You have at least 20 active imports. Protect your history before adding more.</p>`:''}${inlineViewer}<div id="report-detail"></div>${pane('Saved Reports',reports)}<div class="button-row"><button data-act="report-prev" ${currentPage===0?'disabled':''}>Previous 10</button><span class="hint">Page ${currentPage+1} of ${Math.max(1,Math.ceil(showing.length/reportPageSize))}</span><button data-act="report-next" ${(currentPage+1)*reportPageSize>=showing.length?'disabled':''}>Next 10</button></div></section>`;
 }
 imports=vault;records=vault;
 home=function(){return `<h2>Your practice space</h2><p class="muted">Train what you control, then bring the confidence back to the game.</p><div class="grid">${[['Arcana Simulators','DD repetition and AS flow','rotation'],['Debuff Academy','Learn debuff layers and status recognition','debuff'],['The Vault',state.reports.length+' saved reports and your milestones','vault']].map(c=>`<section class="card"><h3>${c[0]}</h3><p class="muted">${c[1]}</p>${buttons([['Open','page:'+c[2],'primary']])}</section>`).join('')}</div>${pane('Recent training',state.drillHistory.slice(-8).reverse().map(d=>`<div class="lesson"><strong>${d.type==='dd'?'DD audio drill (legacy)':'AS keyboard practice'}</strong><span class="hint"> · ${new Date(d.date).toLocaleString()}</span><p>${d.type==='dd'?'Stage '+(d.stage+1)+' · '+esc(d.mode):fmt(d.actions)+' simulated actions'}</p></div>`).join('')||'<p class="hint">Your recent drills will appear here.</p>')}`};
-const previousRender=render;render=function(){if(state.page==='home'||state.page==='vault'||state.page==='imports'||state.page==='records'||state.page==='encounter')state.page='vault';const nav=document.querySelector('nav');if(nav){nav.querySelectorAll('[data-page="imports"],[data-page="records"],[data-page="home"],[data-page="encounter"]').forEach(n=>n.remove());const order=[['vault','The Vault'],['rotation','Arcana Simulators'],['debuff','Debuff Academy']];order.forEach(([pageName,label])=>{let b=nav.querySelector(`[data-page="${pageName}"]`);if(!b){b=document.createElement('button');b.dataset.page=pageName;b.textContent=label;b.addEventListener('click',()=>page(pageName));nav.appendChild(b)}});order.forEach(([pageName])=>{const b=nav.querySelector(`[data-page="${pageName}"]`);if(b)nav.appendChild(b)});nav.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.page===state.page))}previousRender();const characterInput=$('vault-character-name');if(characterInput){characterInput.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();applyCharacterName()}});characterInput.addEventListener('input',syncCharacterDraftUi);syncCharacterDraftUi()}syncOverviewSidebar();if(state.page==='vault'){refreshStorageStatus();$('archive-arcana')?.addEventListener('change',e=>action('archive-arcana:'+e.target.value));const drop=$('drop');if(drop){drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('over')});drop.addEventListener('dragleave',()=>drop.classList.remove('over'));drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over');filesSelectedVault([...e.dataTransfer.files])})}}};
+const previousRender=render;render=function(){if(state.page==='home'||state.page==='vault'||state.page==='imports'||state.page==='records'||state.page==='encounter')state.page='vault';const nav=document.querySelector('nav');if(nav){nav.querySelectorAll('[data-page="imports"],[data-page="records"],[data-page="home"],[data-page="encounter"]').forEach(n=>n.remove());const order=[['vault','The Vault'],['rotation','Arcana Simulators'],['debuff','Debuff Academy']];order.forEach(([pageName,label])=>{let b=nav.querySelector(`[data-page="${pageName}"]`);if(!b){b=document.createElement('button');b.dataset.page=pageName;b.textContent=label;b.addEventListener('click',()=>page(pageName));nav.appendChild(b)}});order.forEach(([pageName],i)=>{const b=nav.querySelector(`[data-page="${pageName}"]`);if(b&&nav.children[i]!==b)nav.insertBefore(b,nav.children[i]||null)});nav.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.page===state.page))}previousRender();const characterInput=$('vault-character-name');if(characterInput){characterInput.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();applyCharacterName()}});characterInput.addEventListener('input',syncCharacterDraftUi);syncCharacterDraftUi()}syncOverviewSidebar();if(state.page==='vault'){refreshStorageStatus();$('archive-arcana')?.addEventListener('change',e=>action('archive-arcana:'+e.target.value));const drop=$('drop');if(drop){drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('over')});drop.addEventListener('dragleave',()=>drop.classList.remove('over'));drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over');filesSelectedVault([...e.dataTransfer.files])})}}};
 const previousAction=action;action=function(s){let [cmd,arg]=s.split(':');if(cmd==='backup'||cmd==='restore')return openBackupDialog();
  if(cmd==='archive-arcana'){if(Object.hasOwn(RH_ARCANA,arg))archiveSelectedArcana=arg;return render()}if(cmd==='report-active'){showReportArchive=false;return render()}
  if(cmd==='report-archive'){showReportArchive=true;return render()}
- if(cmd==='archive-select-all'){if(!companionPrefs().secretSauce||!showReportArchive||archiveBusy)return;const rows=state.reports.filter(reportIsArchived),all=archiveSelectedRows().length===rows.length;archiveSelection.clear();if(!all)for(const r of rows)archiveSelection.add(r.id);return render();}
+ if(cmd==='archive-select-all'){if(!companionPrefs().secretSauce||!showReportArchive||archiveBusy||archiveBulkBusy)return;const rows=state.reports.filter(reportIsArchived),all=archiveSelectedRows().length===rows.length;archiveSelection.clear();if(!all)for(const r of rows)archiveSelection.add(r.id);return refreshArchiveSelectionUi();}
+ if(cmd==='active-select-all'){if(!companionPrefs().secretSauce||showReportArchive||archiveBusy||archiveBulkBusy)return;const rows=state.reports.filter(r=>!reportIsArchived(r)),all=activeArchiveSelectedRows().length===rows.length;activeArchiveSelection.clear();if(!all)for(const r of rows)activeArchiveSelection.add(r.id);return refreshArchiveSelectionUi();}
+ if(cmd==='archive-active-selected')return archiveBulk('archive');
  if(cmd==='archive-return-selected'||cmd==='archive-delete-selected')return archiveBulk(cmd==='archive-return-selected'?'return':'delete');
  if(cmd==='report-prev'){if(showReportArchive)reportArchivePage=Math.max(0,reportArchivePage-1);else reportPageNumber=Math.max(0,reportPageNumber-1);return render()}
  if(cmd==='report-next'){const count=state.reports.filter(r=>reportIsArchived(r)===showReportArchive).length;const max=Math.max(0,Math.ceil(count/reportPageSize)-1);if(showReportArchive)reportArchivePage=Math.min(max,reportArchivePage+1);else reportPageNumber=Math.min(max,reportPageNumber+1);return render()}
@@ -2667,13 +2761,13 @@ if(cmd==='storage-refresh')return refreshStorageStatus();if(cmd==='storage-persi
  if(cmd==='milestone-cancel'){milestoneEditIndex=null;return render()}
  if(cmd==='milestone-update'){const i=Number(arg),el=$('milestone-edit-input');if(!Number.isInteger(i)||!state.marks[i]||!el)return;const value=el.value.trim().slice(0,240);if(!value)return message('Write a milestone before saving.');state.marks[i].text=value;milestoneEditIndex=null;save();return render()}
  if(cmd==='milestone-remove'){const i=Number(arg);if(!Number.isInteger(i)||!state.marks[i])return;if(!confirm('Remove this personal milestone? This cannot be undone.'))return;state.marks.splice(i,1);milestoneEditIndex=null;save();return render()}
- if(cmd==='achievement-book-shelf'){achievementBookShelf=!achievementBookShelf;achievementBookShelfQuery='';updateAchievementBook();(document.querySelector('#chronicle-shelf-search')||document.querySelector('[data-act="achievement-book-shelf"]'))?.focus({preventScroll:true});return;}if(cmd==='achievement-book-filter')return achBookSetFilter(arg==='all'?'':arg);if(cmd==='achievement-book-open'){achievementBookOpen=true;achievementBookShelf=false;achievementBookFilter='';achievementBookShelfQuery='';achievementBookModel.pages=achievementBookPages(achievementBookModel.available);achievementBookPage=-1;catalogOpenId=null;updateAchievementBook();document.querySelector('.achievement-book-close')?.focus({preventScroll:true});return}if(cmd==='achievement-book-close'){achievementBookOpen=false;catalogOpenId=null;updateAchievementBook();document.querySelector('.achievement-book-launch')?.focus({preventScroll:true});return}if(cmd==='achievement-book-prev')return achBookNavigate(achievementBookPage-1,'[data-act="achievement-book-prev"]');if(cmd==='achievement-book-next')return achBookNavigate(achievementBookPage+1,'[data-act="achievement-book-next"]');if(cmd==='achievement-book-cover')return achBookNavigate(-1);if(cmd==='achievement-book-index'){const pages=achievementBookModel.pages;return achBookNavigate(pages.findIndex(p=>p.section===pages[achievementBookPage]?.section));}if(cmd==='achievement-book-section'){const index=achievementBookModel.pages.findIndex(p=>p.section===arg&&p.index);if(index>=0)return achBookNavigate(index);return;}if(cmd==='achievement-book-chapter'){const index=Number(arg);if(Number.isInteger(index)&&achievementBookModel.pages[index]&&!achievementBookModel.pages[index].index)return achBookNavigate(index);return;}if(cmd==='catalog-details'){const scroll=document.querySelector('.achievement-book-spread')?.scrollTop||0;catalogOpenId=catalogOpenId===arg?null:arg;updateAchievementBook();const spread=document.querySelector('.achievement-book-spread');if(spread){spread.scrollTop=scroll;const entry=[...spread.querySelectorAll('[data-act]')].find(el=>el.dataset.act==='catalog-details:'+arg);entry?.focus({preventScroll:true});if(catalogOpenId&&window.matchMedia('(max-width:680px)').matches){spread.querySelector('.achievement-book-detail-page')?.scrollIntoView({block:'nearest',behavior:'instant'});}}return}
+ if(cmd==='achievement-book-shelf'){achievementBookShelf=!achievementBookShelf;achievementBookShelfQuery='';updateAchievementBook();(document.querySelector('#chronicle-shelf-search')||document.querySelector('[data-act="achievement-book-shelf"]'))?.focus({preventScroll:true});return;}if(cmd==='achievement-book-filter')return achBookSetFilter(arg==='all'?'':arg);if(cmd==='achievement-book-open'){achievementBookOpen=true;achievementBookShelf=false;achievementBookFilter='';achievementBookShelfQuery='';achievementBookModel.volumes=achBookShelfVolumes(achievementBookModel.available);achievementBookModel.pages=achievementBookPages(achievementBookModel.available);achievementBookPage=-1;catalogOpenId=null;updateAchievementBook();document.querySelector('.achievement-book-close')?.focus({preventScroll:true});return}if(cmd==='achievement-book-close'){achievementBookOpen=false;catalogOpenId=null;updateAchievementBook();document.querySelector('.achievement-book-launch')?.focus({preventScroll:true});return}if(cmd==='achievement-book-prev')return achBookNavigate(achievementBookPage-1,'[data-act="achievement-book-prev"]');if(cmd==='achievement-book-next')return achBookNavigate(achievementBookPage+1,'[data-act="achievement-book-next"]');if(cmd==='achievement-book-cover')return achBookNavigate(-1);if(cmd==='achievement-book-index'){const pages=achievementBookModel.pages;return achBookNavigate(pages.findIndex(p=>p.section===pages[achievementBookPage]?.section));}if(cmd==='achievement-book-section'){const index=achievementBookModel.pages.findIndex(p=>p.section===arg&&p.index);if(index>=0)return achBookNavigate(index);return;}if(cmd==='achievement-book-chapter'){const index=Number(arg);if(Number.isInteger(index)&&achievementBookModel.pages[index]&&!achievementBookModel.pages[index].index)return achBookNavigate(index);return;}if(cmd==='catalog-details'){const scroll=document.querySelector('.achievement-book-spread')?.scrollTop||0;catalogOpenId=catalogOpenId===arg?null:arg;updateAchievementBook();const spread=document.querySelector('.achievement-book-spread');if(spread){spread.scrollTop=scroll;const entry=[...spread.querySelectorAll('[data-act]')].find(el=>el.dataset.act==='catalog-details:'+arg);entry?.focus({preventScroll:true});if(catalogOpenId&&window.matchMedia('(max-width:680px)').matches){spread.querySelector('.achievement-book-detail-page')?.scrollIntoView({block:'nearest',behavior:'instant'});}}return}
 if(cmd==='character-save')return applyCharacterName();if(cmd==='award-find')return focusAwardRun(arg);if(cmd==='open-academy-flash'){academyUI.mode='flash';academyUI.flip=false;academyUI.shown=false;startFlashDeck();if(state.page!=='debuff')return page('debuff');return render()}if(cmd==='vault-open')return openReport(arg);if(cmd==='vault-inline')return viewReportInline(arg);if(cmd==='vault-close')return closeReportInline();if(cmd==='vault-remove'){
  const r=state.reports.find(x=>x.id===arg);
  if(!r)return;
  if(!confirm('Permanently delete "'+r.name+'" from report storage? Previously banked archive achievements and winning rotation sequences remain independent lifetime records. The full report cannot be recovered without a backup.'))return;
  if(vaultViewerId===r.id)vaultViewerId=null;
- state.reports=state.reports.filter(x=>x.id!==r.id);
+ state.reports=state.reports.filter(x=>x.id!==r.id);window.MIDIR_DISTINCTIONS?.changed();
  state.metricMilestones=state.metricMilestones.filter(e=>e.reportId!==r.id);rebuildOwnedMilestones();
  // Derived collectibles recalculate from the remaining reports; personal notes and training history stay intact.
  save();render();
@@ -3208,7 +3302,7 @@ function syncOverviewSidebar(){const side=$('overview-sidebar');if(!side)return;
 function setOverviewOpen(next){overviewOpen=Boolean(next);syncOverviewSidebar();window.MIDIR_I18N?.apply(document)}
 function toggleOverviewSidebar(){setOverviewOpen(!overviewOpen)}
 $('overview-toggle')?.addEventListener('click',toggleOverviewSidebar);
-$('overview-sidebar-content')?.addEventListener('click',e=>{const b=e.target.closest('[data-overview-route],[data-overview-page]');if(!b)return;if(b.dataset.overviewPage){finishInteractivePractice();state.page=b.dataset.overviewPage;setOverviewOpen(false);save();render();return;}const [arc,view]=b.dataset.overviewRoute.split(':');finishInteractivePractice();stopTimers();state.arcana=arc;state.arcanaVisits=state.arcanaVisits||{};state.arcanaVisits[arc]=Date.now();state.page='rotation';save();setOverviewOpen(false);render();action('hub:'+view);});
+$('overview-sidebar-content')?.addEventListener('click',e=>{const b=e.target.closest('[data-overview-route],[data-overview-page]');if(!b)return;if(b.dataset.overviewPage){finishInteractivePractice();state.page=b.dataset.overviewPage;setOverviewOpen(false);render();return;}const [arc,view]=b.dataset.overviewRoute.split(':');finishInteractivePractice();stopTimers();state.arcana=arc;state.arcanaVisits=state.arcanaVisits||{};const first=!state.arcanaVisits[arc],changed=lastHubArcana!==arc;if(first)state.arcanaVisits[arc]=Date.now();state.page='rotation';lastHubArcana=arc;if(first||changed)save();setOverviewOpen(false);action('hub:'+view);});
 $('overview-close')?.addEventListener('click',()=>setOverviewOpen(false));
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&overviewOpen){setOverviewOpen(false);$('overview-toggle')?.focus()}});
 document.addEventListener('pointerdown',event=>{if(overviewOpen&&!$('overview-sidebar')?.contains(event.target)&&!$('overview-toggle')?.contains(event.target))setOverviewOpen(false)});
@@ -3261,7 +3355,7 @@ document.addEventListener('change',event=>{
   stopTimers();
   finishInteractivePractice();
   state.arcana=next;
-  state.arcanaVisits=state.arcanaVisits||{};state.arcanaVisits[next]=Date.now();
+  state.arcanaVisits=state.arcanaVisits||{};state.arcanaVisits[next]??=Date.now();
   rotationView='reference';
   save();
   render();
@@ -3543,7 +3637,8 @@ function craftStateTick(now){const s=craftSession;if(!s)return;
  }
  const bash=$('craft-bash-count');if(bash)bash.textContent='Bash stacks: '+(s.bashStacks||0)+'/5'+(s.bashStacks?' · next decay '+(Math.max(0,s.bashExpires-now)/1000).toFixed(1)+'s':'');
 }
-function craftUpdate(){const frameNow=performance.now();craftStateTick(frameNow);craftSaintHealthTick(frameNow);if(craftSession&&state.arcana==='sg'){craftSgEnemyUpdate(performance.now());craftSgEnemyVisual(craftSession.sgEnemy.phase);const now=performance.now(),g=craftProfile().gear||{},dt=Math.max(0,now-(craftSession.lastVirtueTick||now))/1000;craftSession.lastVirtueTick=now;if(craftSession.oathActive)craftSession.virtue=Math.min(100,craftSession.virtue+dt*Math.max(0,Number(g.sgOathVirtue??0.5))*(1+Math.max(0,Number(g.sgRelic)||0)/100));if(craftSession.pledgeUntil>now)craftSession.virtue=Math.min(100,craftSession.virtue+dt/1.5);const readout=$('craft-virtue');if(readout)readout.textContent='Virtue: '+craftSession.virtue.toFixed(1)+' / 100 · Oath '+(craftSession.oathActive?'active':'inactive')}if(state.page!=='rotation'||rotationView!=='craft')return;if(['as','fa'].includes(state.arcana))craftUpdateOrbs();const beginControl=$('craft-begin'),finishControl=$('craft-finish');if(beginControl)beginControl.hidden=!!craftSession;if(finishControl)finishControl.hidden=!craftSession;if(state.arcana==='ag')craftAgEnergyPaint();if(state.arcana==='bb'){bbChainCooldownTick();bbPummelTick();}const profile=craftProfile();for(const k of craftKeys){const el=document.querySelector(`[data-craft-cool="${CSS.escape(k)}"]`);if(!el)continue;const sk=craftSkill(profile.slots[k]);const left=sk&&craftSession?Math.max(0,(craftSession.ready[sk.id]||0)-performance.now())/1000:0;el.textContent=left?left.toFixed(1)+'s':'';el.closest('.craft-slot')?.classList.toggle('cooling',left>0)}const next=$('craft-next');if(next)next.innerHTML=craftNextMarkup();craftDamageUpdate();if(craftSession){const timer=$('craft-timer');if(timer)timer.textContent=''}}
+const craftLiveMarkup=new WeakMap();function craftSetLiveMarkup(node,html){if(node&&craftLiveMarkup.get(node)!==html){node.innerHTML=html;craftLiveMarkup.set(node,html)}}
+function craftUpdate(){const frameNow=performance.now();craftStateTick(frameNow);craftSaintHealthTick(frameNow);if(craftSession&&state.arcana==='sg'){craftSgEnemyUpdate(performance.now());craftSgEnemyVisual(craftSession.sgEnemy.phase);const now=performance.now(),g=craftProfile().gear||{},dt=Math.max(0,now-(craftSession.lastVirtueTick||now))/1000;craftSession.lastVirtueTick=now;if(craftSession.oathActive)craftSession.virtue=Math.min(100,craftSession.virtue+dt*Math.max(0,Number(g.sgOathVirtue??0.5))*(1+Math.max(0,Number(g.sgRelic)||0)/100));if(craftSession.pledgeUntil>now)craftSession.virtue=Math.min(100,craftSession.virtue+dt/1.5);const readout=$('craft-virtue');if(readout)readout.textContent='Virtue: '+craftSession.virtue.toFixed(1)+' / 100 · Oath '+(craftSession.oathActive?'active':'inactive')}if(state.page!=='rotation'||rotationView!=='craft')return;if(['as','fa'].includes(state.arcana))craftUpdateOrbs();const beginControl=$('craft-begin'),finishControl=$('craft-finish');if(beginControl)beginControl.hidden=!!craftSession;if(finishControl)finishControl.hidden=!craftSession;if(state.arcana==='ag')craftAgEnergyPaint();if(state.arcana==='bb'){bbChainCooldownTick();bbPummelTick();}const profile=craftProfile();for(const k of craftKeys){const el=document.querySelector(`[data-craft-cool="${CSS.escape(k)}"]`);if(!el)continue;const sk=craftSkill(profile.slots[k]);const left=sk&&craftSession?Math.max(0,(craftSession.ready[sk.id]||0)-performance.now())/1000:0;el.textContent=left?left.toFixed(1)+'s':'';el.closest('.craft-slot')?.classList.toggle('cooling',left>0)}const next=$('craft-next');if(next)craftSetLiveMarkup(next,craftNextMarkup());craftDamageUpdate();if(craftSession){const timer=$('craft-timer');if(timer)timer.textContent=''}}
 function craftBegin(){if(craftSession)craftEnd();const profile=craftProfile();craftSession={start:performance.now(),ready:{},busyUntil:0,orbs:{fire:0,water:0,wind:0,earth:0},triBusy:false,triTimers:[],actions:[],damageReference:craftDamageReference(),sequence:profile.sequence.filter(k=>craftSkill(profile.slots[k])),index:0,hand:'left',saintTargets:state.arcana==='hs'?craftRandomSaintTargets():[],saintHealthTick:performance.now(),virtue:0,pledgeUntil:0,zealousStage:1,bashStacks:0,bashExpires:0,oathActive:state.arcana==='sg'&&!!profile.gear?.sgOathStart,lastVirtueTick:performance.now(),transmutation:0,agMarks:0,agCrestUntil:0,agTracerUntil:0,agFieldUntil:0,agFatalReaim:false,agFatalKey:null,bbComboStage:0,bbPummel:null,sgEnemy:state.arcana==='sg'?{phase:'idle',next:performance.now()+craftSgDelay(),parried:false}:null};$('craft-begin').hidden=true;$('craft-finish').hidden=false;if(state.arcana==='hs')craftUpdateSaintDom();craftMessage('Ready. Use your assigned keys.');craftSession.clock=setInterval(craftUpdate,85);bbChainUpdate();craftUpdate()}
 function craftEnd(){if(!craftSession)return;const s=craftSession;clearInterval(s.clock);(s.triTimers||[]).forEach(clearTimeout);craftSession=null;craftCharge=null;craftSgEnemyVisual('idle');if(s.actions.length){const practice=state.sandboxPractice||={};const stat=practice[state.arcana]||={sessions:0,actions:0,activeSeconds:0};stat.sessions=(Number(stat.sessions)||0)+1;stat.actions=(Number(stat.actions)||0)+s.actions.length;const times=s.actions.map(a=>Number(a.time)).filter(Number.isFinite).sort((a,b)=>a-b);stat.activeSeconds=(Number(stat.activeSeconds)||0)+times.slice(1).reduce((n,t,i)=>n+(t-times[i]<=15?Math.max(0,t-times[i]):0),0);}if(s.actions.length)state.drillHistory.push({type:'craft-'+state.arcana,date:Date.now(),actions:s.actions.length,seconds:Math.max(1,(performance.now()-s.start)/1000),sequence:s.sequence.join(' ')});save();if($('craft-begin'))$('craft-begin').hidden=false;if($('craft-finish'))$('craft-finish').hidden=true;$('craft-charge-meter')?.setAttribute('hidden','');craftDamageCompleted(s);craftMessage('Finished · '+s.actions.length+' accepted skill actions.');if(state.arcana==='hs')craftUpdateSaintDom();craftUpdate()}
 function craftProjectileHue(skill){if(state.arcana==='fa'){const cycle=['dust','fire','wind','water'];const idx=((craftSession?.actions?.length||0)-1)%cycle.length;return cycle[idx]}return ''}
@@ -3552,7 +3647,7 @@ function craftApplySaintHeal(skill){if(state.arcana!=='hs'||!craftSession)return
 function craftUseRotationProgress(skillId){if(!craftSession?.sequence.length)return;const profile=craftProfile();const actual=craftKeys.find(k=>profile.slots[k]===skillId);const expected=craftSession.sequence[craftSession.index%craftSession.sequence.length];if(actual===expected)craftSession.index++}
 function craftIsFighterSkill(skill){return /^(talent-(focused-fist|charging-strike|spinning-uppercut|pummel|drop-kick|somersault-kick|tumble)|combo|charging|uppercut|pummel|focusfist|dropkick|somersault|tumble|respite|counterpunch|talent-counter-punch|dashpunch)/i.test(skill.id)&&!/(ignite|piercing|radiant|earthshaker)/i.test(skill.id)}
 function craftIsBbIgniteOrCombo(skill){return /^(hammer|flurry|cyclone|ignite|talent-ignite-|talent-(focused-fist|charging-strike|spinning-uppercut|pummel|drop-kick|somersault-kick)|chargingstrike|uppercut|pummel|focusfist|dropkick|somersault|counterpunch|talent-counter-punch|combo)/i.test(skill.id)}
-function craftAgEnergyPaint(){const host=$('craft-ag-energy');if(!host)return;const energy=Math.max(0,Math.min(500,Number(craftSession?.transmutation)||0));host.innerHTML=Array.from({length:5},(_,i)=>{const fill=Math.max(0,Math.min(100,energy-i*100));return `<span class="ag-bullet ${fill>=100?'charged':fill>0?'partial':'empty'}" title="Bullet ${i+1}: ${Math.round(fill)}%" style="--ag-fill:${fill}%">⬤</span>`}).join('');host.setAttribute('aria-label',`${Math.round(energy)} of 500 Transmutation Energy (${(energy/100).toFixed(2)} of 5 bullets)`)}
+function craftAgEnergyPaint(){const host=$('craft-ag-energy');if(!host)return;const energy=Math.max(0,Math.min(500,Number(craftSession?.transmutation)||0));craftSetLiveMarkup(host,Array.from({length:5},(_,i)=>{const fill=Math.max(0,Math.min(100,energy-i*100));return `<span class="ag-bullet ${fill>=100?'charged':fill>0?'partial':'empty'}" title="Bullet ${i+1}: ${Math.round(fill)}%" style="--ag-fill:${fill}%">⬤</span>`}).join(''));host.setAttribute('aria-label',`${Math.round(energy)} of 500 Transmutation Energy (${(energy/100).toFixed(2)} of 5 bullets)`)}
 function craftBarrageFinish(heldSeconds){if(!craftSession||state.arcana!=='ag')return;const duration=Math.max(.5,Math.min(3,Number(heldSeconds)||0));const energy=Math.round(60+(duration-.5)/2.5*240);const cooldown=1+(duration-.5)/2.5*8;const skill=craftSkill('barrage');const before=craftSession.actions.length;craftFire(skill,{barrage:{duration,energy,cooldown}});if(craftSession&&craftSession.actions.length>before)craftMessage(`Bullet Barrage · ${duration.toFixed(2)}s firing · +${energy} energy · ${cooldown.toFixed(1)}s cooldown`)}
 
 function craftFire(skill,options={}){if(!craftSession||craftSession.triBusy)return;const session=craftSession,now=performance.now();session.sgParrySuccess=false;if((session.ready[skill.id]||0)>now && !(state.arcana==='ek'&&skill.id==='flashing'&&(session.bashStacks||0)>0&&session.bashExpires>now)){craftMessage(skill.name+' is cooling down.');return}if(session.busyUntil>now){craftMessage('Action delay still active.');return}if(state.arcana==='sg'&&skill.id==='retribution'&&session.virtue<100){craftMessage('Divine Retribution requires 100 Virtue.');return}if(state.arcana==='as'&&skill.id==='tri'&&(session.orbs.fire<craftOrbMax||session.orbs.water<craftOrbMax)){craftMessage('Tri-Assault needs full Fire and Water orbs.');return}if(state.arcana==='ag'){
@@ -3670,6 +3765,7 @@ function craftBind(){if(state.page!=='rotation'||rotationView!=='craft')return;d
 // per-cast strike and multi-target attribution can be independently verified.
 let craftDamageLast=null;
 function craftDamageReference(){
+ if(recordedShell||rhBoundedJob?.pending||rhBackground?.pending||reportDetailsLoading)return null;
  const bounded=typeof rhBoundedResult==='function'?rhBoundedResult():null;
  if(!(bounded?.eligible??rhEligible().length))return null;
  const result=rhBackgroundResult('highlights')||rhInteractiveBuild();if(!result.baseline?.size)return null;
@@ -3699,15 +3795,16 @@ function craftDamageCalculate(actions,reference){
 }
 function craftDamagePanel(){
  const reference=craftSession?.damageReference||craftDamageReference();
- if(!reference)return '';
+ if(!reference)return recordedShell&&companionPrefs().secretSauce?'<section class="craft-damage-panel"><div class="craft-damage-title"><strong>Estimated boss damage</strong></div><div class="craft-damage-total">—</div><p class="hint">Calculating recorded results…</p></section>':'';
  const result=craftSession?craftDamageCalculate(craftSession.actions,reference):craftDamageLast?.arcana===state.arcana&&craftDamageLast?.character===state.characterName?craftDamageLast.result:null;
  return `<section class="craft-damage-panel" aria-label="Estimated rotation damage"><div class="craft-damage-title"><strong>Estimated boss damage</strong><span class="hint">From Rotation Highlights · ${reference.sourceCount} imported player evidence source(s)</span></div><div class="craft-damage-total" id="craft-damage-total">${fmt(Math.round(result?.total||0))}</div><div class="hint" id="craft-damage-breakdown">${result?`${result.matched} scored actions · ${result.unmatched} without matched boss data${result.estimated?' · '+result.estimated+' estimated-value actions':''}`:'Begin practicing to estimate your damage.'}</div><p class="hint">One normalized single-target strike per accepted action; uses the same pooled non-critical skill values as Rotation Highlights. Not actual DPS, a crit simulation, or a verified damage-per-cast model. Unmatched skills add no estimated damage.</p>${result?.bySkill?.length?`<details><summary>Damage by skill</summary>${result.bySkill.map(r=>`<div class="craft-damage-row"><span>${esc(r.name)} ×${r.count}${r.estimated?' · inferred reference':''}</span><strong>${fmt(Math.round(r.total))}</strong></div>`).join('')}</details>`:''}</section>`;
 }
 function craftDamageUpdate(){
  const element=$('craft-damage-total');if(!element||!craftSession?.damageReference)return;
- const result=craftDamageCalculate(craftSession.actions,craftSession.damageReference);
- element.textContent=fmt(Math.round(result.total));const breakdown=$('craft-damage-breakdown');
- if(breakdown)breakdown.textContent=`${result.matched} scored actions · ${result.unmatched} without matched boss data${result.estimated?' · '+result.estimated+' estimated-value actions':''}`;
+ const session=craftSession,count=session.actions.length,reference=session.damageReference;let cached=session.damageDisplayCache;
+ if(!cached||cached.count!==count||cached.reference!==reference){cached={count,reference,result:craftDamageCalculate(session.actions,reference)};session.damageDisplayCache=cached;}
+ const result=cached.result,total=fmt(Math.round(result.total)),breakdown=$('craft-damage-breakdown'),text=`${result.matched} scored actions · ${result.unmatched} without matched boss data${result.estimated?' · '+result.estimated+' estimated-value actions':''}`;
+ if(element.textContent!==total)element.textContent=total;if(breakdown&&breakdown.textContent!==text)breakdown.textContent=text;
 }
 function craftDamageCompleted(session){
  if(!session.damageReference)return;
@@ -4241,7 +4338,7 @@ async function archiveRotationAsync(r,characterName,signal=null){
 }
 function archiveExtract(r,prepared=null,priorHistory=null){
  const summary={version:1,dps:null,awards:[],collectibles:{},rotations:[],medians:{},playerNames:[],createdAt:Date.now(),tuanEvidence:achTuanArchiveEvidence(r)};
- const p=chosenPlayer(r);if(p&&typeof achStoreExtra==='function')try{achStoreExtra(r,p)}catch(error){console.warn('Additional achievement evidence could not be retained',error)}if(p){summary.playerNames.push(p.name);summary.dps=participantStats(r,p).dps;summary.arcanaByEncounter=rhEncounterArcanaLabel(r,p);}
+ const p=chosenPlayer(r);if(p&&typeof achStoreExtra==='function')try{achStoreExtra(r,p)}catch(error){console.warn('Additional achievement evidence could not be retained',error)}if(p){if(typeof distinctionRawReport==='function')try{summary.distinctionRaw=distinctionRawReport(r,p);}catch(error){console.warn('Could not retain damage receipts',error);}summary.playerNames.push(p.name);summary.dps=participantStats(r,p).dps;summary.arcanaByEncounter=rhEncounterArcanaLabel(r,p);}
  const seenAwards=new Set(),awardCounts=new Map();const addAward=(e,key)=>{if(seenAwards.has(key))return;seenAwards.add(key);const type=String(e.type);const old=awardCounts.get(type)||{type,title:String(e.title||type),count:0};old.count++;awardCounts.set(type,old)};
  // Existing saved milestone events are authoritative and are banked once per report.
  for(const e of state.metricMilestones||[]){if(e.reportId!==r.id||!e.type)continue;const key=String(e.id||[e.type,e.attemptKey||'',e.encounter||''].join('|'));addAward(e,key);}
@@ -4852,14 +4949,16 @@ function* rhScorePrepared(prepared,collectAchievementComparisons=false,retention
   return false;
  }
  const shortlist=retention===undefined||collectAchievementComparisons?null:rhShortlistPlan(retention,selected);
- const best={10:null,30:null,60:null},repeatable={10:null,30:null,60:null},achievementRecords=new Map(),datedScores=new Map();
- const dateScore=(stamp,mode,seconds,score,precise)=>{if(stamp==null||!(score>0))return;let row=datedScores.get(stamp);if(!row){row={best:{},repeatable:{}};datedScores.set(stamp,row)}const old=row[mode][seconds];if(!old||score>old.score)row[mode][seconds]={score,precise};};
+ const best={10:null,30:null,60:null},repeatable={10:null,30:null,60:null},achievementRecords=new Map(),datedScores=new Map(),distinctionScores=new Map();
+ let distinctionMeta=null;
+ const dateScore=(stamp,mode,seconds,score,precise,start)=>{if(precise&&score>0&&distinctionMeta){const {source,arc}=distinctionMeta,k=JSON.stringify([source,arc,mode,seconds]);const old=distinctionScores.get(k);if(!old||score/seconds>old.value)distinctionScores.set(k,{...distinctionMeta,mode,seconds,value:score/seconds,start,date:stamp});}if(stamp==null||!(score>0))return;let row=datedScores.get(stamp);if(!row){row={best:{},repeatable:{}};datedScores.set(stamp,row)}const old=row[mode][seconds];if(!old||score>old.score)row[mode][seconds]={score,precise};};
  const overrideFiltered={10:0,30:0,60:0},uncertainFiltered={10:0,30:0,60:0};
  const skillNameById=Object.fromEntries(skillNames);
  for(const summary of selected){
   if(shortlist&&!shortlist.has(summary))continue;
   const descriptor=yield summary;
   const win=rhMaterialize(descriptor,excludedIds);
+  if(collectAchievementComparisons){const a=rhEncounterArcana(win.r,win.p,win),source=String(win.r.burstWindow?(win.r.burstIdentity||win.r.id):win.r.sessionStart??win.r.bundleIdentity?.id??win.r.id);distinctionMeta={source,reportId:win.r.id,reportName:win.r.name,context:win.target||'Recorded boss',arc:a.evidence==='encounter-skill'?a.arc:null,player:win.p.name,scope:'normalized-boss',low:!win.r.burstWindow&&win.r.targetScope==='all-targets'&&window.MIDIR_ANALYSIS?.encounters(win.r).some(e=>e.clear&&e.spawnObserved&&e.start===win.start&&e.end===win.end)};}else distinctionMeta=null;
   // Only a single encounter's scratch credit map is needed at a time.
   // Winning windows retain the same public result fields as before.
   win.cooldownEvidence=rhCooldownEvidence(win,skillNames,state.arcana,rhRule,strikes);
@@ -4898,8 +4997,8 @@ function* rhScorePrepared(prepared,collectAchievementComparisons=false,retention
    };
 
    let score=0,hasEstimate=false;const details=[];for(const e of events){const ref=baseline.get(e.id);if(!ref)continue;const credited=e.precise?preciseAllowance(e):strikes(e);if(credited<=0)continue;score+=credited*ref.value;hasEstimate ||= ref.estimated;details.push({...e,credited,normalized:credited*ref.value,name:skillNames.get(e.id)||'Unidentified skill',estimated:ref.estimated});}
-   if(recordingDate!=null&&candidates.has(start))dateScore(recordingDate,'best',seconds,score,win.precise);
-   if(score>0&&candidates.has(start)&&(!shortlist||shortlist.permits(descriptor,'best',seconds,start))){
+   if(recordingDate!=null)dateScore(recordingDate,'best',seconds,score,win.precise,start);
+   if(score>0&&(!shortlist||shortlist.permits(descriptor,'best',seconds,start)||shortlist.permits(descriptor,'repeatable',seconds,start))){
     shortlist?.add(descriptor,'best',seconds,start,score);
     if(!best[seconds]||score>best[seconds].score)best[seconds]=rhKeepWindow({...win,start,seconds,score,details,hasEstimate},compact);
    }
@@ -4926,8 +5025,12 @@ function* rhScorePrepared(prepared,collectAchievementComparisons=false,retention
    }
    const hasOverride=unresolvedTimes.some(t=>t>=start-60&&t<start+seconds);
    if(collectAchievementComparisons&&!hasOverride&&repeatScore>0&&win.precise){const stamp=win.r.burstWindow?Number(win.r.burstIdentity):Number(win.r.sessionStart)*1000;if(Number.isFinite(stamp)&&stamp>1e12){const a=achievementRecords.get(stamp)||{};a[seconds]=Math.max(a[seconds]||0,repeatScore);achievementRecords.set(stamp,a);}}
-   if(recordingDate!=null&&!hasOverride)dateScore(recordingDate,'repeatable',seconds,repeatScore,win.precise);
+   if(recordingDate!=null&&!hasOverride)dateScore(recordingDate,'repeatable',seconds,repeatScore,win.precise,start);
    if(!hasOverride&&repeatScore>0&&(!shortlist||shortlist.permits(descriptor,'repeatable',seconds,start))){
+    // A cooldown-qualified window is also recorded evidence. When its verified
+    // activation budgets credit more than the coarse peak grouping, carry the
+    // actual credited hits into the peak (not a fabricated score clamp).
+    if(repeatScore>score){if(recordingDate!=null)dateScore(recordingDate,'best',seconds,repeatScore,win.precise,start);shortlist?.add(descriptor,'best',seconds,start,repeatScore);if(!best[seconds]||repeatScore>best[seconds].score)best[seconds]=rhKeepWindow({...win,useEvents:win.cooldownUseEvents,start,seconds,score:repeatScore,details:repeatDetails,hasEstimate:repeatEstimate},compact);}
     shortlist?.add(descriptor,'repeatable',seconds,start,repeatScore);
     if(!repeatable[seconds]||repeatScore>repeatable[seconds].score)repeatable[seconds]=rhKeepWindow({...win,useEvents:win.cooldownUseEvents,start,seconds,score:repeatScore,details:repeatDetails,
      unscoredHits,hasEstimate:repeatEstimate,timeShiftPolicy:3,evidenceTier:'hit-inferred-cooldown-budget'},compact);
@@ -4939,7 +5042,7 @@ function* rhScorePrepared(prepared,collectAchievementComparisons=false,retention
   delete win.cooldownEvidence;
  }
  let improved=false,improvedDate=null;const prior={};for(const [stamp,row] of [...achievementRecords].sort((a,b)=>a[0]-b[0]))for(const seconds of [10,30,60]){if(prior[seconds]>0&&row[seconds]>=1.1*prior[seconds]){improved=true;improvedDate??=stamp;}prior[seconds]=Math.max(prior[seconds]||0,row[seconds]||0);}
- return {best,repeatable,bossOnly,gate2,eligible:eligibleCount,encounters:selected.length,baseline,overrideFiltered,uncertainFiltered,improved,improvedDate,datedScores,...(shortlist?{shortlist:shortlist.finish()}:{})};
+ return {best,repeatable,bossOnly,gate2,eligible:eligibleCount,encounters:selected.length,baseline,overrideFiltered,uncertainFiltered,improved,improvedDate,datedScores,...(collectAchievementComparisons?{distinctionScores:[...distinctionScores.values()]}:{}),...(shortlist?{shortlist:shortlist.finish()}:{})};
 }
 // Keep only the fields consumed by interactive display; do not retain a full
 // report or encounter scratch through a winning candidate.
@@ -4949,11 +5052,11 @@ function rhKeepWindow(w,compact){if(!compact)return w;if(compact==='awards')retu
 function rhOrder(a,b){for(let i=0;i<Math.max(a.length,b.length);i++){const d=(a[i]??-1)-(b[i]??-1);if(d)return d;}return 0;}
 function rhGroupKey(identity){return 'session:'+String(identity||'');}
 function rhResolveDescriptor(pieces,descriptor){const detail=pieces.find(e=>rhOrder(e.order,descriptor.order)===0);if(!detail||rhShortlistSource(detail)!==rhShortlistSource(descriptor)||detail.start!==descriptor.start||detail.end!==descriptor.end||detail.precise!==descriptor.precise)throw Error('Saved recording changed during analysis');return detail;}
-function rhBoundedGroups(entries,comparisons,name){
+function rhBoundedGroups(entries,comparisons,name,comparisonCache=window.MIDIR_BURST_COMPARISON?.cache){
  const groups=new Map(),get=key=>{if(!groups.has(key))groups.set(key,{key,entries:[],orders:[],comparison:false});return groups.get(key);};
  for(const [i,r] of entries.entries()){if(r.archiveCompact)continue;const t=Number(r.sessionStart)*1000,key=r.sessionStart!=null&&Number.isFinite(t)&&t>0?rhGroupKey(t):'report:'+r.id;const g=get(key);g.entries.push(r);g.orders.push(i);}
  const api=window.MIDIR_BURST_COMPARISON;
- for(const entry of comparisons||[]){if(entry.backupFileOmitted)continue;for(const row of api.windows(api.cache.get(entry.id))){if(String(row.name||'').trim().toLowerCase()!==name||!row.hits?.length)continue;const identity=row.sessionStartMs!=null?String(row.sessionStartMs):row.recordingId||row.sessionId||'';get(rhGroupKey(identity)).comparison=true;}}
+ for(const entry of comparisons||[]){if(entry.backupFileOmitted)continue;for(const row of api.windows(comparisonCache?.get(entry.id))){if(String(row.name||'').trim().toLowerCase()!==name||!row.hits?.length)continue;const identity=row.sessionStartMs!=null?String(row.sessionStartMs):row.recordingId||row.sessionId||'';get(rhGroupKey(identity)).comparison=true;}}
  return [...groups.values()];
 }
 function rhFirstNames(rows){const names=new Map();for(const [id,name] of rows)if(!names.has(id))names.set(id,name);return names;}
@@ -4996,12 +5099,17 @@ async function rhBoundedCompute({entries,comparisons,name,arcana,retention,read,
 // Historical award scoring never uses the interactive shortlist. Group summaries
 // retain the exact source order and the globally selected baseline for each Arcana.
 // The read callback is supplied by the worker transport or an indexed reader.
-async function rhBoundedAwards(entries,comparisons,name,read,pause=async()=>{}){
+function rhValidSharedSummary(value){
+ return value?.version===1&&Array.isArray(value.arcs)&&value.arcs.length<=Object.keys(RH_ARCANA).length&&new Set(value.arcs.map(x=>x?.[0])).size===value.arcs.length&&value.arcs.every(x=>{const a=x?.[0],s=x?.[1];return Array.isArray(x)&&x.length===2&&Object.hasOwn(RH_ARCANA,a)&&s?.version===1&&Number.isSafeInteger(s.eligible)&&s.eligible>0&&Array.isArray(s.pieces)&&Array.isArray(s.preciseGroups)&&s.preciseGroups.every(g=>g?.samples instanceof Map)&&Array.isArray(s.preciseIds)&&Array.isArray(s.craftNames);});
+}
+async function rhBoundedAwards(entries,comparisons,name,read,pause=async()=>{},shared=null){
  if(!name)return [];
  const groups=rhBoundedGroups(entries,comparisons,name),byKey=new Map(groups.map(g=>[g.key,g])),arcs=Object.keys(RH_ARCANA),summaries=new Map(arcs.map(a=>[a,[]]));
  const load=async g=>{const records=[];for(const e of g.entries){const r=await read(e);if(!r||r.id!==e.id)throw Error('Saved recording changed during award calculation');records.push(r);}return records;};
  const pieces=(g,records,arc)=>{const eligible=rhEligibleFrom(records,comparisons,name,arc,true,{reportOrder:g.orders,accept:id=>rhGroupKey(id)===g.key});return {eligible,pieces:rhPieces(eligible,arc)};};
- for(const g of groups){const records=await load(g);for(const arc of arcs){const x=pieces(g,records,arc);if(x.eligible.length)summaries.get(arc).push({group:g,summary:rhGroupSummary(x.eligible,x.pieces)});}await pause();}
+ for(const g of groups){let value=shared?await shared.read(g.key):null;
+  if(!rhValidSharedSummary(value)){const records=await load(g),rows=[];for(const arc of arcs){const x=pieces(g,records,arc);if(x.eligible.length)rows.push([arc,rhGroupSummary(x.eligible,x.pieces)]);}value={version:1,arcs:rows};if(shared)await shared.write(g.key,value);}
+  for(const [arc,summary] of value.arcs)summaries.get(arc).push({group:g,summary});await pause();}
  const rows=[],original=state.arcana;
  try{for(const arc of arcs){const list=summaries.get(arc);if(!list.length)continue;state.arcana=arc;const prepared=rhMergeGroupSummaries(list),gen=rhScorePrepared(prepared,true,undefined,'awards');let next=gen.next(),loaded=null,last=null;
   while(!next.done){const descriptor=next.value;if(last!==descriptor.group){loaded=null;last=descriptor.group;const g=byKey.get(last);loaded=pieces(g,await load(g),arc).pieces;}next=gen.next(rhResolveDescriptor(loaded,descriptor));await pause();}
@@ -5009,10 +5117,32 @@ async function rhBoundedAwards(entries,comparisons,name,read,pause=async()=>{}){
  }}finally{state.arcana=original;}
  return rows;
 }
-async function achStreamProjection(read,pause=async()=>{}){
+// Job-local conservative working-set estimate, not a persistent report store.
+// Bound record count and estimated cost; oversized records stream as before.
+function achReadReuse(limit=8*1024*1024,maxEntries=8){
+ const records=new Map();let used=0;
+ function estimate(value,budget,depth=0){
+  if(depth>32||budget<64)return Infinity;
+  let cost=64;if(typeof value==='string')return cost+value.length*2;
+  if(value===null||typeof value==='number'||typeof value==='boolean'||value===undefined)return cost;
+  if(typeof value!=='object')return Infinity;
+  if(Array.isArray(value)){for(let i=0;i<value.length;i++){cost+=estimate(value[i],budget-cost,depth+1);if(cost>budget)return Infinity;}return cost;}
+  const proto=Object.getPrototypeOf(value);if(proto!==null&&proto!==Object.prototype)return Infinity;
+  for(const key in value){if(!Object.prototype.hasOwnProperty.call(value,key))continue;cost+=32+key.length*2+estimate(value[key],budget-cost-32-key.length*2,depth+1);if(cost>budget)return Infinity;}
+  return cost;
+ }
+ function remove(id){const hit=records.get(id);if(!hit)return;records.delete(id);used-=hit.cost;return hit.record;}
+ return {put(record){if(!record||typeof record.id!=='string')return;remove(record.id);const cost=estimate(record,limit);if(!Number.isFinite(cost)||cost>limit)return;while(records.size&&(records.size>=maxEntries||used+cost>limit))remove(records.keys().next().value);if(maxEntries<1)return;records.set(record.id,{record,cost});used+=cost;},
+ get(id){const hit=records.get(id);if(!hit)return;records.delete(id);records.set(id,hit);return hit.record;},take:remove,clear(){records.clear();used=0;},stats:()=>({entries:records.size,estimatedBytes:used})};
+}
+async function achStreamProjection(read,pause=async()=>{},shared=null){
+ const reuse=achReadReuse(),source=read;
+ read=async entry=>{const hit=reuse.get(entry.id);if(hit)return hit;const record=await source(entry);if(record?.id===entry.id)reuse.put(record);return record;};
+ try{
  const drive=async gen=>{let next=gen.next();while(!next.done){next=gen.next(await read(next.value));await pause();}return next.value;};
- const name=String(state.characterName||'').trim().toLowerCase(),rhRows=await rhBoundedAwards(state.reports,state.burstComparisons,name,read,pause),combat=await drive(achCombatSteps(rhRows)),extra=await drive(achExtraSteps()),dates=achImportedDates(combat,extra),rows=[];
- achImportedRewards({...combat,extra},(id,ok)=>{if(ok)rows.push([id,dates.get(id)??null]);});return {rows,facts:state.achievementCombatFacts||{}};
+ const name=String(state.characterName||'').trim().toLowerCase(),rhRows=await rhBoundedAwards(state.reports,state.burstComparisons,name,read,pause,shared),combat=await drive(achCombatSteps(rhRows)),extra=await drive(achExtraSteps()),dates=achImportedDates(combat,extra),rows=[];
+ achImportedRewards({...combat,extra},(id,ok)=>{if(ok)rows.push([id,dates.get(id)??null]);});return {rows,facts:state.achievementCombatFacts||{},distinctions:rhRows.flatMap(r=>r.distinctionScores||[])};
+ }finally{reuse.clear();}
 }
 // The exporter labels Wireless Puppet activations with an " AI" suffix.
 // For Melodic Puppeteer these are active Acts, not passive procs. Preserve
@@ -5067,8 +5197,16 @@ function rhReadShortlist(){return state.rotationShortlists?.[rhShortlistScope()]
 function rhStoreShortlist(value){if(!value||value.version!==1)return;const key=rhShortlistScope();if(JSON.stringify(rhReadShortlist())===JSON.stringify(value))return;
  state.rotationShortlists={...(state.rotationShortlists||{}),[key]:value};save();
 }
-function rhInteractiveBuild(){const result=rhBuild(true,false,rhReadShortlist());rhStoreShortlist(result.shortlist);return result;}
-function rotationHighlightsView(){const result=rhBackgroundResult('highlights')||rhInteractiveBuild(),key=state.arcana;
+var rhInteractiveCache=null;
+function rhInteractiveBuild(){const snapshot=achCombatSnapshot(),arcana=state.arcana;if(rhInteractiveCache?.arcana===arcana&&rhInteractiveCache.generation===achProjectionGeneration&&achSameSnapshot(rhInteractiveCache.snapshot,snapshot))return rhInteractiveCache.result;const result=rhBuild(true,false,rhReadShortlist());rhStoreShortlist(result.shortlist);rhInteractiveCache={arcana,generation:achProjectionGeneration,snapshot,result};return result;}
+let rhExpanded=null;
+function rhOverview(result,pending){
+ const tr=x=>esc(window.MIDIR_I18N?.t(x)||x), modes=[['best','Recorded peak'],['repeatable','Cooldown-aware']];
+ return `<div class="rh-results rh-overview" aria-label="${tr('Rotation overview')}"><div class="rh-overview-label"></div>${[10,30,60].map(n=>`<strong class="rh-duration">${n}s</strong>`).join('')}${modes.map(([mode,label])=>`<div class="rh-overview-label">${tr(label)}</div>${[10,30,60].map(n=>{const w=result?.[mode]?.[n],value=w?fmt(Math.round(w.score)):'—';return `<button type="button" class="rh-overview-score rh-metric" data-act="rh-expand:${mode}-${n}" ${pending||!result?'disabled':''} aria-label="${tr(label)} ${n}s · ${value} · ${tr('View rotation')}"><strong>${value}</strong><small>${tr(w?'View rotation':pending?'Calculating…':'No result')}</small></button>`}).join('')}`).join('')}</div>`;
+}
+function rotationHighlightsView(){const key=state.arcana,result=recordedShell?null:rhBackgroundResult('highlights')||rhInteractiveBuild();
+ const heading=`<h2>${esc(RH_ARCANA[key]||key)} · Rotation Highlights</h2>`;
+ if(recordedShell)return heading+rhOverview(null,!reportStorageBlocked);
  const panel=(seconds,mode="best")=>{const w=result[mode][seconds];if(!w)return `<section class="card"><h3>${esc(window.MIDIR_I18N?.t(`${seconds}-second ${seconds<=30?'Peak Burst':'Peak Rotation'}`)||`${seconds}-second ${seconds<=30?'Peak Burst':'Peak Rotation'}`)}</h3><p class="muted">${mode==='repeatable'?(result.uncertainFiltered[seconds]?'Unresolved override timing; re-import original evidence.':result.overrideFiltered[seconds]?'No qualifying window outside Time Shift and between Bachram Boost resets.':'No boss hits within the selected cooldown and hit rules.'):'No recorded peak yet.'}</p></section>`;
   const dotLabels=['live wire','pulse of purification','pledge of penance'];const dotGroups=new Map();const displayDetails=[];for(const e of w.details){const name=String(e.name||'').toLowerCase();if(dotLabels.some(x=>name.includes(x))){const key=String(e.id);if(!dotGroups.has(key)){const row={...e,time:w.start,dot:true};dotGroups.set(key,row);displayDetails.push(row);}else{const row=dotGroups.get(key);row.credited+=e.credited;row.normalized+=e.normalized;row.crits+=e.crits;}}else displayDetails.push(e);}displayDetails.sort((a,b)=>a.time-b.time);const details=displayDetails.map(e=>`<div class="rh-hit"><span class="rh-time">+${(e.time-w.start).toFixed(2)}s</span><span>${esc(e.name)}${e.dot?' · damage over time (combined)':''} ${key==='bb'&&e.crits?' <strong class="gold">✦ '+e.crits+' crit'+(e.crits===1?'':'s')+'</strong>':''}</span><span>${fmt(e.credited)} hit${e.credited===1?'':'s'} · ${fmt(Math.round(e.normalized))}</span></div>`).join('');
   const actions=rhEvidenceTimelineActions(w,seconds);
@@ -5080,7 +5218,9 @@ function rotationHighlightsView(){const result=rhBackgroundResult('highlights')|
   const actionPanel=actions.length?`<details class="rh-actions"><summary>Skill Uses · ${actions.length}</summary><div class="rh-sequence">${actionRows}</div></details>`:'';
   return `<section class="card"><h3>${esc(window.MIDIR_I18N?.t(`${seconds}-second ${seconds<=30?'Burst':'Rotation'} · ${mode==='repeatable'?'Cooldown-aware':'Recorded peak'}`)||`${seconds}-second ${seconds<=30?'Burst':'Rotation'} · ${mode==='repeatable'?'Cooldown-aware':'Recorded peak'}`)}</h3><div class="rh-metric"><strong>${fmt(Math.round(w.score))}</strong><span>Boss Damage Score</span></div><p>${esc(w.target)} · Gate ${w.gate||'—'} · ${rhClock(w.start)}–${rhClock(w.start+seconds)}</p><p class="hint">${esc(w.r.name)}${w.r.burstWindow?` · ${esc((window.MIDIR_I18N?.t("Exported window · limited history")||"Exported window · limited history")+` (${w.r.burstSeconds||30}s)`)}`:""} · ${w.details.length} recorded boss-hit events${w.hasEstimate?' · includes estimated non-critical averages':''}</p>${excludedNotice}${visualTimeline}${actionPanel}<details><summary>Damage Timeline</summary><div class="rh-sequence">${details}</div></details></section>`;
  };
- return `<h2>${esc(RH_ARCANA[key]||key)} · Rotation Highlights</h2><p class="muted">Your strongest recorded boss-hit sequences, with per-skill cooldown and hit-count rules. Skill resets and temporary cooldown overrides may affect these windows. Using a shared non-critical damage baseline across eligible runs of ${esc(state.characterName||'your character')} as this Arcana. Precise references favor recent recordings using a per-skill budget of 100 hits or twice the largest retained recording sample, whichever is greater. Up to three distinct rotation candidates per duration and mode carry forward; new recordings can challenge them at current reference damage.</p><p class="hint">${result.eligible} imported player evidence source(s) · ${result.encounters} qualifying boss interval(s) · ${result.bossOnly?'Boss-only hit evidence prioritized':result.gate2?'Boss-only hits unavailable; Gate 2 prioritized':'Boss-only hits and Gate 2 unavailable; using other encounter windows'}. ${key==='bb'?'Blazing Brawler preserves all registered hits and marks critical hits; cooldown anomalies are not rejected.':'Single-target-equivalent strikes use conservative caps; recorded hits are scored without assuming general skill cooldowns.'} Boss-target hits are used when available. Skill Uses include skills without damage when their identifying signatures are available. Rules can be tuned as more recordings become available.</p><div class="rh-results">${panel(10)}${panel(30)}${panel(60)}</div><h3>Cooldown-aware Rotation Highlights</h3><p class="hint">Time Shift windows are excluded. Bachram Boost resets cooldowns once; windows may begin or end at that reset, but cannot cross it. Other cooldowns and hit limits use current skill rules. Missing condition evidence does not prove either effect was absent.</p><p class="hint">Burst exports supply independent 10-, 30- or 60-second windows; unresolved override timing prevents cooldown-aware scoring.</p><div class="rh-results">${panel(10,"repeatable")}${panel(30,"repeatable")}${panel(60,"repeatable")}</div><p class="hint">Midir 45 records are filtered to observed boss target IDs. When precise hits are absent, results are approximate one-second hit sequences and may include other targets.</p>`;
+ const selected=rhExpanded?.owner===state&&rhExpanded.arcana===key?rhExpanded:null;
+ if(selected)return heading+`<div class="rotation-back"><button data-act="rh-collapse">← Rotation overview</button></div><div class="rh-detail">${panel(selected.seconds,selected.mode)}</div>`;
+ return heading+rhOverview(result,false)+`<details class="card rh-method"><summary>Scoring information</summary><p class="muted">Your strongest recorded boss-hit sequences, with per-skill cooldown and hit-count rules. Skill resets and temporary cooldown overrides may affect these windows. Using a shared non-critical damage baseline across eligible runs of ${esc(state.characterName||'your character')} as this Arcana. Precise references favor recent recordings using a per-skill budget of 100 hits or twice the largest retained recording sample, whichever is greater. Up to three distinct rotation candidates per duration and mode carry forward; new recordings can challenge them at current reference damage.</p><p class="hint">${result.eligible} imported player evidence source(s) · ${result.encounters} qualifying boss interval(s) · ${result.bossOnly?'Boss-only hit evidence prioritized':result.gate2?'Boss-only hits unavailable; Gate 2 prioritized':'Boss-only hits and Gate 2 unavailable; using other encounter windows'}. ${key==='bb'?'Blazing Brawler preserves all registered hits and marks critical hits; cooldown anomalies are not rejected.':'Single-target-equivalent strikes use conservative caps; recorded hits are scored without assuming general skill cooldowns.'} Boss-target hits are used when available. Skill Uses include skills without damage when their identifying signatures are available. Rules can be tuned as more recordings become available.</p><h3>Cooldown-aware Rotation Highlights</h3><p class="hint">Time Shift windows are excluded. Bachram Boost resets cooldowns once; windows may begin or end at that reset, but cannot cross it. Other cooldowns and hit limits use current skill rules. Missing condition evidence does not prove either effect was absent.</p><p class="hint">Burst exports supply independent 10-, 30- or 60-second windows; unresolved override timing prevents cooldown-aware scoring.</p><p class="hint">Midir 45 records are filtered to observed boss target IDs. When precise hits are absent, results are approximate one-second hit sequences and may include other targets.</p></details>`;
 }
 
 // Background Rotation Highlights and the rotation component of imported awards.
@@ -5097,8 +5237,9 @@ function rhBackgroundGate(on){
   // Paint before feeding individually acknowledged records. No worker on portable file://.
   setTimeout(()=>{if(rhBackground!==job||!rhBackgroundMatches(job,kind)){if(rhBackground===job){rhBackgroundClear();render();}return;}try{
    const comparisons=state.burstComparisons||[],cache=window.MIDIR_BURST_COMPARISON?.cache;
-   job.handle=window.MIDIR_COMBAT_WORKER.start(kind,{characterName:state.characterName,arcana:job.arcana,reports:state.reports,burstComparisons:comparisons,...(kind==='highlights'?{rotationShortlist:rhReadShortlist()}:{}),achievementCombatFacts:state.achievementCombatFacts||{},checklistOrder:window.MIDIR_SG_OATH?.exportState?.()?.checklist?.order},comparisons.filter(e=>!e.backupFileOmitted&&cache?.has(e.id)).map(e=>[e.id,cache.get(e.id)]));
+   job.handle=kind==='projection'&&window.MIDIR_DISTINCTIONS?.projection?{promise:window.MIDIR_DISTINCTIONS.projection(),cancel(){}}:window.MIDIR_COMBAT_WORKER.start(kind,{characterName:state.characterName,arcana:job.arcana,reports:state.reports,burstComparisons:comparisons,...(kind==='highlights'?{rotationShortlist:rhReadShortlist()}:{}),achievementCombatFacts:state.achievementCombatFacts||{},checklistOrder:window.MIDIR_SG_OATH?.exportState?.()?.checklist?.order},comparisons.filter(e=>!e.backupFileOmitted&&cache?.has(e.id)).map(e=>[e.id,cache.get(e.id)]));
    job.handle.promise.then(result=>{
+    if(kind==='projection'&&window.MIDIR_DISTINCTIONS?.projection){job.aux=achProjectionInputs();job.snapshot=achCombatSnapshot();}
     if(rhBackground!==job||!rhBackgroundMatches(job,kind))return;
     if(kind==='projection'){
      if(!achProjectionAllowedRows(result?.rows)||!result.facts||typeof result.facts!=='object'||Array.isArray(result.facts))return;
@@ -5109,8 +5250,7 @@ function rhBackgroundGate(on){
   }catch{job.pending=false;render();}},0);
  }
  if(!rhBackground.pending)return false;
- $('app').innerHTML=pane(kind==='highlights'?(rotationView==='craft'?'Rotation Crafter':'Rotation Highlights'):'The Vault','<p role="status" class="hint">'+esc(window.MIDIR_I18N?.t('Calculating recorded results…')||'Calculating recorded results…')+'</p>'+(kind==='highlights'?'<button type="button" id="rh-worker-back">← Arcana Simulators</button>':'<button type="button" id="rh-worker-settings">'+esc(window.MIDIR_I18N?.t('Settings')||'Settings')+'</button>'));
- $('rh-worker-back')?.addEventListener('click',()=>{rotationView='home';render();});$('rh-worker-settings')?.addEventListener('click',()=>page('settings'));return true;
+ return renderRecordedShell();
 }
 // Local derived cache. IndexedDB transactions store a complete group atomically;
 // an interrupted migration can resume at the next missing group. Cache failure
@@ -5147,65 +5287,86 @@ async function vaultIndexedRun(job){
  for(const entry of comparisons){check();hashes.push(await archiveDigest(JSON.stringify([entry,entry.backupFileOmitted?null:api.cache.get(entry.id)])));}
  const evidence=await archiveDigest(JSON.stringify([entries.length,comparisons.length,hashes]));check();
  // Only the active (capped) set needs detailed current-report milestone evaluation.
- if(name)await rebuildOwnedMilestonesBounded(entries.map(e=>facts.get(e.id).history),current);check();
+ const milestoneKey=['midir-vault-milestones-v1',name];let milestoneStamp=null;
+ if(name){const input=await archiveDigest(JSON.stringify([1,state.rhCacheEpoch||'',name,Intl.DateTimeFormat().resolvedOptions().locale,evidence,entries.map(e=>[e.id,!!archiveLedger().sources[e.id]])]));
+  const signature=()=>archiveDigest(JSON.stringify((state.metricMilestones||[]).filter(e=>e.reportId)));const existing=await rhCacheAccess('readonly',milestoneKey);check();
+  if(existing?.input!==input||existing?.checksum!==await signature()){await rebuildOwnedMilestonesBounded(entries.map(e=>facts.get(e.id).history),current);check();milestoneStamp={input,checksum:await signature()};}
+ }check();
  let rows=null;try{const raw=localStorage.getItem(ACH_PROJECTION_STORAGE),saved=raw&&raw.length<=ACH_PROJECTION_MAX?JSON.parse(raw):null;if(saved?.rules===ACH_PROJECTION_RULES&&achProjectionAllowedRows(saved.rows)&&saved.key===await achProjectionKey(evidence,job.aux)&&saved.checksum===await archiveDigest(JSON.stringify(saved.rows)))rows=saved.rows;}catch{}
  check();if(rows===null){
-  if(name&&(entries.length||comparisons.length)){job.handle=window.MIDIR_COMBAT_WORKER.start('projection',{characterName:state.characterName,arcana:state.arcana,reports:entries,burstComparisons:comparisons,achievementCombatFacts:state.achievementCombatFacts||{},checklistOrder:window.MIDIR_SG_OATH?.exportState?.()?.checklist?.order,readReport:async entry=>{check();const r=await readIndexedDetail(entry);check();return r;}},comparisons.filter(e=>!e.backupFileOmitted&&api.cache.has(e.id)).map(e=>[e.id,api.cache.get(e.id)]));let projected;try{projected=await job.handle.promise;}finally{job.handle=null;}check();if(!achProjectionAllowedRows(projected?.rows)||!projected.facts||typeof projected.facts!=='object'||Array.isArray(projected.facts))throw Error('Invalid award projection');state.achievementCombatFacts=projected.facts;rows=projected.rows;
+  if(name&&(entries.length||comparisons.length)){if(window.MIDIR_DISTINCTIONS?.projection){const projected=await window.MIDIR_DISTINCTIONS.projection();job.aux=achProjectionInputs();job.snapshot=achCombatSnapshot();check();if(!achProjectionAllowedRows(projected?.rows))throw Error('Invalid award projection');state.achievementCombatFacts=projected.facts;rows=projected.rows;}else{job.handle=window.MIDIR_COMBAT_WORKER.start('projection',{characterName:state.characterName,arcana:state.arcana,reports:entries,burstComparisons:comparisons,achievementCombatFacts:state.achievementCombatFacts||{},checklistOrder:window.MIDIR_SG_OATH?.exportState?.()?.checklist?.order,readReport:async entry=>{check();const r=await readIndexedDetail(entry);check();return r;}},comparisons.filter(e=>!e.backupFileOmitted&&api.cache.has(e.id)).map(e=>[e.id,api.cache.get(e.id)]));let projected;try{projected=await job.handle.promise;}finally{job.handle=null;}check();if(!achProjectionAllowedRows(projected?.rows)||!projected.facts||typeof projected.facts!=='object'||Array.isArray(projected.facts))throw Error('Invalid award projection');state.achievementCombatFacts=projected.facts;rows=projected.rows;}
   }else rows=[];
   job.aux=achProjectionInputs();job.snapshot=achCombatSnapshot();check();
   try{const key=await achProjectionKey(evidence,job.aux),checksum=await archiveDigest(JSON.stringify(rows)),raw=JSON.stringify({rules:ACH_PROJECTION_RULES,key,checksum,rows});check();if(raw.length<=ACH_PROJECTION_MAX)localStorage.setItem(ACH_PROJECTION_STORAGE,raw);}catch(e){check();}
  }
- check();if(!save())throw Error('Could not save milestone projection');achWorkerProjection={snapshot:achCombatSnapshot(),aux:achProjectionInputs(),rows};job.aux=achWorkerProjection.aux;job.snapshot=achWorkerProjection.snapshot;
+ check();if(!save())throw Error('Could not save milestone projection');if(milestoneStamp){await rhCacheAccess('readwrite',milestoneKey,milestoneStamp);check();}achWorkerProjection={snapshot:achCombatSnapshot(),aux:achProjectionInputs(),rows};job.aux=achWorkerProjection.aux;job.snapshot=achWorkerProjection.snapshot;
  return {facts,present:[...facts.values()].filter(x=>x.present).length};
 }
 function vaultIndexedGate(on){
- if(!on||!vaultIndexedRoute()){vaultIndexedClear();return false;}
+ if(!on||!vaultIndexedRoute()){if(!on||vaultIndexedJob?.pending||vaultIndexedJob?.owner!==state)vaultIndexedClear();return false;}
  if(vaultIndexedFallback||reportStartupPending||reportDetailsLoading||backupBusy||bundleImportBusy||bundleSelectionBusy||archiveBusy)return false;
  if(!vaultIndexedMatches(vaultIndexedJob)){vaultIndexedClear();const job={owner:state,generation:achProjectionGeneration,snapshot:achCombatSnapshot(),aux:achProjectionInputs(),pending:true,result:null};vaultIndexedJob=job;
   setTimeout(async()=>{try{if(vaultIndexedJob!==job||!vaultIndexedMatches(job))return;job.result=await vaultIndexedRun(job);}catch(e){if(vaultIndexedJob===job){vaultIndexedFallback=true;console.warn('Indexed Vault unavailable; using full evidence fallback',e);}}finally{job.pending=false;if(vaultIndexedJob===job)render();}},0);
  }
  if(!vaultIndexedJob.pending)return false;
- $('app').innerHTML=pane('The Vault','<p role="status" class="hint">'+esc(window.MIDIR_I18N?.t('Calculating recorded results…')||'Calculating recorded results…')+'</p><button type="button" id="vault-indexed-back">'+esc(window.MIDIR_I18N?.t('Settings')||'Settings')+'</button>');$('vault-indexed-back')?.addEventListener('click',()=>page('settings'));return true;
+ return renderRecordedShell();
 }
-function vaultCharacterCount(){return vaultIndexedResult()?.present??state.reports.filter(r=>chosenPlayer(r)).length;}
+function vaultCharacterCount(){if(recordedShell)return '—';return vaultIndexedResult()?.present??state.reports.filter(r=>chosenPlayer(r)).length;}
 async function rhCacheAccess(mode,key,value){let db;try{db=await openVaultDb();return await new Promise((resolve,reject)=>{const tx=db.transaction('cold',mode),os=tx.objectStore('cold'),q=mode==='readonly'?os.get(key):os.put(value,key);let result; q.onsuccess=()=>{result=q.result;};tx.oncomplete=()=>resolve(result);tx.onabort=tx.onerror=()=>reject(tx.error||Error('Reference cache unavailable'));});}catch{return null;}finally{db?.close();}}
-async function rhCachePrune(scope,active=new Set()){let db;try{db=await openVaultDb();await new Promise((resolve,reject)=>{const tx=db.transaction('cold','readwrite'),os=tx.objectStore('cold'),q=os.openKeyCursor();tx.oncomplete=resolve;tx.onabort=tx.onerror=()=>reject(tx.error);q.onsuccess=()=>{const c=q.result;if(!c)return;const k=c.key;if(Array.isArray(k)&&((k[0]==='midir-rh-summary-v1'&&(!scope||(k[1]===scope[0]&&k[2]===scope[1]&&!active.has(k[3]))))||(!scope&&k[0]==='midir-vault-facts-v1')))os.delete(k);c.continue();};});}catch{/* Derived cache cleanup cannot block evidence access. */}finally{db?.close();}}
-function rhBoundedRoute(){return state.settings?.secretSauce===true&&state.page==='rotation'&&['reference','highlights','craft'].includes(rotationView)&&reportDbReady&&reportDetailsDeferred&&!reportStorageBlocked;}
+async function rhCachePrune(scope,active=new Set(),sharedActive=active){let db;try{db=await openVaultDb();await new Promise((resolve,reject)=>{const tx=db.transaction('cold','readwrite'),os=tx.objectStore('cold'),q=os.openKeyCursor();tx.oncomplete=resolve;tx.onabort=tx.onerror=()=>reject(tx.error);q.onsuccess=()=>{const c=q.result;if(!c)return;const k=c.key;if(Array.isArray(k)&&((k[0]==='midir-rh-summary-v1'&&(!scope||(k[1]===scope[0]&&k[2]===scope[1]&&!active.has(k[3]))))||(k[0]==='midir-rh-shared-v1'&&(!scope||(k[1]===scope[0]&&!sharedActive.has(k[2]))))||(!scope&&['midir-vault-facts-v1','midir-vault-milestones-v1'].includes(k[0]))))os.delete(k);c.continue();};});}catch{/* Derived cache cleanup cannot block evidence access. */}finally{db?.close();}}
+async function rhSharedSummaryContext(entries,comparisons,name,cache,current){
+ const groups=rhBoundedGroups(entries,comparisons,name,cache),byKey=new Map(groups.map(g=>[g.key,g])),hashes=[];
+ // Derived disk cache is optional: limit new shared entries per character and
+ // prefer dated recent groups; older/oversized groups keep the exact streaming path.
+ const stamp=g=>g.key.startsWith('session:')?Number(g.key.slice(8))||0:0;
+ const retained=new Set(groups.slice().sort((a,b)=>stamp(b)-stamp(a)).slice(0,256).map(g=>g.key));
+ const check=()=>{if(!current())throw Error('Recording summary inputs changed');};
+ for(const entry of comparisons){check();hashes.push(await archiveDigest(JSON.stringify([entry,entry.backupFileOmitted?null:cache.get(entry.id)])));}
+ const comparisonDigest=hashes.length?await archiveDigest(JSON.stringify(hashes)):'';const epoch=state.rhCacheEpoch||'',signatures=new Map();
+ const key=id=>['midir-rh-shared-v1',name,id];
+ const signature=async id=>{check();if(signatures.has(id))return signatures.get(id);const g=byKey.get(id);if(!g||!retained.has(id)||g.entries.some(r=>!r.rhRevision&&!r.bundleFileHash&&!r.archiveFileDigest&&!r.archiveDigest))return null;const sig=await archiveDigest(JSON.stringify([1,epoch,g.orders,g.entries.map(reportIndexEntry),g.comparison?comparisonDigest:'']));check();signatures.set(id,sig);return sig;};
+ return {comparisonDigest,groups,retained,read:async id=>{const sig=await signature(id);if(!sig)return null;const row=await rhCacheAccess('readonly',key(id));check();return row?.signature===sig&&rhValidSharedSummary(row.value)?row.value:null;},
+ write:async(id,value)=>{const sig=await signature(id);if(!sig||!rhValidSharedSummary(value))return;try{const size=JSON.stringify(value,(_k,v)=>v instanceof Map?[...v]:v).length;if(size>64*1024)return;}catch{return;}check();await rhCacheAccess('readwrite',key(id),{signature:sig,value});check();}};
+}
+function rhBoundedRoute(){return state.settings?.secretSauce===true&&state.page==='rotation'&&['highlights','craft'].includes(rotationView)&&reportDbReady&&reportDetailsDeferred&&!reportStorageBlocked;}
+const rhCompletedRoutes=new Map();
 function rhBoundedClear(){const old=rhBoundedJob;rhBoundedJob=null;old?.handle?.cancel();}
+function rhRememberCompleted(job){if(!job?.result||job.failed||job.pending)return;const key=job.snapshot.arcana;rhCompletedRoutes.delete(key);rhCompletedRoutes.set(key,job);while(rhCompletedRoutes.size>3)rhCompletedRoutes.delete(rhCompletedRoutes.keys().next().value);}
 function rhBoundedSnapshot(){return {state,refs:state.reports.slice(),comparisonKey:JSON.stringify(state.burstComparisons||[]),name:String(state.characterName||'').trim().toLowerCase(),arcana:state.arcana,generation:achProjectionGeneration};}
 function rhBoundedMatches(job){if(!job||!rhBoundedRoute()||job.snapshot.state!==state||job.snapshot.arcana!==state.arcana||job.snapshot.name!==String(state.characterName||'').trim().toLowerCase()||job.snapshot.generation!==achProjectionGeneration)return false;const s=job.snapshot;return s.comparisonKey===JSON.stringify(state.burstComparisons||[])&&s.refs.length===state.reports.length&&s.refs.every((r,i)=>r===state.reports[i]);}
 function rhBoundedResult(){if(typeof rhBoundedJob==='undefined')return null;return rhBoundedMatches(rhBoundedJob)?rhBoundedJob.result||null:null;}
-function rhDisplayEligible(){return rhBoundedResult()?.eligible??rhEligible().length;}
+function rhDisplayEligible(){return recordedShell?Boolean(state.characterName.trim()&&(state.reports.length||state.burstComparisons?.length)):rhBoundedResult()?.eligible??rhEligible().length;}
 async function rhBoundedRun(job){
  const {snapshot:s,referenceOnly}=job,comparisons=state.burstComparisons||[],api=window.MIDIR_BURST_COMPARISON,current=()=>rhBoundedJob===job&&rhBoundedMatches(job);
  // Read comparison evidence without hydrating standalone reports. Keep the
  // existing reconciliation contract, including positive Time Shift evidence.
  for(const entry of comparisons){if(!current())throw Error('Rotation calculation cancelled');if(entry.backupFileOmitted)continue;if(!api.cache.has(entry.id)){const raw=await readHtml(entry.id);if(!current())throw Error('Rotation calculation cancelled');const parsed=JSON.parse(raw);if(parsed?.kind!=='midir-burst-comparison'||!Array.isArray(parsed.players))throw Error('Comparison evidence unavailable');api.cache.set(entry.id,parsed);}}
- const comparisonHashes=[];for(const e of comparisons){if(!current())throw Error('Rotation calculation cancelled');comparisonHashes.push(await archiveDigest(JSON.stringify([e,e.backupFileOmitted?null:api.cache.get(e.id)])));}const comparisonDigest=comparisonHashes.length?await archiveDigest(JSON.stringify(comparisonHashes)):'';
+ const shared=await rhSharedSummaryContext(s.refs,comparisons,s.name,api.cache,current),comparisonDigest=shared.comparisonDigest;
  const key=g=>['midir-rh-summary-v1',s.name,s.arcana,g.key];
  const signature=async g=>{if(g.entries.some(r=>!r.rhRevision&&!r.bundleFileHash&&!r.archiveFileDigest&&!r.archiveDigest))return null;return archiveDigest(JSON.stringify([1,state.rhCacheEpoch||'',g.orders,g.entries.map(reportIndexEntry),g.comparison?comparisonDigest:'']));};
  const scoreWorker=window.MIDIR_COMBAT_WORKER?.available()&&window.MIDIR_COMBAT_WORKER?.startBounded?async(prepared,retention,readGroup)=>{job.handle=window.MIDIR_COMBAT_WORKER.startBounded(s.arcana,prepared,retention,readGroup);try{return await job.handle.promise;}finally{job.handle=null;}}:null;
  const result=await rhBoundedCompute({entries:s.refs,comparisons,name:s.name,arcana:s.arcana,retention:rhReadShortlist(),read:e=>reportDbRead(e.id),signature,current,pause:()=>new Promise(resolve=>setTimeout(resolve,0)),referenceOnly,scoreWorker,
-  cacheRead:async(g,sig)=>{const row=await rhCacheAccess('readonly',key(g));return row?.signature===sig?row.summary:null;},cacheWrite:(g,sig,summary)=>rhCacheAccess('readwrite',key(g),{signature:sig,summary})});
- if(current())await rhCachePrune([s.name,s.arcana],new Set(rhBoundedGroups(s.refs,comparisons,s.name).map(g=>g.key)));return result;
+  cacheRead:async(g,sig)=>{const row=await rhCacheAccess('readonly',key(g));if(row?.signature===sig&&row.summary?.version===1)return row.summary;const all=await shared.read(g.key);return all?all.arcs.find(([arc])=>arc===s.arcana)?.[1]||rhGroupSummary([],[]):null;},cacheWrite:(g,sig,summary)=>rhCacheAccess('readwrite',key(g),{signature:sig,summary})});
+ if(current())await rhCachePrune([s.name,s.arcana],new Set(shared.groups.map(g=>g.key)),shared.retained);return result;
 }
 function rhBoundedGate(on){
- if(!on||!rhBoundedRoute()){rhBoundedClear();return false;}
+ if(!on||!rhBoundedRoute()){if(!on||rhBoundedJob?.pending||rhBoundedJob?.snapshot.state!==state)rhBoundedClear();return false;}
  if(reportStartupPending||reportDetailsLoading||backupBusy||bundleImportBusy||bundleSelectionBusy||archiveBusy)return false;
  const referenceOnly=rotationView==='reference';
  if(!rhBoundedMatches(rhBoundedJob)||(!referenceOnly&&rhBoundedJob.referenceOnly&&!rhBoundedJob.failed)){
-  rhBoundedClear();const job={snapshot:rhBoundedSnapshot(),referenceOnly,pending:true,result:null,failed:false};rhBoundedJob=job;
+  rhRememberCompleted(rhBoundedJob);rhBoundedClear();const retained=rhCompletedRoutes.get(state.arcana);
+  if(rhBoundedMatches(retained)&&!retained.pending&&retained.result&&(!retained.referenceOnly||referenceOnly)){rhBoundedJob=retained;rhRememberCompleted(retained);return false;}
+  const job={snapshot:rhBoundedSnapshot(),referenceOnly,pending:true,result:null,failed:false};rhBoundedJob=job;
   setTimeout(async()=>{try{if(!rhBoundedMatches(job)||rhBoundedJob!==job)return;job.result=await rhBoundedRun(job);if(rhBoundedJob!==job||!rhBoundedMatches(job))return;if(!referenceOnly)rhStoreShortlist(job.result.shortlist);}catch(error){if(rhBoundedJob===job){job.failed=true;rhBoundedFallback=true;console.warn('Bounded rotation reader unavailable; using full evidence fallback',error);}}finally{job.pending=false;if(rhBoundedJob===job)render();}},0);
  }
  if(!rhBoundedJob.pending)return false;
- $('app').innerHTML=pane(esc(window.MIDIR_I18N?.t(referenceOnly?'Arcana Simulators':rotationView==='craft'?'Rotation Crafter':'Rotation Highlights')||'Arcana Simulators'),'<p role="status" class="hint">'+esc(window.MIDIR_I18N?.t('Calculating recorded results…')||'Calculating recorded results…')+'</p><button type="button" id="rh-bounded-back">← '+esc(window.MIDIR_I18N?.t('Settings')||'Settings')+'</button>');
- $('rh-bounded-back')?.addEventListener('click',()=>page('settings'));return true;
+ return renderRecordedShell();
 }
 const rhReferenceOriginal=referencePage;
-referencePage=function(){let html=rhReferenceOriginal();if(!rhDisplayEligible())return html;const item=`<button class="rotation-shortcut" data-act="hub:highlights"><strong>Rotation Highlights</strong><span>${esc(window.MIDIR_I18N?.t("Best normalized 10-, 30- and 60-second boss rotations")||"Best normalized 10-, 30- and 60-second boss rotations")} · ${esc(RH_ARCANA[state.arcana])}</span></button>`;return html.replace('<button class="rotation-shortcut" data-act="hub:craft">',item+'<button class="rotation-shortcut" data-act="hub:craft">');};
+referencePage=function(){let html=rhReferenceOriginal();if(!companionPrefs().secretSauce||!state.characterName.trim()||!(state.reports.length||state.burstComparisons?.length))return html;const item=`<button class="rotation-shortcut" data-act="hub:highlights"><strong>Rotation Highlights</strong><span>${esc(window.MIDIR_I18N?.t("Best normalized 10-, 30- and 60-second boss rotations")||"Best normalized 10-, 30- and 60-second boss rotations")} · ${esc(RH_ARCANA[state.arcana])}</span></button>`;return html.replace('<button class="rotation-shortcut" data-act="hub:craft">',item+'<button class="rotation-shortcut" data-act="hub:craft">');};
 // The earlier selector wrapper calls referencePage() dynamically, so routing remains intact.
 const rhHubOriginal=rotationHub;
-rotationHub=function(){if(rotationView==='highlights')return `<div class="rotation-back"><button data-act="hub:home">← Arcana Simulators</button></div>`+(rhDisplayEligible()?rotationHighlightsView():'<p>No matching character and Arcana data imported.</p>');return rhHubOriginal()};
+rotationHub=function(){if(rotationView==='highlights')return `<div class="rotation-back"><button data-act="hub:home">← Arcana Simulators</button></div>`+((recordedShell||rhDisplayEligible())?rotationHighlightsView():`<h2>${esc(RH_ARCANA[state.arcana]||state.arcana)} · Rotation Highlights</h2>${rhOverview(null,false)}<p>No matching character and Arcana data imported.</p>`);return rhHubOriginal()};
 rotation=rotationHub;
 
 // Companion 152: frame challenge is a separate mode within the existing AS / AG positioning labs.
@@ -5341,32 +5502,36 @@ sidebarContents=function(){return companionSidebarContents().replace('</div><h2>
 const companionPreviousRender=render;
 render=function(){
  const on=companionPrefs().secretSauce;
- if(archiveBulkBusy&&state.page==='vault')return;
+ if(['home','imports','records','encounter'].includes(state.page))state.page='vault';
+ // Keep the Vault accessible during a batch; the shell disables conflicting controls.
  // Normalize the hub before the evidence gate, including the Overview's two-step navigation.
  if(lastHubArcana!==state.arcana){rotationView='reference';lastHubArcana=state.arcana}
  if(state.page!=='vault')achievementBookModel=null;
  if(!on&&['imports','records','encounter'].includes(state.page))state.page='vault';
  if(!on&&rotationView==='highlights')rotationView='home';
  companionApplyAppearance();
- const rotationEvidenceRoute=on&&state.page==='rotation'&&['reference','highlights','craft'].includes(rotationView);
+ const rotationEvidenceRoute=on&&state.page==='rotation'&&['highlights','craft'].includes(rotationView);
  if(!rotationEvidenceRoute)rhBoundedFallback=false;
  // Release already-hydrated, revision-identified persisted reports before
  // switching to rotation analysis. Legacy/unversioned libraries keep the
  // established hydrated path until explicitly released; never retry a failed
  // bounded route by repeatedly discarding the full fallback.
- if((rotationEvidenceRoute&&!rhBoundedFallback||!reportCurrentRouteNeedsEvidence())&&reportDbReady&&!reportDetailsDeferred&&!reportStorageBlocked&&!reportStartupPending&&!reportDetailsLoading&&!backupBusy&&!bundleImportBusy&&!bundleSelectionBusy&&!archiveBusy&&state.reports.length&&state.reports.every(r=>r.archiveCompact||r.rhRevision||r.bundleFileHash||r.archiveDigest))releaseReportDetails();
+ if((rotationEvidenceRoute&&!rhBoundedFallback||!reportCurrentRouteNeedsEvidence())&&reportDbReady&&!reportDetailsDeferred&&!reportStorageBlocked&&!reportStartupPending&&!reportDetailsLoading&&!backupBusy&&!bundleImportBusy&&!bundleSelectionBusy&&!archiveBusy&&!archiveBulkBusy&&state.reports.length&&state.reports.every(r=>r.archiveCompact||r.rhRevision||r.bundleFileHash||r.archiveDigest))releaseReportDetails();
  if(state.page!=='vault')vaultIndexedFallback=false;
+ if(on&&reportStorageBlocked&&reportCurrentRouteNeedsEvidence()&&['vault','rotation'].includes(state.page))return renderRecordedShell();
+ if(on&&(bundleImportBusy||bundleSelectionBusy||archiveBusy||archiveBulkBusy||reportDetailsLoading||reportStartupPending)&&reportCurrentRouteNeedsEvidence()&&['vault','rotation'].includes(state.page))return renderRecordedShell();
  if(vaultIndexedGate(on))return;
  if(rhBoundedGate(on))return;
  const boundedReady=(rhBoundedRoute()&&rhBoundedResult()!=null)||vaultIndexedResult()!=null;
  if(!boundedReady&&on&&!reportStorageBlocked&&(reportDetailsDeferred||reportStartupPending||reportDetailsLoading)&&reportCurrentRouteNeedsEvidence()){
   requestReportRouteDetails();
+  if(['vault','rotation'].includes(state.page))return renderRecordedShell();
   $('app').innerHTML=pane('The Vault','<p class="hint" role="status">'+esc(window.MIDIR_I18N?.t(reportStorageBlocked?'Saved data could not be opened. Reload Companion to retry.':'Loading saved data…')||(reportStorageBlocked?'Saved data could not be opened. Reload Companion to retry.':'Loading saved data…'))+'</p>');return;
  }
  if(rhBackgroundGate(on))return;
  const reportPicker=$('reports-picker');if(reportPicker)reportPicker.disabled=!on;
  syncBackupDialogMode();
- companionPreviousRender();
+ const draft=recordedDraft();companionPreviousRender();recordedRestore(draft);
  for(const b of document.querySelectorAll('nav [data-page="vault"]')){
    b.hidden=false;b.setAttribute('aria-hidden','false');b.style.display='';
  }
@@ -5381,13 +5546,15 @@ page=function(name){
 const companionPreviousAction=action;
 action=function(code){
  const enabled=companionPrefs().secretSauce;
- if(archiveBulkBusy&&/^(?:archive-|vault-archive:|vault-remove:|remove:|character-save$|pick$|backup$|restore$|report-memory-release$)/.test(code))return message(archiveTr('Finish the current archive operation first.'));
+ if(code.startsWith('rh-expand:')||code==='rh-collapse'){if(!enabled||state.page!=='rotation'||rotationView!=='highlights')return;const old=rhExpanded;if(code==='rh-collapse'){rhExpanded=null;render();document.querySelector(`[data-act="rh-expand:${old?.mode}-${old?.seconds}"]`)?.focus({preventScroll:true});return;}const match=/^rh-expand:(best|repeatable)-(10|30|60)$/.exec(code);if(!match)return;rhExpanded={owner:state,arcana:state.arcana,mode:match[1],seconds:Number(match[2])};render();document.querySelector('[data-act="rh-collapse"]')?.focus({preventScroll:true});return;}
+ if(archiveBulkBusy&&/^(?:active-select-|archive-|vault-archive:|vault-remove:|remove:|burst-remove:|character-save$|pick$|backup$|restore$|report-memory-release$)/.test(code))return message(archiveTr('Finish the current archive operation first.'));
+ if(enabled&&reportDetailsDeferred&&state.page==='vault'&&code.startsWith('vault-archive:')){const row=state.reports.find(r=>r.id===code.slice(14));if(row?.retainOriginalHtml&&!row.archiveCompact)return archiveBulk(reportIsArchived(row)?'return':'archive',row);}
  if(enabled&&reportDetailsDeferred&&state.page==='vault'&&/^(?:vault-archive:|vault-remove:|remove:|character-save$|archive-compact-optin$)/.test(code)){if(backupBusy||bundleImportBusy||bundleSelectionBusy||archiveBusy)return message('Finish the current import before changing saved reports.');const owner=state;vaultIndexedFallback=true;vaultIndexedClear();return ensureReportDetails().then(ok=>{if(ok&&state===owner&&state.page==='vault')return companionPreviousAction(code);if(!ok)message('Saved data could not be opened. Reload Companion to retry.');});}
  if(code==='settings-close')return page('rotation');
  if(code==='performance-refresh')return refreshPerformanceStatus();
  if(code==='backup-temp-clean')return cleanupOldBackupData();
  if(code==='report-memory-release'){if(!enabled||state.page!=='settings'||backupBusy||reportDetailsLoading||reportStartupPending||bundleImportBusy||bundleSelectionBusy||archiveBusy)return;releaseReportDetails();render();return;}
- if(!enabled&&(code.startsWith('archive-select-')||code.startsWith('archive-return-')||code.startsWith('archive-delete-')||code==='pick'||code==='inspect'||code.startsWith('vault-')||code==='vault-open'||code==='vault-inline'||code.startsWith('hub:highlights')))
+ if(!enabled&&(code.startsWith('active-select-')||code==='archive-active-selected'||code.startsWith('archive-select-')||code.startsWith('archive-return-')||code.startsWith('archive-delete-')||code==='pick'||code==='inspect'||code.startsWith('vault-')||code==='vault-open'||code==='vault-inline'||code.startsWith('hub:highlights')))
    return message('Enable additional features from Settings to open this section.');
  return companionPreviousAction(code);
 };
@@ -5395,7 +5562,7 @@ const companionPreviousBind=bind;
 bind=function(){
  companionPreviousBind();
  bindAchievementBookJump();bindVaultLazyPanels();
- if(companionPrefs().secretSauce&&showReportArchive&&state.page==='vault')document.querySelectorAll('[data-archive-select]').forEach(el=>el.addEventListener('change',()=>{archiveSelectedRows();if(el.checked)archiveSelection.add(el.dataset.archiveSelect);else archiveSelection.delete(el.dataset.archiveSelect);render();document.querySelectorAll('[data-archive-select]').forEach(next=>{if(next.dataset.archiveSelect===el.dataset.archiveSelect)next.focus({preventScroll:true});});}));
+ if(companionPrefs().secretSauce&&state.page==='vault'){const attr=showReportArchive?'data-archive-select':'data-active-select',selection=showReportArchive?archiveSelection:activeArchiveSelection;document.querySelectorAll('['+attr+']').forEach(el=>el.addEventListener('change',()=>{if(archiveBusy||archiveBulkBusy)return;showReportArchive?archiveSelectedRows():activeArchiveSelectedRows();const id=el.getAttribute(attr);if(el.checked)selection.add(id);else selection.delete(id);refreshArchiveSelectionUi();}));}
  if(state.page==='settings'){
   document.querySelectorAll('[data-setting]').forEach(el=>el.addEventListener('change',()=>companionSettingsChange(el.dataset.setting,el)));
  }
@@ -5510,9 +5677,9 @@ async function openBurst(id){const host=$('burst-comparison-detail');if(!host)re
 async function importBurst(file,text){if(file.size>90*1024*1024)throw Error('Comparison file exceeds the import safety limit');if(!(await companionMobileImportCheck([file],'comparisons')))throw Error('Import cancelled');const parsed=window.MIDIR_BURST_COMPARISON.read(text,file.name);const id='burst-'+hash(text.slice(0,8192)+'|'+file.size+'|'+text.slice(-8192));const existing=state.burstComparisons.find(b=>b.id===id);if(existing){if(!existing.backupFileOmitted&&!window.MIDIR_BURST_COMPARISON.cache.has(id)){try{const old=JSON.parse(await readHtml(id));if(old?.kind==='midir-burst-comparison')window.MIDIR_BURST_COMPARISON.cache.set(id,old);}catch{}}if(!existing.backupFileOmitted&&window.MIDIR_BURST_COMPARISON.cache.get(id)?.rotationEvidenceVersion&&window.MIDIR_BURST_COMPARISON.cache.get(id)?.musicEvidenceVersion&&window.MIDIR_BURST_COMPARISON.cache.get(id)?.durationEvidenceVersion)throw Error('Comparison already imported');await storeHtml(id,JSON.stringify(parsed));window.MIDIR_BURST_COMPARISON.cache.set(id,parsed);existing.backupFileOmitted=false;existing.playerCount=new Set(window.MIDIR_BURST_COMPARISON.windows(parsed).map(p=>p.name.trim().toLowerCase())).size;save();return existing.playerCount;}if(state.burstComparisons.length>=20)throw Error('Maximum 20 saved comparisons; remove an older comparison first');await storeHtml(id,JSON.stringify(parsed));state.burstComparisons.push({id,name:file.name,arcana:parsed.arcana,playerCount:new Set(window.MIDIR_BURST_COMPARISON.windows(parsed).map(p=>p.name.trim().toLowerCase())).size,importedAt:Date.now()});if(!save()){state.burstComparisons.pop();await removeHtml(id);throw Error('Could not save comparison index')}window.MIDIR_BURST_COMPARISON.cache.set(id,parsed);return new Set(window.MIDIR_BURST_COMPARISON.windows(parsed).map(p=>p.name.trim().toLowerCase())).size}
 const previousVaultFileSelection=filesSelectedVault;
 let bundleSelectionBusy=false;
-filesSelectedVault=async function(files){if(!companionPrefs().secretSauce)return;if(backupBusy){bundleMessage('Finish preparing the profile backup before importing.');return}if(bundleSelectionBusy||archiveBusy){bundleMessage('An import or archive operation is already in progress.');return}bundleSelectionBusy=true;try{await reportStorageReady;if(reportStorageBlocked||!await prepareIndexedImport()){bundleMessage('Saved data could not be opened. Reload Companion to retry.');return;}const normal=[],failure=[];let imported=0;for(const file of files){if(!/\.html?$/i.test(file.name)){normal.push(file);continue}try{const preview=await file.slice(0,Math.min(file.size,512*1024)).text();if(!window.MIDIR_BURST_COMPARISON?.isComparison(preview)){normal.push(file);continue}imported+=await importBurst(file,await file.text());}catch(e){failure.push(file.name+': '+e.message)}}if(normal.length){const result=await previousVaultFileSelection(normal);if(failure.length||imported)bundleMessage(bundleStatus(result||bundleCounts())+' · '+(imported?`${imported} comparison player(s) imported. `:'')+failure.join(' · '));return result;}else if(imported||failure.length){render();bundleMessage(`${imported} comparison player(s) imported. ${failure.join(' · ')}`)}}finally{bundleSelectionBusy=false;if(reportDetailsDeferred)render();}};
+filesSelectedVault=async function(files){if(!companionPrefs().secretSauce)return;if(backupBusy){bundleMessage('Finish preparing the profile backup before importing.');return}if(bundleSelectionBusy||archiveBusy){bundleMessage('An import or archive operation is already in progress.');return}bundleSelectionBusy=true;try{await reportStorageReady;if(reportStorageBlocked||!await prepareIndexedImport()){bundleMessage('Saved data could not be opened. Reload Companion to retry.');return;}const normal=[],failure=[];let imported=0;for(const file of files){if(!/\.html?$/i.test(file.name)){normal.push(file);continue}try{const preview=await file.slice(0,Math.min(file.size,512*1024)).text();if(!window.MIDIR_BURST_COMPARISON?.isComparison(preview)){normal.push(file);continue}imported+=await importBurst(file,await file.text());}catch(e){failure.push(file.name+': '+e.message)}}if(normal.length){const result=await previousVaultFileSelection(normal);if(failure.length||imported)bundleMessage(bundleStatus(result||bundleCounts())+' · '+(imported?`${imported} comparison player(s) imported. `:'')+failure.join(' · '));return result;}else if(imported||failure.length){render();bundleMessage(`${imported} comparison player(s) imported. ${failure.join(' · ')}`)}}finally{bundleSelectionBusy=false;window.MIDIR_DISTINCTIONS?.changed();if(reportDetailsDeferred)render();}};
 filesSelected=filesSelectedVault;
-const actionBeforeBurst=action;action=function(s){if(s==='burst-close'){burstViewId=null;$('burst-comparison-detail')?.replaceChildren();return}if(s.startsWith('burst-open:')){burstViewPlayer=0;burstViewDuration=30;return openBurst(s.slice(11))}if(s.startsWith('burst-remove:')){if(backupBusy)return message('Finish preparing the profile backup first.');const id=s.slice(13);state.burstComparisons=state.burstComparisons.filter(x=>x.id!==id);window.MIDIR_BURST_COMPARISON.cache.delete(id);save();removeHtml(id);render();return}return actionBeforeBurst(s)};
+const actionBeforeBurst=action;action=function(s){if(s==='burst-close'){burstViewId=null;$('burst-comparison-detail')?.replaceChildren();return}if(s.startsWith('burst-open:')){burstViewPlayer=0;burstViewDuration=30;return openBurst(s.slice(11))}if(s.startsWith('burst-remove:')){if(backupBusy)return message('Finish preparing the profile backup first.');const id=s.slice(13);state.burstComparisons=state.burstComparisons.filter(x=>x.id!==id);window.MIDIR_DISTINCTIONS?.changed();window.MIDIR_BURST_COMPARISON.cache.delete(id);save();removeHtml(id);render();return}return actionBeforeBurst(s)};
 
 // 0.3.12e Ogham draft: inventory is part of the normal profile and full backup.
 // Reroll practice is in the existing EV Reforge Simulator, never mutates inventory.
@@ -5566,16 +5733,17 @@ render=function(){oghamRenderOriginal();if(state.page==='rotation'&&rotationView
 const lazyRenderOriginal=render;let lazyRenderTicket=0;
 render=function(){
  const ticket=++lazyRenderTicket,loader=window.MIDIR_LAZY_FEATURES;
- const view=lastHubArcana===state.arcana?rotationView:'reference',keys=loader?.required(state.page,view)||[];
+ const view=lastHubArcana===state.arcana?rotationView:'reference';if(state.page!=='rotation'||view!=='highlights')rhExpanded=null;if(state.page!=='rotation'||!['highlights','craft'].includes(view))rhInteractiveCache=null;const keys=loader?.required(state.page,view,state)||[];loader?.claim(keys);
  if(state.page!=='rotation'||view!=='reforge')window.MIDIR_REFORGE?.releasePool?.();
- if(state.page!=='vault')vaultIndexedClear();
- if(state.page!=='rotation'||!['reference','highlights','craft'].includes(view))rhBoundedClear();
+ if(state.page!=='vault'&&vaultIndexedJob?.pending)vaultIndexedClear();
+ if((state.page!=='rotation'||!['highlights','craft'].includes(view))&&rhBoundedJob?.pending)rhBoundedClear();
  if(!reportStorageBlocked&&keys.some(key=>!loader.ready(key))){
   rhBackgroundClear();
   const tr=x=>window.MIDIR_I18N?.t(x)||x;
-  $('app').innerHTML=pane(tr('Loading feature…'),'<p class="hint" role="status">'+esc(tr('Loading feature…'))+'</p><button type="button" id="lazy-feature-back">'+esc(tr('Settings'))+'</button>');
+  $('app').innerHTML=pane(tr('Loading feature…'),'<div class="recorded-progress" role="status"><span>'+esc(tr('Loading feature…'))+'</span><progress id="lazy-feature-progress" max="'+keys.length+'" value="'+keys.filter(key=>loader.ready(key)).length+'" aria-label="'+esc(tr('Loading feature…'))+'"></progress></div><div class="button-row"><button type="button" id="lazy-feature-back">'+esc(tr('Settings'))+'</button><button type="button" id="lazy-feature-hub">'+esc(tr('Arcana Simulators'))+'</button></div>');
+  $('lazy-feature-hub')?.addEventListener('click',()=>{state.page='rotation';rotationView='reference';lastHubArcana=state.arcana;render();});
   $('lazy-feature-back')?.addEventListener('click',()=>page('settings'));
-  loader.ensure(keys).then(()=>{if(ticket===lazyRenderTicket)render();},()=>{if(ticket!==lazyRenderTicket)return;$('app').innerHTML=pane(tr('Feature unavailable'),'<p role="alert">'+esc(tr('Could not load feature. Check offline availability and retry.'))+'</p><div class="button-row"><button id="lazy-feature-retry">'+esc(tr('Retry'))+'</button><button id="lazy-feature-back">'+esc(tr('Settings'))+'</button></div>');$('lazy-feature-retry')?.addEventListener('click',()=>render());$('lazy-feature-back')?.addEventListener('click',()=>page('settings'));});return;
+  Promise.all(keys.map(key=>loader.ensure([key]).then(()=>{if(ticket===lazyRenderTicket){const p=$('lazy-feature-progress');if(p)p.value=keys.filter(k=>loader.ready(k)).length;}}))).then(()=>{if(ticket===lazyRenderTicket)render();},()=>{if(ticket!==lazyRenderTicket)return;$('app').innerHTML=pane(tr('Feature unavailable'),'<p role="alert">'+esc(tr('Could not load feature. Check offline availability and retry.'))+'</p><div class="button-row"><button id="lazy-feature-retry">'+esc(tr('Retry'))+'</button><button id="lazy-feature-back">'+esc(tr('Settings'))+'</button></div>');$('lazy-feature-retry')?.addEventListener('click',()=>render());$('lazy-feature-back')?.addEventListener('click',()=>page('settings'));});return;
  }
  bindLitanyApi();bindReforgeApi();
  lazyRenderOriginal();
@@ -5657,11 +5825,170 @@ function deliveryRestored(){deliveryRemove();delivery={seen:new Map(),pending:[]
 window.MIDIR_ACHIEVEMENT_DELIVERY={progress:deliveryProgress,catalog:deliveryCatalog,restored:deliveryRestored,refresh:()=>{deliveryWake();}};
 // Observe route and pause changes only to wake the presentation queue. No polling of
 // award evidence, and no eager feature initialization. Existing modal dialogs take precedence.
-const deliveryPreviousRender=render;render=function(){deliveryPreviousRender();deliveryWake();};
+const deliveryPreviousRender=render;let viewScrollKey=null,viewScrollOwner=null;const viewScroll=new Map();
+function stableScrollKey(){if(state.page==='rotation'){const v=lastHubArcana===state.arcana?rotationView:'reference';return v==='reference'||v==='highlights'?`rotation:${state.arcana}:${v}${v==='highlights'&&rhExpanded?':'+rhExpanded.mode+':'+rhExpanded.seconds:''}`:null;}return ['vault','settings','debuff'].includes(state.page)?state.page:null;}
+render=function(){if(viewScrollOwner!==state){viewScroll.clear();viewScrollOwner=state;viewScrollKey=null;}
+ const app=$('app'),prior=viewScrollKey,oldScroll=window.scrollY,placeholder=!!app?.querySelector('#lazy-feature-progress');
+ if(prior&&!placeholder)viewScroll.set(prior,oldScroll);
+ deliveryPreviousRender();const actual=stableScrollKey();viewScrollKey=actual;
+ if(actual&&!app?.querySelector('#lazy-feature-progress')){const desired=actual===prior&&!placeholder?oldScroll:viewScroll.get(actual)??0;if(window.scrollY!==desired)window.scrollTo(0,desired);}
+ deliveryWake();};
 document.addEventListener('close',deliveryWake,true);document.addEventListener('visibilitychange',()=>deliveryWake());
 // Existing known awards seed the watermark on upgrade; only explicit restore replays them.
 deliveryPersist();deliveryWake();
 
+// Durable distinction receipts. The ledger stores one qualifying receipt per award,
+// plus the first high/latest low for each hidden reversal; no hit history is retained.
+const distinctionDefs=new Map(achievementKinds.map(k=>[k.id,k]));
+const distinctionName=()=>String(state.characterName||'').trim().toLowerCase();
+const distinctionTr=x=>window.MIDIR_I18N?.t(x)||x;
+const distinctionBusy=()=>reportStartupPending||reportStorageBlocked||reportDetailsLoading||backupBusy||bundleImportBusy||bundleSelectionBusy||archiveBusy||archiveBulkBusy;
+const distinctionRevision=r=>JSON.stringify([r.rhRevision||r.bundleFileHash||r.bundleIdentity?.payloadHash||r.sourceFingerprint||r.archiveDigest||r.importedAt||r.sessionStart||'',!!r.archiveCompact]);
+function distinctionLedger(){if(state.distinctionLedger?.version!==1||!state.distinctionLedger.profiles||Array.isArray(state.distinctionLedger.profiles))state.distinctionLedger={version:1,profiles:{}};return state.distinctionLedger;}
+function distinctionProfile(name=distinctionName()){const key=JSON.stringify([name]),profiles=distinctionLedger().profiles;return profiles[key]??=( {processed:{},reversals:{},peaks:{},normalKey:null,projectionRows:null} );}
+function distinctionInputs(){return JSON.stringify([distinctionName(),(state.reports||[]).map(r=>[r.id,distinctionRevision(r)]),(state.burstComparisons||[]).map(r=>[r.id,!!r.backupFileOmitted,r.importedAt,r.fileHash]),window.MIDIR_SG_OATH?.exportState?.()?.checklist?.order??null]);}
+function distinctionReceipt(row){return {value:Number(row.value),mode:row.mode,seconds:Number(row.seconds)||0,date:achAbsoluteDate(row.date),source:String(row.source??''),reportId:String(row.reportId??''),reportName:String(row.reportName??'').slice(0,160),context:String(row.context??'').slice(0,160),arc:row.arc&&Object.hasOwn(DISTINCTION_ARCS,row.arc)?row.arc:null,player:String(row.player??state.characterName??'').slice(0,80),scope:String(row.scope??''),start:Number.isFinite(row.start)?row.start:null};}
+function distinctionEarlier(a,b){return !a||b.date!=null&&(a.date==null||b.date<a.date);}
+function distinctionLater(a,b){return !a||b.date!=null&&(a.date==null||b.date>a.date);}
+function distinctionAward(history,id,receipt=null,high=null,dateOverride=undefined){
+ const def=distinctionDefs.get(id);if(!def)return false;
+ const old=history.get(id),date=dateOverride===undefined?receipt?.date??null:dateOverride,earlier=achAbsoluteDate(date)!=null&&(achAbsoluteDate(old?.date)==null||date<old.date),proof=receipt&&(!old?.qualification||distinctionEarlier(old.qualification,receipt));
+ if(old&&!earlier&&!proof)return false;
+ const next=old?{...old}:{id:'minigame:'+id,type:id,title:def.name,detail:def.description,player:receipt?.player||state.characterName||'Player',encounter:receipt?.context||'Recorded results',date,dateSource:'recording'};
+ if(earlier){next.date=date;next.dateSource='recording';}if(proof){next.qualification=receipt;if(high)next.prerequisite=high;}
+ history.set(id,next);return true;
+}
+function distinctionApplyRows(profile,history,rows){
+ // Raw observed scores follow the viewer's rounded display. Normalized score thresholds retain exact arithmetic.
+ const peaks=new Map();
+ for(const row of rows){if(!['encounter','burst','best','repeatable'].includes(row.mode)||!Number.isFinite(row.value)||row.value<=0)continue;const receipt=distinctionReceipt(row);if(['encounter','burst'].includes(row.mode))receipt.value=Math.round(receipt.value);if(receipt.value<=0)continue;
+  const duration=row.mode==='burst'?receipt.seconds:0;if(row.mode==='burst'&&![10,30,60].includes(duration))continue;
+  profile.peaks??={};for(const arc of [null,...(receipt.arc?[receipt.arc]:[])]){const key=JSON.stringify([arc,row.mode,receipt.seconds]),prior=profile.peaks[key];if(!prior||receipt.value>prior.value)profile.peaks[key]=receipt;}
+  for(const arc of [null,...(receipt.arc?[receipt.arc]:[])])for(const n of DISTINCTION_THRESHOLDS){if(n>receipt.value||arc&&n>4000000)break;distinctionAward(history,distinctionId(arc,row.mode,duration,n),receipt);}
+  // An entire recording's best of the matching duration is the low-score candidate,
+  // never an arbitrarily selected idle subsection. Unknown/conflicting class evidence is ineligible.
+  if(!receipt.arc||receipt.date==null||!receipt.source)continue;
+  const key=JSON.stringify([receipt.source,receipt.arc,receipt.mode,receipt.seconds]);const previous=peaks.get(key);if(!previous||receipt.value>previous.value)peaks.set(key,{...receipt,low:!!row.low});
+ }
+ for(const record of peaks.values())for(const rule of DISTINCTION_REVERSALS){if(rule.mode!==record.mode)continue;
+  const key=JSON.stringify([rule.id,record.arc,record.seconds]),pair=profile.reversals[key]??={},receipt=distinctionReceipt(record);
+  if(record.value>=rule.high&&distinctionEarlier(pair.high,receipt))pair.high=receipt;
+  // Every Arcana qualifies under the same observed-performance and chronology rules.
+  if(record.low&&record.value<rule.low&&distinctionLater(pair.low,receipt))pair.low=receipt;
+  if(pair.high&&pair.low&&pair.high.date<pair.low.date&&pair.high.source!==pair.low.source)distinctionAward(history,'distinction-reversal-'+rule.id,pair.low,pair.high);
+ }
+}
+function distinctionApplyClearFacts(history,facts,name){
+ const totals={},seen=new Set(),rows=[];
+ for(const [key,fact] of Object.entries(facts||{})){let parsed;try{parsed=JSON.parse(key);}catch{continue;}if(parsed?.[0]!==name||seen.has(parsed[1]))continue;seen.add(parsed[1]);rows.push({source:parsed[1],fact,date:achAbsoluteDate(fact.recordingDate)});}
+ for(const {source,fact,date} of rows.sort(achDatedOrder))for(const [arc,count] of Object.entries(fact.arcs||{})){if(!Object.hasOwn(DISTINCTION_ARCS,arc)||!Number.isFinite(count)||count<=0)continue;totals[arc]=(totals[arc]||0)+count;for(const n of [1,10,25,50,100])if(totals[arc]>=n)distinctionAward(history,`distinction-${arc}-clears-${n}`,distinctionReceipt({source,date,arc,mode:'clears',value:totals[arc],player:state.characterName,context:'Verified boss clears'}));}
+}
+function distinctionApplyImprovement(history,rows){const peaks=new Map();for(const r of rows.filter(r=>r.arc&&r.mode==='repeatable'&&achAbsoluteDate(r.date)!=null).sort(achDatedOrder)){const key=JSON.stringify([r.arc,r.seconds]),prior=peaks.get(key);if(prior&&prior.date<r.date&&prior.source!==r.source&&r.value>=1.1*prior.value)distinctionAward(history,`distinction-${r.arc}-improvement`,distinctionReceipt(r),distinctionReceipt(prior));if(!prior||r.value>prior.value)peaks.set(key,r);}}
+function distinctionHistory(){return new Map((state.minigameUnlocked||[]).map(e=>[e.type,e]));}
+function distinctionCommit(name,mutate){
+ const oldLedger=state.distinctionLedger,oldAwards=state.minigameUnlocked,oldFacts=state.achievementCombatFacts;
+ // Copy only mutable containers; award receipts are immutable once chosen.
+ const existing=distinctionProfile(name),profile={...existing,processed:{...existing.processed},peaks:{...existing.peaks},reversals:Object.fromEntries(Object.entries(existing.reversals||{}).map(([k,v])=>[k,{...v}]))},history=distinctionHistory();
+ try{mutate(profile,history);state.distinctionLedger={...distinctionLedger(),profiles:{...distinctionLedger().profiles,[JSON.stringify([name])]:profile}};state.minigameUnlocked=[...history.values()];if(save()===false)throw Error('Could not save distinction results');return true;}
+ catch(e){state.distinctionLedger=oldLedger;state.minigameUnlocked=oldAwards;state.achievementCombatFacts=oldFacts;throw e;}
+}
+let distinctionTimer=0,distinctionRunning=false,distinctionDirty=true,distinctionError=false,distinctionScope=null,distinctionJob=null,distinctionEpoch=0;
+function distinctionScopeKey(){return JSON.stringify([distinctionName(),!!state.settings?.secretSauce]);}
+function distinctionSaved(){const scope=distinctionScopeKey();if(distinctionScope?.owner!==state||distinctionScope?.key!==scope){distinctionScope={owner:state,key:scope};distinctionChanged();}}
+function distinctionSchedule(){distinctionDirty=true;distinctionError=false;if(state.settings?.secretSauce!==true||!distinctionName())return;if(!distinctionTimer&&!distinctionRunning)distinctionTimer=setTimeout(distinctionRun,900);}
+function distinctionChanged(){distinctionEpoch++;distinctionJob?.handle?.cancel();distinctionSchedule();}
+function distinctionReadReport(entry){return reportDetailsDeferred?readIndexedDetail(entry):Promise.resolve(entry);}
+async function distinctionReadComparison(entry){const cached=window.MIDIR_BURST_COMPARISON.cache.get(entry.id);if(cached)return cached;const raw=await readHtml(entry.id);if(!raw)throw Error('Comparison evidence unavailable');const data=JSON.parse(raw);if(data?.kind!=='midir-burst-comparison'||!Array.isArray(data.players))throw Error('Invalid comparison evidence');return data;}
+function distinctionRecordKey(kind,entry){return JSON.stringify([kind,entry.id]);}
+function distinctionProcessed(kind,entry){return kind==='report'?distinctionRevision(entry):JSON.stringify([entry.importedAt,entry.fileHash,!!entry.backupFileOmitted]);}
+function distinctionProjectionCommit(name,key,projected){
+ if(!achProjectionAllowedRows(projected?.rows)||!projected.facts||typeof projected.facts!=='object'||!Array.isArray(projected.distinctions))throw Error('Invalid distinction projection');
+ distinctionCommit(name,(profile,history)=>{state.achievementCombatFacts={...(state.achievementCombatFacts||{}),...projected.facts};distinctionApplyRows(profile,history,projected.distinctions);distinctionApplyClearFacts(history,state.achievementCombatFacts,name);distinctionApplyImprovement(history,projected.distinctions);for(const [id,date] of projected.rows)distinctionAward(history,id,null,null,date);profile.normalKey=key;profile.projectionRows=projected.rows;});
+ return {rows:projected.rows,facts:state.achievementCombatFacts};
+}
+async function distinctionProjection(reuse=null){
+ const owner=state,name=distinctionName(),input=distinctionInputs(),epoch=distinctionEpoch,key=await archiveDigest(input);
+ if(owner!==state||epoch!==distinctionEpoch||input!==distinctionInputs()||!companionPrefs().secretSauce)throw Error('Distinction inputs changed');
+ const profile=distinctionProfile(name);if(profile.normalKey===key&&achProjectionAllowedRows(profile.projectionRows))return {rows:profile.projectionRows,facts:state.achievementCombatFacts||{}};
+ if(distinctionJob?.owner===owner&&distinctionJob.input===input&&distinctionJob.epoch===epoch)return distinctionJob.promise;
+ // Do not let a stale job commit into a restored profile or a different character.
+ const entries=state.reports.slice(),comparisons=(state.burstComparisons||[]).slice(),job={owner,input,epoch,handle:null,promise:null};distinctionJob=job;
+ const current=()=>state===owner&&companionPrefs().secretSauce&&distinctionName()===name&&epoch===distinctionEpoch&&!backupBusy&&!bundleImportBusy&&!bundleSelectionBusy&&!archiveBusy&&!archiveBulkBusy;
+ const check=()=>{if(!current())throw Error('Distinction inputs changed');};
+ job.promise=(async()=>{try{const cached=[];for(const entry of comparisons){check();if(!entry.backupFileOmitted)cached.push([entry.id,await distinctionReadComparison(entry)]);}check();
+  const read=async entry=>{check();const r=reuse?.take(entry.id)??await distinctionReadReport(entry);check();return r;};
+  const shared=reportDetailsDeferred?await rhSharedSummaryContext(entries,comparisons,name,new Map(cached),current):null;check();
+  job.handle=window.MIDIR_COMBAT_WORKER.start('projection',{characterName:state.characterName,arcana:state.arcana,reports:entries,burstComparisons:comparisons,achievementCombatFacts:state.achievementCombatFacts||{},checklistOrder:window.MIDIR_SG_OATH?.exportState?.()?.checklist?.order,readReport:read,sharedSummary:shared},cached);
+  const projected=await job.handle.promise;check();if(input!==distinctionInputs())throw Error('Distinction inputs changed');if(shared)await rhCachePrune([name,null],new Set(shared.groups.map(g=>g.key)),shared.retained);check();return distinctionProjectionCommit(name,key,projected);
+ }finally{if(distinctionJob===job)distinctionJob=null;}})();return job.promise;
+}
+async function distinctionRun(){
+ distinctionTimer=0;if(!distinctionDirty||!companionPrefs().secretSauce||!distinctionName()||reportStorageBlocked)return;
+ if(distinctionBusy()||deliveryPlaying()||document.hidden){distinctionTimer=setTimeout(distinctionRun,900);return;}
+ const owner=state,name=distinctionName(),input=distinctionInputs(),epoch=distinctionEpoch,reuse=achReadReuse();distinctionRunning=true;distinctionDirty=false;distinctionError=false;distinctionRefresh();
+ const current=()=>state===owner&&companionPrefs().secretSauce&&distinctionName()===name&&!distinctionBusy()&&epoch===distinctionEpoch;
+ try{
+  const entries=[...state.reports.map(r=>['report',r]),...(state.burstComparisons||[]).map(r=>['comparison',r])];
+  const present=new Set(entries.map(([kind,entry])=>distinctionRecordKey(kind,entry))),stored=distinctionProfile(name).processed;if(Object.keys(stored).some(k=>!present.has(k)))distinctionCommit(name,p=>{for(const k of Object.keys(p.processed))if(!present.has(k))delete p.processed[k];});
+  let pending=[];const flush=()=>{if(!pending.length)return;if(!current())throw Error('Distinction inputs changed');const batch=pending;distinctionCommit(name,(next,history)=>{for(const {rows,key,rev} of batch){distinctionApplyRows(next,history,rows);next.processed[key]=rev;}});pending=[];};
+  for(const [kind,entry] of entries){if(!current())throw Error('Distinction inputs changed');if(deliveryPlaying()||document.hidden){flush();distinctionDirty=true;return;}const key=distinctionRecordKey(kind,entry),rev=distinctionProcessed(kind,entry),profile=distinctionProfile(name);if(profile.processed[key]===rev)continue;
+   let rows=[];if(kind==='report'&&entry.archiveCompact){rows=(entry.archiveSummary?.distinctionRaw||[]).filter(x=>String(x.player||'').trim().toLowerCase()===name);}else if(kind==='report'&&!entry.archiveCompact){const r=await distinctionReadReport(entry);const p=(r.players||[]).find(p=>String(p.name||'').trim().toLowerCase()===name);if(p)rows=distinctionRawReport(r,p);if(current()&&reportDetailsDeferred)reuse.put(r);}
+   else if(kind==='comparison'&&!entry.backupFileOmitted)rows=distinctionRawComparison(entry,await distinctionReadComparison(entry),name);
+   if(!current())throw Error('Distinction inputs changed');pending.push({rows,key,rev});if(pending.length>=8)flush();await MIDIR_BUNDLE.pause();
+  }
+  flush();if(deliveryPlaying()||document.hidden){distinctionDirty=true;return;}if(current()&&window.MIDIR_COMBAT_WORKER?.available()&&(state.reports.length||state.burstComparisons?.length))await distinctionProjection(reuse);
+  else if(current()&&!state.reports.length&&!state.burstComparisons?.length){const key=await archiveDigest(input);const profile=distinctionProfile(name);if(current()&&(profile.normalKey!==key||!Array.isArray(profile.projectionRows)||profile.projectionRows.length)){if(reportDetailsDeferred)await rhCachePrune([name,null]);if(current())distinctionCommit(name,p=>{p.normalKey=key;p.projectionRows=[];});}}
+  if(!current())distinctionDirty=true;
+ }catch(e){if(!current())distinctionDirty=true;else{distinctionError=true;console.warn('Distinction processing paused; saved awards retained',e);}}
+ finally{reuse.clear();distinctionRunning=false;distinctionRefresh();if(distinctionDirty&&!distinctionTimer&&companionPrefs().secretSauce&&distinctionName())distinctionTimer=setTimeout(distinctionRun,900);window.MIDIR_ACHIEVEMENT_DELIVERY?.catalog();}
+}
+// Portable fallback: use an already-computed legacy projection; don't start a new
+// synchronous whole-library scorer merely for a showcase.
+function distinctionFallback(combat,extra,rows){if(!companionPrefs().secretSauce||!distinctionName()||window.MIDIR_COMBAT_WORKER?.available())return;const owner=state,name=distinctionName(),input=distinctionInputs(),distinctions=combat.rhRows.flatMap(r=>r.distinctionScores||[]);setTimeout(async()=>{try{const key=await archiveDigest(input);if(state===owner&&input===distinctionInputs()&&companionPrefs().secretSauce)distinctionProjectionCommit(name,key,{rows,facts:state.achievementCombatFacts||{},distinctions});}catch(e){console.warn('Portable distinction receipts could not be saved',e);}},0);}
+function distinctionDetails(row){const tr=distinctionTr,r=row?.qualification,h=row?.prerequisite;if(!r)return '';const n=Number(r.value),value=Number.isFinite(n)?Math.round(n).toLocaleString(): '—';const measure=r.mode==='clears'?tr('Verified boss clears'):tr(distinctionLabel(r.mode,r.seconds));return `<div class="distinction-receipt"><strong>${esc(tr('Qualifying result'))}: ${esc(value)} ${r.mode==='clears'?'':esc(tr('DPS'))}</strong><small>${esc(measure)}${r.seconds&&r.mode!=='burst'?' · '+r.seconds+'s':''} · ${esc(r.arc?tr(DISTINCTION_ARCS[r.arc]):tr('Overall'))}</small><small>${esc(tr('Source'))}: ${esc(r.context||r.reportId||r.source)}${r.reportName?' · '+esc(r.reportName):''}${r.scope?' · '+esc(tr(r.scope)):''}${r.date?' · '+esc(new Date(r.date).toLocaleDateString()):''}</small>${r.player?`<small>${esc(r.player)}</small>`:''}${h?`<small>${esc(tr('Previous qualifying result'))}: ${esc(Math.round(h.value).toLocaleString())}${h.date?' · '+esc(new Date(h.date).toLocaleDateString()):''}</small>`:''}</div>`;}
+function distinctionBookDetail(k,matches){const d=k.distinction;if(!d)return '';const tr=distinctionTr;return `<div class="distinction-kind"><small>${esc(tr(d.category==='damage-records'?'Damage Records':d.category==='rotation-mastery'?'Rotation Mastery':'Combat'))} · ${esc(tr(d.arc?DISTINCTION_ARCS[d.arc]:'Overall'))}</small>${d.threshold?`<strong>${esc(Number(d.threshold).toLocaleString())}${d.mode==='clears'?'':' '+esc(tr('DPS'))}</strong>`:''}</div>${matches.map(distinctionDetails).join('')}`;}
+function distinctionMedalRows(arc){
+ const on=companionPrefs().secretSauce,history=distinctionHistory(),rows=[];
+ for(const [id,award] of history){const k=distinctionDefs.get(id);if(!k||achBookCombat(k)&&!on)continue;const d=k.distinction;
+  if(d?.arc===arc){const family=d.mode==='burst'?'burst':d.mode;rows.push({family,k,award});}
+  else if(d?.reversal&&award.qualification?.arc===arc&&on)rows.push({family:'reversal',k,award});
+  else if(!achBookCombat(k)&&!achMeta(id)&&!/^arcana-|^tour-|^craft-/.test(id)&&achBookTags(k).has('arcana-'+arc))rows.push({family:'training',k,award});
+ }
+ return rows;
+}
+function distinctionPersonalBest(arc,family){const profile=state.distinctionLedger?.profiles?.[JSON.stringify([distinctionName()])];let best=null;for(const row of Object.values(profile?.peaks||{}))if(row.arc===arc&&row.mode===family&&(!best||row.value>best.value))best=row;return best;}
+function distinctionShowcase(){const arc=state.arcana,tr=distinctionTr,rows=distinctionMedalRows(arc),groups=new Map(),labels={encounter:'Encounter DPS',burst:'Burst DPS',best:'Recorded Peak',repeatable:'Cooldown Aware',clears:'Verified boss clears',improvement:'Rotation improvement',reversal:'Secret',training:'Training'};
+ for(const row of rows){const list=groups.get(row.family)||[];list.push(row);groups.set(row.family,list);}const medals=[...groups].map(([family,list])=>{list.sort((a,b)=>achBookGrade(b.k)-achBookGrade(a.k)||(b.k.distinction?.threshold||0)-(a.k.distinction?.threshold||0));const {k,award}=list[0],best=companionPrefs().secretSauce?distinctionPersonalBest(arc,family):null,value=best?.value??award.qualification?.value;return `<button class="distinction-medal chronicle-grade-${achBookGrade(k)}" type="button" data-act="distinction-show:${family}"><span class="distinction-medal-icon" aria-hidden="true">${k.icon}</span><strong>${esc(tr(labels[family]))}</strong><small>${value>0&&['encounter','burst','best','repeatable','clears'].includes(family)?esc(Math.round(value).toLocaleString())+(best?.seconds?' · '+best.seconds+'s':''):esc(tr(list.length+' awards'))}</small></button>`;}).join('');
+ const on=companionPrefs().secretSauce,pending=on&&!!distinctionName()&&(distinctionDirty||distinctionRunning)&&!!(state.reports.length||state.burstComparisons?.length),unavailable=on&&distinctionError;
+ return `<section id="arcana-distinction-showcase" class="arcana-distinction-showcase"><h3>${esc(tr('Arcana Distinctions'))}</h3>${medals?`<div class="distinction-medals">${medals}</div>`:`<p class="hint">${esc(tr('Earn distinctions to decorate this Arcana.'))}</p>`}${pending?`<small class="distinction-status" role="status">${esc(tr('Updating distinctions…'))}</small>`:''}${unavailable?`<small class="distinction-status" role="status">${esc(tr('Distinction updates paused. Saved awards are safe.'))} <button data-act="distinction-retry">${esc(tr('Retry'))}</button></small>`:''}</section>`;}
+const distinctionRendered=new WeakMap();
+function distinctionRefresh(){const el=$('arcana-distinction-showcase');if(!el||state.page!=='rotation'||rotationView!=='reference')return;const html=distinctionShowcase();if(distinctionRendered.get(el)===html)return;const focused=document.activeElement?.closest?.('[data-act^="distinction-show:"]')?.dataset.act;el.outerHTML=html;const next=$('arcana-distinction-showcase');distinctionRendered.set(next,html);window.MIDIR_I18N?.apply(next);if(focused)Array.from(next.querySelectorAll('[data-act]')).find(b=>b.dataset.act===focused)?.focus({preventScroll:true});}
+function distinctionOpen(family){const rows=distinctionMedalRows(state.arcana).filter(x=>x.family===family);if(!rows.length)return;const tr=distinctionTr,best=companionPrefs().secretSauce?distinctionPersonalBest(state.arcana,family):null,old=$('distinction-dialog');old?.remove();const dlg=document.createElement('dialog');dlg.id='distinction-dialog';dlg.className='distinction-dialog';dlg.innerHTML=`<div class="row between"><h2>${esc(tr(DISTINCTION_ARCS[state.arcana]||'Arcana Distinctions'))}</h2><button type="button" aria-label="${esc(tr('Close'))}">✕</button></div>${best?`<h3>${esc(tr('Personal best'))}: ${esc(Math.round(best.value).toLocaleString())} ${esc(tr('DPS'))}</h3>`:''}${rows.sort((a,b)=>achBookGrade(b.k)-achBookGrade(a.k)||(b.k.distinction?.threshold||0)-(a.k.distinction?.threshold||0)).map(({k,award})=>`<article class="distinction-dialog-entry chronicle-grade-${achBookGrade(k)}"><strong>${k.icon} ${esc(tr(k.name))}</strong><p>${esc(tr(k.description))}</p>${distinctionDetails(award)}</article>`).join('')}`;document.body.append(dlg);dlg.querySelector('button').onclick=()=>dlg.close();dlg.addEventListener('close',()=>dlg.remove(),{once:true});dlg.showModal();window.MIDIR_I18N?.apply(dlg);}
+const distinctionReference=referencePage;referencePage=function(){const html=distinctionReference(),marker='<h2>';const at=html.indexOf(marker),end=at<0?-1:html.indexOf('</h2>',at);return end>=0?html.slice(0,end+5)+distinctionShowcase()+html.slice(end+5):distinctionShowcase()+html;};
+// Delegation covers the in-place medal refresh without rebuilding the Arcana page.
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-act^="distinction-"]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();if(b.dataset.act==='distinction-retry')distinctionChanged();else if(b.dataset.act.startsWith('distinction-show:'))distinctionOpen(b.dataset.act.slice(17));},true);
+window.MIDIR_DISTINCTIONS={saved:distinctionSaved,changed:distinctionChanged,projection:distinctionProjection,fallback:distinctionFallback};
+distinctionScope={owner:state,key:distinctionScopeKey()};reportStorageReady.then(()=>distinctionSchedule());
+
+// Warm only visible Arcana-menu destinations with prior actual use or explicit
+// hover/focus intent. The menu consumes no report evidence for this prediction.
+const featureWarmLoader=window.MIDIR_LAZY_FEATURES,featureWarmRecent=new Map();
+let featureWarmIntent=null,featureWarmScope=null;
+const featureWarmHub=()=>state.page==='rotation'&&lastHubArcana===state.arcana&&rotationView==='reference';
+const featureWarmRoutes=()=>Array.from(document.querySelectorAll('#app .rotation-shortcut[data-act^="hub:"]')).filter(b=>!b.disabled&&!b.hidden).map(b=>b.dataset.act.slice(4));
+const featureWarmKeys=view=>featureWarmLoader.required('rotation',view,state);
+const featureWarmAllowed=()=>featureWarmHub()&&!document.hidden&&!document.querySelector('dialog[open]')&&!distinctionBusy()&&!distinctionRunning&&!deliveryEvaluating&&!deliveryPlaying()&&!rhBackground?.pending&&!rhBoundedJob?.pending&&!vaultIndexedJob?.pending;
+const featureWarmer=featureWarmLoader?.createWarmup({allowed:featureWarmAllowed,quiet:()=>matchMedia('(pointer: coarse)').matches?4500:2500,choose:()=>{
+ const routes=featureWarmRoutes().filter(v=>featureWarmKeys(v).some(k=>!featureWarmLoader.ready(k)));
+ const preferred=[featureWarmIntent,featureWarmRecent.get(state.arcana),...routes.filter(v=>Number(state.minigameVisits?.[state.arcana+':'+v])>0).sort((a,b)=>Number(state.minigameVisits[state.arcana+':'+b])-Number(state.minigameVisits[state.arcana+':'+a]))];
+ const target=preferred.find(v=>routes.includes(v));return target?featureWarmKeys(target):[];
+}});
+function featureWarmSync(){if(!featureWarmer)return;const next=featureWarmHub()&&$('rotation-lab-arcana')?state.arcana:null;if(next!==featureWarmScope){featureWarmScope=next;featureWarmIntent=null;featureWarmer.sync(next);}if(!next&&state.page==='rotation'&&lastHubArcana===state.arcana&&!$('lazy-feature-progress')&&!$('lazy-feature-retry')&&featureWarmKeys(rotationView).every(k=>featureWarmLoader.ready(k))&&!['reference','home','highlights','craft'].includes(rotationView))featureWarmRecent.set(state.arcana,rotationView);}
+const featureWarmRender=render;render=function(){featureWarmRender();featureWarmSync();};
+function featureWarmHint(event){if(!featureWarmScope||event.type==='pointerover'&&event.pointerType==='touch')return;const button=event.target.closest?.('#app .rotation-shortcut[data-act^="hub:"]');if(!button||button.disabled)return;const view=button.dataset.act.slice(4);if(!featureWarmKeys(view).some(k=>!featureWarmLoader.ready(k)))return;if(featureWarmIntent!==view){featureWarmIntent=view;featureWarmer?.activity();}}
+document.addEventListener('pointerover',featureWarmHint,{passive:true});document.addEventListener('focusin',featureWarmHint);
+document.addEventListener('pointerout',e=>{const b=e.target.closest?.('#app .rotation-shortcut[data-act^="hub:"]');if(b&&featureWarmIntent===b.dataset.act.slice(4)&&!b.contains(e.relatedTarget)){featureWarmIntent=null;featureWarmer?.activity();}},{passive:true});
+for(const type of ['pointerdown','keydown','wheel','scroll','input','change','visibilitychange'])document.addEventListener(type,()=>featureWarmer?.activity(),{capture:true,passive:true});
 companionApplyAppearance();
 render();
 

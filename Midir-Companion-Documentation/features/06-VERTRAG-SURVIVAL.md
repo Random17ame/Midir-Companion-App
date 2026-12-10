@@ -1,6 +1,6 @@
 # Vertrag — Giant Phase Survival Grounds
 
-**Applies to:** Arcana Companion 0.4.0.
+**Applies to:** Arcana Companion 0.4.1h.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
@@ -45,6 +45,12 @@ On touch screens and narrow viewports, the Trial/Endless mode selector is **belo
 ## Mastery records and evidence
 
 Untouched four-giant trial clears now have their own persistent count, distinct from unrelated perfect runs, supporting cross-activity mastery.
+
+## Responsiveness
+
+Vertrag avoids replacing identical HUD markup. Original simulation and rewards are unchanged.
+
+Unchanged timer, score, zoom and potion labels are not rewritten on every frame. Movement, camera and encounter timing are unchanged.
 
 ## Source references
 

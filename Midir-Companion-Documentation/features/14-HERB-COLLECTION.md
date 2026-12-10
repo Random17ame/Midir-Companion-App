@@ -1,10 +1,12 @@
 # Herb Collection and Precision Harvest
 
-**Applies to:** Arcana Companion 0.4.0.
+**Applies to:** Arcana Companion 0.4.1h.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
 ## Activity
+
+- During Precision Harvest, update only changed storage counts and HUD text. Motion and lifespan presentation use transforms, with field dimensions cached per spawn. Timing, target rules and reward requirements are unchanged.
 
 - Herb collection and timing exercises produce local collection progress and item-based reward hooks. The mini-activity is usable with touch-friendly input where supported.
 

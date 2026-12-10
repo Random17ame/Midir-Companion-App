@@ -1,6 +1,6 @@
 # Ogham Runes — Inventory, Five-Socket Arcana Loadouts and Practice Rerolls
 
-**Applies to:** Arcana Companion 0.4.0.
+**Applies to:** Arcana Companion 0.4.1h.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
@@ -122,6 +122,8 @@ Controls, word-picker headings and socket instructions are localized separately 
 ## Simulation achievements
 
 Track successful simulated rerolls, maximum-level three-line Masterwork results, simulated disassembly and highest refund rate. Check saved simulated Rune collection, all 26 words, simulated-only synergy and five-slot Arcana loadouts for collection milestones. Manual owned inventory does not qualify. Older saved reroll totals supply only a lower bound; not all past disassembled runes can be recovered.
+
+Inventory search reuses its ranked results for match totals and moves only out-of-order existing cards or containers. Grouping, stable ordering, search relevance, drag handlers and equipment links are unchanged. Combination summaries reuse one calculation per render.
 
 ## Source references
 

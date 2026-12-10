@@ -1,6 +1,6 @@
 # Settings, navigation and mobile app
 
-**Applies to:** Arcana Companion 0.4.0.
+**Applies to:** Arcana Companion 0.4.1h.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
@@ -11,10 +11,10 @@
 
 ## UI and localization
 
-- The version badge reads **Offline Companion 0.4.0** (localized in Korean and Spanish). Offline describes the application, not an edition or connection status; the version has no Draft suffix.
+- The version badge reads **Offline Companion 0.4.1h** (localized in Korean and Spanish). Offline describes the application, not an edition or connection status; the version has no Draft suffix.
 
 - Shared desktop/mobile visual palette with responsive layouts, menu controls and adjustable accessibility preferences including independent background and accent palettes, text size, reduced motion and tooltip timing.
-- **Appearance → Background theme** applies Midnight (default), Charcoal, Deep Ocean, Deep Forest, Amethyst or Ember to the shared shell, panels and navigation across routes. Accent, parchment, game artwork and semantic status colors remain independent; the preference is saved with the profile.
+- **Appearance → Background theme** applies Midnight (default), Charcoal, Deep Ocean, Deep Forest, Amethyst or Ember to the shared shell, panels, navigation and ordinary button surfaces across routes. Accent, parchment, game artwork and semantic status colors remain independent; the preference is saved with the profile.
 - **Appearance → Rune orientation** switches all Ogham stone artwork between Horizontal (game) and Vertical (traditional). The saved preference rotates the same images counterclockwise without changing the inventory or equipment. Old profiles default to horizontal.
 - English, Korean and Spanish selection are available; some standalone activity translations may remain partial.
 
@@ -55,7 +55,7 @@
 
 ## Deferred feature initialization
 
-The shared loader evaluates 16 scripts on demand: nine feature scripts (Theta, Vertrag, Tower Range Lab, Crom Bás Invaders, Pig Pursuit, Bandit Hunt, Cutting Chorus, Frame Bowling and the Litany calculator), four shared economy providers, and three data catalogs. Settings and Debuff Academy do not need them; feature routes request their dependencies, and the Vault and backup/restore preflight the complete 16-script set. Bandit Hunt also loads Crom for shared rewards; Frame Bowling is shared by both positioning labs. Late-loaded Litany registers its application handlers once. The reforge, Erg, herb and Special Upgrade providers load together before reward-bearing gameplay routes; saved progression also triggers their preflight for live local award evaluation. Ogham state normalization remains eager to preserve inventory initialization and reference navigation. The reforge table, Echostone talent map and Ogham effect catalog are deferred until a relevant equipment/rune route, Vault, backup/restore or saved-progress award evaluation requires them. The normalized reforge pool is created on demand and released outside the simulator; raw loaded catalogs remain available until reload. The offline shell still caches the scripts. A localized loading state offers Settings and a failed load offers Retry; concurrent loads share one request and obsolete navigation does not replace the current view. Loaded scripts stay available until reload. A safe independent route automatically releases revision-identified detailed reports; active backup/import/archive operations and unversioned legacy evidence retain their existing safeguards. This is evaluation deferral, not removal of offline cache files.
+The shared loader evaluates 16 scripts on demand: nine feature scripts (Theta, Vertrag, Tower Range Lab, Crom Bás Invaders, Pig Pursuit, Bandit Hunt, Cutting Chorus, Frame Bowling and the Litany calculator), four shared economy providers, and three data catalogs. Settings and Debuff Academy do not need them; feature routes request their dependencies, the Vault loads saved-progression providers only, and backup/restore preflight the complete 16-script set. Bandit Hunt also loads Crom for shared rewards; Frame Bowling is shared by both positioning labs. Late-loaded Litany registers its application handlers once. The reforge, Erg, herb and Special Upgrade providers load together before reward-bearing gameplay routes; saved progression also triggers their preflight for live local award evaluation. Ogham state normalization remains eager to preserve inventory initialization and reference navigation. The reforge table, Echostone talent map and Ogham effect catalog are deferred until a relevant equipment/rune route, Vault, backup/restore or saved-progress award evaluation requires them. The normalized reforge pool is created on demand and released outside the simulator; raw loaded catalogs remain available until reload. The offline shell still caches the scripts. A localized loading state offers Settings and a failed load offers Retry; concurrent loads share one request and obsolete navigation does not replace the current view. Loaded scripts stay available until reload. A safe independent route automatically releases revision-identified detailed reports; active backup/import/archive operations and unversioned legacy evidence retain their existing safeguards. This is evaluation deferral, not removal of offline cache files.
 
 Eligible hosted indexed Vault profiles can prepare their view without bulk hydration. Legacy scope recovery, destructive archive operations and portable Vault views can still use the full-evidence fallback.
 
@@ -64,6 +64,14 @@ Eligible hosted indexed Vault profiles can prepare their view without bulk hydra
 Five non-Secret prestige switches save immediately and control notification presentation only; Secret cannot be disabled individually. The restore celebration switch defaults on and can suppress the entire welcome-back parade. Incoming backups do not overwrite the receiving device’s notification preferences. Reduced motion disables ceremonial animations while retaining static decoration and confirmation.
 
 Online shell downloads remain usable if caching a successful response fails (for example, because of quota); offline use still requires previously cached resources.
+
+After a quiet period on the Arcana menu, supported browsers may initialize one visible feature's missing scripts using hover/focus intent, current-session route history or existing saved visit history. The quiet period is 2.5 seconds for fine pointers and 4.5 seconds for coarse pointers; require an idle callback with at least 8 ms available. At most eight modules start per menu visit, one at a time, at low request priority; foreground requests share/promote the in-flight script. No eager sweep on startup, no prediction without a visited or intended destination, no new report reads or calculations requested by the warmer, and no full-profile write for prediction. Speculatively ready providers do not by themselves trigger the Vault's saved-progress preflight. Hidden tabs, save-data, known memory of 2 GiB or less, 2G connections and unsupported idle APIs skip warming; busy operations and dialogs defer it. Leaving the menu cancels queued work. An already-started script may finish; a failed speculative request stops warming for that visit, with normal foreground retry retained.
+
+Deferred feature initialization reports the actual number of ready modules using a progress bar, with Settings and Arcana Simulators navigation. The feature itself cannot safely render until its required scripts are ready.
+
+## Responsiveness
+
+The installed application serves the version-consistent cached shell first. New shells install separately and activate after previous clients close. The update-ready message asks users to close all Companion tabs/windows and reopen. Ordinary navigation avoids a full profile save; actual preference and progression changes retain existing save paths.
 
 ## Source references
 

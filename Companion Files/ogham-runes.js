@@ -185,16 +185,17 @@ function positionRune(s,source,rid,target,side='before'){init(s);const a=collect
 }
 function inventoryBlocks(s,query='',source='owned'){
  init(s);const ranked=inventoryList(s,query,source),groups=s.inventoryPrefs.containers[source],order=groupOrder(s,source),lookup=new Map(ranked.map((item,i)=>[item.r.id,{...item,i}]));
+ const byToken=new Map(groups.map(g=>[groupToken(g.id),g])),membersByGroup=new Map();for(const item of ranked){const id=item.r.groupId;if(id){if(!membersByGroup.has(id))membersByGroup.set(id,[]);membersByGroup.get(id).push(item);}}
  const blocks=[],placed=new Set();for(const token of order){
-  const group=groups.find(g=>groupToken(g.id)===token);
-  if(group){const members=ranked.filter(x=>x.r.groupId===group.id);blocks.push({type:'group',group,members,match:members.some(x=>x.search.match)||(!query?false:group.label.toLowerCase().includes(normSearch(query)))});placed.add(token);}
+  const group=byToken.get(token);
+  if(group){const members=(membersByGroup.get(group.id)||[]);blocks.push({type:'group',group,members,match:members.some(x=>x.search.match)||(!query?false:group.label.toLowerCase().includes(normSearch(query)))});placed.add(token);}
   else {const found=lookup.get(token);if(found&&!found.r.groupId){blocks.push({type:'rune',...found,match:found.search.match});placed.add(token);}}
  }
- for(const g of groups)if(!placed.has(groupToken(g.id))){const members=ranked.filter(x=>x.r.groupId===g.id);blocks.push({type:'group',group:g,members,match:members.some(x=>x.search.match)});}
+ for(const g of groups)if(!placed.has(groupToken(g.id))){const members=(membersByGroup.get(g.id)||[]);blocks.push({type:'group',group:g,members,match:members.some(x=>x.search.match)});}
  for(const item of ranked)if(!item.r.groupId&&!placed.has(item.r.id))blocks.push({type:'rune',...item,match:item.search.match});
  if(normSearch(query))blocks.sort((a,b)=>Number(b.match)-Number(a.match));
  else if(s.inventoryPrefs.sort!=='manual')blocks.sort((a,b)=>{
-  const ix=x=>x.type==='group'?Math.min(...x.members.map(m=>ranked.indexOf(m)).concat([999999])):ranked.findIndex(row=>row.r.id===x.r.id);
+  const ix=x=>x.type==='group'?(x.members.length?Math.min(999999,lookup.get(x.members[0].r.id).i):999999):lookup.get(x.r.id).i;
   return ix(a)-ix(b);
  });
  return blocks;
@@ -208,17 +209,17 @@ function init(s){if(!s||typeof s!=='object')s={};s.achievementStats=s.achievemen
  for(const [source,items,key] of [['owned',s.runes,'order'],['simulated',s.simulatedRunes,'simOrder']]){
   const present=new Set(items.map(r=>r.id)),raw=Array.isArray(prefs.containers[source])?prefs.containers[source]:[];
   const seen=new Set();prefs.containers[source]=raw.filter(g=>g&&typeof g.id==='string'&&!seen.has(g.id)&&seen.add(g.id)).map(g=>({id:g.id,label:String(g.label||'').slice(0,48)}));
-  const groups=prefs.containers[source],labels=new Map(groups.filter(g=>g.label).map(g=>[g.label.toLocaleLowerCase(),g.id]));
+  const groups=prefs.containers[source],groupIds=new Set(groups.map(g=>g.id)),labels=new Map(groups.filter(g=>g.label).map(g=>[g.label.toLocaleLowerCase(),g.id]));
   for(const r of items){
    r.arcanaTag=validTag(r.arcanaTag);
-   if(!groups.some(g=>g.id===r.groupId))r.groupId=null;
+   if(!groupIds.has(r.groupId))r.groupId=null;
    // One-time upgrade of 0.3.12k free-text labels to movable visual containers.
    const legacy=String(r.group||'').trim().slice(0,48);
-   if(legacy&&!r.groupId){const labelKey=legacy.toLocaleLowerCase();let id=labels.get(labelKey);if(!id){id='og-box-'+prefs.nextGroupId++;groups.push({id,label:legacy});labels.set(labelKey,id);}r.groupId=id;}
+   if(legacy&&!r.groupId){const labelKey=legacy.toLocaleLowerCase();let id=labels.get(labelKey);if(!id){id='og-box-'+prefs.nextGroupId++;groups.push({id,label:legacy});groupIds.add(id);labels.set(labelKey,id);}r.groupId=id;}
    if(legacy)r.group='';
   }
-  const valid=new Set([...present,...groups.map(g=>groupToken(g.id))]);const original=Array.isArray(prefs[key])?prefs[key]:[];
-  prefs[key]=[...new Set(original.filter(id=>valid.has(id))),...groups.map(g=>groupToken(g.id)).filter(id=>!original.includes(id)),...items.map(r=>r.id).filter(id=>!original.includes(id))];
+  const valid=new Set([...present,...groups.map(g=>groupToken(g.id))]);const original=Array.isArray(prefs[key])?prefs[key]:[],originalIds=new Set(original);
+  prefs[key]=[...new Set(original.filter(id=>valid.has(id))),...groups.map(g=>groupToken(g.id)).filter(id=>!originalIds.has(id)),...items.map(r=>r.id).filter(id=>!originalIds.has(id))];
  }
 
  for(const [arcana,ids] of Object.entries(s.compareLoadouts)){if(!ARCANA.some(a=>a[0]===arcana)||!Array.isArray(ids)){delete s.compareLoadouts[arcana];continue;}const valid=new Set([...s.runes,...s.simulatedRunes].map(r=>r.id)),used=new Set();s.compareLoadouts[arcana]=Array.from({length:5},(_,i)=>{const id=ids[i];if(!valid.has(id)||used.has(id))return null;used.add(id);return id;});}
@@ -297,15 +298,15 @@ function favoriteRune(s,id,enabled){init(s);const rune=findRune(s,id);if(!rune)r
 const normSearch=v=>String(v??'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase().trim();
 function searchableRune(r,s){const effects=activeEffects(s);const lineNames=(r.lines||[]).filter(l=>l.id).map(l=>{const e=effects.find(e=>e.id===l.id)||ATTR.find(e=>e.id===l.id);return [l.id,e?.en,e?.ko,e?.es,e?.name,e?.Name].filter(Boolean).join(' ')});return [r.word,r.name,r.notes,r.group,groupOf(s,r)?.label,r.grade,labelGrade(r.grade),tagName(r),validTag(r.arcanaTag),...lineNames].join(' ');}
 function inventoryMatch(r,s,query){const words=normSearch(query).split(/\s+/).filter(Boolean);if(!words.length)return {match:true,details:[]};const match=words.every(w=>normSearch(searchableRune(r,s)).includes(w));if(!match)return {match:false,details:[]};const effects=activeEffects(s);const details=(r.lines||[]).filter(l=>l.id).map(l=>{const e=effects.find(x=>x.id===l.id)||ATTR.find(x=>x.id===l.id);return {text:e?(e[window.MIDIR_I18N?.language?.()||'en']||e.en||e.name||l.id):l.id,raw:[l.id,e?.en,e?.ko,e?.es,e?.name].join(' '),level:l.level}}).filter(l=>words.some(w=>normSearch(l.raw).includes(w))).slice(0,2);return {match:true,details};}
-function inventoryList(s,query='',source='owned'){init(s);const items=collection(s,source),positions=source==='simulated'?s.inventoryPrefs.simOrder:s.inventoryPrefs.order;const order=new Map(positions.map((id,i)=>[id,i]));const mode=s.inventoryPrefs.sort;const collate=(a,b)=>String(a||'').localeCompare(String(b||''),undefined,{sensitivity:'base'});const ranked=items.map(r=>({r,search:inventoryMatch(r,s,query)}));ranked.sort((a,b)=>{
- if(normSearch(query)&&a.search.match!==b.search.match)return a.search.match?-1:1;
+function inventoryList(s,query='',source='owned'){init(s);const items=collection(s,source),positions=source==='simulated'?s.inventoryPrefs.simOrder:s.inventoryPrefs.order;const order=new Map(positions.map((id,i)=>[id,i]));const mode=s.inventoryPrefs.sort,searchActive=!!normSearch(query),acquired=new Map(items.map((r,i)=>[r,i]));const collate=(a,b)=>String(a||'').localeCompare(String(b||''),undefined,{sensitivity:'base'});const ranked=items.map(r=>({r,search:inventoryMatch(r,s,query)}));ranked.sort((a,b)=>{
+ if(searchActive&&a.search.match!==b.search.match)return a.search.match?-1:1;
  const x=a.r,y=b.r;let n=0;
  if(mode==='favorites')n=Number(!!y.favorite)-Number(!!x.favorite);
  if(mode==='grade')n=GRADES[y.grade]-GRADES[x.grade];
  if(mode==='name')n=collate(x.word,y.word)||collate(x.name,y.name);
  if(mode==='group')n=collate(groupOf(s,x)?.label,groupOf(s,y)?.label);
  if(mode==='arcana')n=Number(!validTag(x.arcanaTag))-Number(!validTag(y.arcanaTag))||collate(tagName(x),tagName(y));
- if(mode==='recent')n=items.indexOf(y)-items.indexOf(x);
+ if(mode==='recent')n=acquired.get(y)-acquired.get(x);
  return n||(order.get(x.id)??0)-(order.get(y.id)??0);
  });return ranked;}
 function equip(s,arcana,slot,id){init(s);if(!ARCANA.some(x=>x[0]===arcana)||slot<0||slot>4||slot>=slotsAt(s.awakening[arcana]??20))return false;s.loadouts[arcana]??=Array(5).fill(null);const load=s.loadouts[arcana],r=findRune(s,id);if(id&&!r)return false;if(id)for(let i=0;i<load.length;i++)if(i!==slot&&load[i]===id)load[i]=null;load[slot]=id||null;return true;}
@@ -431,20 +432,23 @@ function groupCard(s,arcana,block,source){const g=block.group,searchActive=!!nor
  </section>`;
 }
 function renderCollection(s,arcana,source){return inventoryBlocks(s,search,source).map((block,i)=>block.type==='group'?groupCard(s,arcana,block,source):inventoryCard(s,arcana,block.r,block.search,i,source)).join('');}
-function updateSearchDisplay(root,s){const active=!!normSearch(search);
+// Keep the existing nodes and event handlers; move only out-of-order siblings.
+function orderInventoryNodes(parent,nodes){let cursor=parent.firstElementChild;for(const node of nodes){if(node===cursor){cursor=cursor.nextElementSibling;continue;}parent.insertBefore(node,cursor);}}
+function updateSearchDisplay(root,s){const active=!!normSearch(search);let matches=0;
  for(const source of ['owned','simulated']){const blocks=inventoryBlocks(s,search,source),container=root.querySelector(`[data-og-inventory="${source}"]`);if(!container)continue;
  const byId=new Map(Array.from(container.querySelectorAll('.ogham-rune-card'),c=>[c.dataset.ogRuneId,c]));
  const boxes=new Map(Array.from(container.querySelectorAll('.ogham-group-box'),c=>[c.dataset.ogContainerId,c]));
- for(const block of blocks){if(block.type==='group'){
-  const box=boxes.get(block.group.id);if(!box)continue;box.classList.toggle('ogham-search-match',active&&block.match);box.classList.toggle('ogham-search-muted',active&&!block.match);
-  const inner=box.querySelector('.ogham-group-runes');for(const {r,search:found} of block.members){const card=byId.get(r.id);if(card){setCardMatch(card,found,active);inner.appendChild(card);}}
-  container.appendChild(box);
- }else {const card=byId.get(block.r.id);if(card){setCardMatch(card,block.search,active);container.appendChild(card);}}}
+ const ordered=[];for(const block of blocks){if(block.type==='group'){
+  matches+=block.members.filter(m=>m.search.match).length;const box=boxes.get(block.group.id);if(!box)continue;box.classList.toggle('ogham-search-match',active&&block.match);box.classList.toggle('ogham-search-muted',active&&!block.match);
+  const inner=box.querySelector('.ogham-group-runes'),children=[];for(const {r,search:found} of block.members){const card=byId.get(r.id);if(card){setCardMatch(card,found,active);children.push(card);}}
+  orderInventoryNodes(inner,children);ordered.push(box);
+ }else {if(block.search.match)matches++;const card=byId.get(block.r.id);if(card){setCardMatch(card,block.search,active);ordered.push(card);}}}
+ orderInventoryNodes(container,ordered);
  container.querySelectorAll('[data-og-move]').forEach(b=>{b.disabled=active;});
  }
- const status=root.querySelector('#ogham-search-status');if(status)status.textContent=active?['owned','simulated'].reduce((n,source)=>n+inventoryList(s,search,source).filter(x=>x.search.match).length,0)+' '+tr('matches')+' · '+tr('searchKept'):'';
+ const status=root.querySelector('#ogham-search-status');if(status)status.textContent=active?matches+' '+tr('matches')+' · '+tr('searchKept'):'';
 }
-function setCardMatch(card,found,active){card.classList.toggle('ogham-search-match',active&&found.match);card.classList.toggle('ogham-search-muted',active&&!found.match);const detail=card.querySelector('.ogham-search-hit');if(detail)detail.textContent=found.details.map(d=>d.text+(d.level?' · Lv '+d.level:'')).join(' · ');}
+function setCardMatch(card,found,active){card.classList.toggle('ogham-search-match',active&&found.match);card.classList.toggle('ogham-search-muted',active&&!found.match);const detail=card.querySelector('.ogham-search-hit');if(detail){const text=found.details.map(d=>d.text+(d.level?' · Lv '+d.level:'')).join(' · ');if(detail.textContent!==text)detail.textContent=text;}}
 function groupDropTarget(el){const card=el?.closest?.('.ogham-rune-card');if(card)return {kind:'rune',id:card.dataset.ogRuneId,el:card};const box=el?.closest?.('.ogham-group-box');if(box)return {kind:'group',id:box.dataset.ogContainerId,el:box};const inv=el?.closest?.('[data-og-inventory]');return inv?{kind:'inventory',source:inv.dataset.ogInventory,el:inv}:null;}
 function dropPlacement(el,clientX){const r=el.getBoundingClientRect(),fraction=(clientX-r.left)/Math.max(1,r.width);return fraction<.23?'before':fraction>.77?'after':'center';}
 function applyInventoryDrop(s,arcana,source,target,x,payload=dragging){if(!payload||!target||!['owned','simulated'].includes(source))return false;
@@ -489,7 +493,7 @@ function bindTouchGrouping(root,s,arcana){touchDragAbort?.abort();const ctrl=new
  document.addEventListener('pointercancel',e=>{if(active?.pointerId===e.pointerId)cleanup();},{signal:ctrl.signal});
 }
 function renderInventory(root,s,arcana){init(s);
- const count=equipped(s,arcana).length;
+ const count=equipped(s,arcana).length,combos=combinations(s,arcana);
  root.innerHTML=`<div class="ogham-top"><label>${esc(tr('arcana'))}${selector(arcana)}</label><label>${esc(tr('awakening'))}<select id="ogham-awaken">${Array.from({length:51},(_,i)=>`<option value="${i}" ${i===(s.awakening[arcana]??20)?'selected':''}>${i}</option>`).join('')}</select></label><small title="${esc(tr('pointsNote'))}">${esc(tr('region'))} ⓘ</small></div>
 <div class="ogham-main-grid"><div class="ogham-main-loadout"><section class="card ogham-loadout-panel"><div class="ogham-section-head"><h3>${esc(tr('loadout'))} · ${esc(arcanaLabel(arcana))}</h3><span>${count}/5</span></div>
  <div class="ogham-board" aria-label="${esc(tr('loadout'))}">
@@ -499,7 +503,7 @@ function renderInventory(root,s,arcana){init(s);
  </div>
  ${selectedSocketDetails(s,arcana)}
  <p class="ogham-action-hint" id="ogham-equip-hint" role="status">${esc(picked?.fromSlot!=null?'':picked?tr('selectedRune')+': '+(findRune(s,picked.id)?.name||findRune(s,picked.id)?.word||'')+' · '+tr('tapToEquip'):tr('tapInstruction'))}</p>
- <details class="ogham-compact-combos"><summary>${esc(tr('combinations'))} <span>${combinations(s,arcana).filter(x=>x.active).length}/${combinations(s,arcana).length}</span> ⓘ</summary><div class="ogham-combinations">${combinations(s,arcana).map(r=>`<article class="ogham-combo ${r.ready?'ready':''}"><strong>${esc(recipeName(r))}</strong>${r.upcoming?`<small class="ogham-upcoming">${esc(tr('upcoming'))}</small>`:''}<div class="ogham-combo-words">${r.words.map(w=>`<span class="${r.missing.includes(w)?'missing':''}">${wordIcon(w)}${esc(w)}</span>`).join('')}</div><small>${r.points}/9 ${esc(tr('points'))} · ${r.active?tr('active'):r.ready?tr('upcoming'):r.missing.length?tr('missing')+': '+r.missing.join(', '):tr('notEnough')}</small></article>`).join('')}</div></details>
+ <details class="ogham-compact-combos"><summary>${esc(tr('combinations'))} <span>${combos.filter(x=>x.active).length}/${combos.length}</span> ⓘ</summary><div class="ogham-combinations">${combos.map(r=>`<article class="ogham-combo ${r.ready?'ready':''}"><strong>${esc(recipeName(r))}</strong>${r.upcoming?`<small class="ogham-upcoming">${esc(tr('upcoming'))}</small>`:''}<div class="ogham-combo-words">${r.words.map(w=>`<span class="${r.missing.includes(w)?'missing':''}">${wordIcon(w)}${esc(w)}</span>`).join('')}</div><small>${r.points}/9 ${esc(tr('points'))} · ${r.active?tr('active'):r.ready?tr('upcoming'):r.missing.length?tr('missing')+': '+r.missing.join(', '):tr('notEnough')}</small></article>`).join('')}</div></details>
  <details class="ogham-recommend"><summary title="${esc(tr('pointsNote'))}">${esc(tr('recommend'))} ⓘ</summary>${recommendations(s,arcana).map(r=>`<p><strong>${esc(recipeName(r))}</strong> — ${r.words.map(w=>esc(w)).join(' + ')} · ${esc(tr('owned'))} ${r.used.length}/3 · ${esc(tr('missing'))}: ${r.missing.length?r.missing.join(', '):'—'} · ${r.points}/9</p>`).join('')}</details>
 </section></div><div class="ogham-main-inventory"><div class="ogham-inventory-tools card"><label class="ogham-search-label">${esc(tr('search'))}<input id="ogham-search" type="search" autocomplete="off" value="${esc(search)}" placeholder="${esc(tr('searchHint'))}"></label><label class="ogham-sort-label">${esc(tr('sortBy'))}<select id="ogham-sort">${SORTS.map(m=>`<option value="${m}" ${s.inventoryPrefs.sort===m?'selected':''}>${esc(tr('sort'+m[0].toUpperCase()+m.slice(1)))}</option>`).join('')}</select></label></div>
 <small id="ogham-search-status" class="ogham-search-status" role="status" aria-live="polite"></small>

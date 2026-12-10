@@ -1,5 +1,93 @@
 # Historical changelog
 
+## 0.4.1h — Pig Pursuit balance readability and failure (2026-12-09)
+
+1. Display screen-relative correction arrows and matching WASD cues in both modes; correct with keys or the touch balance stick. Use heading-independent pressure, a neutral recovery interval and a different next direction; make a fall immediately end the ride regardless of shields or hearts. [1–2]
+2. Draw the rider leaning about a fixed saddle pivot, with no positional slide or artwork changes. Preserve prior records, obstacle rules and route fatigue. [1–3]
+
+Sources: [1] `Companion Files/ek-pig-pursuit.js`; [2] `Companion Files/styles.css`, `Companion Files/i18n.js`; [3] `tests/pig041h_balance_test.js`, `tests/pig041h_browser_test.py`.
+
+## 0.4.1g — Gameplay accessibility and progression (2026-12-09)
+
+1. Snapshot Tower Lab enemy count and spawn scaling when a wave begins; preserve the Arcana Link purchase control through levels I–X. Add a beginner guided-rotation toggle using existing shared activation rules, visible wave progress, battlefield recharge, and prominent gold/ticket balances with ticket help. [1, 4]
+2. Discourage repeated small loops and stationary farming in Pig Pursuit through bounded recent-route tracking, fatigue warning, health loss and suspension of new pickup spawns during warning; allow a longer grace period in the maze. [2, 4]
+3. Block Glas and Giga Glas encounters when any of the four elemental skills are still locked, present three scripted taunts with the missing skills, then return to camp with previous rewards intact. Persist ticket purchases even before the Tower Lab module loads. [3–4]
+
+Sources: [1] `Companion Files/ev-defense.js`; [2] `Companion Files/ek-pig-pursuit.js`; [3] `Companion Files/as-chicken-invaders.js`; [4] `Companion Files/styles.css`, `tests/gameplay041g_browser_test.py`.
+
+## 0.4.1f — Gameplay responsiveness (2026-12-09)
+
+1. Keep Crom hotbar buttons mounted while cooldowns change, avoid unchanged HUD writes in Vertrag, EV, Pig Pursuit and Bandit Hunt, and coalesce Frame Bowling pointer-move paints to the next frame with a final flush on release. [1–2]
+2. Judge Cutting Chorus input using the current monotonic clock, with unchanged timing windows and scheduled misses; avoid sorting Theta note candidates for nearest/on-deck selection. [1–2]
+3. Reuse Rotation Crafter next-action markup and damage totals on unchanged timer ticks. Preserve game rules and asset bytes. [3–4]
+
+Sources: [1] `as-chicken-invaders.js`, `vertrag-survival.js`, `ev-defense.js`, `ek-pig-pursuit.js`, `bb-bandit-flip.js`, `frame-bowling.js`, `mp-rhythm.js`, `theta-rhythm.js`; [2] `tests/performance041f_gameplay_browser_test.py`; [3] `Companion Files/app.js`, `tests/performance041f_craft_test.js`; [4] `tests/performance041b_asset_test.py`.
+
+## 0.4.1e — Idle feature preparation (2026-12-09)
+
+1. Prepare one visible Arcana feature based on hover/focus intent or actual visit history during quiet browser-idle periods, with one low-priority module at a time and at most eight per menu visit. Stop queued work on departure, hidden tabs, constrained devices, active operations or speculative failure; reuse/promote an in-flight module for foreground entry. [1–2]
+2. Keep speculative providers separate from actual saved-progression requirements; no extra profile save, recording reads or scoring initiated by prediction. Preserve ordinary startup, offline shell and existing feature retries. [1–2]
+3. Preserve artwork and icon bytes and existing cache identity. [3]
+
+Sources: [1] `Companion Files/lazy-features.js`, `Companion Files/app.js`; [2] `tests/performance041e_warmup_test.js`, `tests/performance041e_warmup_browser_test.py`; [3] `tests/performance041b_asset_test.py`.
+
+## 0.4.1d — Shared recording analysis (2026-12-09)
+
+1. Hand recently read structured recordings from raw distinction evaluation to historical normalization; reuse bounded job-local worker reads across reference, scoring, coordination and extra award passes. Large or complex evidence still streams. [1–2]
+2. Persist optional all-Arcana compact recording-group reference summaries for both historical awards and foreground rotation analysis. Validate ordered evidence revisions, comparison digest and restore epoch; cap retained groups and serialized summary size. [1–2]
+3. Preserve score rules, dated awards, ordinary-mode isolation and asset bytes. No new backup payload or permanent raw evidence cache. [1–3]
+
+Sources: [1] `Companion Files/app.js`; [2] `Companion Files/combat-worker.js`, `Companion Files/combat-worker-client.js`; [3] `tests/performance041d_read_reuse_test.js`, `tests/performance041b_asset_test.py`.
+
+## 0.4.1c — Incremental rendering and gameplay-aware processing (2026-12-09)
+
+1. Reuse ranked rune search results for match counts, index group membership and order, and reorder existing DOM nodes only where needed. Preserve group/search semantics and Set A/B equipment. [1]
+2. Cache static Achievement Book category tags in memory without caching earned or hidden visibility. [2]
+3. Yield background distinction processing between recordings and before starting normalization when gameplay begins or the document is hidden. Commit completed raw batches first; resume pending work later. Avoid rewriting an already-valid empty projection. [2]
+4. Preserve all artwork, icons and the artwork cache identifier. [3]
+
+Sources: [1] `Companion Files/ogham-runes.js`; [2] `Companion Files/app.js`; [3] `tests/performance041b_asset_test.py`, `service-worker.js`.
+
+## 0.4.1b — Responsiveness and cached launch (2026-12-09)
+
+1. Load saved progression providers only for Vault entry; retain complete export/restore preflight. Ordinary page navigation no longer saves the full profile. [1–2]
+2. Preserve route scroll positions, cache up to three completed rotation results and stamp persistent Vault milestone inputs. Keep the Book available while recorded results are pending, and update report selection controls in place. [1]
+3. Launch cached shell first; install updates into a separate shell and activate when previous clients close. Preserve every artwork and icon file byte-for-byte, including the existing artwork cache identifier. [3–4]
+4. Reuse Cutting Chorus note nodes and avoid identical HUD updates in Vertrag, Crom Bás and Pig Pursuit. Retain original game timing and rewards. [5]
+
+Sources: [1] `Companion Files/app.js`; [2] `lazy-features.js`; [3] `service-worker.js`, `pwa.js`; [4] `Companion Files/assets/`; [5] `mp-rhythm.js`, `vertrag-survival.js`, `as-chicken-invaders.js`, `ek-pig-pursuit.js`.
+
+## 0.4.1a — Equal Arcana eligibility (2026-12-09)
+
+1. Remove HS/SG-only low-performance exclusions; all Arcana use identical qualifying evidence and chronological prerequisites. Preserve thresholds, award IDs and earned receipts. [1]
+2. Retain the normal first-use evaluation for pre-0.4.1 profiles; no additional raw-evidence migration for the unreleased 0.4.1 build. [1–2]
+
+Sources: [1] `Companion Files/app.js`; [2] `tests/distinctions041_test.js`.
+
+## 0.4.1 — Arcana Distinctions (2026-12-09)
+
+1. Separate actual encounter/burst DPS and critical-neutral rotation records, with independent global and Arcana ladders (10m/s and 4m/s award ceilings respectively). Preserve qualifying receipts and historical award IDs. [1–2]
+2. Add verified per-Arcana clears, normalized improvement, hidden chronological reversals and earned-medal showcases. [1,3]
+3. Schedule incremental raw evidence processing and reuse the bounded worker projection after imports, persist revision stamps and lifetime peaks, and render saved medals without scoring on navigation. Preserve ordinary-mode isolation. [1–4]
+
+Sources: [1] `Companion Files/app.js`; [2] `analysis.js`, `burst-comparison.js`; [3] `styles.css`, `i18n.js`; [4] `combat-worker.js`, `combat-worker-client.js`.
+
+## 0.4.0b — Compact rotation views and batch archiving (2026-12-09)
+
+1. Display six rotation scores in a compact duration-by-mode overview; open one full-width evidence detail with a return control. Preserve missing-result reasons and scoring rules. [1–2]
+2. Select active reports across pages, confirm one batch archive, and maintain archive credits once after committing flags. [1]
+3. Avoid evidence preparation on the Arcana reference menu, keep optional Crafter damage pending, and provide local/deferred-module progress indicators. [1–3]
+
+Sources: [1] `Companion Files/app.js`; [2] `styles.css`, `i18n.js`; [3] `lazy-features.js`.
+
+## 0.4.0a — Responsive views and presentation (2026-12-09)
+
+1. Keep Vault and Highlights layouts visible during calculation; reuse completed compact results and use bounded protected single archive operations. [1]
+2. Include eligible cooldown-aware credited evidence and retained candidates in Recorded Peak without changing cooldown-aware scoring. [1–2]
+3. Preview bookmarks without navigation, add physical shelf styling and apply shared palette to ordinary controls. Reduce Precision Harvest redraw work without changing timing or rewards. [1, 3–4]
+
+Sources: [1] `Companion Files/app.js`; [2] `combat-worker.js`; [3] `styles.css`, `i18n.js`; [4] `herb-collection.js`.
+
 ## 0.4.0 — Arcana Companion (2026-12-09)
 
 1. Rebrand the ordinary shell and public install metadata; retain advanced Midir terminology, legacy launch path, storage keys and manifest identity. Add six persistent background palettes independent of accent. [1–3]

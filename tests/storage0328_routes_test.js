@@ -11,13 +11,13 @@ vm.createContext(cx);vm.runInContext(app.slice(app.indexOf('async function repor
 (async()=>{
  const a=cx.api;await a.reportStorageInitialize();assert.equal(batches,0);assert(cx.reportDetailsDeferred);assert(!state.reports[0].players);assert.equal(maintenance,0);
  for(const page of ['settings','debuff'])assert(!a.reportRouteNeedsEvidence(page,'reference',true));
- for(const view of ['oath','ogham','theta','as-invaders','herbs','pig','bb-bandit','reforge','erg','vertrag','music-calc','rhythm'])assert(!a.reportRouteNeedsEvidence('rotation',view,true),view);
- for(const view of ['reference','craft','highlights','future-unknown'])assert(a.reportRouteNeedsEvidence('rotation',view,true),view);
+ for(const view of ['reference','oath','ogham','theta','as-invaders','herbs','pig','bb-bandit','reforge','erg','vertrag','music-calc','rhythm'])assert(!a.reportRouteNeedsEvidence('rotation',view,true),view);
+ for(const view of ['craft','highlights','future-unknown'])assert(a.reportRouteNeedsEvidence('rotation',view,true),view);
  for(const page of ['vault','imports','records','encounter'])assert(a.reportRouteNeedsEvidence(page,'reference',true));assert(!a.reportRouteNeedsEvidence('vault','reference',false));
  // Simulate Overview's intermediate reference route followed by a game in the same stack.
  state.page='rotation';cx.rotationView='reference';a.requestReportRouteDetails();cx.rotationView='herbs';await a.wait();assert.equal(batches,0);assert.equal(renders,0);
- // An arcana change can reset the view to the reference page; don't bypass the gate.
- state.arcana='dd';assert(a.reportCurrentRouteNeedsEvidence());cx.lastHubArcana='dd';assert(!a.reportCurrentRouteNeedsEvidence());
+ // An Arcana change resets to the lightweight reference menu, with no evidence load.
+ state.arcana='dd';assert(!a.reportCurrentRouteNeedsEvidence());cx.lastHubArcana='dd';assert(!a.reportCurrentRouteNeedsEvidence());
  state.page='vault';cx.backupBusy=true;a.requestReportRouteDetails();await a.wait();assert.equal(batches,0);cx.backupBusy=false;
  a.requestReportRouteDetails();const pending=a.wait();a.requestReportRouteDetails();assert.equal(a.wait(),pending);await pending;assert.equal(batches,1);assert.equal(bursts,1);assert.equal(renders,1);assert.equal(maintenance,1);assert(!cx.reportDetailsDeferred);assert.equal(state.reports[4999].damageHitEvents[0].damage,4999);
  state.page='settings';a.releaseReportDetails();assert(cx.reportDetailsDeferred);assert(!state.reports[0].players);assert.equal((await a.backupReadDetail(state.reports[4999],true)).damageHitEvents[0].damage,4999);

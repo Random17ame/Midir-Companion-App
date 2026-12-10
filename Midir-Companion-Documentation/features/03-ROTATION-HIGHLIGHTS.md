@@ -1,6 +1,6 @@
 # Rotation Highlights
 
-**Applies to:** Arcana Companion 0.4.0.
+**Applies to:** Arcana Companion 0.4.1h.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
@@ -14,10 +14,12 @@
 - Time Shift: exclude every 10s, 30s or 60s candidate intersecting the tracked player’s valid condition `487` interval (session-relative seconds, half-open windows). A zero-length interval excludes the candidate containing its timestamp.
 - Bachram Boost: condition `428` records a single cooldown reset at onset. A window may end at or start at the reset, or run during the remaining boost; a reset strictly inside a window invalidates it. Search includes reset-aligned starts and ends even when no hit lands exactly on the boundary. The expiration is not another reset. The next activation can bypass its pre-reset cooldown once; normal cooldown and hit limits apply thereafter. Ongoing DoT/multi-hit damage retains its existing use budget unless another use is supported. No skill-use packet is required. Conditions on other players or targets, 425 (Acquire Bachram) and 984 (Bachram Speed Boost) do not trigger these rules.
 - Explicit actor-attributed skill ID `58005` and the existing named Time Shift checks retain the 60-second lookback safeguard when no matching positive-duration condition interval is known. A use within its interval (or up to one second before its start for coarse condition timestamps) is covered by the interval; a window may begin exactly at expiration. Bachram Boost is passive: its name alone no longer triggers that lookback or implies a reset. Missing or invalid condition evidence is not proof of absence. No extra durations or cooldown resets are invented.
-- Recorded Peak is unaffected, including the shared non-critical damage baseline. Condition boundaries are included as additional cooldown-aware candidate starts.
+- Both modes share the critical-neutral baseline. Recorded Peak considers condition-boundary starts and retained candidates from either mode; when the legal cooldown-aware credit for a window exceeds its coarse observed grouping, retain that actual credited evidence in the peak candidate. A peak cannot be lower than an eligible cooldown-aware result within the same evaluated evidence and duration. Cooldown-aware rules remain unchanged.
 - Skill observations do not automatically establish who cast a skill: identity and event-shape evidence are checked before attribution.
 
 ## Encounter and display selection
+
+- The highlights layout remains visible during calculations, with dashes for pending results and an indeterminate progress indicator. Completed compact results can be reused on return to the route while inputs are unchanged.
 
 - Prioritize precise, player-attributed **boss-target damage hits** across all supported gates when available. If no precise boss-only hits are available, prefer Gate 2 encounter windows; otherwise use available encounter windows with an explicit approximate-scope warning.
 - Recognize named Marionette Act damage skills, including source-labeled `AI` skill names, as actual puppet skill uses when tied to the player's damage. Passive procs (Redoubled Offensive, Flare, Blast) remain excluded.
@@ -66,6 +68,14 @@ See [Leaderboard Burst Comparisons](21-LEADERBOARD-BURST-COMPARISONS.md).
 Leaderboard evidence is restricted to the individual exported windows, including for related achievements. Recording-wide auxiliary Song of Tuan data does not establish a music renewal or full-encounter achievement. Full-session evidence remains separate even when a recording ID and burst timestamps match. See [Achievement evidence](11-ACHIEVEMENTS-AND-RECORDS.md). Rotation evidence eligibility is unchanged.
 
 The imported award projection now shares bounded recording-group scoring, without applying the interactive shortlist to historical unlocks. Coordination and additional awards consume detailed records sequentially.
+
+The overview displays both scoring modes for 10, 30 and 60 seconds together. Select a score (or an unavailable result for its eligibility explanation) to open a single full-width detail with Single stream, Skill tracks and evidence lists; return via Rotation overview. Pending values remain dashes and only the selected detail is rendered.
+
+## Responsiveness
+
+Up to three completed route projections are retained in memory, keyed by matching evidence and route. Changed inputs invalidate them; unchanged route revisits can reuse completed results.
+
+Historical awards and interactive rotation results share optional revision-checked recording-group summaries. The historical job hands off recently read raw evidence to a bounded worker cache; each transient cache holds at most eight records and a conservative 8 MiB estimated working set. Larger or complex records stream normally. Durable derived summaries contain no full hit stream and are not part of profile backups; at most 256 recent groups per character are retained, with a 64 Ki-character serialization limit per group. Existing global damage reference selection, cooldown rules, comparison reconciliation and historical award evaluation remain authoritative.
 
 ## Source references
 

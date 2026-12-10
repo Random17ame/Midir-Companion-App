@@ -1,9 +1,13 @@
-# Architecture, import and persistence reference — 0.4.0
+# Architecture, import and persistence reference — 0.4.1h
 
-The accompanying **0.4.0** cumulative source is authoritative for this reference. Historical implementation changes are documented in [CHANGELOG.md](CHANGELOG.md).
+The accompanying **0.4.1h** cumulative source is authoritative for this reference. Historical implementation changes are documented in [CHANGELOG.md](CHANGELOG.md).
 
 
 Hosted indexed Vault preparation now caches compact character-scoped facts, streams all historical award candidates and reads individual detailed records on demand. Import commits and protected archive preparation use sequential reads; destructive compaction, manual archive changes and scope recovery retain the existing full-library fallback. Comparisons remain separately cached under the existing count limit. Cold preparation may require multiple passes; no constant-RAM guarantee.
+
+Background distinction evaluation checks gameplay and visibility between recordings and before starting a new normalized projection, committing finished raw batches before yielding. The queue resumes when eligible; it does not forcibly stop a projection already started for a foreground route. A valid empty projection is not saved again. Static achievement category tags are session-local memoized metadata, not a persisted visibility or award cache.
+
+**Shared recorded-evidence work:** historical raw evaluation and the worker use a short-lived LRU of at most eight records and an 8 MiB conservative cost estimate each, transferring ownership of cached raw reads to the worker and clearing on completion, pause or failure. Oversized/complex records are not retained. The cold store may contain `midir-rh-shared-v1` derived all-Arcana group summaries (256 recent groups per character, maximum 64 Ki serialized characters per group), keyed by normalized character and reconciled identity and signed by source order, immutable revisions, overlapping comparison digest and restore epoch. This is disposable derived data, not evidence or a backup field. Misses and quota failures stream normally. Increment the shared summary key/schema and signature rules if summary derivation semantics change.
 
 ## Recording date and startup read contract
 
@@ -91,3 +95,14 @@ The logical `assets/icons/...` IDs in the registry are retained for source ident
 5. [Rotation Highlights cooldown floors and skill-shape rule inventory](ROTATION-SKILL-RULES-INVENTORY.md)
 6. [Session bundle reader](../Companion%20Files/session-bundle.js), [profile backup](../Companion%20Files/profile-backup.js), [burst comparison](../Companion%20Files/burst-comparison.js).
 7. [Ogham](../Companion%20Files/ogham-runes.js), [Litany](../Companion%20Files/hs-litany-lab.js), [atlas resolver](../Companion%20Files/icon-atlas.js), [atlas builder](../tools/build_icon_atlas.py).
+
+## Persistent distinction projections
+
+`distinctionLedger` v1 is profile-owned and keyed by normalized character name. It retains revision stamps, bounded per-metric lifetime peaks, compact reversal pairs and a disposable normalized projection key/rows. `minigameUnlocked` stores immutable qualifying receipts (with earlier proven dates preferred) and reversal prerequisites. The queued evaluator starts on report changes/restore/advanced activation, yields between raw records, saves up to eight at a time, and shares the existing streaming worker projection; mutations cancel stale jobs. Saved values are rendered without scoring on Arcana page visits. Existing profile backup serialization carries these fields; no report bodies are added. Original historical dates and previously earned awards remain authoritative. See the achievement guide for eligibility and portable limitations.
+
+## Cached shell and derived work
+
+The installed shell is cache-first and updates wait for previous clients to close. The Vault preflights only saved progression providers, while backup and restoration preflight every provider. Bounded milestone input/checksum stamps and a small completed Highlights route cache avoid repeat evidence work; invalidation follows evidence changes. Ordinary page navigation does not save the profile.
+
+
+**Idle feature preparation:** After a quiet period on the Arcana menu, supported browsers may initialize one visible feature's missing scripts using hover/focus intent, current-session route history or existing saved visit history. The quiet period is 2.5 seconds for fine pointers and 4.5 seconds for coarse pointers; require an idle callback with at least 8 ms available. At most eight modules start per menu visit, one at a time, at low request priority; foreground requests share/promote the in-flight script. No eager sweep on startup, no prediction without a visited or intended destination, no new report reads or calculations requested by the warmer, and no full-profile write for prediction. Speculatively ready providers do not by themselves trigger the Vault's saved-progress preflight. Hidden tabs, save-data, known memory of 2 GiB or less, 2G connections and unsupported idle APIs skip warming; busy operations and dialogs defer it. Leaving the menu cancels queued work. An already-started script may finish; a failed speculative request stops warming for that visit, with normal foreground retry retained.

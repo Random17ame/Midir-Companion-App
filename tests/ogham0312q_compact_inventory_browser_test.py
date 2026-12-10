@@ -28,6 +28,12 @@ with sync_playwright() as pw:
   page.locator('[data-page="rotation"]').first.click();page.locator('[data-act="hub:ogham"]').first.click()
   page.evaluate("""()=>{const o=MIDIR_OGHAM,s=window.testOgham=o.init({});const grades=['fine','exquisite','masterwork'];for(let i=0;i<32;i++){o.addRune(s,o.REGULAR[i%o.REGULAR.length],grades[i%3]);}for(let i=0;i<24;i++)o.saveSimulatedRune(s,{word:'Coll',grade:'fine',lines:[{id:'src:90030',level:1}]});o.addRune(s,'Dair','fine');s.runes[s.runes.length-1].grade='';o.mount(s,'ev',()=>{});} """)
   owned=page.locator('[data-og-inventory="owned"]'); sim=page.locator('[data-og-inventory="simulated"]')
+  # Stable repeated searches must not reparent any of the 57 inventory cards.
+  page.locator('#ogham-search').fill('Coll')
+  search_stats=page.evaluate("""()=>{const input=document.querySelector('#ogham-search'),nodes=[...document.querySelectorAll('[data-og-rune-id]')],expected=nodes.filter(n=>n.classList.contains('ogham-search-match')).length;const observer=new MutationObserver(()=>{});for(const panel of document.querySelectorAll('[data-og-inventory]'))observer.observe(panel,{childList:true,subtree:true});input.dispatchEvent(new Event('input',{bubbles:true}));const moves=observer.takeRecords().flatMap(r=>[...r.addedNodes]).filter(n=>n.nodeType===1&&n.matches('.ogham-rune-card,.ogham-group-box')).length;observer.disconnect();return {moves,expected,status:document.querySelector('#ogham-search-status').textContent,same:nodes.every(n=>n.isConnected)};}""")
+  assert search_stats['moves']==0 and search_stats['same'] and search_stats['expected']>0 and search_stats['status'].startswith(str(search_stats['expected'])+' '),search_stats
+  print(f"PASS stable search {width}px: zero card reparenting, {search_stats['expected']} matched runes")
+  page.locator('#ogham-search').fill('')
   for pane,n in ((owned,33),(sim,24)):
    assert pane.locator('[data-og-pick]').count()==n
    assert pane.evaluate('(e)=>e.scrollHeight>e.clientHeight&&e.clientHeight<=283&&e.scrollWidth<=e.clientWidth+1')

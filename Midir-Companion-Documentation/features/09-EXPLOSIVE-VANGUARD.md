@@ -1,6 +1,6 @@
 # Explosive Vanguard — Tower Range Lab
 
-**Applies to:** Arcana Companion 0.4.0.
+**Applies to:** Arcana Companion 0.4.1h.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
@@ -35,6 +35,16 @@ When tutorial step 3 opens the Base Manager, step 4 now provides its own promine
 ## Tower challenge records
 
 Actual cleared-wave records support a wave-10 three-tower minimalist challenge, one-tower clear, and per-map wave-50 milestones. The maximum concurrent tower count during each wave is tracked.
+
+Hotbar and mobile cooldown labels avoid redundant text writes while the simulation continues at its existing cadence.
+
+## Guided rotation, currencies and wave progression
+
+Guided rotation is enabled for new campaigns and is toggleable in the battlefield header and Base Manager. It uses ready placed skills with the existing shared Mana Shell, pressure, targeting and cooldown rules, and recharges shells when needed. Disable it to use a custom circuit or manual casts. Existing custom campaigns retain their manual/automatic choice; enabling the custom Auto circuit disables guided mode. Recharge Shells is also available outside the Base Manager.
+
+Gold and ticket balances remain prominent across shop pages. A ticket buys one tower of any price; campaigns start with three, waves do not generate tickets, and selling/refunding ticket-funded towers returns the original ticket. More can be purchased in Crom Bás Invaders (two per purchase). The ticket balance explains these rules on hover or keyboard focus. Arcana Link I–X purchases retain the same button and existing prices/bonuses.
+
+The wave's enemy count, vitality and speed are snapshotted at its start, so mid-wave forging cannot change the completion target; remaining enemies are displayed in the battlefield header. The next wave uses the new tier. [1]
 
 ## Source references
 

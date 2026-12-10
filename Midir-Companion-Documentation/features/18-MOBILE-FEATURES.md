@@ -1,6 +1,6 @@
 # Mobile Features and Touch Support
 
-**Applies to:** Arcana Companion 0.4.0.
+**Applies to:** Arcana Companion 0.4.1h.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
@@ -58,7 +58,7 @@ Source references: [1] `Companion Files/app.js` (`musicTouchBind`, `musicBuffFir
 
 ## Pig Pursuit — dual-stick riding
 
-Pig Pursuit provides separate touch sticks beneath the game: **Carrot direction** controls the direction the pig chases, and **Rider balance** applies independent counterbalancing corrections to keep the rider seated. Both can be held simultaneously with separate fingers. Keyboard and mouse controls remain available on desktop. The mobile controls reuse the game’s existing speed, collision, hard-mode maze, and balance rules.
+Pig Pursuit provides separate touch sticks beneath the game: **Carrot direction** controls the direction the pig chases, and **Rider balance** applies independent counterbalancing corrections to keep the rider seated. Both can be held simultaneously with separate fingers. Keyboard and mouse controls remain available on desktop. The right stick follows the on-screen correction arrow regardless of heading; release it when centered. Falling ends the ride even with remaining hearts or a shield. The mobile controls reuse the same speed, collision, maze and revised balance rules as desktop.
 
 ## EV Tower Range Lab — mobile controls and zoom
 
@@ -101,6 +101,10 @@ Compatible mobile browsers can prepare a disk-backed Transfer ZIP, with a Blob f
 ## Deferred game loading
 
 Independent routes avoid evaluating 16 deferred scripts (nine feature scripts, four shared economy providers and three equipment/rune catalogs). Lightweight Settings startup is available in both modes. Progress views and backup operations load required APIs before use. Localized loading/retry states retain navigation at narrow widths. New route tests cover portrait 390/320px and 844×390 landscape, saved progression and late calculator binding; this is not a full mobile performance audit.
+
+## Responsiveness
+
+Scroll positions are retained in memory for the Vault, Settings, Debuff Academy and rotation reference/detail routes. Targeted updates avoid rebuilding report selection controls.
 
 ## Source references
 

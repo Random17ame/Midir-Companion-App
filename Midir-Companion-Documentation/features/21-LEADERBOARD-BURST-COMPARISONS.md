@@ -1,6 +1,6 @@
 # Personal Bests — Boss Burst Comparisons
 
-**Applies to:** Arcana Companion 0.4.0.
+**Applies to:** Arcana Companion 0.4.1h.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
@@ -64,6 +64,8 @@ The scoringVersion 7 payload also supplies `songOfTuan` with `conditionId:1124`,
 ## Current duration and record selection
 
 Use the duration selector to switch among available 10/30/60s records; choose a player for a multiplayer export or a ranked record for a personal export. The timeline uses the actual selected duration. The full-window skill table and bounded rolling 10s table are distinct. The supplied five-player and personal top-five examples each contain 15 windows; these are examples, not a limit of five imposed by the adapter (eight rows per duration are accepted). One personal comparison is one player, even when records originate from different sessions. Re-import previously normalized scoringVersion 7 comparisons if duration or context evidence was lost. See [duration regression](../../tests/burst0322c_durations_test.js) and [release](../RELEASE-0.3.22C.md).
+
+Shared recording-group reference signatures include the comparison content digest for groups with overlapping comparison evidence; changed evidence or source order invalidates the corresponding summary. Cache absence never substitutes estimated damage for exact evidence.
 
 ## Source references
 

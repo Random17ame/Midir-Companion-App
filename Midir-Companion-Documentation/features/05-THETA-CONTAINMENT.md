@@ -1,6 +1,6 @@
 # Subject Theta: Containment
 
-**Applies to:** Arcana Companion 0.4.0.
+**Applies to:** Arcana Companion 0.4.1h.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
@@ -34,6 +34,8 @@ The Graphics Mode control provides **Auto**, **Performance** and **Full quality*
 A single track projection is shared by the canvas, tap selection and scoring. The target is at 90% track progress; an unplayed note remains visible beyond it until its center passes the end of the playing board. A centered note wholly fits in the wider flat target; only then is Perfect possible. Equal-timing-distance partial hits on the late side have higher judgment precedence than early ones. Surges still use their independent charge and lesson-expiry logic. [1] `Companion Files/theta-rhythm.js`; [3] `tests/theta0311d_judgment_test.py`. The existing low-resolution mobile renderer and shop/timing rules are unchanged.
 
 Artwork is initialized when the Theta view mounts or a run starts, not at application startup. The original images, render paths and timing rules are unchanged.
+
+Nearest and on-deck note selection avoids per-selection sorting, preserving first-match ties and the existing geometric judgment rules.
 
 ## Source references
 

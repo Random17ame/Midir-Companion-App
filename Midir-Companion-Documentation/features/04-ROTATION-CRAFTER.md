@@ -1,6 +1,6 @@
 # Rotation Crafter and Arcana practice
 
-**Applies to:** Arcana Companion 0.4.0.
+**Applies to:** Arcana Companion 0.4.1h.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
@@ -29,6 +29,10 @@ On touchscreens, the hotkey bar is laid out in six columns per row and the Skill
 Rotation Crafter is an untimed sandbox. Begin/Finish are inside the activity; cooldowns, action locks, gauges and skill interactions still apply. Completed nonempty sessions and accepted actions are recorded per Arcana on Finish. Active practice sums inter-action gaps of at most 15 seconds; idle gaps longer than that do not count. These are practice achievements, not wins or flawless completion.
 
 Leaving Crafter through the hub, primary navigation or sidebar finishes the current practice under its original Arcana, stops its timers and retains the usual session credit. Confirmed prestige notifications can display after Finish.
+
+When recorded references are being prepared, the practice interface remains available and estimated damage shows a pending dash. Existing sessions keep their captured reference. The Arcana reference menu does not run evidence calculations merely to list available routes.
+
+The live next-action display and damage estimate reuse unchanged results across timer ticks. A newly accepted action or changed damage reference refreshes the estimate.
 
 ## Source references
 

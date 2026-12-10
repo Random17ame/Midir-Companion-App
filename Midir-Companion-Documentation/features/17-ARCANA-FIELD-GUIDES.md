@@ -1,6 +1,6 @@
 # Arcana field guides
 
-**Applies to:** Arcana Companion 0.4.0.
+**Applies to:** Arcana Companion 0.4.1h.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
@@ -18,6 +18,12 @@ Available simulator links appear before the Arcana strategy summary, which is re
 ## Ogham Rune Inventory
 
 Every Arcana reference page offers a shortcut into the shared Ogham inventory and per-Arcana rune loadouts. The current Arcana selector is stored independently of the item inventory; 30 recipes are displayed as planning hints (ten upcoming NA). Existing skill diagrams and combat calculators do not change; see [Ogham guide](22-OGHAM-RUNE-INVENTORY-AND-SIMULATOR.md).
+
+## Arcana distinctions
+
+Each landing page shows earned medal families beneath the Arcana heading. Select a medal to view its milestones and stored qualification details. Combat medals are drawn from the saved distinction ledger only when Secret Sauce is enabled; associated local training medals remain visible. Page navigation does not initiate scoring. The selected character’s saved best can exceed the highest 4m/s Arcana award threshold. See [Achievement Book](11-ACHIEVEMENTS-AND-RECORDS.md).
+
+The Arcana menu can prepare one likely visible feature during browser idle time based on actual prior visits or deliberate hover/focus. It does not score recordings, save the profile or block other navigation; see [Settings and application](16-SETTINGS-AND-APPLICATION.md) for guardrails.
 
 ## Source references
 

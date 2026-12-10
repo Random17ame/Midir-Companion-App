@@ -16,9 +16,12 @@ with sync_playwright() as p:
   if script=='app.js':
    a=source.index('async function reportDbRead(id)');z=source.index('// Startup needs',a);source=source[:a]+"async function reportDbRead(id){detailReads++;return structuredClone(window.records.find(r=>r.id===id));}\n"+source[z:]
    a=source.index('async function reportDbReadBatch(entries){');z=source.index('async function reportDbRemove',a);source=source[:a]+"async function reportDbReadBatch(entries){throw Error('Full hydration unexpected in bounded route');}\n"+source[z:]
-   a=source.index('async function rhCacheAccess(');z=source.index('function rhBoundedRoute()',a);source=source[:a]+"async function rhCacheAccess(mode,key,value){const k=JSON.stringify(key);if(mode==='readonly')return structuredClone(summaries.get(k));summaryWrites++;summaries.set(k,structuredClone(value));}\nasync function rhCachePrune(){}\n"+source[z:]
+   a=source.index('async function rhCacheAccess(');z=source.index('async function rhSharedSummaryContext(',a);source=source[:a]+"async function rhCacheAccess(mode,key,value){const k=JSON.stringify(key);if(mode==='readonly')return structuredClone(summaries.get(k));summaryWrites++;summaries.set(k,structuredClone(value));}\nasync function rhCachePrune(){}\n"+source[z:]
   pg.add_script_tag(content=source)
  pg.locator('#recording-library').wait_for();pg.locator('nav [data-page="vault"]').click();pg.locator('.achievement-book-launch').wait_for(timeout=20000)
+ pg.locator('[data-act="active-select-all"]').click();assert pg.locator('[data-active-select]:checked').count()==1;assert not pg.locator('[data-act="archive-active-selected"]').is_disabled()
+ pg.locator('[data-active-select]').first.uncheck();assert pg.locator('[data-act="archive-active-selected"]').is_disabled()
+ pg.locator('[data-act="active-select-all"]').click()
  pg.locator('[data-act="report-archive"]').click();pg.locator('[data-act="archive-select-all"]').wait_for();assert pg.locator('[data-archive-select]').count()==10
  pg.locator('[data-act="archive-select-all"]').click();assert pg.locator('.archive-selection').inner_text().find('24 / 24')>=0
  assert pg.locator('[data-archive-select]:checked').count()==10
@@ -29,5 +32,6 @@ with sync_playwright() as p:
  pg.locator('[data-act="archive-select-all"]').click();assert pg.locator('.archive-selection').inner_text().find('0 / 24')>=0;assert pg.locator('[data-act="archive-delete-selected"]').is_disabled()
  for lang in ('ko','es','en'):
   pg.locator('#companion-language').select_option(lang);assert pg.evaluate('document.documentElement.scrollWidth<=innerWidth+2')
+ pg.locator('[data-act="report-active"]').click();assert pg.locator('[data-active-select]:checked').count()==1
  pg.locator('#overview-toggle').click();pg.locator('[data-overview-page="settings"]').click();pg.locator('#companion-secret-sauce').uncheck();pg.locator('nav [data-page="vault"]').click();assert pg.locator('[data-act="archive-select-all"]').count()==0
  assert not errors,errors;print('PASS actual indexed Vault archive selection across 3 pages, individual toggle, clear, locale and ordinary-mode isolation');b.close()

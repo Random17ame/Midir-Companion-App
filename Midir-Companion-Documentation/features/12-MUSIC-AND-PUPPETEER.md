@@ -1,6 +1,6 @@
 # Music Lab and Melodic Puppeteer
 
-**Applies to:** Arcana Companion 0.4.0.
+**Applies to:** Arcana Companion 0.4.1h.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
@@ -75,6 +75,12 @@ Cutting Chorus now records completed sessions, best accuracy, best combo and cho
 ## Untimed performance practice
 
 Rate Isn't a Lie is untimed practice with in-activity Begin/Finish controls and real simulated cooldowns. Music gear achievements recognize meaningful distinct saved gear sets and modeled buff values, rather than requiring a separate instrument for each buff.
+
+## Responsiveness
+
+Cutting Chorus reuses note elements rather than recreating them each frame. Timing, scoring and rewards are unchanged.
+
+Cutting Chorus evaluates input against the current monotonic run clock rather than the last rendered frame. Existing hit windows and expiration rules remain intact.
 
 ## Source references
 

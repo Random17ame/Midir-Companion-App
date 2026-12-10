@@ -61,7 +61,7 @@ function parseReport(source,filename){let root;if(/\.html?$/i.test(filename)){
  }else root=JSON.parse(source);if(root.format==='midir-companion')return cleanExport(root,null,filename);if(root.companion)return cleanExport(root.companion,root,filename);if(!Array.isArray(root.players))throw Error('Unrecognized Midir report format');return{name:filename,version:null,provenance:'legacy-report',title:root.title||filename,encounter:root.encounter||'Unknown',duration:Number(root.duration)||0,sessionStart:null,boss:root.boss||null,players:root.players.map(p=>({name:p.name,entityId:'',arcana:null,deathTimes:null,skills:p.skills||[],damageEvents:p.hits||[]})),targets:[],logicalEncounters:[],reportPlayers:root.players||[]}}
 // Worker protocol
 self.onmessage=({data:m})=>{
- if(m?.release!=='0.4.0'||m.protocol!==1){self.postMessage({protocol:1,release:'0.4.0',error:'Import worker protocol mismatch'});return;}
- try{const record=/\.ndjson$/i.test(m.filename)?cleanExport(window.MIDIR_SESSION_IMPORT.convert(m.source,m.filename).comp,null,m.filename):parseReport(m.source,m.filename);self.postMessage({protocol:1,release:'0.4.0',record});}
- catch(e){self.postMessage({protocol:1,release:'0.4.0',invalid:true,error:e.message||String(e)});}
+ if(m?.release!=='0.4.1a'||m.protocol!==1){self.postMessage({protocol:1,release:'0.4.1a',error:'Import worker protocol mismatch'});return;}
+ try{const record=/\.ndjson$/i.test(m.filename)?cleanExport(window.MIDIR_SESSION_IMPORT.convert(m.source,m.filename).comp,null,m.filename):parseReport(m.source,m.filename);self.postMessage({protocol:1,release:'0.4.1a',record});}
+ catch(e){self.postMessage({protocol:1,release:'0.4.1a',invalid:true,error:e.message||String(e)});}
 };
