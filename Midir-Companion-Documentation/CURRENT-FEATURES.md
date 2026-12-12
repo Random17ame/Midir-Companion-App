@@ -1,6 +1,6 @@
 # Current feature map
 
-**Version:** 0.4.6m.
+**Version:** 0.4.6r.
 
 The 23 numbered guides describe implemented behavior; the [historical changelog](CHANGELOG.md) records changes. See [verification](VERIFICATION.md) for evidence limits and [architecture](COMPANION-REFERENCE.md) for storage, import and asset contracts.
 
@@ -11,7 +11,7 @@ The 23 numbered guides describe implemented behavior; the [historical changelog]
 | Rotation Highlights | Recorded 10/30/60-second peak windows from full reports and 10/30/60s from sufficiently long burst exports and evidence-limited cooldown-aware candidates excluding recorded Time Shift intervals and splitting at Bachram Boost onsets. | [Read](features/03-ROTATION-HIGHLIGHTS.md) |
 | Rotation Crafter and Arcana practice | Configurable untimed sandbox, skill order and pacing, and visual combat scenes. | [Read](features/04-ROTATION-CRAFTER.md) |
 | Subject Theta: Containment | Dark Diviner rhythm-combat trainer, resource management and ten protocols. | [Read](features/05-THETA-CONTAINMENT.md) |
-| Vertrag Survival Grounds | Content Simulation tab, giant-stomp arena, Anchor Rush practice, two-phase Pizza Normal/Chaos practice, Gate 2 Storm Rush and Horse DDR practice, customizable controls and defensive loadouts. | [Read](features/06-VERTRAG-SURVIVAL.md) |
+| Vertrag Survival Grounds | Content Simulation tab, Gate 1 giant-stomp survival, two-phase Pizza Normal/Chaos practice, Gate 2 Storm Rush and Horse DDR practice, customizable controls and defensive loadouts. | [Read](features/06-VERTRAG-SURVIVAL.md) |
 | Crom Bás Invaders | Alchemic Sharpshooter arcade shooter with persistent progression. | [Read](features/07-CROM-INVADERS.md) |
 | Sacred Guardian Oath Workshop | Oath Max and Emergency Oath with compact editable buff cards, direct Enduring Melody values or live calculator link, persona cooldown override, Echostone equipment planning and preparation checklists. | [Read](features/08-SACRED-GUARDIAN-OATH.md) |
 | Explosive Vanguard Tower Range Lab | Experimental route-and-tower defense game. | [Read](features/09-EXPLOSIVE-VANGUARD.md) |

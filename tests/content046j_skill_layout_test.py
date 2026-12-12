@@ -11,7 +11,10 @@ def walk_setup(page,mode,choices):
   step=page.locator('.content-setup');step.wait_for();key=step.get_attribute('data-setup-step')
   if key=='review':return
   if key in choices: page.locator(f'[data-{mode}="wizard:pick:{choices[key]}"]').click()
-  else: page.locator(f'[data-{mode}="wizard:next"]').click()
+  else:
+   choice=page.locator(f'[data-{mode}^="wizard:pick:"][aria-pressed="true"]')
+   if choice.count(): choice.click()
+   else: page.locator(f'[data-{mode}="wizard:next"]').click()
  raise AssertionError('Wizard did not reach review')
 
 with sync_playwright() as p:
@@ -61,7 +64,10 @@ with sync_playwright() as p:
     page.locator('[data-rush=pulse]').tap();assert page.evaluate("__rush.run().action.mode==='pulse'")
     c=page.locator('#rush-canvas');b=c.bounding_box();c.tap(position={'x':b['width']*.62,'y':b['height']*.63});assert page.evaluate('__rush.run().supportZones.length===1')
     page.locator('[data-rush=echoes]').tap();assert page.evaluate("__rush.run().action.mode==='echoes'");c.tap(position={'x':b['width']*.5,'y':b['height']*.63});assert page.evaluate('__rush.run().player.shield>0')
-   page.locator(f'[data-{mode}=anchor]').tap();c=page.locator(f'#{mode}-canvas');b=c.bounding_box();c.tap(position={'x':b['width']*.62,'y':b['height']*.47});assert page.evaluate(f'__{mode}.run().'+('player.anchor.used' if mode=='ddr' else 'anchor.used')+'===1')
+   page.locator(f'[data-{mode}=anchor]').tap()
+   locked=page.evaluate(f'''()=>{{let api=__{mode},r=api.run(),p=r.player,ox=p.x,oy=p.y,pad=document.querySelector('#{mode}-root .midir-analog-pad'),b=pad.getBoundingClientRect();document.body.dispatchEvent(new KeyboardEvent('keydown',{{key:'d',bubbles:true}}));pad.dispatchEvent(new PointerEvent('pointerdown',{{pointerId:95,pointerType:'touch',bubbles:true,clientX:b.right-2,clientY:b.top+b.height/2}}));api.advance(120);document.body.dispatchEvent(new KeyboardEvent('keyup',{{key:'d',bubbles:true}}));pad.dispatchEvent(new PointerEvent('pointerup',{{pointerId:95,pointerType:'touch',bubbles:true}}));return Math.hypot(p.x-ox,p.y-oy)}}''')
+   assert locked<.05,(mode,locked)
+   c=page.locator(f'#{mode}-canvas');b=c.bounding_box();c.tap(position={'x':b['width']*.62,'y':b['height']*.47});assert page.evaluate(f'__{mode}.run().'+('player.anchor.used' if mode=='ddr' else 'anchor.used')+'===1')
    page.locator(f'[data-{mode}=pause]').tap();assert page.evaluate(f'__{mode}.run().paused');assert page.evaluate(f'()=>{{let a=__{mode},t=a.run().elapsed;a.advance(300);return a.run().elapsed===t}}')
    if w>h:
     a=c.bounding_box();pad=stick.bounding_box();assert pad['x']>=a['x']+a['width']-2,(mode,a,pad)

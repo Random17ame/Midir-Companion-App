@@ -7,7 +7,7 @@ Object.assign(window.MIDIR_ROTATION_ICONS,{
  "Marionette Summoning":window.MIDIR_ROTATION_ICONS["Control Marionette"],
  "Showstopper's Echo":window.MIDIR_ROTATION_ICONS["Showstopper"],
  "Spirit Healing Wand":window.MIDIR_ROTATION_ICONS["Healing"],
- "Charge":(window.MIDIR_ICON_URL?.("assets/icons/skills/gui_icon_skill_000_7_15.png")||"assets/icons/skills/gui_icon_skill_000_7_15.png"),
+ "Charge":(window.MIDIR_ICON_URL?.("assets/icons/skills/gui_icon_skill_001_3_0.png")||"assets/icons/skills/gui_icon_skill_001_3_0.png"),
  "Zealous Conviction":(window.MIDIR_ICON_URL?.("assets/icons/skills/gui_icon_skill_AR_SG_4_0.png")||"assets/icons/skills/gui_icon_skill_AR_SG_4_0.png"),
  "Martyr's Consecration":(window.MIDIR_ICON_URL?.("assets/icons/skills/gui_icon_skill_AR_SG_6_0.png")||"assets/icons/skills/gui_icon_skill_AR_SG_6_0.png")
 });

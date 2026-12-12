@@ -9,8 +9,10 @@ function polar(a,r){return {x:Math.cos(a)*r,y:Math.sin(a)*r};}
 // Basic run construction and HP countdown into the first mechanic.
 let run=R.makeRun({difficulty:'normal',party:4,guided:true,strategy:'standard',zoom:1.18,pitch:.76,camera:'center'});
 assert.equal(run.phase.label,'90%');
-assert.equal(run.stage,'prep');
-R.step(run,8.1);
+assert.equal(run.stage,'waiting');
+R.step(run,8.1);assert.equal(run.hp,100);assert(!run.boss.visible);
+Object.assign(run.player,{x:0,y:100});R.step(run,.1);assert.equal(run.stage,'prep');assert(run.boss.visible);
+R.step(run,20.1);
 assert.equal(run.phase.label,'90%');
 assert.equal(run.stage,'mechanic');
 assert(run.stackLocked!==null,'stack angle locked when rush starts');

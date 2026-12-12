@@ -1,6 +1,29 @@
 # Verification ledger
 
-**Current release:** 0.4.6m. Historical entries record the checks performed for their own release, not new execution.
+**Current release:** 0.4.6r. Historical entries record the checks performed for their own release, not new execution.
+
+## 0.4.6r — Skill Knowledge audit, part one
+
+- PASS: local Pages staging (408 public files) and all 22 workflow test commands, including 30 audited entries, Charge/Fire Shield icon mapping, safe paragraph/list/emphasis rendering, 353 guarded asset/icon-code hashes (one intentionally updated mapping hash), 405-path offline cache tests and 50 seeded DDR clears.
+- Verified approved English prose against staged notes and unchanged other Arcana entries against 0.4.6q. No independent revalidation of live skill mechanics or new translations; existing English-only guide prose coverage is retained. Browser visual layout and live deployment remain unverified.
+
+## 0.4.6q — Pizza startup and offline readiness
+
+- PASS: local Pages staging and all 21 GitHub pre-deployment checks, including Pizza startup, initial camera area, 2.5-second phase timing, existing wave/targeting tests, 405-path service-worker cache and offline-readiness doubles, 353 unchanged artwork hashes and 50 seeded DDR clears.
+- Native browser offline launch test attempted; local Chromium blocked HTTP navigation by administrator policy. Live deployment, OS shortcut launch and browser storage retention remain unverified.
+
+## 0.4.6p — Shield of Trust and Gate 1 navigation
+
+- PASS: local Pages staging for 0.4.6p and all 21 pre-deployment test commands, including 353 artwork checks, 50 seeded DDR clears, exact speed combinations, projected active-only ground circle and exclusive Gate 1 navigation.
+- Not tested: physical-device appearance, live deployment, visual match to the linked GIF (unavailable), and legacy browser tests that use the former Arcana shortcut.
+
+## 0.4.6o — Gate 2 practice controls
+
+PASS: local production staging (408 public files), all 20 workflow test commands, 353 artwork hashes, 50 seeded DDR clears, and all three practice routes in Chromium portrait and landscape emulation. New practice regression covers off-center startup, role-dependent casualties, original sanctuary count, NPC Anchor crossings, skill restrictions and cooldowns, non-stacking March/Shadow movement, and the setup flow. Live deployment and physical-device tests not performed.
+
+## 0.4.6n — Rush and loaded skill fidelity
+
+PASS: local production staging (408 public files), all 19 workflow checks including 353 artwork hashes and 50 seeded DDR clears, shared widened strip and reactivation tests, overhead icon and sprite sizing tests. Injected Chromium tests for all three practice routes in portrait and landscape passed, including simultaneous keyboard/touch input while Anchor Rush is loaded. No live deployment or physical-device testing.
 
 ## 0.4.6m — Gate 2 scale and HS support
 

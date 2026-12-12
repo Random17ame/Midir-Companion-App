@@ -1,6 +1,6 @@
 # Arcana field guides
 
-**Applies to:** Arcana Companion 0.4.6k.
+**Applies to:** Arcana Companion 0.4.6r.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
@@ -10,6 +10,8 @@ Available simulator links appear before the Arcana strategy summary, which is re
 
 - The Arcana Simulators landing area includes field-guide material across ten Arcana choices and links to relevant practice modes. The descriptions are educational prompts and local training references, not imported combat events.
 - Skill icons and character artwork are drawn from bundled local registries where available.
+
+- All 9 Alchemic Sharpshooter, 9 Dark Diviner and 12 Elemental Knight skill entries reflect the first wording audit. Longer entries render with paragraphs, elemental pairings as a list, and supported bold emphasis. The other Arcana remain on their existing wording; the next audit begins with Harmonic Saint. Existing English field-guide prose coverage is retained. Charge uses the packed Close Combat skill 20011 icon, not Fire Shield.
 
 ## Evidence distinction
 

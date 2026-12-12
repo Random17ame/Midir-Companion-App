@@ -11,7 +11,10 @@ def walk_setup(page,mode,choices):
   step=page.locator('.content-setup');step.wait_for();key=step.get_attribute('data-setup-step')
   if key=='review':return
   if key in choices: page.locator(f'[data-{mode}="wizard:pick:{choices[key]}"]').click()
-  else: page.locator(f'[data-{mode}="wizard:next"]').click()
+  else:
+   choice=page.locator(f'[data-{mode}^="wizard:pick:"][aria-pressed="true"]')
+   if choice.count(): choice.click()
+   else: page.locator(f'[data-{mode}="wizard:next"]').click()
  raise AssertionError('Wizard did not reach review')
 
 with sync_playwright() as p:

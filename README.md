@@ -1,11 +1,11 @@
-# Arcana Companion 0.4.6m
+# Arcana Companion 0.4.6r
 
 An independent, offline-capable Mabinogi training companion, with Arcana practice, minigames, equipment simulators, calculators and an Achievement Book. AI was used in developing the application.
 
 ## Launch
 
 - **Desktop:** Extract the entire package and open `Arcana Companion.html` in Chrome or Edge. Existing portable users should continue opening `Midir Companion.html` at their original path to preserve file-origin storage; both launchers display the same current application. Keep `Companion Files/` beside the launcher.
-- **Web and mobile:** Open the publisher-provided HTTPS application URL and select **Install Companion**, or use the browser installation menu. iPhone/iPad use Share → Add to Home Screen. Initial caching requires a connection. The current distribution has no hardcoded hosting account; see [deployment setup](Midir-Companion-Documentation/CLOUDFLARE-DEPLOYMENT.md).
+- **Web and mobile:** Open the publisher-provided HTTPS application URL and select **Install Companion**, or use the browser installation menu. iPhone/iPad use Share → Add to Home Screen. Initial caching requires a connection. Wait for **Offline ready** before disconnecting; click that status to check the cache and request persistent storage. For an updated installation, close all Companion tabs and app windows, then reopen online until ready. Browser storage removal can still invalidate the installed cache. The current distribution has no hardcoded hosting account; see [deployment setup](Midir-Companion-Documentation/CLOUDFLARE-DEPLOYMENT.md).
 - **Updating an existing repository:** Replace the complete application tree. If copying over an older release, remove the obsolete `Companion Files/assets/icons/` directory only; keep the root `icons/` installation assets.
 
 ## Data and privacy
@@ -18,7 +18,7 @@ Companion does not capture live gameplay or authenticate Mabinogi accounts. Trai
 
 - [Documentation home](Midir-Companion-Documentation/README.md)
 - [Current features — all 23 guides](Midir-Companion-Documentation/CURRENT-FEATURES.md)
-- [Current release notes](Midir-Companion-Documentation/RELEASE-0.4.6M.md)
+- [Current release notes](Midir-Companion-Documentation/RELEASE-0.4.6R.md)
 - [Historical changelog](Midir-Companion-Documentation/CHANGELOG.md)
 - [Design and testing principles](Midir-Companion-Documentation/DESIGN-AND-TESTING-PRINCIPLES.md)
 - [Verification record and limits](Midir-Companion-Documentation/VERIFICATION.md)

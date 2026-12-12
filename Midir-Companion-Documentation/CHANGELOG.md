@@ -1,5 +1,33 @@
 # Historical changelog
 
+## 0.4.6r — Skill Knowledge audit, part one
+
+- Revised all 30 AS, DD and EK skill descriptions using the agreed audit wording; clarified AS and EK overview summaries to avoid contradictory advice. Remaining Arcana are unchanged. [1]
+- Render skill descriptions with paragraphs, lists and emphasis; correct the Charge mapping to its existing packed icon (skill 20011), preserving Fire Shield and artwork bytes. [2]
+
+[1] `Companion Files/rotation-reference.js`; [2] `Companion Files/app.js`, `styles.css`, `rotation-skill-icons.js`, `tests/skillknowledge046r_test.js`.
+
+## 0.4.6q — Pizza startup and offline readiness
+
+- Pizza starts off-center with no active boss or HP loss until the player enters the center. Initial camera viewport covers approximately 30% of arena area; zoom remains adjustable. Charge and inter-pattern lock delays are 2.5 seconds; the separate initial Taunt catch window remains one second.
+- The hosted app precaches all 405 runtime paths, including all 343 runtime artwork files, before confirming offline readiness. The header indicates preparation, verified readiness, or failure/retry. Clicking the status requests persistent storage; browser approval and storage retention are not guaranteed. Cached navigation covers canonical and extensionless launch routes. Browser-installed app and portable profile storage remain unchanged.
+
+## 0.4.6p — Shield of Trust and Gate 1 navigation
+
+- Shield of Trust adds 38 percentage points to base-relative movement speed: 203% with March Song or 238% with Shadow Cloak. Both Gate 2 modes display a full ground circle while active (provisional visual approximation).
+- Vertrag is listed exclusively under Brí Leith Gate 1 alongside Pizza. Giant survival is its purpose; dedicated Anchor Rush timing practice is planned for Gate 3, not implemented. Existing optional unranked Anchor Rush usage, records and Gate 1 movement remain unchanged.
+
+## 0.4.6o — Gate 2 practice controls
+
+- Remove redundant Keep Current Choice buttons. Storm Rush party count is only a setup choice for HS; simulated teammates remain alive in ordinary practice, but actual casualties matter for HS. Original sanctuary count remains mandatory at 50%. NPCs use range-limited Anchor Rush to reach safe ground when necessary.
+- Storm Rush starts off-center with frozen HP and no boss until entering the central activation area, allowing camera acclimation.
+- Both Gate 2 modes expose Iron Will, Shield of Trust, Dance of Death, Final Shot (Shift-click / touch teleport, other skills locked), and Shadow Cloak (10s, 50s cooldown, translucent character). March Song sets walking speed to 165% of base; Shadow Cloak replaces it with 200%, not 330%. Shield of Trust retains the independent 38% speed multiplier. Gate 1 movement unchanged. Defensive timings and Final Shot teleport range remain simulator estimates; lethal Rush and DDR hits bypass defensive immunity.
+
+## 0.4.6n — Rush and loaded skill fidelity
+
+- Restore Storm Rush and DDR starting corruption strip width to 76 world units (3.8m); DDR active lasers retain their sanctuary-relative width. All persistent Rush corruption reactivates red during each Rush phase and returns green on completion.
+- Anchor Rush loading stops walking and displays the existing skill icon above the player in Pizza, Storm Rush and Horse DDR. Brontanas rendered height increased 12%; player scale and artwork bytes unchanged.
+
 ## 0.4.6m — Gate 2 scale and HS support
 
 - Doubled shared arena diameter, preserved avatar and Anchor range; corrected DDR staging, readiness and gunk routing.

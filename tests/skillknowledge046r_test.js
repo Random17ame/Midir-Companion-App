@@ -1,0 +1,13 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
+const base=path.resolve(__dirname,'../Companion Files'),read=f=>fs.readFileSync(path.join(base,f),'utf8');
+const cx={window:{},esc:s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')};vm.createContext(cx);
+for(const f of ['rotation-reference.js','icon-packed-data.js','icon-packed.js','rotation-skill-icons.js'])vm.runInContext(read(f),cx,{filename:f});
+const ref=cx.window.MIDIR_ROTATION_REFERENCE,lookup=(k,n)=>ref[k].skills.find(e=>e[0]===n)[2];
+assert.equal(ref.as.skills.length,9);assert.equal(ref.dd.skills.length,9);assert.equal(ref.ek.skills.length,12);
+assert.equal(lookup('as','Hermetic Harmony').match(/^- /gm).length,6);assert.match(lookup('as','Urgent Shot'),/12%.*10 seconds/);assert.match(lookup('as','Urgent Shot'),/\*\*well-geared\*\*.*\*\*well-played\*\*/);assert.match(lookup('dd','Seething Mana'),/"Residual Dorcha"/);assert.match(lookup('dd','Thunderblight'),/\(e\.g\., mineral phases\)/);assert.match(lookup('ek','Shattering Windmill'),/Windmill radius/);assert.doesNotMatch(lookup('ek','Defense'),/aggro/);
+const icons=cx.window.MIDIR_ROTATION_ICONS,reg=JSON.parse(read('icon-registry.json')).skills;
+assert.equal(icons.Charge,cx.window.MIDIR_ICON_URL(reg['20011'].icon));assert.notEqual(icons.Charge,icons['Fire Shield']);assert.equal(icons['Fire Shield'],cx.window.MIDIR_ICON_URL('assets/icons/skills/gui_icon_skill_000_7_15.png'));
+const app=read('app.js');vm.runInContext(app.slice(app.indexOf('function skillKnowledgeDetail('),app.indexOf('function referencePage(){'))+'\nthis.render=skillKnowledgeDetail;',cx);
+assert.equal((cx.render(lookup('as','Hermetic Harmony')).match(/<li>/g)||[]).length,6);assert.match(cx.render(lookup('as','Urgent Shot')),/<strong>well-geared<\/strong>/);assert.equal(cx.render('First\n\nSecond'),'<p>First</p><p>Second</p>');assert.equal(cx.render('<script>**<img>**'),'<p>&lt;script&gt;<strong>&lt;img&gt;</strong></p>');assert.equal(cx.render('Legacy text'),'<p>Legacy text</p>');
+console.log('PASS 30 audited skill entries, approved terminology, Charge/Fire Shield mappings, safe paragraphs/list/emphasis rendering');
