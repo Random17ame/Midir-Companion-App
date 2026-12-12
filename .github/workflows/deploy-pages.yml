@@ -40,7 +40,12 @@ jobs:
           node tests/content043_anchor_test.js
           node tests/content044_pizza_test.js
           node tests/content045_rush_test.js
+          node tests/content046i_rush_camera_test.js
+          node tests/content046k_camera_stick_test.js
+          node tests/content046l_setup_actor_test.js
+          node tests/content046f_arena_test.js
           node tests/content046_ddr_test.js
+          node tests/content047_hs_test.js
           node tests/performance041e_warmup_test.js
           node tests/performance041f_craft_test.js
           node tests/pig041h_balance_test.js

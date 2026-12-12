@@ -1,8 +1,8 @@
-# Arcana Companion — Application Files (0.4.6h)
+# Arcana Companion — Application Files (0.4.6k)
 
 This directory contains the scripts, CSS, icons, sprites, and other assets used by Arcana Companion. The app is launched through `../index.html` for HTTPS hosting or `../Arcana Companion.html` for new local desktop use. Keep the legacy `../Midir Companion.html` launcher for existing file-origin profiles. Keep its directory name and asset structure unchanged.
 
-**Application version:** 0.4.6h. New features increment the numeric patch version and reset the letter (0.4.0b → 0.4.1); minor adjustments, fixes and visual changes increment the letter (0.4.2 → 0.4.2a). Historical release and test identifiers remain stable.
+**Application version:** 0.4.6k. New features increment the numeric patch version and reset the letter (0.4.0b → 0.4.1); minor adjustments, fixes and visual changes increment the letter (0.4.2 → 0.4.2a). Historical release and test identifiers remain stable.
 
 ## Packed static icons
 

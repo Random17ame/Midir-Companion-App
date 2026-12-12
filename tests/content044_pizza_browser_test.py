@@ -5,6 +5,15 @@ from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1];base=root/'Companion Files'
 soup=BeautifulSoup((root/'index.html').read_text(),'html.parser');scripts=[x['src'] for x in soup.find_all('script') if x.get('src')]
 for x in list(soup.find_all(['script','link','base'])):x.decompose()
+
+def walk_setup(page,mode,choices):
+ for _ in range(20):
+  step=page.locator('.content-setup');step.wait_for();key=step.get_attribute('data-setup-step')
+  if key=='review':return
+  if key in choices: page.locator(f'[data-{mode}="wizard:pick:{choices[key]}"]').click()
+  else: page.locator(f'[data-{mode}="wizard:next"]').click()
+ raise AssertionError('Wizard did not reach review')
+
 with sync_playwright() as p:
  browser=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox'])
  for w,h in [(1200,850),(390,844),(844,390)]:
@@ -14,7 +23,7 @@ with sync_playwright() as p:
    src=(base/f).read_text()
    if f=='content-pizza.js':src=src.replace('g.MIDIR_PIZZA_UI={','g.__pizzaTest={run:()=>r,step,hud,draw,finish};g.MIDIR_PIZZA_UI={')
    page.add_script_tag(content=src)
-  page.locator('nav [data-page=content]').click();page.locator('[data-act="content:pizza"]').click();page.locator('[data-pizza=start]').wait_for();page.locator('[data-pizza-config=count]').fill('1');page.locator('[data-pizza-config=count]').press('Tab');page.locator('[data-pizza-config=dead]').fill('1');page.locator('[data-pizza-config=dead]').press('Tab');page.locator('[data-pizza=start]').click();page.locator('#pizza-canvas').wait_for();page.wait_for_timeout(100)
+  page.locator('nav [data-page=content]').click();page.locator('[data-act="content:pizza"]').click();walk_setup(page,'pizza',{'count':'1','dead':'1'});page.locator('[data-pizza=start]').click();page.locator('#pizza-canvas').wait_for();page.wait_for_timeout(100)
   assert page.locator('#pizza-hp').inner_text().endswith('%');assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+2')
   if w==1200:page.keyboard.press('r')
   else:page.locator('[data-pizza=flag]').tap()

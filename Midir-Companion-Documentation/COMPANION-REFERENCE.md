@@ -1,6 +1,6 @@
-# Architecture, import and persistence reference — 0.4.6h
+# Architecture, import and persistence reference — 0.4.6m
 
-The accompanying **0.4.6h** cumulative source is authoritative for this reference. Historical implementation changes are documented in [CHANGELOG.md](CHANGELOG.md).
+The accompanying **0.4.6m** cumulative source is authoritative for this reference. Historical implementation changes are documented in [CHANGELOG.md](CHANGELOG.md).
 
 
 Hosted indexed Vault preparation now caches compact character-scoped facts, streams all historical award candidates and reads individual detailed records on demand. Import commits and protected archive preparation use sequential reads; destructive compaction, manual archive changes and scope recovery retain the existing full-library fallback. Comparisons remain separately cached under the existing count limit. Cold preparation may require multiple passes; no constant-RAM guarantee.

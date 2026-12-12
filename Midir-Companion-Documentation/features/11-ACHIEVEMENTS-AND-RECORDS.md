@@ -1,6 +1,6 @@
 # Achievement Book and personal records
 
-**Applies to:** Arcana Companion 0.4.6h.
+**Applies to:** Arcana Companion 0.4.6k.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 

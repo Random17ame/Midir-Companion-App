@@ -27,6 +27,7 @@ assert.equal(run.metrics.preserved,false);
 run=R.makeRun({difficulty:'veteran',party:4,guided:false,strategy:'standard',zoom:1.18,pitch:.76,camera:'center'});
 R.setupPhase(run,3); // 40%
 assert.equal(run.phase.label,'40%');
+R.handleMechanicEvent(run,{type:'center-land'});
 R.handleMechanicEvent(run,{type:'breath-lock'});
 assert(run.breath,'40% phase creates breath targeting');
 const inside={x:200,y:0};

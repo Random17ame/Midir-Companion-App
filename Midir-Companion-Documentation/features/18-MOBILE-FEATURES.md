@@ -1,6 +1,6 @@
 # Mobile Features and Touch Support
 
-**Applies to:** Arcana Companion 0.4.6h.
+**Applies to:** Arcana Companion 0.4.6k.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
@@ -108,7 +108,7 @@ Scroll positions are retained in memory for the Vault, Settings, Debuff Academy 
 
 ## Content practice mobile controls and frame pacing
 
-Pizza, Storm Rush and Horse DDR share the analog/D-pad preference, tap targeting, Anchor Rush and live zoom buttons. Storm Rush also offers live camera facing. Landscape layouts put movement and skill controls beside the arena. Simulation advances in fixed steps based on elapsed display time, with a 500 ms catch-up bound, throttled HUD work and no continuous paused canvas redraw. Hidden tabs pause practice; leaving a route releases its inputs and loop. The existing separate Gate 2 arena designs and attack artwork are unchanged. Native phone performance is not yet measured.
+Pizza, Storm Rush and Horse DDR share the analog/D-pad preference, tap targeting and Anchor Rush. Pizza retains live zoom buttons; both Gate 2 modes use a smaller independent camera analog beneath movement. Left/right and diagonals rotate, while near-vertical up/down zooms; a center deadzone and release stop camera input. Camera presets, Z/X, mouse-wheel zoom and right-drag remain available. Landscape layouts put movement and skill controls beside the arena. Simulation advances in fixed steps based on elapsed display time, with a 500 ms catch-up bound, throttled HUD work and no continuous paused canvas redraw. Hidden tabs pause practice; leaving a route releases its inputs and loop. The shared Gate 2 arena and attack artwork are unchanged. Native phone performance is not yet measured.
 
 ## Source references
 

@@ -1,5 +1,28 @@
 # Historical changelog
 
+## 0.4.6m — Gate 2 scale and HS support
+
+- Doubled shared arena diameter, preserved avatar and Anchor range; corrected DDR staging, readiness and gunk routing.
+- HS difficulty and individual shields, aimed support, cooldown persistence and party survival; boss prep pursuit and stomp sequence.
+
+## 0.4.6l — Content setup and Gate 2 avatars (2026-12-12)
+
+- Pizza, Storm Rush and Horse DDR use sequential explained choice cards, back navigation and an editable review. Camera and advanced mechanic calibration remain available separately.
+- Gate 2 uses the existing animated Vertrag Arcana sprites for the player and distinct party members, with world-scale rendering and offline availability. No image files, collision geometry or mechanic timing changed.
+
+## 0.4.6k — Gate 2 camera analog (2026-12-12)
+
+- Storm Rush and Horse DDR replace live rotate/zoom buttons with a smaller independent camera stick. Horizontal and diagonal input rotates; only a narrow vertical cone zooms. Center deadzone, pointer isolation, release and pause/reset handling prevent drift. Desktop mouse and key shortcuts, Pizza zoom, skill palette, artwork and gameplay remain unchanged.
+
+## 0.4.6j — Content practice skill controls (2026-12-12)
+
+- Pizza, Storm Rush and Horse DDR share an icon-based skill palette with key labels and skill states. Mobile landscape places skills left of the arena and movement right; portrait uses separate groups below the arena. Camera and session commands are separate. No art or mechanic changes from 0.4.6i.
+
+## 0.4.6i — Directional Storm Rush and camera controls (2026-12-12)
+
+- Storm Rush telegraphs, impacts, corruption, and sanctuary overlap now run from center to edge only. Every telegraph independently selects a living party member; its angle remains locked until impact. Horse DDR lasers remain full-map.
+- Both Gate 2 drills start with a closer fixed north-facing camera. Independent rotation via Z/X, right mouse drag and on-screen buttons; previous default settings migrate while custom zoom is retained. No artwork or attack timing changes.
+
 ## 0.4.6h — Deployment artwork validation fix (2026-12-12)
 
 - Synchronize the artwork integrity manifest with the 14 approved Brontanas frames and corrected Gate 2 floor. No artwork or gameplay changes.

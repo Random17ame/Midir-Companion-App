@@ -1,4 +1,4 @@
-# Arcana Companion 0.4.6h — Documentation
+# Arcana Companion 0.4.6m — Documentation
 
 This is the authoritative current-state documentation. Feature guides describe implemented behavior; release notes and the changelog retain history. Some developer references contain achievement spoilers and optional-feature details.
 
@@ -16,7 +16,7 @@ This is the authoritative current-state documentation. Feature guides describe i
 
 - [Cloudflare release deployment setup](CLOUDFLARE-DEPLOYMENT.md)
 
-[0.4.6h — Gate 2 floor colour correction](RELEASE-0.4.6H.md).
+[0.4.6m — Guided setup and party avatars](RELEASE-0.4.6M.md).
 
 [0.4.6e — Content practice mobile controls and frame pacing](RELEASE-0.4.6E.md).
 

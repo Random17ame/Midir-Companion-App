@@ -1,8 +1,25 @@
 # Verification ledger
 
-**Current release:** 0.4.6h. Historical entries record the checks performed for their own release, not new execution.
+**Current release:** 0.4.6m. Historical entries record the checks performed for their own release, not new execution.
 
-## 0.4.6h — Deployment artwork validation fix (2026-12-12)
+## 0.4.6m — Gate 2 scale and HS support
+
+PASS: local production staging (408 files), all 17 workflow checks (including 353 artwork hashes and 50 seeded DDR clears), new HS targeting/durability/cooldown/scale tests, and all three practice routes at 390×844 and 844×390 with injected Chromium source (`content046j_skill_layout_test.py`), including Pulse and Echoes ground targeting. No live deployment, physical device test or full manual HS encounter clear performed.
+
+## 0.4.6l — Content setup and Gate 2 avatars (2026-12-12)
+
+- Sequential setup, review/edit/reset, unique Arcana sprites, animation frames, world-scale and cached asset checks (`tests/content046l_setup_actor_test.js`).
+- Existing mobile layout/control regression passed for three modes in portrait and landscape; existing mechanic tests passed including 50 seeded DDR clears. All 353 artwork hashes and offline cache simulation passed. Direct local HTTP navigation was blocked by the browser environment; browser tests used injected source. Physical devices and live deployment not verified.
+
+## 0.4.6k — Camera analog (2026-12-12)
+
+Local staging and all 15 workflow checks passed, including the new camera-axis/pointer lifecycle test, 353 artwork hashes and 50 seeded DDR clears. Updated `tests/content046j_skill_layout_test.py` passed all three modes at 390×844 and 844×390, including independent simultaneous movement/camera input, smaller stick, diagonal rotation without zoom, vertical zoom without rotation, and cancellation. Physical-device and live deployment testing not performed.
+
+## 0.4.6j — Content skill layout (2026-12-12)
+
+Local production staging and all 14 workflow checks pass, including 353 asset hashes and 50 seeded DDR clears. `tests/content046j_skill_layout_test.py` passed all three modes at 390×844 and 844×390 Chromium touch emulation: icon loads, skill and movement group separation, Anchor targeting, analog/D-pad movement, camera, pause and fixed simulation time. Physical mobile devices and actual production deployment were not tested.
+
+## 0.4.6i — Deployment artwork validation fix (2026-12-12)
 
 PASS: local public staging (408 files, test HTTPS host), all 12 pre-deployment test commands from the GitHub workflow, 353 artwork/icon-code hashes and content-derived cache identity, including 50 seeded DDR clears. Compared against 0.4.6g: all artwork byte-identical. Cloudflare deployment not executed.
 
@@ -822,3 +839,7 @@ The dedicated Blue Echostone browser test verifies the ninth equipment cell, sin
 ## 0.3.11i music gear scroll behavior
 
 - Chromium editor scroll preservation and numeric field focus confirmed at 320 × 568, 390 × 844, and 844 × 390; Blue Echostone and item override tests plus 17 application regressions pass. Physical-phone keyboard behavior remains a field check.
+
+### Gate 2 directional Rush and camera verification
+
+`content046i_rush_camera_test.js` and `content046f_arena_test.js` cover half-map collision, corruption and sanctuary geometry, independently selected living targets, locked impact angle, fixed starting camera and inverse projection. All deployment validation commands passed locally; `content046e_mobile_test.py` passed portrait and landscape route, camera rotation and right-drag checks in Chromium emulation. All 353 artwork integrity checks and 50 seeded DDR clears pass. Native-device playtesting and actual deployment remain outstanding.
