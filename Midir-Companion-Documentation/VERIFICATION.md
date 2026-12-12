@@ -1,6 +1,10 @@
 # Verification ledger
 
-**Current release:** 0.4.6g. Historical entries record the checks performed for their own release, not new execution.
+**Current release:** 0.4.6h. Historical entries record the checks performed for their own release, not new execution.
+
+## 0.4.6h — Deployment artwork validation fix (2026-12-12)
+
+PASS: local public staging (408 files, test HTTPS host), all 12 pre-deployment test commands from the GitHub workflow, 353 artwork/icon-code hashes and content-derived cache identity, including 50 seeded DDR clears. Compared against 0.4.6g: all artwork byte-identical. Cloudflare deployment not executed.
 
 ## 0.4.6g - Gate 2 floor colour correction (2026-12-11)
 

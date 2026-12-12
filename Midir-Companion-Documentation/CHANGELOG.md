@@ -1,5 +1,9 @@
 # Historical changelog
 
+## 0.4.6h — Deployment artwork validation fix (2026-12-12)
+
+- Synchronize the artwork integrity manifest with the 14 approved Brontanas frames and corrected Gate 2 floor. No artwork or gameplay changes.
+
 ## 0.4.6g - Gate 2 floor colour correction (2026-12-11)
 
 - Remove baked-in northern render-distance haze with a gradual colour and contrast correction. Floor geometry, boss sprites and combat mechanics unchanged.

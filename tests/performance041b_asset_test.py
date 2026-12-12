@@ -1,4 +1,4 @@
-"""Artwork release guard. Baseline includes explicitly approved new Brontanas frames; all previous hashes are retained."""
+"""Artwork release guard. Baseline includes the explicitly approved revised Brontanas frames and corrected Gate 2 floor; unrelated hashes remain unchanged."""
 from pathlib import Path
 from hashlib import sha256
 import json,re
