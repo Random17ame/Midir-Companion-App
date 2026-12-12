@@ -1,6 +1,6 @@
 # Explosive Vanguard — Tower Range Lab
 
-**Applies to:** Arcana Companion 0.4.1h.
+**Applies to:** Arcana Companion 0.4.6g.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
@@ -45,6 +45,8 @@ Guided rotation is enabled for new campaigns and is toggleable in the battlefiel
 Gold and ticket balances remain prominent across shop pages. A ticket buys one tower of any price; campaigns start with three, waves do not generate tickets, and selling/refunding ticket-funded towers returns the original ticket. More can be purchased in Crom Bás Invaders (two per purchase). The ticket balance explains these rules on hover or keyboard focus. Arcana Link I–X purchases retain the same button and existing prices/bonuses.
 
 The wave's enemy count, vitality and speed are snapshotted at its start, so mid-wave forging cannot change the completion target; remaining enemies are displayed in the battlefield header. The next wave uses the new tier. [1]
+
+Tower Lab shows explicit active, paused, defeated and next-wave status. Starting a new wave clears a stale pause flag. Active-wave checkpoints retain the spawn plan, clock, surviving enemies and tower peak; navigating away or reopening a valid saved checkpoint pauses the same wave for resumption. Killed enemies do not move or leak before loot resolution. A simulation/display exception pauses with a diagnostic instead of silently halting. Customize skill keys independently of assigned towers; A/D stay reserved for patrol, and configured Q/E skills take precedence over canvas rotation shortcuts (rotation buttons remain available).
 
 ## Source references
 

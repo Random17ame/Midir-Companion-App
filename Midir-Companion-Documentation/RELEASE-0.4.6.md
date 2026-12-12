@@ -1,0 +1,3 @@
+# 0.4.6 — Horse DDR
+
+Adds Brí Leith Gate 2 50% as a separate practice simulator with random small-party rock assignments, large-party ready check, shared sanctuary occupancy, death-extended protection, accelerating full-map Rush lines, precise circle/laser collision, and optional guided movement patterns. Includes a close oblique camera, directional rock audio, mobile controls, persistent configuration and backup extras. Storm Rush remains a separate drill; no Gate 3 implementation. All existing artwork unchanged. See [encounter practice guide](features/06-VERTRAG-SURVIVAL.md) and [verification ledger](VERIFICATION.md) for rules and provisional calibrations.

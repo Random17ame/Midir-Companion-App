@@ -1,6 +1,6 @@
 # Rotation Crafter and Arcana practice
 
-**Applies to:** Arcana Companion 0.4.1h.
+**Applies to:** Arcana Companion 0.4.6g.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
@@ -33,6 +33,8 @@ Leaving Crafter through the hub, primary navigation or sidebar finishes the curr
 When recorded references are being prepared, the practice interface remains available and estimated damage shows a pending dash. Existing sessions keep their captured reference. The Arcana reference menu does not run evidence calculations merely to list available routes.
 
 The live next-action display and damage estimate reuse unchanged results across timer ticks. A newly accepted action or changed damage reference refreshes the estimate.
+
+The keyboard-binding editor is independent of skill placement and sequence presets. First-row defaults are 1–=; the upper twelve stable slots are unbound until configured. Old F-key assignments remain in their original slots, including saved rotation steps. Letters and punctuation are supported; duplicate keys are disallowed and unbound slots remain usable by touch. The first three bindings are used for Brawler combo shortcuts. Edit bindings before starting practice.
 
 ## Source references
 

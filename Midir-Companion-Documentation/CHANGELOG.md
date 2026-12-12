@@ -1,5 +1,76 @@
 # Historical changelog
 
+## 0.4.6g - Gate 2 floor colour correction (2026-12-11)
+
+- Remove baked-in northern render-distance haze with a gradual colour and contrast correction. Floor geometry, boss sprites and combat mechanics unchanged.
+
+## 0.4.6f — Gate 2 arena and sanctuary calibration (2026-12-11)
+
+- Shared Gate 2 floor reconstructed from three player-supplied screenshots, with separate directional scenery and revised Brontanas poses.
+- Sanctuary centers and radii calibrated to 82% and 14% of the arena radius. Rush checks actual circle/strip overlap before 50%, preserving the last pre-50% result.
+- Attack cadence, controls and protection timing unchanged; scenery, sprite motion and geometry remain approximate.
+
+## 0.4.6e — Content practice mobile controls and frame pacing (2026-12-11)
+
+Refresh-independent fixed-step simulation for Storm Rush, shared touch controls, live zoom/camera controls and landscape layout. Bounded slow-frame recovery and reduced HUD/render work in all three practice modes. No arena/artwork or mechanic tuning changes. [Release notes](RELEASE-0.4.6E.md).
+
+## 0.4.6d — Gate 2 attack visuals (2026-12-11)
+
+Shared red-to-turquoise-to-amber/red Rush warning pulse, lightning impacts, simplified circle/stomp effects and textured corruption. Visual-only changes; [release notes](RELEASE-0.4.6D.md).
+
+## 0.4.6c — Shared Brontanas sprites (2026-12-11)
+
+Replace the Gate 2 boss placeholders with a shared set of isolated transparent key poses and a gallop cycle, preloaded on the practice routes. Preserve all previous artwork and mechanic timing. See [release notes](RELEASE-0.4.6C.md).
+
+## 0.4.6b — Vertrag mobile frame pacing (2026-12-11)
+
+Prewarm current-character and encounter sprites, reduce HUD updates and idle preview rendering, process short frame gaps in bounded substeps, and defer local award evaluation while Vertrag is active. No artwork or combat tuning changes. Includes the 0.4.6a achievement documentation correction. See [release notes](RELEASE-0.4.6B.md).
+
+## 0.4.6a — Achievement documentation correction (2026-12-11)
+
+Correct current Achievement Book catalog and completion denominators to match the source; retain the original source-backed contract test and all award rules. See [release notes](RELEASE-0.4.6A.md).
+
+## 0.4.6 — Horse DDR (2026-12-11)
+
+1. Add independent 50% training: random 1–3p rocks, fixed 4+ assignments and ready check, continuous occupancy with global protection dependency and death timer extension; accelerating full-map lasers with real overlap geometry and three movement strategies. [1]
+2. Add close oblique adjustable camera, directional synthesized audio, touch/keyboard/Anchor movement, optional guidance and gunk layouts, local records and backup settings. [1–3]
+
+Sources: [1] `Companion Files/content-ddr.js`; [2] `Companion Files/app.js`, `Companion Files/lazy-features.js`; [3] `tests/content046_ddr_test.js`, `tests/content046_ddr_browser_test.py`.
+
+## 0.4.5 — Storm Rush (2026-12-11)
+
+Add separate 90/75/60/40/20 Rush practice prototype with persistent hazard strips, circular knockback checks, support/self-immunity and Breath. See [release notes](RELEASE-0.4.5.md).
+
+## 0.4.4 — Pizza Practice (2026-12-11)
+
+1. Add independent Normal/Chaos Pizza practice with configurable party and corpses, rally flag, shared Vertrag attacks and arena, fixed HP transitions, one timed TT attempt, persistent captured targeting versus random targeting, locked angular patterns, green radial telegraphs and Anchor Rush landing checks. [1–2]
+2. Show the full tenth explosion, omit protection validation, drain HP visibly at center to 20% before the second preparation and to zero after the final phase. Preserve casualties, separate unranked practice records and optional backup data. [1–3]
+
+Sources: [1] `Companion Files/content-pizza.js`, `Companion Files/vertrag-survival.js`; [2] `Companion Files/app.js`, `Companion Files/lazy-features.js`, `Companion Files/vertrag-survival.css`; [3] `tests/content044_pizza_test.js`, `tests/content044_pizza_browser_test.py`.
+
+## 0.4.3 — Content Simulation and Anchor Rush (2026-12-11)
+
+1. Add a dedicated Content Simulation tab with the existing Vertrag arena and clearly marked planned Brí Leith drills. Preserve the legacy Arcana shortcut and profile records. [1–2]
+2. Add shared fixed-duration ground-target movement and damage immunity during Anchor Rush travel, with a rebindable key, touch button, range and landing cues. Unlimited-Dorcha casts mark practice unranked; the standardized Party Challenge is unchanged. [2–3]
+
+3. Include the service worker registration endpoint in the Pages staging output and verify its presence before publishing. [4]
+
+Sources: [1] `Companion Files/app.js`, `Companion Files/lazy-features.js`; [2] `Companion Files/vertrag-survival.js`; [3] `Companion Files/content-movement.js`, `tests/content043_anchor_test.js`, `tests/content043_browser_test.py`; [4] `tools/build-pages.py`, `.github/workflows/deploy-pages.yml`.
+
+## 0.4.2a — Recorded skill icon fallback (2026-12-10)
+
+1. Resolve recorded numeric skill IDs through the existing offline icon registry when rotation-name and Arcana mappings do not resolve an icon, including Ranged Attack (`21001`). Preserve aliases, abbreviation fallbacks, scoring and artwork. [1–2]
+
+Sources: [1] `Companion Files/app.js`, `Companion Files/icon-registry.json`; [2] `tests/rotation042a_icons_test.js`.
+
+## 0.4.2 — Custom skill keys and Vertrag party challenge (2026-12-10)
+
+1. Add independent saved key bindings to Rotation Crafter, Bard Buff Simulator, Tower Lab and Crom Bás Invaders. Retain stable slot and preset identities; make the former F-key row unbound by default. [1–2]
+2. Add explicit Tower Lab wave status, reset stale pauses on wave start, preserve active wave checkpoints and isolate simulation/display faults. Resolve killed enemies before movement can count them as escapes. [3]
+3. Add a standardized Veteran four-giant Party Challenge with separate survival and trial bests, seven progression awards and a screenshot-friendly record card. Preserve ordinary practice configuration and existing records. [4–5]
+
+Sources: [1] `Companion Files/hotkeys.js`, `Companion Files/app.js`; [2] `Companion Files/as-chicken-invaders.js`; [3] `Companion Files/ev-defense.js`; [4] `Companion Files/vertrag-survival.js`; [5] `tests/gameplay042_browser_test.py`.
+
 ## 0.4.1h — Pig Pursuit balance readability and failure (2026-12-09)
 
 1. Display screen-relative correction arrows and matching WASD cues in both modes; correct with keys or the touch balance stick. Use heading-independent pressure, a neutral recovery interval and a different next direction; make a fall immediately end the ride regardless of shields or hearts. [1–2]

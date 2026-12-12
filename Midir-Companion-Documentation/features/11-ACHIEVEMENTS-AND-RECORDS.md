@@ -1,6 +1,6 @@
 # Achievement Book and personal records
 
-**Applies to:** Arcana Companion 0.4.1h.
+**Applies to:** Arcana Companion 0.4.6g.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
@@ -198,7 +198,7 @@ DPS thresholds in **each** of Recorded Peak and Cooldown Aware: 30k, 42k, 60k, 6
 - Negative-condition achievements require explicit `companion.players[].conditionCoverage` rows `{start,end,complete:true}` in session-relative seconds, with an observed clear, boss participation and bounded HP phase windows where applicable. This is a proposed producer contract, not an existing confirmed exporter field. Missing/partial coverage and unknown condition rows cannot establish absence. G1 70/25%, G2 50%, G3 80/40% reuse the existing HP phase definitions. Multi-gate achievements require one report; dual phase awards require the same gate attempt.
 - Pig Pursuit now tracks lifetime completed runs, obstacle dodges, loot bags and best Hard survival independently of its 12 recent-run display. Legacy records establish only retained lower bounds. Carrot is a steering control, not a collectible. Survival descriptions say **at least**.
 - Cutting Chorus achievements count naturally completed 60s sessions, not early Stop or navigation. AS and AG frame statistics are separate; strikes, spares and consecutive clears are recorded when advancing the frame, and the AG chain requires a propagated field connection. Vertrag records untouched four-giant trial clears separately. New counters travel with compatible profile backups.
-- Cross-game mastery uses concrete recorded milestones in ten challenges (Theta, Crom Invaders, Tower Range, Pig, Bandit, Herbs, Cutting Chorus, Vertrag, AS frames, AG frames), not page visits. Completionist uses only non-meta local entries; collection awards exclude meta awards from their own counts and stop at 425 (530 non-meta definitions across both modes, including discovered-only entries; 309 ordinary non-meta local definitions are used for local completion percentages). All local achievements are accessible without Secret Sauce.
+- Cross-game mastery uses concrete recorded milestones in ten challenges (Theta, Crom Invaders, Tower Range, Pig, Bandit, Herbs, Cutting Chorus, Vertrag, AS frames, AG frames), not page visits. Completionist uses only non-meta local entries; collection awards exclude meta awards from their own counts and stop at 425 (537 non-meta definitions across both modes, including discovered-only entries; 316 ordinary non-meta local definitions are used for local completion percentages). All local achievements are accessible without Secret Sauce.
 
 ### Achievement catalog — mastery and coordination group (126)
 
@@ -331,7 +331,7 @@ DPS thresholds in **each** of Recorded Peak and Cooldown Aware: 30k, 42k, 60k, 6
 
 ## Secrets and mastery
 
-Developer catalog (spoilers): 550 definitions, of which 345 are local and 205 require advanced mode. A fresh ordinary-mode profile displays 324 entries; this is not a fixed lifetime total. The 16 hidden local definitions appear only after earning them. The four discovery stages require 1/4/12/16 hidden awards; later stages appear after the preceding stage is banked. Chapter pages contain up to 12 entries, with direct chapter/part selection. Secret Sauce off removes report-dependent entries, their chapter navigation, recent awards and qualifying counts without deleting earned records. Local chapter completion and 50%/75% completion exclude hidden, planned and meta definitions even after discovery. Collection-count awards exclude meta awards but can count banked hidden entries; ordinary-mode thresholds that exceed the available eligible pool are hidden. These are different denominators, not interchangeable totals.
+Developer catalog (spoilers): 557 definitions, of which 352 are local and 205 require advanced mode. A fresh ordinary-mode profile displays 331 entries; this is not a fixed lifetime total. The 16 hidden local definitions appear only after earning them. The four discovery stages require 1/4/12/16 hidden awards; later stages appear after the preceding stage is banked. Chapter pages contain up to 12 entries, with direct chapter/part selection. Secret Sauce off removes report-dependent entries, their chapter navigation, recent awards and qualifying counts without deleting earned records. Local chapter completion and 50%/75% completion exclude hidden, planned and meta definitions even after discovery. Collection-count awards exclude meta awards but can count banked hidden entries; ordinary-mode thresholds that exceed the available eligible pool are hidden. These are different denominators, not interchangeable totals.
 
 - Tower minimalist: clear wave 10 with at most three concurrent towers throughout the wave; single-tower and all-map milestones require actual wave clears. Crom Magnum Opus checks damage to the boss's HP; required Glas elemental mechanic targets do not invalidate the attempt. Budget and untouched-cycle awards require a full 50-wave cycle.
 - Sandbox practice: Rotation Crafter and Rate Isn't a Lie no longer force a session duration; Begin/Finish remain inside the activity. Crafter tracks accepted skill actions and completed nonempty practice sessions, not accuracy or a win/fail state. Active practice counts inter-action gaps of 15 seconds or less.
@@ -465,6 +465,8 @@ The closed Book defers shelf and page construction. Opening builds the volumes a
 Static category tags are memoized for the session; the earned and hidden-visibility model is still rebuilt from current awards. The import-driven distinction queue commits completed raw evidence before yielding between recordings during active gameplay or when the document is hidden. An in-flight read or projection can finish; saved awards remain available.
 
 Actual DPS and historical award passes reuse recently read evidence when it fits the bounded temporary working set. Persisted compact group references can avoid rebuilding unchanged reference inputs; exact scoring and the earned ledger remain independent. No page visit triggers Arcana medal calculations.
+
+Seven public Vertrag Party Challenge awards recognize standardized Veteran four-giant survival and clear proficiency. Challenge bests are saved with the training profile and are not inferred from historical custom-tuned results.
 
 ## Source references
 

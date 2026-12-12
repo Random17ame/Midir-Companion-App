@@ -1,8 +1,8 @@
-# Arcana Companion — Application Files (0.4.1h)
+# Arcana Companion — Application Files (0.4.6g)
 
 This directory contains the scripts, CSS, icons, sprites, and other assets used by Arcana Companion. The app is launched through `../index.html` for HTTPS hosting or `../Arcana Companion.html` for new local desktop use. Keep the legacy `../Midir Companion.html` launcher for existing file-origin profiles. Keep its directory name and asset structure unchanged.
 
-**Application version:** 0.4.1h. New features increment the numeric patch version and reset the letter (0.4.0b → 0.4.1); minor adjustments, fixes and visual changes increment the letter (0.4.1 → 0.4.1h). Historical release and test identifiers remain stable.
+**Application version:** 0.4.6g. New features increment the numeric patch version and reset the letter (0.4.0b → 0.4.1); minor adjustments, fixes and visual changes increment the letter (0.4.2 → 0.4.2a). Historical release and test identifiers remain stable.
 
 ## Packed static icons
 
@@ -19,7 +19,7 @@ This directory contains the scripts, CSS, icons, sprites, and other assets used 
 ## Application overview
 
 - The Vault, archived combat reports, Achievement Book, and Rotation Highlights handle evidence-backed combat records. **See Secret Sauce** in Settings reveals the advanced report tools.
-- Arcana Simulators, Debuff Academy, and the Overview menu lead to class practice, skill references, equipment/economy tools, and minigames, including Theta Containment, Vertrag Survival Grounds, and Crom Bás Invaders.
+- Arcana Simulators, Content Simulation, Debuff Academy, and the Overview menu lead to class practice, skill references, equipment/economy tools, and minigames, including Theta Containment, Vertrag Survival Grounds, and Crom Bás Invaders.
 - Mobile support includes responsive layouts, supported touch-oriented tools and minigames, and a full-screen imported-report reader. Keyboard-dependent activities remain desktop-focused.
 - Import processing and player saves are local to the browser, not uploaded to a static host. Some large imports may still be limited by device memory or browser storage quota.
 - Save compatibility and backup-format details are documented in the current reference. Retain original exports and regular full-profile backups.

@@ -1,6 +1,6 @@
 /* Local, hosted-only combat worker transport. No persistent data or external calls. */
 window.MIDIR_COMBAT_WORKER=(()=>{'use strict';
- const src=document.currentScript?.src,release='0.4.1h';
+ const src=document.currentScript?.src,release='0.4.3';
  function available(){return typeof Worker==='function'&&!!src&&/^https?:/.test(src)&&/^https?:/.test(location.protocol);}
  // Identical pre-Arcana eligibility predicate to rhEligible: no omitted player can affect scoring or burst coverage.
  function eligibleRecords(reports,characterName){const name=String(characterName||'').trim().toLowerCase();return reports.filter(r=>(r.players||[]).some(p=>String(p.name||'').trim().toLowerCase()===name&&(r.damageHitEvents?.some(e=>String(e.playerId)===String(p.entityId))||r.skillUseEvents?.some(e=>String(e.playerId)===String(p.entityId))||Array.isArray(p.damageEvents)&&p.damageEvents.length)));}

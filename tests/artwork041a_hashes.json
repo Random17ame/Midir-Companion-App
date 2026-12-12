@@ -336,5 +336,19 @@
   "icons/arcana-192.png": "c429d4aac61aa228a20c4bdcdb9b24c5f3f1c0e94eaf33d91a4cc19b7d2abb17",
   "icons/arcana-512.png": "ad86edd699dded3ad8304912d3c12e792dcf2d726e40a2da3ced25e2f382f229",
   "icons/midir-192.png": "5617b2e2d8108947b81392bf2fc13b7dcbd6d706ca42904af84420e2fcaf208a",
-  "icons/midir-512.png": "adb180e5ad936ddaf7887bf7c9d6cf92c6735dac230a5b6bd8107b0161a8fa2b"
+  "icons/midir-512.png": "adb180e5ad936ddaf7887bf7c9d6cf92c6735dac230a5b6bd8107b0161a8fa2b",
+  "Companion Files/assets/brontanas/breath.png": "b9db9312de705bd5176c7277a0794fc9d3936ff9686543c80185671086b0a762",
+  "Companion Files/assets/brontanas/gallop-0.png": "ca93be1e8299baee755d39215ebe227a4ba8446713baff94513bce1ca9f59650",
+  "Companion Files/assets/brontanas/gallop-1.png": "95e155ec2c73207037f45417079523cbea6118e29e7d46ae75e97c85bcfa1942",
+  "Companion Files/assets/brontanas/gallop-2.png": "69d9f336937dfbf6286ebcd85beec139897aa1ab70155b84a701f6fac9950318",
+  "Companion Files/assets/brontanas/gallop-3.png": "682cf71713001b667077e445a2e108302b232aaf359be73b9f8098c50cc8ef0b",
+  "Companion Files/assets/brontanas/gallop-4.png": "d32d31246c0f1c900e62fdde77f0ce4ae44302a5562c9d10fab33b91611c394a",
+  "Companion Files/assets/brontanas/gallop-5.png": "6fce75601df2927a2b3996ac162a399a06d627994ebbc78364594e5ed174aef0",
+  "Companion Files/assets/brontanas/gallop-6.png": "dac8bda44501d48cb1cb1f299bfdf0b7c1196e900e1ba161d72463c59b7eafae",
+  "Companion Files/assets/brontanas/gallop-7.png": "afc8c2b67c29e0d0129febad4383486eabbc9d457f22b8ab157a8bfcf496399f",
+  "Companion Files/assets/brontanas/gallop.png": "65dcfb35f4045b0f8b6ba4054ecde7ef8f9dabc2d94e6caba7283df3b9426429",
+  "Companion Files/assets/brontanas/idle.png": "36872f3f8d273b93e74fec7a97c8f6a2640d84d21c041c512a0857778837227c",
+  "Companion Files/assets/brontanas/rear.png": "a3c6e9d81cebb10cab36ef45f211e157df7743a1d22f6834b5c388bb9e658dcd",
+  "Companion Files/assets/brontanas/scratch.png": "7c5f67cc3bda79b4584cccf38afc9533cf770b679a2bdede8b0f974164dc8286",
+  "Companion Files/assets/brontanas/stomp.png": "c737b5fda5726672ca5f79038b41aba71e5a0b1b8facc2d351eee4f6830bca15"
 }

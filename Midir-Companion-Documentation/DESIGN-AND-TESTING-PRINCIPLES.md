@@ -1,4 +1,4 @@
-# Current design and verification principles — 0.4.1h
+# Current design and verification principles — 0.4.6g
 
 ## Achievement date provenance and mobile storage
 
@@ -27,7 +27,7 @@ Keep active input targets mounted, update only changed HUD values, and coalesce 
 
 ## Release versioning
 
-- User-authorized milestone 0.4.0 supersedes 0.3.37. Subsequent new features increment the numeric patch and reset the letter (0.4.0b → 0.4.1). Minor adjustments, fixes, visual and compatibility updates increment the letter (0.4.1 → 0.4.1h).
+- User-authorized milestone 0.4.0 supersedes 0.3.37. Subsequent new features increment the numeric patch and reset the letter (0.4.0b → 0.4.1). Minor adjustments, fixes, visual and compatibility updates increment the letter (0.4.2 → 0.4.2a).
 - Each completed cumulative release updates the visible version, archive name, shell/art cache IDs, current guide/index headers, versioned release notes, numbered-source changelog and verification record. Keep historical release/test identifiers and persisted schema versions intact.
 
 ## Documentation contract

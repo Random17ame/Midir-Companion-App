@@ -1,4 +1,4 @@
-# Arcana Companion 0.4.1h — Documentation
+# Arcana Companion 0.4.6g — Documentation
 
 This is the authoritative current-state documentation. Feature guides describe implemented behavior; release notes and the changelog retain history. Some developer references contain achievement spoilers and optional-feature details.
 
@@ -16,7 +16,27 @@ This is the authoritative current-state documentation. Feature guides describe i
 
 - [Cloudflare release deployment setup](CLOUDFLARE-DEPLOYMENT.md)
 
-[0.4.1h — Pig Pursuit balance controls](RELEASE-0.4.1H.md).
+[0.4.6g — Gate 2 floor colour correction](RELEASE-0.4.6G.md).
+
+[0.4.6e — Content practice mobile controls and frame pacing](RELEASE-0.4.6E.md).
+
+[0.4.6d — Gate 2 attack visuals](RELEASE-0.4.6D.md).
+
+[0.4.6c — Shared Brontanas sprites](RELEASE-0.4.6C.md).
+
+[0.4.6b — Vertrag mobile frame pacing](RELEASE-0.4.6B.md).
+
+[0.4.6a — Achievement documentation correction](RELEASE-0.4.6A.md).
+
+[0.4.6 — Horse DDR](RELEASE-0.4.6.md).
+
+[0.4.5 — Storm Rush](RELEASE-0.4.5.md) · [0.4.4 — Pizza Practice](RELEASE-0.4.4.md).
+
+[0.4.3 — Content Simulation and Anchor Rush](RELEASE-0.4.3.md).
+
+[0.4.2a — Recorded skill icon fallback](RELEASE-0.4.2A.md).
+
+[0.4.2 — Custom hotkeys and Vertrag party challenge](RELEASE-0.4.2.md) · [0.4.1h — Pig Pursuit balance controls](RELEASE-0.4.1H.md).
 
 ## Release history and change records
 

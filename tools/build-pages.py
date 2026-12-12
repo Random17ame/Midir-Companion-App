@@ -12,6 +12,8 @@ if args.host:
  u=urlsplit(args.host)
  if u.scheme!='https' or not u.hostname or u.username or u.password or u.query or u.fragment or not args.host.endswith('/') or any(c.isspace() for c in args.host):raise SystemExit('Host must be a trusted HTTPS launch directory ending in /')
 core=json.loads(re.search(r'const CORE=(\[.*?\]);',(root/'service-worker.js').read_text())[1]);paths={Path(x) for x in core if x!='./'}
+# The registration endpoint must be published even though a worker does not cache itself.
+paths.add(Path('service-worker.js'))
 # Include all runtime artwork, including assets cached only after first visit.
 paths.update(p.relative_to(root) for p in (root/'Companion Files/assets').rglob('*') if p.is_file() and p.suffix.lower() in {'.png','.jpg','.jpeg','.gif','.webp','.svg'})
 # Preserve the upstream codec notice even though the retired atlas is not used by the live app.

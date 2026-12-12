@@ -1,0 +1,5 @@
+# 0.4.6d — Gate 2 attack visuals
+
+Both Gate 2 simulations use a shared warning palette sampled visually from the user footage at 14.75–16.125 and 58.25–59.375 seconds. The transparent red lane shifts to turquoise/green and then amber/red just before impact, with increasingly bright red edges and faint parallel streaks. The colour progression is normalized to the existing simulation telegraph duration; live-game timing and exact colours are not certified. Gold lightning represents impact; new warnings are drawn above previous impacts. Storm Rush circle warnings expand red inside the blue-white outline, and circle/stomp impacts are simplified gold bursts. Cached procedural scorch textures change from dark red fissures to muted green corruption in Storm Rush; DDR uses the later corrupted texture for its existing layout. No artwork files, combat geometry, damage, attack timing, protection or achievements are changed.
+
+See [content practice](features/06-VERTRAG-SURVIVAL.md) and [verification](VERIFICATION.md).

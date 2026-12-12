@@ -1,10 +1,12 @@
 (()=>{'use strict';
 const D=window.MIDIR_DATA,$=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),fmt=n=>Number(n||0).toLocaleString(),safeNum=n=>Number.isFinite(Number(n))?Number(n):null;
+let contentView='menu';
 const perfBoot=performance.now();let perfFirstRender=null,perfHydrated=null;
 const storeKey='midir-companion-01';let state;try{state=JSON.parse(localStorage.getItem(storeKey)||'{}')}catch{state={}};state={arcana:'as',page:'vault',reports:[],drillHistory:[],academyHistory:[],marks:[],settings:{ddStage:0,ddMinutes:2,ddInterval:20,asDuration:60},asSkillSettings:{},asSequence:'3 1 2 1 4 1 3 4 5',...state};if(!Array.isArray(state.reports))state.reports=[];if(!Array.isArray(state.metricMilestones))state.metricMilestones=[];if(!Array.isArray(state.academySetAside))state.academySetAside=[];if(!state.archiveLedger||typeof state.archiveLedger!=='object')state.archiveLedger={version:1,awards:{},skillMedians:{},winners:{},sources:{}};state.page=state.settings?.lightweightStartup===true?'settings':'vault';if(typeof state.characterName!=='string')state.characterName='';const runtime={timers:[],drill:null,as:null,scenario:0,answer:null,academy:0,academyChoice:null,academyReveal:false,position:0,attack:'cone',facing:0,reportSelection:0};
 function save(){if(reportStorageBlocked){message('Report storage needs recovery; profile saves are paused to protect existing reports.');return false}try{const payload=reportDbReady?{...state,reports:state.reports.map(reportIndexEntry),reportStorage:'indexeddb-v2'}:state;localStorage.setItem(storeKey,JSON.stringify(payload));window.MIDIR_ACHIEVEMENT_DELIVERY?.progress();window.MIDIR_DISTINCTIONS?.saved();return true}catch{message('Storage is full or unavailable. Export a backup of your profile.');return false}}function message(s){let el=$('notice');if(el){el.textContent=s;el.hidden=false;}else console.info(s)}function later(fn,ms){const t=setTimeout(fn,ms);runtime.timers.push(t);return t}function interval(fn,ms){const t=setInterval(fn,ms);runtime.timers.push(t);return t}function stopTimers(){runtime.timers.forEach(t=>{clearTimeout(t);clearInterval(t)});runtime.timers=[];runtime.as=null}
-function pane(title,body,extra=''){return `<section class="card ${extra}"><h2>${title}</h2>${body}</section>`}function buttons(arr){return '<div class="button-row">'+arr.map(([label,fn,cls=''])=>`<button class="${cls}" data-act="${fn}">${label}</button>`).join('')+'</div>'}function notice(){return '<div class="notice" id="notice" hidden></div>'}function page(name){if(name==='encounter')name='vault';if(name!==state.page)finishInteractivePractice();stopTimers();state.page=name;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===name));render()}
-function render(){const p=state.page;const views={home,imports,rotation,debuff,encounter,records,vault,settings:settingsPage};$('app').innerHTML=(views[p]||home)()+notice();bind();window.MIDIR_THETA?.mount?.();window.MIDIR_I18N?.apply(document);}
+function pane(title,body,extra=''){return `<section class="card ${extra}"><h2>${title}</h2>${body}</section>`}function buttons(arr){return '<div class="button-row">'+arr.map(([label,fn,cls=''])=>`<button class="${cls}" data-act="${fn}">${label}</button>`).join('')+'</div>'}function notice(){return '<div class="notice" id="notice" hidden></div>'}function page(name){if(name==='content')contentView='menu';if(name==='encounter')name='vault';if(name!==state.page)finishInteractivePractice();stopTimers();state.page=name;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===name));render()}
+function render(){const p=state.page;const views={home,imports,rotation,content:contentSimulation,debuff,encounter,records,vault,settings:settingsPage};$('app').innerHTML=(views[p]||home)()+notice();bind();window.MIDIR_THETA?.mount?.();window.MIDIR_I18N?.apply(document);}
+function contentSimulation(){const tr=x=>esc(window.MIDIR_I18N?.t(x)||x);if(contentView==='pizza'&&window.MIDIR_PIZZA_UI){window.MIDIR_VERTRAG.setArcana(state.arcana);return '<div class="rotation-back"><button data-act="page:content">← '+tr('Content Simulation')+'</button></div>'+window.MIDIR_PIZZA_UI.view();}if(contentView==='ddr'&&window.MIDIR_DDR_UI){return '<div class="rotation-back"><button data-act="page:content">← '+tr('Content Simulation')+'</button></div>'+window.MIDIR_DDR_UI.view();}if(contentView==='rush'&&window.MIDIR_RUSH_UI){return '<div class="rotation-back"><button data-act="page:content">← '+tr('Content Simulation')+'</button></div>'+window.MIDIR_RUSH_UI.view();}if(contentView==='vertrag'&&window.MIDIR_VERTRAG){window.MIDIR_VERTRAG.setArcana(state.arcana);return '<div class="rotation-back"><button data-act="page:content">← '+tr('Content Simulation')+'</button></div>'+window.MIDIR_VERTRAG.view();}return `<h2>${tr('Content Simulation')}</h2><p class="hint">${tr('Practice encounter mechanics independently of your Arcana.')}</p><div class="grid"><section class="card"><h3>${tr('Vertrag Survival')}</h3><p>${tr('Giant-phase survival and Anchor Rush timing practice.')}</p><button class="primary" data-act="content:vertrag">${tr('Open')}</button></section><section class="card"><h3>Brí Leith</h3><h4>${tr('Gate 1 · Pizza pattern and aggro catch')}</h4><button class="primary" data-act="content:pizza">${tr('Open Pizza practice')}</button><h4>${tr('Gate 2 · Storm Rush')}</h4><button class="primary" data-act="content:rush">${tr('Open Rush practice')}</button><h4>${tr('Gate 2 · 50% Horse DDR')}</h4><button class="primary" data-act="content:ddr">${tr('Open Horse DDR practice')}</button><p class="hint">${tr('Planned drills (not yet available)')}</p><p>${tr('Gate 3 · Laser and dangerous circles')}</p></section></div>`;}
 function home(){return `<h2>Your practice space</h2><p class="muted">Train away from the encounter, then bring the decisions back into the game. You decide whether a drill was good enough.</p><div class="grid">${[['Arcana Simulators','DD Subject Theta rhythm or AS keyboard fluency','rotation'],['Debuff Academy','Guided rotation, effect library, flashcards, and missing-debuff drills','debuff'],['Personal Records','Progress notes and verified-only collectibles','records'],['Midir Reports',state.reports.length+' imported report(s)','imports']].map(c=>`<section class="card"><h3>${c[0]}</h3><p class="muted">${c[1]}</p>${buttons([['Open','page:'+c[2],'primary']])}</section>`).join('')}</div>${pane('Ground rules','<p>These tools offer snapshot builder, not a performance verdict. Hit events are not automatically cast counts; unobserved deaths, mechanics, casts, and debuffs remain unknown. Find your rhythm and build confidence.</p>')}`}
 function imports(){let rs=state.reports;return `<h2>Imported Midir reports</h2><p class="muted">Read Midir-45 standalone HTML (also accepts earlier structured Midir reports) (embedded <code>script#data</code>). Legacy HTML reports remain useful for damage and HP but cannot verify deaths or collectibles. Files stay in this browser.</p><div class="card drop" id="drop"><h3>Drop Midir export files here</h3><p>.json or offline .html · select multiple</p>${buttons([['Choose files','pick','primary'],['Backup','backup']])}</div><div class="grid">${rs.map((r,i)=>`<div class="card"><div class="row between"><h3>${esc(r.name)}</h3><span class="pill">${r.version?'v'+r.version:'legacy'}</span></div><p>${esc(r.encounter)} · ${fmt(r.duration)}s</p><p class="hint">${r.players.length} player(s) · ${r.targets.length} target(s) · ${r.provenance==='companion-v1'?'Structured companion':'Report-only, limited evidence'}</p>${buttons([['Inspect','inspect:'+i],['Remove','remove:'+i,'danger']])}</div>`).join('')||'<div class="card"><p>No reports yet. Training modules work without imports.</p></div>'}</div><div id="report-detail"></div>`}
 function decodeObservationFieldTypes(value){
@@ -305,7 +307,7 @@ function focusAwardRun(reportId){
 // Rendered and dynamically inserted actions share one click handler.
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-act]');if(b&&!b.disabled)action(b.dataset.act)});
 function bind(){if(state.page==='imports'){const drop=$('drop');drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('over')});drop.addEventListener('dragleave',()=>drop.classList.remove('over'));drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over');filesSelected([...e.dataTransfer.files])})}}
-function action(s){let [cmd,arg]=s.split(':');if(cmd==='page')return page(arg);if(cmd==='acad-card-home'){academyUI.card=Math.max(0,Math.min(debuffCards.length-1,Number(arg)||0));return render()}if(cmd==='acad-lesson'){academyUI.lesson=Math.max(0,Math.min(debuffTracks.length-1,Number(arg)||0));return render()}if(cmd==='pick')return $('reports-picker').click();if(cmd==='inspect')return inspectReport(Number(arg));if(cmd==='remove'){state.reports.splice(Number(arg),1);save();return render()}if(cmd==='backup'){const blob=new Blob([JSON.stringify({type:'midir-companion-backup',data:state},null,2)],{type:'application/json'});download(blob,'midir-companion-backup.json');return}if(cmd==='restore')return $('backup-picker').click();if(cmd==='pos'){runtime.position=+arg;return render()}if(cmd==='shape'){runtime.attack=arg;return render()}if(cmd==='position-commit'){const el=$('position-feedback');if(el)el.textContent=arg==='attack'?'You committed to immediate execution. Reflect: how much damage opportunity would movement have cost?':'You committed to improving position. Reflect: do the extra potential targets justify the travel?';return}if(cmd==='as-start')return startAS();if(cmd==='as-stop')return stopAS();if(cmd==='as-config'){for(const input of document.querySelectorAll('[data-sk]')){const id=input.dataset.sk,key=input.dataset.field;state.asSkillSettings[id]??={};state.asSkillSettings[id][key]=key==='key'?input.value:Number(input.value)||0}save();return render()}if(cmd==='as-pattern'){const pattern=D.arcana.as.patterns[Number(arg)];state.asSequence=pattern.steps.map(id=>{const skill=D.arcana.as.skills.find(s=>s.id===id);return state.asSkillSettings[id]?.key||skill.key}).join(' ');save();return render()}if(cmd==='acad-mode'){academyUI.mode=arg;academyUI.answer=null;academyUI.missingSelected=[];academyUI.shown=false;if(arg==='flash')startFlashDeck();if(arg==='missing'&&!missingPractice.current)generateMissingScenario();return render()}if(cmd==='acad-prev'){academyUI.lesson=Math.max(0,academyUI.lesson-1);return render()}if(cmd==='acad-next'){academyUI.lesson=Math.min(debuffTracks.length-1,academyUI.lesson+1);return render()}if(cmd==='acad-reviewed'){state.academyHistory.push({kind:'review',lesson:academyUI.lesson,date:Date.now()});save();return message('Practice noted.')}if(cmd==='acad-card'){academyUI.card=+arg;return render()}if(cmd==='acad-flash-card'){academyUI.card=+arg;academyUI.flip=false;academyUI.mode='flash';startFlashDeck(debuffCards[academyUI.card]?.id);return render()}if(cmd==='acad-flip'){academyUI.flip=!academyUI.flip;return render()}if(cmd==='acad-flash-next'){nextFlashCard();return render()}if(cmd==='acad-shuffle'){resetFlashRound(currentFlashId());return render()}if(cmd==='acad-set-aside'){setAsideFlashCard();return render()}if(cmd==='acad-restore'){restoreFlashCard(arg);return render()}if(cmd==='acad-restore-all'){state.academySetAside=[];save();resetFlashRound(currentFlashId());return render()}if(cmd==='acad-source'){const v=new Set(academyUI.missingSelected||[]);v.has(arg)?v.delete(arg):v.add(arg);academyUI.missingSelected=[...v];academyUI.shown=false;return render()}if(cmd==='acad-source-clear'){academyUI.missingSelected=[];academyUI.shown=false;return render()}if(cmd==='acad-explain'){const q=missingScenario();if(!q.achievementChecked){q.achievementChecked=true;const m=state.academyMastery||={correct:0,streak:0,bestStreak:0,groups:[]},covered=missingCovered(academyUI.missingSelected||[]);if(q.missing.every(g=>covered.has(g))&&(academyUI.missingSelected||[]).every(id=>MISSING_SOURCES.find(x=>x.id===id)?.groups.some(g=>q.missing.includes(g)))){m.correct++;m.streak++;m.bestStreak=Math.max(m.bestStreak,m.streak);m.groups=[...new Set([...m.groups,...q.missing])];}else m.streak=0;save();}academyUI.shown=true;return render()}if(cmd==='acad-missing-next'){academyUI.question++;generateMissingScenario();academyUI.missingSelected=[];academyUI.shown=false;return render()}if(cmd==='acad-reflect'){state.academyHistory.push({kind:'missing-debuff',question:academyUI.question,selectedSources:[...academyUI.missingSelected],missingGroups:[...missingScenario().missing],date:Date.now()});save();return message('Practice reflection saved without a grade.')}if(cmd==='debuff-prev'){runtime.academy=Math.max(0,runtime.academy-1);return render()}if(cmd==='debuff-next'){runtime.academy=Math.min(D.debuffLessons.length-1,runtime.academy+1);return render()}if(cmd==='debuff-mark'){state.academyHistory.push({kind:'review',lesson:runtime.academy,date:Date.now()});save();return render()}if(cmd==='debuff-choice'){runtime.academyChoice=+arg;runtime.academyReveal=false;return render()}if(cmd==='debuff-reveal'){runtime.academyReveal=true;return render()}if(cmd==='debuff-scenario-next'){runtime.scenario=(runtime.scenario+1)%D.debuffScenarios.length;runtime.academyChoice=null;runtime.academyReveal=false;return render()}if(cmd==='debuff-save'){state.academyHistory.push({kind:'scenario',scenario:runtime.scenario,choice:runtime.academyChoice,date:Date.now()});save();return message('Reflection saved without a grade.')}if(cmd==='encounter')return $('encounter-extra').innerHTML=pane('Encounter focus',`<h3>${esc(D.encounters[+arg].name)}</h3><p>${esc(D.encounters[+arg].description)}</p><p>Discuss the decision you would make when the phase begins. For repeated-critical phases, rehearse the same decision several times.</p>`);if(cmd==='evidence')return evidence(arg);if(cmd==='milestone-save'){const input=$('milestone');if(input.value.trim()){state.marks.push({text:input.value.trim().slice(0,240),date:Date.now()});save();render()}return}}
+function action(s){if(['content:vertrag','content:pizza','content:rush','content:ddr'].includes(s)&&state.page==='content'){contentView=s.split(':')[1];return render();}let [cmd,arg]=s.split(':');if(cmd==='page')return page(arg);if(cmd==='acad-card-home'){academyUI.card=Math.max(0,Math.min(debuffCards.length-1,Number(arg)||0));return render()}if(cmd==='acad-lesson'){academyUI.lesson=Math.max(0,Math.min(debuffTracks.length-1,Number(arg)||0));return render()}if(cmd==='pick')return $('reports-picker').click();if(cmd==='inspect')return inspectReport(Number(arg));if(cmd==='remove'){state.reports.splice(Number(arg),1);save();return render()}if(cmd==='backup'){const blob=new Blob([JSON.stringify({type:'midir-companion-backup',data:state},null,2)],{type:'application/json'});download(blob,'midir-companion-backup.json');return}if(cmd==='restore')return $('backup-picker').click();if(cmd==='pos'){runtime.position=+arg;return render()}if(cmd==='shape'){runtime.attack=arg;return render()}if(cmd==='position-commit'){const el=$('position-feedback');if(el)el.textContent=arg==='attack'?'You committed to immediate execution. Reflect: how much damage opportunity would movement have cost?':'You committed to improving position. Reflect: do the extra potential targets justify the travel?';return}if(cmd==='as-start')return startAS();if(cmd==='as-stop')return stopAS();if(cmd==='as-config'){for(const input of document.querySelectorAll('[data-sk]')){const id=input.dataset.sk,key=input.dataset.field;state.asSkillSettings[id]??={};state.asSkillSettings[id][key]=key==='key'?input.value:Number(input.value)||0}save();return render()}if(cmd==='as-pattern'){const pattern=D.arcana.as.patterns[Number(arg)];state.asSequence=pattern.steps.map(id=>{const skill=D.arcana.as.skills.find(s=>s.id===id);return state.asSkillSettings[id]?.key||skill.key}).join(' ');save();return render()}if(cmd==='acad-mode'){academyUI.mode=arg;academyUI.answer=null;academyUI.missingSelected=[];academyUI.shown=false;if(arg==='flash')startFlashDeck();if(arg==='missing'&&!missingPractice.current)generateMissingScenario();return render()}if(cmd==='acad-prev'){academyUI.lesson=Math.max(0,academyUI.lesson-1);return render()}if(cmd==='acad-next'){academyUI.lesson=Math.min(debuffTracks.length-1,academyUI.lesson+1);return render()}if(cmd==='acad-reviewed'){state.academyHistory.push({kind:'review',lesson:academyUI.lesson,date:Date.now()});save();return message('Practice noted.')}if(cmd==='acad-card'){academyUI.card=+arg;return render()}if(cmd==='acad-flash-card'){academyUI.card=+arg;academyUI.flip=false;academyUI.mode='flash';startFlashDeck(debuffCards[academyUI.card]?.id);return render()}if(cmd==='acad-flip'){academyUI.flip=!academyUI.flip;return render()}if(cmd==='acad-flash-next'){nextFlashCard();return render()}if(cmd==='acad-shuffle'){resetFlashRound(currentFlashId());return render()}if(cmd==='acad-set-aside'){setAsideFlashCard();return render()}if(cmd==='acad-restore'){restoreFlashCard(arg);return render()}if(cmd==='acad-restore-all'){state.academySetAside=[];save();resetFlashRound(currentFlashId());return render()}if(cmd==='acad-source'){const v=new Set(academyUI.missingSelected||[]);v.has(arg)?v.delete(arg):v.add(arg);academyUI.missingSelected=[...v];academyUI.shown=false;return render()}if(cmd==='acad-source-clear'){academyUI.missingSelected=[];academyUI.shown=false;return render()}if(cmd==='acad-explain'){const q=missingScenario();if(!q.achievementChecked){q.achievementChecked=true;const m=state.academyMastery||={correct:0,streak:0,bestStreak:0,groups:[]},covered=missingCovered(academyUI.missingSelected||[]);if(q.missing.every(g=>covered.has(g))&&(academyUI.missingSelected||[]).every(id=>MISSING_SOURCES.find(x=>x.id===id)?.groups.some(g=>q.missing.includes(g)))){m.correct++;m.streak++;m.bestStreak=Math.max(m.bestStreak,m.streak);m.groups=[...new Set([...m.groups,...q.missing])];}else m.streak=0;save();}academyUI.shown=true;return render()}if(cmd==='acad-missing-next'){academyUI.question++;generateMissingScenario();academyUI.missingSelected=[];academyUI.shown=false;return render()}if(cmd==='acad-reflect'){state.academyHistory.push({kind:'missing-debuff',question:academyUI.question,selectedSources:[...academyUI.missingSelected],missingGroups:[...missingScenario().missing],date:Date.now()});save();return message('Practice reflection saved without a grade.')}if(cmd==='debuff-prev'){runtime.academy=Math.max(0,runtime.academy-1);return render()}if(cmd==='debuff-next'){runtime.academy=Math.min(D.debuffLessons.length-1,runtime.academy+1);return render()}if(cmd==='debuff-mark'){state.academyHistory.push({kind:'review',lesson:runtime.academy,date:Date.now()});save();return render()}if(cmd==='debuff-choice'){runtime.academyChoice=+arg;runtime.academyReveal=false;return render()}if(cmd==='debuff-reveal'){runtime.academyReveal=true;return render()}if(cmd==='debuff-scenario-next'){runtime.scenario=(runtime.scenario+1)%D.debuffScenarios.length;runtime.academyChoice=null;runtime.academyReveal=false;return render()}if(cmd==='debuff-save'){state.academyHistory.push({kind:'scenario',scenario:runtime.scenario,choice:runtime.academyChoice,date:Date.now()});save();return message('Reflection saved without a grade.')}if(cmd==='encounter')return $('encounter-extra').innerHTML=pane('Encounter focus',`<h3>${esc(D.encounters[+arg].name)}</h3><p>${esc(D.encounters[+arg].description)}</p><p>Discuss the decision you would make when the phase begins. For repeated-critical phases, rehearse the same decision several times.</p>`);if(cmd==='evidence')return evidence(arg);if(cmd==='milestone-save'){const input=$('milestone');if(input.value.trim()){state.marks.push({text:input.value.trim().slice(0,240),date:Date.now()});save();render()}return}}
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}$('reports-picker').addEventListener('change',e=>{filesSelected([...e.target.files]);e.target.value='' });document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>page(b.dataset.page)));document.addEventListener('keydown',asKey);document.addEventListener('change',async e=>{if(e.target.id!=='backup-picker'||!e.target.files[0])return;const f=e.target.files[0];e.target.value='';await restoreProfileBackup(f);});
 async function restoreProfileBackup(f){
  const advancedAtRestore=companionPrefs().secretSauce;if(backupBusy||bundleImportBusy||bundleSelectionBusy||archiveBusy||reportDetailsLoading){backupFeedbackUpdate('Finish the current operation before restoring.');return false;}
@@ -331,7 +333,7 @@ async function restoreProfileBackup(f){
   if(!lazyDetails)for(const r of d.reports)normalizeDetail(r);
   for(const c of comparisons){if(!hasArchived(c.id)){if(b.version===3&&b.mode==='transfer'&&!c.backupFileOmitted)throw Error('Transfer backup is missing comparison evidence.');c.backupFileOmitted=true;}else c.backupFileOmitted=false;}
   if(!confirm(advancedAtRestore?`Restore this Companion backup?\n\nReports: ${d.reports.length}\nStored report files: ${fileIds.length}\n${b.mode==='standard'?'Standard does not include original reports. Keep those files separately.\n':''}This replaces current profile progress. Continue?`:'Restore this Companion backup?\n\nThis replaces current profile progress. Continue?'))return backupFeedbackUpdate('Restore cancelled.');
-  const allowedPages=new Set(['vault','rotation','debuff','settings']),previous=state,oldIndex=localStorage.getItem(storeKey);
+  const allowedPages=new Set(['vault','rotation','content','debuff','settings']),previous=state,oldIndex=localStorage.getItem(storeKey);
   const replacedDetails=(previous.reports||[]).map(r=>r.id).filter(id=>!ids.has(id));
   const replacedFiles=[...(previous.reports||[]),...(previous.burstComparisons||[])].map(r=>r.id).filter(id=>!ids.has(id));
   const next={asSkillSettings:{},asSequence:'3 1 2 1 4 1 3 4 5',...d,settings:d.settings||{},reports:d.reports,marks:d.marks||[],metricMilestones:d.metricMilestones||[],drillHistory:d.drillHistory||[],academyHistory:d.academyHistory||[],academySetAside:d.academySetAside||[],characterName:typeof d.characterName==='string'?d.characterName:'',arcana:d.arcana||'as',burstComparisons:comparisons,page:allowedPages.has(d.page)?d.page:'vault',reportStorage:'indexeddb-v2',rhCacheEpoch:Date.now()+'-'+Math.random().toString(36).slice(2)};
@@ -388,6 +390,9 @@ async function restoreProfileBackup(f){
   if(trainingExtras?.evTower)window.MIDIR_EV_DEFENSE?.importState?.(trainingExtras.evTower);
   if(trainingExtras?.theta)window.MIDIR_THETA?.importState?.(trainingExtras.theta);
   if(trainingExtras?.vertrag)window.MIDIR_VERTRAG?.importState?.(trainingExtras.vertrag);
+  if(trainingExtras?.pizza)window.MIDIR_PIZZA_UI?.importState?.(trainingExtras.pizza);
+  if(trainingExtras?.rush)window.MIDIR_RUSH_UI?.importState?.(trainingExtras.rush);
+  if(trainingExtras?.ddr)window.MIDIR_DDR_UI?.importState?.(trainingExtras.ddr);
   if(trainingExtras?.sgOath)window.MIDIR_SG_OATH?.importState?.(trainingExtras.sgOath);
   if(trainingExtras?.asInvaders)window.MIDIR_AS_INVADERS?.importState?.(trainingExtras.asInvaders);if(trainingExtras?.asBonuses)try{localStorage.setItem('midir-as-crom-global-bonuses-v1',JSON.stringify(trainingExtras.asBonuses))}catch{}
   if(['en','ko','es'].includes(trainingExtras?.language))window.MIDIR_I18N?.set(trainingExtras.language);
@@ -634,7 +639,7 @@ async function prepareProfileBackup(mode,migration,direct=false){
   await releaseOld;checkCancel();await window.MIDIR_LAZY_FEATURES?.all();checkCancel();
   await backupWait(reportStorageReady);if(reportStorageBlocked)throw Error('Local report storage needs recovery. Your saved data has not been changed.');
   const L=MIDIR_PROFILE_BACKUP.limits,source=state.reports.slice(),deferred=reportDetailsDeferred;
-  const data={type:'midir-companion-backup',version:3,mode,data:JSON.parse(JSON.stringify({...state,reports:[]})),trainingExtras:{specialUpgrade:window.MIDIR_SPECIAL_UPGRADE?.exportState(),herbs:window.MIDIR_HERBS?.exportState(),pig:window.MIDIR_PIG?.exportState(),reforge:window.MIDIR_REFORGE?.exportState(),erg:window.MIDIR_ERG?.exportState?.(),bb:window.MIDIR_BB?.exportState(),mpRhythm:window.MIDIR_MP_RHYTHM?.exportState(),frames:window.MIDIR_FRAMES?.exportState?.(),evTower:window.MIDIR_EV_DEFENSE?.exportState?.(),theta:window.MIDIR_THETA?.exportState?.(),vertrag:window.MIDIR_VERTRAG?.exportState?.(),sgOath:window.MIDIR_SG_OATH?.exportState?.(),asInvaders:window.MIDIR_AS_INVADERS?.exportState?.(),asBonuses:window.MIDIR_AS_INVADERS?.bonuses?.(),language:window.MIDIR_I18N?.language?.(),movement:window.MIDIR_MOBILE_MOVE?.current?.()}};
+  const data={type:'midir-companion-backup',version:3,mode,data:JSON.parse(JSON.stringify({...state,reports:[]})),trainingExtras:{specialUpgrade:window.MIDIR_SPECIAL_UPGRADE?.exportState(),herbs:window.MIDIR_HERBS?.exportState(),pig:window.MIDIR_PIG?.exportState(),reforge:window.MIDIR_REFORGE?.exportState(),erg:window.MIDIR_ERG?.exportState?.(),bb:window.MIDIR_BB?.exportState(),mpRhythm:window.MIDIR_MP_RHYTHM?.exportState(),frames:window.MIDIR_FRAMES?.exportState?.(),evTower:window.MIDIR_EV_DEFENSE?.exportState?.(),theta:window.MIDIR_THETA?.exportState?.(),vertrag:window.MIDIR_VERTRAG?.exportState?.(),pizza:window.MIDIR_PIZZA_UI?.exportState?.(),rush:window.MIDIR_RUSH_UI?.exportState?.(),ddr:window.MIDIR_DDR_UI?.exportState?.(),sgOath:window.MIDIR_SG_OATH?.exportState?.(),asInvaders:window.MIDIR_AS_INVADERS?.exportState?.(),asBonuses:window.MIDIR_AS_INVADERS?.bonuses?.(),language:window.MIDIR_I18N?.language?.(),movement:window.MIDIR_MOBILE_MOVE?.current?.()}};
   data.trainingExtras=JSON.parse(JSON.stringify(data.trainingExtras));
   const comparisons=data.data.burstComparisons||[];
   if(source.length>(mode==='transfer'?(L.largeReports||L.reports):L.reports)||(data.data.metricMilestones||[]).length>L.milestones||(data.data.marks||[]).length>L.marks||new Blob([JSON.stringify(data.trainingExtras)]).size>L.extras||comparisons.length>20)throw Error('Profile exceeds backup restore safety limits.');
@@ -1393,6 +1398,14 @@ const achievementKinds=[
  {"id": "as-magnum-boss", "name": "Magnum Opus", "description": "Defeat a Crom boss using Magnum Shot for its HP damage. Required Glas mechanic targets are exempt.", "icon": "🏆"},
  {"id": "as-irusan-ten", "name": "The Cat Came Back", "description": "Defeat Irusan ten times.", "icon": "🏆"},
  {"id": "vertrag-veteran-four", "name": "Four Against One", "description": "Clear a Veteran four-giant time trial.", "icon": "🏆"},
+ {"id": "vertrag-standard-veteran-60", "name": "Sunglasses Survivor · 1m", "description": "Survive 1 minute(s) in the standardized four-giant Veteran challenge.", "icon": "🕶️"},
+ {"id": "vertrag-standard-veteran-120", "name": "Sunglasses Survivor · 2m", "description": "Survive 2 minute(s) in the standardized four-giant Veteran challenge.", "icon": "🕶️"},
+ {"id": "vertrag-standard-veteran-180", "name": "Sunglasses Survivor · 3m", "description": "Survive 3 minute(s) in the standardized four-giant Veteran challenge.", "icon": "🕶️"},
+ {"id": "vertrag-standard-veteran-300", "name": "Sunglasses Survivor · 5m", "description": "Survive 5 minute(s) in the standardized four-giant Veteran challenge.", "icon": "🕶️"},
+ {"id": "vertrag-standard-veteran-600", "name": "Sunglasses Survivor · 10m", "description": "Survive 10 minute(s) in the standardized four-giant Veteran challenge.", "icon": "🕶️"},
+ {"id": "vertrag-standard-veteran-clear", "name": "Four Giants, One Pair of Sunglasses", "description": "Clear the standardized four-giant Veteran Time Trial.", "icon": "🏆"},
+ {"id": "vertrag-standard-veteran-clean", "name": "Untouchable in Sunglasses", "description": "Clear the standardized four-giant Veteran Time Trial without taking damage.", "icon": "🛡"},
+
  {"id": "bandit-directions", "name": "Around the World", "description": "Discover regions in all four cardinal directions from Camp in one hunt.", "icon": "🏆"},
  {"id": "bandit-distance", "name": "Far From Home", "description": "Discover a region at least ten map steps from Camp.", "icon": "🏆"},
  {"id": "bandit-pacifist", "name": "Pacifist", "description": "Successfully wait out 25 wildlife encounters.", "icon": "🏆"},
@@ -2049,7 +2062,7 @@ function achImportedDates(combat,extra){
 // Derived results only. This small, replaceable, release-scoped cache is NOT an earned
 // achievement ledger and is deliberately outside the profile and backup payload.
 let achImportedProjectionCache=null,achWorkerProjection=null;
-const ACH_PROJECTION_STORAGE='midir-companion-derived-awards-v1',ACH_PROJECTION_RULES='0.4.1h',ACH_PROJECTION_MAX=32768;
+const ACH_PROJECTION_STORAGE='midir-companion-derived-awards-v1',ACH_PROJECTION_RULES='0.4.6f',ACH_PROJECTION_MAX=32768;
 let achPersistentTicket=null,achProjectionGeneration=0;
 function achProjectionInputs(){return JSON.stringify([String(state.characterName||''),Intl.DateTimeFormat().resolvedOptions().locale,state.achievementCombatFacts||{},window.MIDIR_SG_OATH?.exportState?.()?.checklist?.order]);}
 function achPersistentAvailable(){try{return typeof localStorage!=='undefined'&&typeof archiveDigest==='function'&&typeof achCombatSnapshot==='function'&&typeof reportDetailsDeferred!=='undefined'&&reportDbReady&&!reportDetailsDeferred&&!reportStorageBlocked;}catch{return false;}}
@@ -2402,6 +2415,13 @@ function minigameAwards(includeImported=true){
  reward("as-magnum-boss",asGame?.magnumBoss);
  reward("as-irusan-ten",asGame?.bossWins?.Irusan>=10);
  reward("vertrag-veteran-four",vt?.trialBests?.["4 stomping giants · fragile"]>0);
+ reward("vertrag-standard-veteran-60",Number(vt?.challengeBests?.endless?.time)>=60);
+ reward("vertrag-standard-veteran-120",Number(vt?.challengeBests?.endless?.time)>=120);
+ reward("vertrag-standard-veteran-180",Number(vt?.challengeBests?.endless?.time)>=180);
+ reward("vertrag-standard-veteran-300",Number(vt?.challengeBests?.endless?.time)>=300);
+ reward("vertrag-standard-veteran-600",Number(vt?.challengeBests?.endless?.time)>=600);
+ reward("vertrag-standard-veteran-clear",Number(vt?.challengeBests?.trial?.time)>0);
+ reward("vertrag-standard-veteran-clean",vt?.challengeBests?.clean===true);
  reward("bandit-directions",bb?.exploration?.allDirections);
  reward("bandit-distance",bb?.exploration?.distance>=10);
  reward("bandit-pacifist",bb?.exploration?.wildlife>=25);
@@ -2498,7 +2518,7 @@ achBookGradeSeries("pig-",["first-run runs-3 runs-5 time-15", "runs-10 time-30 l
 achBookGradeSeries("bandit-",["streak streak-5 ducats-1000 map-1", "streak-10 ducats-10000 map-5 lifetime-100", "streak-20 ducats-50000 map-10 lifetime-250 clear-one return safe", "streak-40 ducats-100000 map-25 lifetime-500 clear-five directions distance pacifist", "streak-75 ducats-million map-50"]);
 achBookGradeSeries("herb-",["gatherer total-50 total-100 variety-1 challenge-10 sprint-30-25 sprint-60-50 huge-1", "total-250 total-500 variety-25 challenge-20 sprint-30-40 sprint-60-75 runs-10", "total-1000 total-2500 life-5000 variety-100 challenge-40 sprint-30-60 sprint-60-100 perfect-30 perfect-60 runs-50 huge-10", "life-10000 life-25000 variety-500 sprint-30-80 sprint-60-150 runs-100 huge-50 perfect-ten", "life-50000 life-100000 variety-1000 sprint-30-100 sprint-60-200 meme-69420"]);
 achBookGradeSeries("ogham-",["first 10 five roll-100 disassemble", "alphabet roll-500 refund", "masterwork synergy roll-1000 nice-portfolio", "all roll-5000", "all-grades"]);
-achBookGradeSeries("vertrag-",["dodge-25 perfect-1", "dodge-100 perfect-5 four-60", "dodge-500 four-120 trial-four", "dodge-1000 perfect-25 four-180", "veteran-four"]);
+achBookGradeSeries("vertrag-",["dodge-25 perfect-1 standard-veteran-60", "dodge-100 perfect-5 four-60 standard-veteran-120", "dodge-500 four-120 trial-four standard-veteran-180", "dodge-1000 perfect-25 four-180 standard-veteran-300", "veteran-four standard-veteran-600 standard-veteran-clear standard-veteran-clean"]);
 achBookGradeSeries("rhythm-",["first chorus", "90", "95 combo", "perfect hard", "100 perfect-ten"]);
 achBookGradeSeries("frames-",["strike spare", "turkey", "clean chain", "eleven bonus-clear", "perfect both"]);
 achBookGradeSeries("academy-",["missing-ten", "streak-25", "all-groups review-all"]);
@@ -2741,7 +2761,7 @@ function vault(){
 }
 imports=vault;records=vault;
 home=function(){return `<h2>Your practice space</h2><p class="muted">Train what you control, then bring the confidence back to the game.</p><div class="grid">${[['Arcana Simulators','DD repetition and AS flow','rotation'],['Debuff Academy','Learn debuff layers and status recognition','debuff'],['The Vault',state.reports.length+' saved reports and your milestones','vault']].map(c=>`<section class="card"><h3>${c[0]}</h3><p class="muted">${c[1]}</p>${buttons([['Open','page:'+c[2],'primary']])}</section>`).join('')}</div>${pane('Recent training',state.drillHistory.slice(-8).reverse().map(d=>`<div class="lesson"><strong>${d.type==='dd'?'DD audio drill (legacy)':'AS keyboard practice'}</strong><span class="hint"> · ${new Date(d.date).toLocaleString()}</span><p>${d.type==='dd'?'Stage '+(d.stage+1)+' · '+esc(d.mode):fmt(d.actions)+' simulated actions'}</p></div>`).join('')||'<p class="hint">Your recent drills will appear here.</p>')}`};
-const previousRender=render;render=function(){if(state.page==='home'||state.page==='vault'||state.page==='imports'||state.page==='records'||state.page==='encounter')state.page='vault';const nav=document.querySelector('nav');if(nav){nav.querySelectorAll('[data-page="imports"],[data-page="records"],[data-page="home"],[data-page="encounter"]').forEach(n=>n.remove());const order=[['vault','The Vault'],['rotation','Arcana Simulators'],['debuff','Debuff Academy']];order.forEach(([pageName,label])=>{let b=nav.querySelector(`[data-page="${pageName}"]`);if(!b){b=document.createElement('button');b.dataset.page=pageName;b.textContent=label;b.addEventListener('click',()=>page(pageName));nav.appendChild(b)}});order.forEach(([pageName],i)=>{const b=nav.querySelector(`[data-page="${pageName}"]`);if(b&&nav.children[i]!==b)nav.insertBefore(b,nav.children[i]||null)});nav.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.page===state.page))}previousRender();const characterInput=$('vault-character-name');if(characterInput){characterInput.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();applyCharacterName()}});characterInput.addEventListener('input',syncCharacterDraftUi);syncCharacterDraftUi()}syncOverviewSidebar();if(state.page==='vault'){refreshStorageStatus();$('archive-arcana')?.addEventListener('change',e=>action('archive-arcana:'+e.target.value));const drop=$('drop');if(drop){drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('over')});drop.addEventListener('dragleave',()=>drop.classList.remove('over'));drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over');filesSelectedVault([...e.dataTransfer.files])})}}};
+const previousRender=render;render=function(){if(state.page==='home'||state.page==='vault'||state.page==='imports'||state.page==='records'||state.page==='encounter')state.page='vault';const nav=document.querySelector('nav');if(nav){nav.querySelectorAll('[data-page="imports"],[data-page="records"],[data-page="home"],[data-page="encounter"]').forEach(n=>n.remove());const order=[['vault','The Vault'],['rotation','Arcana Simulators'],['content','Content Simulation'],['debuff','Debuff Academy']];order.forEach(([pageName,label])=>{let b=nav.querySelector(`[data-page="${pageName}"]`);if(!b){b=document.createElement('button');b.dataset.page=pageName;b.textContent=label;b.addEventListener('click',()=>page(pageName));nav.appendChild(b)}});order.forEach(([pageName],i)=>{const b=nav.querySelector(`[data-page="${pageName}"]`);if(b&&nav.children[i]!==b)nav.insertBefore(b,nav.children[i]||null)});nav.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.page===state.page))}previousRender();const characterInput=$('vault-character-name');if(characterInput){characterInput.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();applyCharacterName()}});characterInput.addEventListener('input',syncCharacterDraftUi);syncCharacterDraftUi()}syncOverviewSidebar();if(state.page==='vault'){refreshStorageStatus();$('archive-arcana')?.addEventListener('change',e=>action('archive-arcana:'+e.target.value));const drop=$('drop');if(drop){drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('over')});drop.addEventListener('dragleave',()=>drop.classList.remove('over'));drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over');filesSelectedVault([...e.dataTransfer.files])})}}};
 const previousAction=action;action=function(s){let [cmd,arg]=s.split(':');if(cmd==='backup'||cmd==='restore')return openBackupDialog();
  if(cmd==='archive-arcana'){if(Object.hasOwn(RH_ARCANA,arg))archiveSelectedArcana=arg;return render()}if(cmd==='report-active'){showReportArchive=false;return render()}
  if(cmd==='report-archive'){showReportArchive=true;return render()}
@@ -3372,6 +3392,11 @@ bind=function(){rotationBindOriginal();if(state.page==='rotation'&&rotationView=
 
 // Companion-40: generic Rotation Crafter for every Arcana, with per-skill editing and custom stage visuals.
 const craftKeys=['1','2','3','4','5','6','7','8','9','0','-','=','F1','F2','F3','F4','F5','F6','F7','F8','F9','F10','F11','F12'];
+const craftKeyDefaults=[...craftKeys.slice(0,12),...Array(12).fill(null)];
+function craftKeyLabel(key,profile=craftProfile()){const map=window.MIDIR_HOTKEYS?.layout(profile,craftKeys,craftKeyDefaults);return map?(map[key]?.toUpperCase()||'—'):key;}
+function craftInputSlot(e,profile=craftProfile()){if(e.companionSlot)return craftKeys.includes(e.key)?e.key:null;return window.MIDIR_HOTKEYS?window.MIDIR_HOTKEYS.slot(profile,craftKeys,craftKeyDefaults,[],e.key):craftKeys.find(k=>k.toLowerCase()===e.key.toLowerCase());}
+function craftEditBindings(profile,skillName,refresh){window.MIDIR_HOTKEYS?.edit(profile,craftKeys,craftKeyDefaults,[],skillName,()=>{save();refresh();});}
+
 state.settings.craftDuration=Number(state.settings.craftDuration||state.settings.asDuration||60);
 if(!state.crafterProfiles||typeof state.crafterProfiles!=='object')state.crafterProfiles={};
 if(!state.crafterProfiles.as)state.crafterProfiles.as={slots:{...(state.crafterSlots||{})},sequence:[...(state.crafterSequence||[])],skillSettings:{...(state.asSkillSettings||{})},secondary:{...(state.crafterSecondary||{})}};
@@ -3580,7 +3605,7 @@ function craftSceneSvg(kind){const meta={archer:{hero:'archer',target:'archer',h
 function craftSaintAllyFigure(t){const map={'ally-archer':'archer','ally-knight':'dual','ally-mage':'mage','ally-guardian':'guardian','ally-gunner':'guns','ally-brawler':'brawler','ally-lancer':'lance','ally-alch':'alch','ally-puppet':'puppet','ally-saint':'saint'};const kind=map[t.className]||'archer';return `<svg class="ally-figure-svg" viewBox="0 0 180 205" role="img" aria-label="${esc(t.label)}"><defs><filter id="ally-shadow"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000915" flood-opacity=".8"/></filter></defs>${craftCharacterFigure(kind,{x:90,y:156,label:t.label,small:false}).replace('filter="url(#craft-shadow)"','filter="url(#ally-shadow)"')}</svg>`}
 function craftSaintScene(){const targets=(craftSession?.saintTargets||[]);return `<div class="craft-healing-stage" id="craft-animation"><div class="craft-saint-caster">${craftSaintAllyFigure({label:'Harmonic Saint',className:'ally-saint'})}<small>Harmonic Saint</small></div><div class="craft-heal-targets">${targets.length?targets.map((t,i)=>`<div class="craft-ally-card ${esc(t.className)}" data-heal-target="${i}">${craftSaintAllyFigure(t)}<strong>${esc(t.label)}</strong><div class="ally-health"><span style="width:${t.hp}%"></span></div><div class="ally-plus">+</div></div>`).join(''):'<p class="hint">Press Begin to generate 1–3 random party targets.</p>'}</div></div>`}
 function craftScene(){if(state.arcana==='hs')return craftSaintScene();return `<div class="craft-animation" id="craft-animation" data-scene="${esc(craftMeta().scene)}">${craftSceneSvg(craftMeta().scene)}<div id="craft-fireworks-left" class="craft-fireworks left" aria-hidden="true"></div><div id="craft-fireworks-right" class="craft-fireworks right" aria-hidden="true"></div></div>`}
-function craftSlot(key){const skill=craftSkill(craftProfile().slots[key]);return `<button type="button" class="craft-slot ${skill?'assigned':''}" data-craft-key="${esc(key)}" aria-label="${esc(key)}: ${skill?esc(skill.name):'Empty slot'}" title="${skill?esc(skill.name):'Drop a skill here'}"><small>${esc(key)}</small>${skill?craftIcon(skill):'<span class="craft-empty">+</span>'}<span class="craft-cool" data-craft-cool="${esc(key)}"></span></button>`}
+function craftSlot(key){const skill=craftSkill(craftProfile().slots[key]);return `<button type="button" class="craft-slot ${skill?'assigned':''}" data-craft-key="${esc(key)}" aria-label="${esc(craftKeyLabel(key))}: ${skill?esc(skill.name):'Empty slot'}" title="${skill?esc(skill.name):'Drop a skill here'}"><small>${esc(craftKeyLabel(key))}</small>${skill?craftIcon(skill):'<span class="craft-empty">+</span>'}<span class="craft-cool" data-craft-cool="${esc(key)}"></span></button>`}
 function craftSettingsTable(){return `<div class="scroll"><table class="craft-settings-table"><tr><th>Skill</th><th>Cooldown</th><th>Delay</th><th>Charge ms</th><th>Shape</th></tr>${craftSkills().map(skill=>`<tr><td>${craftIcon(skill)}<span class="craft-setting-name">${esc(skill.name)}</span></td><td><input type="number" min="0" step="0.1" data-craft-setting="${skill.id}" data-field="cd" value="${esc(craftField(skill,'cd'))}"></td><td><input type="number" min="0" step="0.1" data-craft-setting="${skill.id}" data-field="lock" value="${esc(craftField(skill,'lock'))}"></td><td>${skill.charge!==undefined?`<input type="number" min="0" step="50" data-craft-setting="${skill.id}" data-field="charge" value="${esc(craftField(skill,'charge'))}">`:'—'}</td><td><small>${esc(skill.shape||'')}</small></td></tr>`).join('')}</table></div>`}
 function craftGearControls(){if(!['mp','bb','ek','sg','ag','ev'].includes(state.arcana))return '';const p=craftProfile(),g=p.gear||{};const check=(id,label)=>`<label><input type="checkbox" data-craft-gear="${id}" ${g[id]?'checked':''}> ${label}</label>`;const num=(id,label,value,min,max,step=1)=>`<label>${label} <input type="number" min="${min}" max="${max}" step="${step}" data-craft-number="${id}" value="${g[id]??value}"></label>`;let rows='';if(state.arcana==='mp')rows=check('ergS50','S50 Control Bars · −50% Marionette Show cooldown')+check('puppetSet','Puppetry set · −50% Puppet Skill cooldown')+check('mpLinkX','Link X · Cutting Chorus cooldown −2 seconds')+'<p class="hint">Puppet-only reductions do not shorten Arcana skills. Server-imposed minimums still apply to resummoning and repeated targets.</p>';if(state.arcana==='bb')rows=check('bbLink5','Arcana Link 5+ · Ignite crits reduce Ignite and Combo cooldowns')+check('knuckleErgS50','S50 Erg · Combo cooldown −50%')+check('critReset','Equipment · 50% cooldown reset on a qualifying critical hit')+num('critChance','Critical hit chance (%)',30,0,100)+num('critHits','Hit events per action',1,1,24)+'<p class="hint">Each hit event is evaluated separately. Pummel and Somersault Kick always register 3 separate hits for critical-reset checks; other skills use the configurable hit count. Any Ignite or Combo critical hit refreshes Tumble. At Link 5+, each critical Ignite hit also reduces all Ignite and Combo cooldowns by 20% of their full duration; this is separate from equipment resets.</p>';if(state.arcana==='ek')rows=`<label>Weapon configuration <select data-craft-option="ekWeapon"><option value="twohand" ${g.ekWeapon==='twohand'?'selected':''}>Two-handed sword</option><option value="shield" ${g.ekWeapon==='shield'?'selected':''}>One-handed + shield</option><option value="dual" ${g.ekWeapon==='dual'?'selected':''}>Dual-wield one-handed swords</option></select></label>`+check('ekSpirit','Two-handed sword spirit · Rage Impact reset possibility')+num('ekSpiritChance','Spirit reset chance (%) — configure for your build',0,0,100)+check('ekHitConfirmed','Bash hits connect (uncheck to train invulnerability whiffs)');if(state.arcana==='sg')rows=check('sgOathStart','Start training with Virtuous Oath active')+num('sgOathVirtue','Virtue gained per second from Oath',0.5,0,100,.1)+num('sgRelic','Murias Relic Virtue-generation modifier (percentage)',0,0,100,1)+'<p class="hint">Watch the dummy raise its weapon, then Parry during the highlighted reaction window. A successful parry grants 7 Virtue and resets Rend Armor.</p>';if(state.arcana==='ev'){
  const reforge=Math.min(7,Math.max(0,Number(g.evLanceCooldownReforge??5)||0));
@@ -3593,24 +3618,24 @@ function craftGearControls(){if(!['mp','bb','ek','sg','ag','ev'].includes(state.
 }
 if(state.arcana==='ag')rows=check('agSpirit','Dual Gun spirit · instantaneous bullet reload (Transmutation Energy still required)')+'<p class="hint">Gunner’s Crest grants +50 energy per Dual Gun skill for 240 seconds. Tracer Pod and Detonation Field increase Fatal Scope aim speed by 100% against affected targets (not additive). The crafter treats the active setup as applying to its practice target.</p>';return `<details class="craft-secondary-config"><summary>Equipment and combat configuration · ${esc(craftMeta().name)}</summary><p class="hint">Settings persist for this Arcana.</p>${rows}</details>`}
 function craftSecondaryControls(){if(state.arcana!=='as')return '';return `<details class="craft-secondary-config"><summary>Secondary orb elements</summary><p class="hint">Choose the secondary element generated by each AS orb-building skill. Values are capped at 100%.</p><div class="craft-secondary-grid">${Object.entries(craftOrbGains).map(([id,g])=>`<label>${esc(craftSkill(id)?.name||id)} <small>${craftOrbLabels[g.primary]} +${g.main}% · second +${g.secondary}%</small><select data-craft-secondary="${id}">${craftElements.filter(e=>e!==g.primary).map(e=>`<option value="${e}" ${craftSecondary(id)===e?'selected':''}>${craftOrbLabels[e]}</option>`).join('')}</select></label>`).join('')}</div></details>`}
-function craftSequenceEditor(){const profile=craftProfile();return `<details class="craft-builder"><summary>Edit Skills & Presets ${profile.sequence.length?'· '+profile.sequence.length+' steps':''}</summary><div class="craft-builder-body"><p class="hint">Choose assigned hotbar keys in any order. Leave this empty for free practice. Cooldowns, delays and charged hold time can all be customized below.</p><div class="craft-sequence">${profile.sequence.map((key,i)=>`<button type="button" data-craft-remove="${i}" title="Remove step">${esc(key)} <span>×</span></button>`).join('')||'<span class="hint">No planned rotation</span>'}</div><div class="craft-seq-actions"><button type="button" data-craft-clear="1">Clear rotation</button><button type="button" data-craft-reset="1">Reset custom skill values</button></div><div class="craft-key-choices">${craftKeys.filter(k=>craftSkill(profile.slots[k])).map(k=>`<button type="button" data-craft-add="${esc(k)}">${esc(k)} · ${esc(craftSkill(profile.slots[k]).name)}</button>`).join('')||'<span class="hint">Assign skills to your bar to build a rotation.</span>'}</div><h3>Skill settings</h3><p class="hint">Set the cooldowns and action delays to match your build before practicing.</p>${craftSettingsTable()}${craftSecondaryControls()}${craftGearControls()}</div></details>`}
+function craftSequenceEditor(){const profile=craftProfile();return `<details class="craft-builder"><summary>Edit Skills & Presets ${profile.sequence.length?'· '+profile.sequence.length+' steps':''}</summary><div class="craft-builder-body"><p class="hint">Choose assigned hotbar keys in any order. Leave this empty for free practice. Cooldowns, delays and charged hold time can all be customized below.</p><div class="craft-sequence">${profile.sequence.map((key,i)=>`<button type="button" data-craft-remove="${i}" title="Remove step">${esc(craftKeyLabel(key))} <span>×</span></button>`).join('')||'<span class="hint">No planned rotation</span>'}</div><div class="craft-seq-actions"><button type="button" data-craft-clear="1">Clear rotation</button><button type="button" data-craft-reset="1">Reset custom skill values</button></div><div class="craft-key-choices">${craftKeys.filter(k=>craftSkill(profile.slots[k])).map(k=>`<button type="button" data-craft-add="${esc(k)}">${esc(craftKeyLabel(k))} · ${esc(craftSkill(profile.slots[k]).name)}</button>`).join('')||'<span class="hint">Assign skills to your bar to build a rotation.</span>'}</div><h3>Skill settings</h3><p class="hint">Set the cooldowns and action delays to match your build before practicing.</p>${craftSettingsTable()}${craftSecondaryControls()}${craftGearControls()}</div></details>`}
 function craftDrawerContent(){return `<aside class="craft-drawer ${craftDrawer?'open':''}" id="craft-drawer" ${craftDrawer?'':'hidden'}><div class="craft-drawer-head"><strong>Skills</strong><button id="craft-drawer-close" aria-label="Close skill drawer">×</button></div><p class="hint">Drag or tap a skill to assign it to a slot. On mobile, hold and drag a skill onto a hotkey; tap a hotkey to cast during practice.</p><div class="craft-drawer-list">${craftSkills().map(skill=>`<div class="craft-skill-pick ${craftSelected===skill.id?'selected':''}" draggable="true" data-craft-skill="${skill.id}" tabindex="0" role="button" aria-label="Choose ${esc(skill.name)}">${craftIcon(skill)}<div><strong>${esc(skill.name)}</strong><small>${skill.timingUnknown&&!craftProfile().skillSettings?.[skill.id]?.hasOwnProperty('cd')?'Set cooldown':(state.arcana==='ev'?craftEvCooldown(skill):craftFieldNumber(skill,'cd')).toFixed(1)+'s cooldown'} · ${esc(skill.shape||'')} · ${craftFieldNumber(skill,'lock')}s delay</small><span class="hint">${esc(skill.note||'')}</span></div></div>`).join('')}</div></aside>`}
 // BB stage-chain inputs deliberately use 1–3: browsers reserve F1 and other function keys.
 const BB_CHAIN={1:['chargingstrike','focusfist','flurry'],2:['uppercut','talent-somersault-kick','cyclone'],3:['pummel','talent-drop-kick','hammer']};
 function bbChainSkill(stage,index){return craftSkill((BB_CHAIN[stage]||[])[index])}
 function bbChainStage(id){for(const [stage,ids] of Object.entries(BB_CHAIN))if(ids.includes(id))return Number(stage);return 0}
 function bbChainCooldown(id){const skill=craftSkill(id);if(!skill||!craftSession)return 0;return Math.max(0,((craftSession.ready[id]||0)-performance.now())/1000)}
-function bbChainMarkup(){if(state.arcana!=='bb')return '';const stage=craftSession?.bbComboStage||0;return `<section class="bb-combo-box" id="bb-combo-box" aria-live="polite"><strong>${stage?'Combo · Stage '+stage+' complete — choose Stage '+(stage+1):'Combo shortcuts · 1 / 2 / 3'}</strong><p class="hint">${stage?'Keys 1–3 temporarily override their hotbar slots. Cooling skills stay visible, but cannot be used until ready.':'Use any Stage 1 attack to open Stage 2. F1–F3 remain available for normal hotbar assignments.'}</p><div class="bb-combo-options">${(stage?BB_CHAIN[stage+1]:BB_CHAIN[1]).map((id,i)=>{const sk=craftSkill(id),cool=stage?bbChainCooldown(id):0;return `<button type="button" data-bb-combo="${i}" data-bb-skill="${esc(id)}" class="${cool>0?'bb-on-cooldown':''}" ${!craftSession||!stage||cool>0?'disabled':''} aria-label="${stage?'Use':'Preview'} ${esc(sk?.name||id)}${cool>0?', cooldown '+cool.toFixed(1)+' seconds':''}"><kbd>${i+1}</kbd>${sk?craftIcon(sk):''}<span>${esc(sk?.name||id)}</span><small class="bb-cooldown-time" ${cool>0?'':'hidden'}>${cool>0?cool.toFixed(1)+'s':''}</small></button>`}).join('')}</div></section>`}
+function bbChainMarkup(){if(state.arcana!=='bb')return '';const stage=craftSession?.bbComboStage||0;return `<section class="bb-combo-box" id="bb-combo-box" aria-live="polite"><strong>${stage?'Combo · Stage '+stage+' complete — choose Stage '+(stage+1):'Combo shortcuts'}</strong><p class="hint">${stage?'The first three hotbar bindings temporarily select combo skills. Cooling skills stay visible, but cannot be used until ready.':'Use any Stage 1 attack to open Stage 2. Other hotbar slots remain available for normal assignments.'}</p><div class="bb-combo-options">${(stage?BB_CHAIN[stage+1]:BB_CHAIN[1]).map((id,i)=>{const sk=craftSkill(id),cool=stage?bbChainCooldown(id):0;return `<button type="button" data-bb-combo="${i}" data-bb-skill="${esc(id)}" class="${cool>0?'bb-on-cooldown':''}" ${!craftSession||!stage||cool>0?'disabled':''} aria-label="${stage?'Use':'Preview'} ${esc(sk?.name||id)}${cool>0?', cooldown '+cool.toFixed(1)+' seconds':''}"><kbd>${esc(craftKeyLabel(String(i+1)))}</kbd>${sk?craftIcon(sk):''}<span>${esc(sk?.name||id)}</span><small class="bb-cooldown-time" ${cool>0?'':'hidden'}>${cool>0?cool.toFixed(1)+'s':''}</small></button>`}).join('')}</div></section>`}
 function bbChainUpdate(){const el=$('bb-combo-box');if(el)el.outerHTML=bbChainMarkup()}
 function bbChainCooldownTick(){if(state.arcana!=='bb'||!craftSession)return;const root=$('bb-combo-box');if(!root)return;for(const btn of root.querySelectorAll('[data-bb-skill]')){const left=craftSession.bbComboStage?bbChainCooldown(btn.dataset.bbSkill):0;const cooling=left>0;btn.classList.toggle('bb-on-cooldown',cooling);btn.disabled=!craftSession.bbComboStage||cooling;const timer=btn.querySelector('.bb-cooldown-time');if(timer){timer.hidden=!cooling;timer.textContent=cooling?left.toFixed(1)+'s':''}const sk=craftSkill(btn.dataset.bbSkill);btn.setAttribute('aria-label',`${craftSession.bbComboStage?'Use':'Preview'} ${sk?.name||btn.dataset.bbSkill}${cooling?', cooldown '+left.toFixed(1)+' seconds':''}`)}}
 function bbPummelKeyLabel(){return craftSession?.bbPummel?.key||'1'}
-function bbPummelMarkup(){const p=craftSession?.bbPummel;if(!p)return '';return `<div class="bb-pummel-panel" id="bb-pummel-panel" aria-live="polite"><strong>Pummel — Rapid Press!</strong><p>Press <kbd>${esc(p.key)}</kbd> 10 times before the five-second animation finishes. <span id="bb-pummel-count">0 / 10</span></p><div class="bb-pummel-track"><div id="bb-pummel-fill" style="width:0%"></div></div><small id="bb-pummel-time">5.0s remaining</small></div>`}
+function bbPummelMarkup(){const p=craftSession?.bbPummel;if(!p)return '';return `<div class="bb-pummel-panel" id="bb-pummel-panel" aria-live="polite"><strong>Pummel — Rapid Press!</strong><p>Press <kbd>${esc(craftKeyLabel(p.key))}</kbd> or tap this button 10 times before the five-second animation finishes. <span id="bb-pummel-count">0 / 10</span></p><button type="button" id="bb-pummel-tap">Tap</button><div class="bb-pummel-track"><div id="bb-pummel-fill" style="width:0%"></div></div><small id="bb-pummel-time">5.0s remaining</small></div>`}
 function bbPummelInput(key){const p=craftSession?.bbPummel;if(!p||key.toLowerCase()!==p.key.toLowerCase())return false;if(performance.now()>p.end)return true;p.count=Math.min(10,p.count+1);const label=$('bb-pummel-count');if(label)label.textContent=p.count+' / 10';const fill=$('bb-pummel-fill');if(fill)fill.style.width=p.count*10+'%';if(p.count===10)craftMessage('Pummel · 10/10 rapid inputs!');return true}
-function bbPummelBegin(key){if(!craftSession)return;const now=performance.now();craftSession.bbPummel={key:key||'1',count:0,end:now+5000};const stage=$('bb-combo-box');if(stage)stage.insertAdjacentHTML('afterend',bbPummelMarkup());craftMessage('Pummel! Tap '+(key||'1')+' ten times quickly.');}
+function bbPummelBegin(key){if(!craftSession)return;const now=performance.now();craftSession.bbPummel={key:key||'1',count:0,end:now+5000};const stage=$('bb-combo-box');if(stage)stage.insertAdjacentHTML('afterend',bbPummelMarkup());$('bb-pummel-tap')?.addEventListener('click',()=>bbPummelInput(bbPummelKeyLabel()));craftMessage('Pummel! Tap '+craftKeyLabel(key||'1')+' ten times quickly.');}
 function bbPummelTick(){const p=craftSession?.bbPummel;if(!p)return;const remaining=Math.max(0,(p.end-performance.now())/1000);const el=$('bb-pummel-time');if(el)el.textContent=remaining.toFixed(1)+'s remaining';if(remaining<=0){const total=p.count;craftSession.bbPummel=null;$('bb-pummel-panel')?.remove();craftMessage('Pummel complete · '+total+'/10 rapid inputs.')}}
 function bbChainInput(index){if(state.arcana!=='bb'||!craftSession||!craftSession.bbComboStage)return;const session=craftSession,stage=session.bbComboStage+1,skill=bbChainSkill(stage,index);if(!skill)return;if(bbChainCooldown(skill.id)>0){craftMessage(skill.name+' is cooling down.');return;}const actions=session.actions.length;craftFire(skill);if(craftSession!==session||session.actions.length===actions)return;session.bbComboStage=stage===3?0:stage;bbChainUpdate();if(skill.id==='pummel')bbPummelBegin(String(index+1))}
-function craftNextMarkup(){const seq=craftSession?.sequence||craftProfile().sequence;const idx=craftSession?.index||0;if(seq.length){const key=seq[idx%seq.length],skill=craftSkill(craftProfile().slots[key]);return `<div class="craft-next-card">${skill?craftIcon(skill):''}<div><strong>${esc(skill?.name||key)}</strong><small>Next expected key: ${esc(key)}</small></div></div>`}return 'Free practice · no required rotation'}
-function craftView(){const meta=craftMeta();const profile=craftProfile();return `<h2>${esc(meta.name)} · Rotation Crafter</h2><div class="craft-layout"><section class="craft-primary">${craftSequenceEditor()}<div class="craft-bar-head"><strong>Skill Bar</strong><button id="craft-drawer-toggle" aria-expanded="${craftDrawer}" aria-controls="craft-drawer">${craftDrawer?'Close skills':'Skills ☷'}</button></div><div class="craft-hotbar"><div class="craft-hotbar-row">${craftKeys.slice(12).map(craftSlot).join('')}</div><div class="craft-hotbar-row">${craftKeys.slice(0,12).map(craftSlot).join('')}</div></div><p id="craft-assignment-help" class="hint">Drag or tap a skill, then choose a slot. During practice, tap or hold an assigned hotkey to cast. Right-click or long-press a slot to clear it.</p>${craftDamagePanel()}<div class="craft-stage">${['as','fa'].includes(state.arcana)?`<div class="craft-orbs" id="craft-orbs" aria-label="Alchemy orbs">${craftOrbMarkup()}</div>${state.arcana==='fa'?'<p class="hint craft-fa-orb-note">Practice-only orb estimates. Elemental attacks build their matching orb; Serpentcall spends all four.</p>':''}`:''}<div id="craft-next" class="craft-next">${craftNextMarkup()}</div>${state.arcana==='ag'?'<div class="ag-energy-panel"><strong>Transmutation Energy</strong><div class="ag-energy-bullets" id="craft-ag-energy" aria-live="polite"></div><small id="craft-ag-status">Each bullet holds 100 energy. Gold means ready to spend. Hold Fatal Scope to aim; press its key again for additional re-aim shots.</small></div>':''}${state.arcana==='ek'?'<div id="craft-bash-count">Bash stacks: 0/5</div>':''}${state.arcana==='sg'?'<div id="craft-sg-warning" class="craft-sg-warning" aria-live="polite">Watch the dummy; use your assigned Rend Armor hotkey during the parry window.</div><div id="craft-virtue" aria-live="polite">Virtue: 0 / 100</div><div id="craft-pledge">Pledge inactive</div>':''}${state.arcana==='bb'?bbChainMarkup():''}${craftScene()}<div id="craft-charge-meter" class="craft-charge-meter" hidden><div id="craft-charge-fill"></div><span id="craft-charge-label">Charging…</span></div><p class="hint" id="craft-feedback" aria-live="polite">Assign your skills, then Begin. Hold Bullet Barrage for up to 3 seconds to gain energy; release after at least 0.5s. Focused Fist also supports charging; Pummel needs ten rapid presses.</p></div><div class="craft-bottom"><button class="primary" id="craft-begin" ${craftSession?'hidden':''}>Begin</button><button id="craft-finish" ${craftSession?'':'hidden'}>Finish</button><span class="hint" id="craft-timer"></span></div></section>${craftDrawerContent()}</div>`}
+function craftNextMarkup(){const seq=craftSession?.sequence||craftProfile().sequence;const idx=craftSession?.index||0;if(seq.length){const key=seq[idx%seq.length],skill=craftSkill(craftProfile().slots[key]);return `<div class="craft-next-card">${skill?craftIcon(skill):''}<div><strong>${esc(skill?.name||key)}</strong><small>Next expected key: ${esc(craftKeyLabel(key))}</small></div></div>`}return 'Free practice · no required rotation'}
+function craftView(){const meta=craftMeta();const profile=craftProfile();return `<h2>${esc(meta.name)} · Rotation Crafter</h2><div class="craft-layout"><section class="craft-primary">${craftSequenceEditor()}<div class="craft-bar-head"><strong>Skill Bar</strong><button type="button" id="craft-key-bindings">Customize key bindings</button><button id="craft-drawer-toggle" aria-expanded="${craftDrawer}" aria-controls="craft-drawer">${craftDrawer?'Close skills':'Skills ☷'}</button></div><div class="craft-hotbar"><div class="craft-hotbar-row">${craftKeys.slice(12).map(craftSlot).join('')}</div><div class="craft-hotbar-row">${craftKeys.slice(0,12).map(craftSlot).join('')}</div></div><p id="craft-assignment-help" class="hint">Drag or tap a skill, then choose a slot. During practice, tap or hold an assigned hotkey to cast. Right-click or long-press a slot to clear it.</p>${craftDamagePanel()}<div class="craft-stage">${['as','fa'].includes(state.arcana)?`<div class="craft-orbs" id="craft-orbs" aria-label="Alchemy orbs">${craftOrbMarkup()}</div>${state.arcana==='fa'?'<p class="hint craft-fa-orb-note">Practice-only orb estimates. Elemental attacks build their matching orb; Serpentcall spends all four.</p>':''}`:''}<div id="craft-next" class="craft-next">${craftNextMarkup()}</div>${state.arcana==='ag'?'<div class="ag-energy-panel"><strong>Transmutation Energy</strong><div class="ag-energy-bullets" id="craft-ag-energy" aria-live="polite"></div><small id="craft-ag-status">Each bullet holds 100 energy. Gold means ready to spend. Hold Fatal Scope to aim; press its key again for additional re-aim shots.</small></div>':''}${state.arcana==='ek'?'<div id="craft-bash-count">Bash stacks: 0/5</div>':''}${state.arcana==='sg'?'<div id="craft-sg-warning" class="craft-sg-warning" aria-live="polite">Watch the dummy; use your assigned Rend Armor hotkey during the parry window.</div><div id="craft-virtue" aria-live="polite">Virtue: 0 / 100</div><div id="craft-pledge">Pledge inactive</div>':''}${state.arcana==='bb'?bbChainMarkup():''}${craftScene()}<div id="craft-charge-meter" class="craft-charge-meter" hidden><div id="craft-charge-fill"></div><span id="craft-charge-label">Charging…</span></div><p class="hint" id="craft-feedback" aria-live="polite">Assign your skills, then Begin. Hold Bullet Barrage for up to 3 seconds to gain energy; release after at least 0.5s. Focused Fist also supports charging; Pummel needs ten rapid presses.</p></div><div class="craft-bottom"><button class="primary" id="craft-begin" ${craftSession?'hidden':''}>Begin</button><button id="craft-finish" ${craftSession?'':'hidden'}>Finish</button><span class="hint" id="craft-timer"></span></div></section>${craftDrawerContent()}</div>`}
 function craftMessage(msg){const node=$('craft-feedback');if(node)node.textContent=msg}
 function craftRandomSaintTargets(){const count=1+Math.floor(Math.random()*3),pool=[...saintTargetRoster].sort(()=>Math.random()-.5).slice(0,count);return pool.map(p=>({...p,hp:60+Math.floor(Math.random()*31),drainRate:1.15+Math.random()*1.1}))}
 // Cosmetic support pressure only: allies never die or disappear when their HP reaches zero.
@@ -3638,7 +3663,7 @@ function craftStateTick(now){const s=craftSession;if(!s)return;
  const bash=$('craft-bash-count');if(bash)bash.textContent='Bash stacks: '+(s.bashStacks||0)+'/5'+(s.bashStacks?' · next decay '+(Math.max(0,s.bashExpires-now)/1000).toFixed(1)+'s':'');
 }
 const craftLiveMarkup=new WeakMap();function craftSetLiveMarkup(node,html){if(node&&craftLiveMarkup.get(node)!==html){node.innerHTML=html;craftLiveMarkup.set(node,html)}}
-function craftUpdate(){const frameNow=performance.now();craftStateTick(frameNow);craftSaintHealthTick(frameNow);if(craftSession&&state.arcana==='sg'){craftSgEnemyUpdate(performance.now());craftSgEnemyVisual(craftSession.sgEnemy.phase);const now=performance.now(),g=craftProfile().gear||{},dt=Math.max(0,now-(craftSession.lastVirtueTick||now))/1000;craftSession.lastVirtueTick=now;if(craftSession.oathActive)craftSession.virtue=Math.min(100,craftSession.virtue+dt*Math.max(0,Number(g.sgOathVirtue??0.5))*(1+Math.max(0,Number(g.sgRelic)||0)/100));if(craftSession.pledgeUntil>now)craftSession.virtue=Math.min(100,craftSession.virtue+dt/1.5);const readout=$('craft-virtue');if(readout)readout.textContent='Virtue: '+craftSession.virtue.toFixed(1)+' / 100 · Oath '+(craftSession.oathActive?'active':'inactive')}if(state.page!=='rotation'||rotationView!=='craft')return;if(['as','fa'].includes(state.arcana))craftUpdateOrbs();const beginControl=$('craft-begin'),finishControl=$('craft-finish');if(beginControl)beginControl.hidden=!!craftSession;if(finishControl)finishControl.hidden=!craftSession;if(state.arcana==='ag')craftAgEnergyPaint();if(state.arcana==='bb'){bbChainCooldownTick();bbPummelTick();}const profile=craftProfile();for(const k of craftKeys){const el=document.querySelector(`[data-craft-cool="${CSS.escape(k)}"]`);if(!el)continue;const sk=craftSkill(profile.slots[k]);const left=sk&&craftSession?Math.max(0,(craftSession.ready[sk.id]||0)-performance.now())/1000:0;el.textContent=left?left.toFixed(1)+'s':'';el.closest('.craft-slot')?.classList.toggle('cooling',left>0)}const next=$('craft-next');if(next)craftSetLiveMarkup(next,craftNextMarkup());craftDamageUpdate();if(craftSession){const timer=$('craft-timer');if(timer)timer.textContent=''}}
+function craftUpdate(){const bindings=$('craft-key-bindings');if(bindings&&bindings.disabled!==!!craftSession)bindings.disabled=!!craftSession;const frameNow=performance.now();craftStateTick(frameNow);craftSaintHealthTick(frameNow);if(craftSession&&state.arcana==='sg'){craftSgEnemyUpdate(performance.now());craftSgEnemyVisual(craftSession.sgEnemy.phase);const now=performance.now(),g=craftProfile().gear||{},dt=Math.max(0,now-(craftSession.lastVirtueTick||now))/1000;craftSession.lastVirtueTick=now;if(craftSession.oathActive)craftSession.virtue=Math.min(100,craftSession.virtue+dt*Math.max(0,Number(g.sgOathVirtue??0.5))*(1+Math.max(0,Number(g.sgRelic)||0)/100));if(craftSession.pledgeUntil>now)craftSession.virtue=Math.min(100,craftSession.virtue+dt/1.5);const readout=$('craft-virtue');if(readout)readout.textContent='Virtue: '+craftSession.virtue.toFixed(1)+' / 100 · Oath '+(craftSession.oathActive?'active':'inactive')}if(state.page!=='rotation'||rotationView!=='craft')return;if(['as','fa'].includes(state.arcana))craftUpdateOrbs();const beginControl=$('craft-begin'),finishControl=$('craft-finish');if(beginControl)beginControl.hidden=!!craftSession;if(finishControl)finishControl.hidden=!craftSession;if(state.arcana==='ag')craftAgEnergyPaint();if(state.arcana==='bb'){bbChainCooldownTick();bbPummelTick();}const profile=craftProfile();for(const k of craftKeys){const el=document.querySelector(`[data-craft-cool="${CSS.escape(k)}"]`);if(!el)continue;const sk=craftSkill(profile.slots[k]);const left=sk&&craftSession?Math.max(0,(craftSession.ready[sk.id]||0)-performance.now())/1000:0;el.textContent=left?left.toFixed(1)+'s':'';el.closest('.craft-slot')?.classList.toggle('cooling',left>0)}const next=$('craft-next');if(next)craftSetLiveMarkup(next,craftNextMarkup());craftDamageUpdate();if(craftSession){const timer=$('craft-timer');if(timer)timer.textContent=''}}
 function craftBegin(){if(craftSession)craftEnd();const profile=craftProfile();craftSession={start:performance.now(),ready:{},busyUntil:0,orbs:{fire:0,water:0,wind:0,earth:0},triBusy:false,triTimers:[],actions:[],damageReference:craftDamageReference(),sequence:profile.sequence.filter(k=>craftSkill(profile.slots[k])),index:0,hand:'left',saintTargets:state.arcana==='hs'?craftRandomSaintTargets():[],saintHealthTick:performance.now(),virtue:0,pledgeUntil:0,zealousStage:1,bashStacks:0,bashExpires:0,oathActive:state.arcana==='sg'&&!!profile.gear?.sgOathStart,lastVirtueTick:performance.now(),transmutation:0,agMarks:0,agCrestUntil:0,agTracerUntil:0,agFieldUntil:0,agFatalReaim:false,agFatalKey:null,bbComboStage:0,bbPummel:null,sgEnemy:state.arcana==='sg'?{phase:'idle',next:performance.now()+craftSgDelay(),parried:false}:null};$('craft-begin').hidden=true;$('craft-finish').hidden=false;if(state.arcana==='hs')craftUpdateSaintDom();craftMessage('Ready. Use your assigned keys.');craftSession.clock=setInterval(craftUpdate,85);bbChainUpdate();craftUpdate()}
 function craftEnd(){if(!craftSession)return;const s=craftSession;clearInterval(s.clock);(s.triTimers||[]).forEach(clearTimeout);craftSession=null;craftCharge=null;craftSgEnemyVisual('idle');if(s.actions.length){const practice=state.sandboxPractice||={};const stat=practice[state.arcana]||={sessions:0,actions:0,activeSeconds:0};stat.sessions=(Number(stat.sessions)||0)+1;stat.actions=(Number(stat.actions)||0)+s.actions.length;const times=s.actions.map(a=>Number(a.time)).filter(Number.isFinite).sort((a,b)=>a-b);stat.activeSeconds=(Number(stat.activeSeconds)||0)+times.slice(1).reduce((n,t,i)=>n+(t-times[i]<=15?Math.max(0,t-times[i]):0),0);}if(s.actions.length)state.drillHistory.push({type:'craft-'+state.arcana,date:Date.now(),actions:s.actions.length,seconds:Math.max(1,(performance.now()-s.start)/1000),sequence:s.sequence.join(' ')});save();if($('craft-begin'))$('craft-begin').hidden=false;if($('craft-finish'))$('craft-finish').hidden=true;$('craft-charge-meter')?.setAttribute('hidden','');craftDamageCompleted(s);craftMessage('Finished · '+s.actions.length+' accepted skill actions.');if(state.arcana==='hs')craftUpdateSaintDom();craftUpdate()}
 function craftProjectileHue(skill){if(state.arcana==='fa'){const cycle=['dust','fire','wind','water'];const idx=((craftSession?.actions?.length||0)-1)%cycle.length;return cycle[idx]}return ''}
@@ -3717,7 +3742,7 @@ if(state.arcana==='sg'){
   if(session.pledgeUntil>now&&['pledge','ardent','rend','judgment','zealous','retribution','provoke'].includes(skill.id)&&skill.id!=='pledge')session.pledgeUntil=Math.min(now+15000,session.pledgeUntil+2000);
  }
 }craftUseRotationProgress(skill.id);if(state.arcana==='as'&&skill.id==='tri'){session.orbs.fire=0;session.orbs.water=0;session.triBusy=true;craftUpdateOrbs();craftAnimateAction(skill);craftMessage('Tri-Assault · shot 1 of 3');session.triTimers.push(setTimeout(()=>{if(craftSession!==session)return;craftAnimateAction(skill);craftMessage('Tri-Assault · shot 2 of 3')},320));session.triTimers.push(setTimeout(()=>{if(craftSession!==session)return;craftAnimateAction(skill,{celebrate:true});craftMessage('Tri-Assault · shot 3 of 3!');session.triBusy=false;craftUpdate()},1070))}else{if(state.arcana==='as'){const gain=craftOrbGains[skill.id];if(gain){session.orbs[gain.primary]=Math.min(craftOrbMax,session.orbs[gain.primary]+gain.main);const secondary=craftSecondary(skill.id);session.orbs[secondary]=Math.min(craftOrbMax,session.orbs[secondary]+gain.secondary)}if(skill.id==='golden')for(const element of craftElements)session.orbs[element]=craftOrbMax;craftUpdateOrbs()}if(state.arcana==='fa'){if(['serpent','carnival'].includes(skill.id)){for(const element of craftElements)session.orbs[element]=0;}else{const gain=craftFaOrbGains[skill.id];if(gain)for(const [element,amount] of Object.entries(gain))session.orbs[element]=Math.min(craftOrbMax,session.orbs[element]+amount);}craftUpdateOrbs()}if(state.arcana==='hs')craftApplySaintHeal(skill);craftAnimateAction(skill);craftMessage(session.sgParrySuccess?'Perfect parry! Rend Armor intercepted the strike · +7 Virtue · cooldown reset.':skill.name+' · released!'+(state.arcana==='ek'?' · Bash stacks: '+(session.bashStacks||0):'')+(session.lastCritReset?' · Critical reset!':''))}craftUpdate()}
-function craftKeyDown(e){if(state.page!=='rotation'||rotationView!=='craft'||!craftSession||e.altKey||e.ctrlKey||e.metaKey||['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))return;if(state.arcana==='bb'&&craftSession.bbPummel){if(e.key.toLowerCase()===bbPummelKeyLabel().toLowerCase()){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)bbPummelInput(e.key);}return;}if(state.arcana==='bb'&&craftSession.bbComboStage&&/^[123]$/.test(e.key)){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat&&!craftCharge&&!craftSession.triBusy)bbChainInput(Number(e.key)-1);return;}const k=craftKeys.find(k=>k.toLowerCase()===e.key.toLowerCase());if(!k)return;const profile=craftProfile();const sk=craftSkill(profile.slots[k]);if(!sk)return;
+function craftKeyDown(e){if(state.page!=='rotation'||rotationView!=='craft'||!craftSession||document.querySelector('#companion-hotkey-dialog')||e.altKey||e.ctrlKey||e.metaKey||['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))return;if(state.arcana==='bb'&&craftSession.bbPummel){if(craftInputSlot(e)===bbPummelKeyLabel()){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)bbPummelInput(bbPummelKeyLabel());}return;}if(state.arcana==='bb'&&craftSession.bbComboStage&&/^[123]$/.test(craftInputSlot(e)||'')){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat&&!craftCharge&&!craftSession.triBusy)bbChainInput(Number(craftInputSlot(e))-1);return;}const k=craftInputSlot(e);if(!k)return;const profile=craftProfile();const sk=craftSkill(profile.slots[k]);if(!sk)return;
 if(state.arcana==='ag'&&sk.id==='fatal'&&craftSession.agFatalReaim&&craftSession.agFatalKey===k&&!craftCharge){
  e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;
  if(craftSession.transmutation<100){craftMessage('Fatal Scope · not enough energy for re-aim.');craftSession.agFatalReaim=false;return}
@@ -3726,7 +3751,7 @@ if(state.arcana==='ag'&&sk.id==='fatal'&&craftSession.agFatalReaim&&craftSession
  craftAgEnergyPaint();craftAnimateAction(sk);craftMessage('Fatal Scope · re-aim shot! −100 energy');return;
 }e.preventDefault();e.stopImmediatePropagation();if(e.repeat||craftCharge||craftSession.triBusy)return;if((craftSession.ready[sk.id]||0)>performance.now()&&!(state.arcana==='ek'&&sk.id==='flashing'&&(craftSession.bashStacks||0)>0&&craftSession.bashExpires>performance.now()))return;if(craftSession.busyUntil>performance.now())return;const charged=craftFieldNumber(sk,'charge')>0;if(charged){const agAimBoost=state.arcana==='ag'&&sk.id==='fatal'&&(craftSession.agTracerUntil>performance.now()||craftSession.agFieldUntil>performance.now());
 craftCharge={key:k,skill:sk,start:performance.now(),full:agAimBoost?1000:craftFieldNumber(sk,'charge')};const meter=$('craft-charge-meter');if(meter)meter.hidden=false;const tick=()=>{if(!craftCharge||craftCharge.key!==k)return;const ratio=Math.min(1,(performance.now()-craftCharge.start)/craftCharge.full);if($('craft-charge-fill'))$('craft-charge-fill').style.width=(ratio*100)+'%';if($('craft-charge-label'))$('craft-charge-label').textContent=state.arcana==='ag'&&sk.id==='barrage'?`Bullet Barrage · ${Math.max(.5,ratio*3).toFixed(2)}s / 3.00s`:state.arcana==='ag'&&sk.id==='fatal'?`Fatal Scope aim · ${Math.round(ratio*100)}% (${(craftCharge.full/1000).toFixed(1)}s full aim)`:ratio===1?'Fully charged · release!':'Charging…';if(ratio>=1&&state.arcana==='ag'&&sk.id==='barrage'){const held=craftCharge;craftCharge=null;$('craft-charge-meter')?.setAttribute('hidden','');craftBarrageFinish(3);return}if(ratio<1)craftCharge.frame=requestAnimationFrame(tick)};tick()}else{const before=craftSession.actions.length;craftFire(sk);if(state.arcana==='bb'&&sk.id==='pummel'&&craftSession&&craftSession.actions.length>before)bbPummelBegin(k)}}
-function craftKeyUp(e){if(!craftCharge)return;const k=craftCharge.key;if(e.key.toLowerCase()!==k.toLowerCase())return;e.preventDefault();e.stopImmediatePropagation();const skill=craftCharge.skill;const heldStart=craftCharge.start;const fraction=Math.min(1,(performance.now()-craftCharge.start)/craftCharge.full);cancelAnimationFrame(craftCharge.frame);craftCharge=null;$('craft-charge-meter')?.setAttribute('hidden','');if(state.arcana==='ag'&&skill.id==='barrage'){craftBarrageFinish(Math.max(.5,(performance.now()-heldStart)/1000));return}if(!craftSession?.triBusy){const before=craftSession?.actions.length||0;craftFire(skill,state.arcana==='ag'&&skill.id==='fatal'?{fatalFullyAimed:fraction>=1,fatalKey:k}:{});if(state.arcana==='bb'&&skill.id==='focusfist'&&craftSession&&craftSession.actions.length>before)craftMessage('Focused Fist · '+(fraction>=1?'fully charged':'released at '+Math.round(fraction*100)+'% charge'))}}
+function craftKeyUp(e){if(!craftCharge)return;const k=craftCharge.key;if(craftInputSlot(e)!==k)return;e.preventDefault();e.stopImmediatePropagation();const skill=craftCharge.skill;const heldStart=craftCharge.start;const fraction=Math.min(1,(performance.now()-craftCharge.start)/craftCharge.full);cancelAnimationFrame(craftCharge.frame);craftCharge=null;$('craft-charge-meter')?.setAttribute('hidden','');if(state.arcana==='ag'&&skill.id==='barrage'){craftBarrageFinish(Math.max(.5,(performance.now()-heldStart)/1000));return}if(!craftSession?.triBusy){const before=craftSession?.actions.length||0;craftFire(skill,state.arcana==='ag'&&skill.id==='fatal'?{fatalFullyAimed:fraction>=1,fatalKey:k}:{});if(state.arcana==='bb'&&skill.id==='focusfist'&&craftSession&&craftSession.actions.length>before)craftMessage('Focused Fist · '+(fraction>=1?'fully charged':'released at '+Math.round(fraction*100)+'% charge'))}}
 function craftAssign(key,id){if(!craftKeys.includes(key)||!craftSkill(id))return;craftProfile().slots[key]=id;save();render()}
 function craftMove(from,to){const profile=craftProfile();if(!craftKeys.includes(from)||!craftKeys.includes(to)||from===to)return;const previous=profile.slots[to];profile.slots[to]=profile.slots[from];if(previous)profile.slots[from]=previous;else delete profile.slots[from];save();render()}
 function craftClearSlot(key){const profile=craftProfile();delete profile.slots[key];profile.sequence=profile.sequence.filter(k=>k!==key);save();render()}
@@ -3742,7 +3767,7 @@ function craftEvRefresh(){
 // Mobile pointer input feeds the SAME hotkey handlers used by physical keyboards.
 // This preserves charging, cooldowns, BB combo stages, Pummel, and Fatal Scope re-aim.
 let craftTouchDrag=null,craftTouchHotkey=null,craftTouchLongPress=null,craftTouchSuppressClickUntil=0;
-function craftTouchKeyEvent(key){return {key,repeat:false,altKey:false,ctrlKey:false,metaKey:false,preventDefault(){},stopImmediatePropagation(){}}}
+function craftTouchKeyEvent(key){return {key,companionSlot:true,repeat:false,altKey:false,ctrlKey:false,metaKey:false,preventDefault(){},stopImmediatePropagation(){}}}
 function craftTouchRelease(){if(!craftTouchHotkey)return;const active=craftTouchHotkey;craftTouchHotkey=null;craftKeyUp(craftTouchKeyEvent(active.key));active.el?.classList.remove('craft-touch-pressed')}
 function craftTouchDragEnd(cancelled=false){const drag=craftTouchDrag;if(!drag)return;craftTouchDrag=null;drag.ghost?.remove();document.querySelectorAll('.craft-touch-target').forEach(el=>el.classList.remove('craft-touch-target'));if(cancelled||!drag.moved)return;craftTouchSuppressClickUntil=performance.now()+450;const target=document.elementFromPoint(drag.x,drag.y)?.closest('[data-craft-key]');if(!target)return;if(drag.kind==='skill')craftAssign(target.dataset.craftKey,drag.value);else craftMove(drag.value,target.dataset.craftKey);craftSelected=null}
 function craftTouchBind(){
@@ -3757,7 +3782,7 @@ function craftTouchBind(){
   el.addEventListener('pointerup',e=>{clearTimeout(craftTouchLongPress);if(craftTouchHotkey?.pointer===e.pointerId)craftTouchRelease();if(craftTouchDrag?.pointer===e.pointerId)craftTouchDragEnd()});el.addEventListener('pointercancel',e=>{clearTimeout(craftTouchLongPress);if(craftTouchHotkey?.pointer===e.pointerId)craftTouchRelease();if(craftTouchDrag?.pointer===e.pointerId)craftTouchDragEnd(true)});
  });
 }
-function craftBind(){if(state.page!=='rotation'||rotationView!=='craft')return;document.querySelectorAll('[data-craft-gear]').forEach(el=>el.addEventListener('change',()=>{craftProfile().gear??={};craftProfile().gear[el.dataset.craftGear]=el.checked;save();craftEvRefresh()}));document.querySelectorAll('[data-craft-option]').forEach(el=>el.addEventListener('change',()=>{craftProfile().gear??={};craftProfile().gear[el.dataset.craftOption]=el.value;save()}));document.querySelectorAll('[data-craft-number]').forEach(el=>el.addEventListener('change',()=>{craftProfile().gear??={};craftProfile().gear[el.dataset.craftNumber]=Math.max(Number(el.min)||0,Math.min(Number(el.max)||100,Number(el.value)||0));save();craftEvRefresh()}));document.querySelectorAll('[data-craft-crit]').forEach(el=>el.addEventListener('change',()=>{craftProfile().gear??={};craftProfile().gear.critChance=Math.max(0,Math.min(100,Number(el.value)||0));save()}));document.querySelectorAll('[data-craft-secondary]').forEach(sel=>sel.addEventListener('change',()=>{craftProfile().secondary[sel.dataset.craftSecondary]=sel.value;save();craftMessage('Secondary orb choice saved.')}));document.querySelectorAll('[data-craft-setting]').forEach(input=>input.addEventListener('change',()=>{const profile=craftProfile();const id=input.dataset.craftSetting,field=input.dataset.field;profile.skillSettings[id]??={};profile.skillSettings[id][field]=field==='charge'?Math.max(0,Number(input.value)||0):Math.max(0,Number(input.value)||0);save();if(rotationView==='craft')render()}));$('craft-drawer-toggle')?.addEventListener('click',()=>{craftDrawer=!craftDrawer;render()});$('craft-drawer-close')?.addEventListener('click',()=>{craftDrawer=false;render()});$('craft-begin')?.addEventListener('click',craftBegin);$('craft-finish')?.addEventListener('click',craftEnd);document.querySelectorAll('[data-craft-skill]').forEach(el=>{el.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain','skill:'+el.dataset.craftSkill);e.dataTransfer.effectAllowed='copyMove'});el.addEventListener('click',()=>{if(performance.now()<craftTouchSuppressClickUntil||craftSession)return;craftSelected=el.dataset.craftSkill;document.querySelectorAll('[data-craft-skill]').forEach(x=>x.classList.toggle('selected',x.dataset.craftSkill===craftSelected))});el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click()}})});document.querySelectorAll('[data-craft-key]').forEach(el=>{const key=el.dataset.craftKey;el.draggable=!!craftSkill(craftProfile().slots[key]);el.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain','slot:'+key);e.dataTransfer.effectAllowed='move'});el.addEventListener('dragover',e=>{e.preventDefault();e.dataTransfer.dropEffect='move';el.classList.add('drop-ready')});el.addEventListener('dragleave',()=>el.classList.remove('drop-ready'));el.addEventListener('drop',e=>{e.preventDefault();el.classList.remove('drop-ready');const data=e.dataTransfer.getData('text/plain');if(data.startsWith('skill:'))craftAssign(key,data.slice(6));else if(data.startsWith('slot:'))craftMove(data.slice(5),key)});el.addEventListener('click',()=>{if(performance.now()<craftTouchSuppressClickUntil)return;if(craftSelected&&!craftSession){const chosen=craftSelected;craftSelected=null;craftAssign(key,chosen)}});el.addEventListener('contextmenu',e=>{e.preventDefault();craftClearSlot(key)})});document.querySelectorAll('[data-craft-add]').forEach(b=>b.addEventListener('click',()=>{craftProfile().sequence.push(b.dataset.craftAdd);save();render()}));document.querySelectorAll('[data-craft-remove]').forEach(b=>b.addEventListener('click',()=>{craftProfile().sequence.splice(Number(b.dataset.craftRemove),1);save();render()}));document.querySelectorAll('[data-craft-clear]').forEach(b=>b.addEventListener('click',()=>{craftProfile().sequence=[];save();render()}));document.querySelectorAll('[data-craft-reset]').forEach(b=>b.addEventListener('click',()=>{craftProfile().skillSettings={};save();render()}));craftTouchBind();craftUpdate()}
+function craftBind(){if(state.page!=='rotation'||rotationView!=='craft')return;$('craft-key-bindings')?.addEventListener('click',()=>{if(!craftSession)craftEditBindings(craftProfile(),k=>craftSkill(craftProfile().slots[k])?.name,render);});document.querySelectorAll('[data-craft-gear]').forEach(el=>el.addEventListener('change',()=>{craftProfile().gear??={};craftProfile().gear[el.dataset.craftGear]=el.checked;save();craftEvRefresh()}));document.querySelectorAll('[data-craft-option]').forEach(el=>el.addEventListener('change',()=>{craftProfile().gear??={};craftProfile().gear[el.dataset.craftOption]=el.value;save()}));document.querySelectorAll('[data-craft-number]').forEach(el=>el.addEventListener('change',()=>{craftProfile().gear??={};craftProfile().gear[el.dataset.craftNumber]=Math.max(Number(el.min)||0,Math.min(Number(el.max)||100,Number(el.value)||0));save();craftEvRefresh()}));document.querySelectorAll('[data-craft-crit]').forEach(el=>el.addEventListener('change',()=>{craftProfile().gear??={};craftProfile().gear.critChance=Math.max(0,Math.min(100,Number(el.value)||0));save()}));document.querySelectorAll('[data-craft-secondary]').forEach(sel=>sel.addEventListener('change',()=>{craftProfile().secondary[sel.dataset.craftSecondary]=sel.value;save();craftMessage('Secondary orb choice saved.')}));document.querySelectorAll('[data-craft-setting]').forEach(input=>input.addEventListener('change',()=>{const profile=craftProfile();const id=input.dataset.craftSetting,field=input.dataset.field;profile.skillSettings[id]??={};profile.skillSettings[id][field]=field==='charge'?Math.max(0,Number(input.value)||0):Math.max(0,Number(input.value)||0);save();if(rotationView==='craft')render()}));$('craft-drawer-toggle')?.addEventListener('click',()=>{craftDrawer=!craftDrawer;render()});$('craft-drawer-close')?.addEventListener('click',()=>{craftDrawer=false;render()});$('craft-begin')?.addEventListener('click',craftBegin);$('craft-finish')?.addEventListener('click',craftEnd);document.querySelectorAll('[data-craft-skill]').forEach(el=>{el.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain','skill:'+el.dataset.craftSkill);e.dataTransfer.effectAllowed='copyMove'});el.addEventListener('click',()=>{if(performance.now()<craftTouchSuppressClickUntil||craftSession)return;craftSelected=el.dataset.craftSkill;document.querySelectorAll('[data-craft-skill]').forEach(x=>x.classList.toggle('selected',x.dataset.craftSkill===craftSelected))});el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click()}})});document.querySelectorAll('[data-craft-key]').forEach(el=>{const key=el.dataset.craftKey;el.draggable=!!craftSkill(craftProfile().slots[key]);el.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain','slot:'+key);e.dataTransfer.effectAllowed='move'});el.addEventListener('dragover',e=>{e.preventDefault();e.dataTransfer.dropEffect='move';el.classList.add('drop-ready')});el.addEventListener('dragleave',()=>el.classList.remove('drop-ready'));el.addEventListener('drop',e=>{e.preventDefault();el.classList.remove('drop-ready');const data=e.dataTransfer.getData('text/plain');if(data.startsWith('skill:'))craftAssign(key,data.slice(6));else if(data.startsWith('slot:'))craftMove(data.slice(5),key)});el.addEventListener('click',()=>{if(performance.now()<craftTouchSuppressClickUntil)return;if(craftSelected&&!craftSession){const chosen=craftSelected;craftSelected=null;craftAssign(key,chosen)}});el.addEventListener('contextmenu',e=>{e.preventDefault();craftClearSlot(key)})});document.querySelectorAll('[data-craft-add]').forEach(b=>b.addEventListener('click',()=>{craftProfile().sequence.push(b.dataset.craftAdd);save();render()}));document.querySelectorAll('[data-craft-remove]').forEach(b=>b.addEventListener('click',()=>{craftProfile().sequence.splice(Number(b.dataset.craftRemove),1);save();render()}));document.querySelectorAll('[data-craft-clear]').forEach(b=>b.addEventListener('click',()=>{craftProfile().sequence=[];save();render()}));document.querySelectorAll('[data-craft-reset]').forEach(b=>b.addEventListener('click',()=>{craftProfile().skillSettings={};save();render()}));craftTouchBind();craftUpdate()}
 
 // Rotation Crafter damage bridge. Reuses the exact shared non-critical per-hit
 // reference used by Rotation Highlights; never reads raw crit damage as the score.
@@ -4125,7 +4150,7 @@ function musicCalcForKey(key,tabId){const data=musicBaseEffects[key];if(!data)re
 function musicFormat(calcValue,key){const data=musicBaseEffects[key]||{percent:false,digits:2};const number=data.percent?calcValue*100:calcValue;return number.toLocaleString(undefined,{minimumFractionDigits:data.digits,maximumFractionDigits:data.digits})+(data.percent?'%':'')}
 function musicPossessive(){const n=(state.characterName||'').trim();return n?`${n}'s`:'your'}
 function musicSkillIcon(skill){return craftIcon(skill)}
-function musicLabSlot(key){const skill=musicSimSkills.find(s=>s.id===state.musicBuffLab.slots?.[key]);return `<button type="button" class="craft-slot ${skill?'assigned':''}" data-music-key="${esc(key)}" aria-label="${esc(key)}: ${skill?esc(skill.name):'Empty slot'}" title="${skill?esc(skill.name):'Drop a skill here'}"><small>${esc(key)}</small>${skill?musicSkillIcon(skill):'<span class="craft-empty">+</span>'}<span class="craft-cool" data-music-cool="${esc(key)}"></span></button>`}
+function musicLabSlot(key){const skill=musicSimSkills.find(s=>s.id===state.musicBuffLab.slots?.[key]);return `<button type="button" class="craft-slot ${skill?'assigned':''}" data-music-key="${esc(key)}" aria-label="${esc(craftKeyLabel(key,state.musicBuffLab))}: ${skill?esc(skill.name):'Empty slot'}" title="${skill?esc(skill.name):'Drop a skill here'}"><small>${esc(craftKeyLabel(key,state.musicBuffLab))}</small>${skill?musicSkillIcon(skill):'<span class="craft-empty">+</span>'}<span class="craft-cool" data-music-cool="${esc(key)}"></span></button>`}
 function musicBuffSections(){const inputs=musicInputs();const groupA=['musicGrandmaster','musicPlayingRankBuff','musicSongRankBuff','musicPotionBuff','musicCairbreBugle','roseBraceletBuff','fairyDragonSonicEffectBuff'];
  const groupB=['musicBuffTitleEffect','homesteadMusicBuffEffect','fleurGrassTiaraBuff','fairyDragonHarmonyEffectBuff','harmonicSaintLinkEffect'];
  const groupC=['musicDollBags'];
@@ -4138,7 +4163,7 @@ function musicSpecificFieldPanel(){return musicGearPanel()}
 function musicBuffResultPanel(){const selected=musicInputs().musicSkillBaseEffectKey||'bo_damage';const calc=musicCalcForKey(selected);return `<section class="card music-calc-card music-result-dock" aria-label="Live music buff bonuses"><div class="music-result-heading"><label><span>Buff preview · ${esc(musicGearTab().name)}</span><select data-music-input="musicSkillBaseEffectKey" aria-label="Music skill to calculate">${Object.entries(musicBaseEffects).map(([k,v])=>`<option value="${k}" ${selected===k?'selected':''}>${esc(v.label)}</option>`).join('')}</select></label></div><div class="music-result-strip"><div><small>Total Music Buff Effect</small><strong>${musicFormat(calc.totalStat,'enduring_def').replace('.0','')}</strong></div><div><small>Normal</small><strong>${musicFormat(calc.normal,selected)}</strong></div><div><small>Excellent</small><strong>${musicFormat(calc.excellent,selected)}</strong></div><div><small>Inspiring</small><strong>${musicFormat(calc.inspiring,selected)}</strong></div></div><div class="music-gear-tier-values">${[['musicNormalEffect','Normal'],['musicExcellentEffect','Excellent'],['musicInspiringEffect','Inspiring']].map(([k,label])=>`<span>${label} reforge <strong>+${musicValue(k)}</strong></span>`).join('')}<span>Murias Water <strong>+${musicGearMuriasApplied()}</strong>${musicGearTab().muriasOverride===null||musicGearTab().muriasOverride===undefined?'':' (manual)'}</span></div></section>`}
 
 function musicSimScene(){return `<div class="music-stage" id="music-stage"><div class="music-bard" id="music-bard"><div class="music-bard-head"></div><div class="music-bard-hair"></div><div class="music-bard-body"></div><div class="music-bard-arm left"></div><div class="music-bard-arm right"></div><div class="music-bard-leg left"></div><div class="music-bard-leg right"></div><div class="music-bard-instrument"></div><div class="music-notes"><span>♪</span><span>♫</span><span>♬</span></div></div><div class="music-overlay" id="music-overlay" aria-live="polite"></div></div>`}
-function musicBuffLabView(){const profile=state.musicBuffLab;return `<h2>Harmonic Saint · Rate isn't a Lie</h2><p class="muted">Fine-tune your music buffs, then take the stage and bring them to life.</p><p class="hint sim-rate-disclaimer">Any similarities to in game rates are purely an accident.</p><div class="music-lab"><details class="music-calculator-details" id="music-calculator" ${(companionMobileMode()||profile.calculatorOpen)?'open':''}><summary>Music Buff Effect Calculator</summary><div class="music-calculator-body music-compact-workspace">${musicBuffResultPanel()}${musicSpecificFieldPanel()}${musicBuffSections()}</div></details><section class="card music-sim-card"><h3>Buff Simulator</h3><p class="hint">Assign Bard skills to your hotbar, press Begin, then tap a hotkey or use your keyboard. This simulator shows the current haunting / inspiring buff text using your calculator values.</p><div class="craft-layout music-sim-layout"><section class="craft-primary"><div class="craft-bar-head"><strong>Skill Bar</strong><button id="music-drawer-toggle" aria-expanded="${musicBuffDrawer}" aria-controls="music-drawer">${musicBuffDrawer?'Close skills':'Skills ☷'}</button></div><div class="craft-hotbar"><div class="craft-hotbar-row">${craftKeys.slice(12).map(musicLabSlot).join('')}</div><div class="craft-hotbar-row">${craftKeys.slice(0,12).map(musicLabSlot).join('')}</div></div><p class="hint">Drag or tap Bard skills to assign them. During a performance, tap a hotkey to play. Long-press or right-click a slot to clear it during setup.</p>${musicSimScene()}<div class="craft-bottom"><button class="primary" id="music-begin">Begin</button><button id="music-finish" hidden>Finish</button><span class="hint" id="music-timer"></span></div></section><aside class="craft-drawer ${musicBuffDrawer?'open':''}" id="music-drawer" ${musicBuffDrawer?'':'hidden'}><div class="craft-drawer-head"><strong>Bard skills</strong><button id="music-drawer-close" aria-label="Close skill drawer">×</button></div><p class="hint">Drag a skill onto a slot, or tap a skill and then its slot.</p><div class="craft-drawer-list">${musicSimSkills.map(skill=>`<div class="craft-skill-pick ${musicBuffSelected===skill.id?'selected':''}" draggable="true" data-music-skill="${skill.id}" tabindex="0" role="button">${musicSkillIcon(skill)}<div><strong>${esc(skill.name)}</strong><small>${skill.cd}s cooldown · ${esc(skill.shape)}</small><span class="hint">${esc(skill.note)}</span></div></div>`).join('')}</div></aside></div></section></div>`}
+function musicBuffLabView(){const profile=state.musicBuffLab;return `<h2>Harmonic Saint · Rate isn't a Lie</h2><p class="muted">Fine-tune your music buffs, then take the stage and bring them to life.</p><p class="hint sim-rate-disclaimer">Any similarities to in game rates are purely an accident.</p><div class="music-lab"><details class="music-calculator-details" id="music-calculator" ${(companionMobileMode()||profile.calculatorOpen)?'open':''}><summary>Music Buff Effect Calculator</summary><div class="music-calculator-body music-compact-workspace">${musicBuffResultPanel()}${musicSpecificFieldPanel()}${musicBuffSections()}</div></details><section class="card music-sim-card"><h3>Buff Simulator</h3><p class="hint">Assign Bard skills to your hotbar, press Begin, then tap a hotkey or use your keyboard. This simulator shows the current haunting / inspiring buff text using your calculator values.</p><div class="craft-layout music-sim-layout"><section class="craft-primary"><div class="craft-bar-head"><strong>Skill Bar</strong><button type="button" id="music-key-bindings">Customize key bindings</button><button id="music-drawer-toggle" aria-expanded="${musicBuffDrawer}" aria-controls="music-drawer">${musicBuffDrawer?'Close skills':'Skills ☷'}</button></div><div class="craft-hotbar"><div class="craft-hotbar-row">${craftKeys.slice(12).map(musicLabSlot).join('')}</div><div class="craft-hotbar-row">${craftKeys.slice(0,12).map(musicLabSlot).join('')}</div></div><p class="hint">Drag or tap Bard skills to assign them. During a performance, tap a hotkey to play. Long-press or right-click a slot to clear it during setup.</p>${musicSimScene()}<div class="craft-bottom"><button class="primary" id="music-begin">Begin</button><button id="music-finish" hidden>Finish</button><span class="hint" id="music-timer"></span></div></section><aside class="craft-drawer ${musicBuffDrawer?'open':''}" id="music-drawer" ${musicBuffDrawer?'':'hidden'}><div class="craft-drawer-head"><strong>Bard skills</strong><button id="music-drawer-close" aria-label="Close skill drawer">×</button></div><p class="hint">Drag a skill onto a slot, or tap a skill and then its slot.</p><div class="craft-drawer-list">${musicSimSkills.map(skill=>`<div class="craft-skill-pick ${musicBuffSelected===skill.id?'selected':''}" draggable="true" data-music-skill="${skill.id}" tabindex="0" role="button">${musicSkillIcon(skill)}<div><strong>${esc(skill.name)}</strong><small>${skill.cd}s cooldown · ${esc(skill.shape)}</small><span class="hint">${esc(skill.note)}</span></div></div>`).join('')}</div></aside></div></section></div>`}
 function musicBuffOverlay(skillId){const owner=musicPossessive();const line=(text)=>`<div>${esc(text)}</div>`;const calcMarch=musicCalcForKey('march_ally'),calcDef=musicCalcForKey('enduring_def'),calcProt=musicCalcForKey('enduring_prot'),calcRec=musicCalcForKey('enduring_recovery'),calcStamina=musicCalcForKey('enduring_stamina_recovery'),calcDmg=musicCalcForKey('bo_damage'),calcCrit=musicCalcForKey('bo_crit'),calcViv=musicCalcForKey('vivace_speed'),calcVivMagic=musicCalcForKey('vivace_magic'),calcVivAlchemy=musicCalcForKey('vivace_alchemy'),calcHarvest=musicCalcForKey('harvest_party'),calcLullaby=musicCalcForKey('lullaby_damage');
  const box=(body)=>`<div class="music-overlay-block">${body}</div>`;
  switch(skillId){
@@ -4158,7 +4183,7 @@ function musicBuffOverlay(skillId){const owner=musicPossessive();const line=(tex
   default: return box(`<div>${esc(`The haunting sound of ${owner} performance fills the air.`)}</div>`);
  }
 }
-function musicBuffUpdate(){if(state.page!=='rotation'||rotationView!=='music-lie')return;const begin=$('music-begin'),finish=$('music-finish');if(begin)begin.hidden=!!musicBuffSession;if(finish)finish.hidden=!musicBuffSession;for(const k of craftKeys){const el=document.querySelector(`[data-music-cool="${CSS.escape(k)}"]`);if(!el)continue;const skill=musicSimSkills.find(s=>s.id===state.musicBuffLab.slots?.[k]);const left=skill&&musicBuffSession?Math.max(0,(musicBuffSession.ready[skill.id]||0)-performance.now())/1000:0;el.textContent=left?left.toFixed(1)+'s':'';el.closest('.craft-slot')?.classList.toggle('cooling',left>0)}}
+function musicBuffUpdate(){if(state.page!=='rotation'||rotationView!=='music-lie')return;const begin=$('music-begin'),finish=$('music-finish');if(begin)begin.hidden=!!musicBuffSession;if(finish)finish.hidden=!musicBuffSession;const bindings=$('music-key-bindings');if(bindings&&bindings.disabled!==!!musicBuffSession)bindings.disabled=!!musicBuffSession;for(const k of craftKeys){const el=document.querySelector(`[data-music-cool="${CSS.escape(k)}"]`);if(!el)continue;const skill=musicSimSkills.find(s=>s.id===state.musicBuffLab.slots?.[k]);const left=skill&&musicBuffSession?Math.max(0,(musicBuffSession.ready[skill.id]||0)-performance.now())/1000:0;el.textContent=left?left.toFixed(1)+'s':'';el.closest('.craft-slot')?.classList.toggle('cooling',left>0)}}
 function musicBuffBegin(){if(musicBuffSession)musicBuffEnd();musicBuffSession={start:performance.now(),ready:{},clock:setInterval(musicBuffUpdate,100)};$('music-begin').hidden=true;$('music-finish').hidden=false;musicBuffUpdate()}
 // End live sessions before route/Arcana changes so timers and practice credit belong to their original activity.
 function finishInteractivePractice(){if(craftSession)craftEnd();if(musicBuffSession)musicBuffEnd();}
@@ -4166,7 +4191,7 @@ function musicBuffEnd(){if(!musicBuffSession)return;clearInterval(musicBuffSessi
 function musicBuffStopPerformance(){const stage=$('music-stage'),overlay=$('music-overlay');if(stage)stage.classList.remove('pulse','acting','hop','spin','riff','performing');if(overlay)overlay.innerHTML='';if(musicBuffSession)musicBuffSession.playing=null}
 function musicBuffPulse(skillId){const overlay=$('music-overlay'),stage=$('music-stage');if(!overlay||!stage)return;musicBuffStopPerformance();overlay.innerHTML=musicBuffOverlay(skillId);const move=['hop','spin','riff'][Math.floor(Math.random()*3)];void stage.offsetWidth;stage.classList.add('pulse','acting','performing',move);if(musicBuffSession)musicBuffSession.playing=skillId}
 function musicBuffFire(skill){if(!musicBuffSession)return;const now=performance.now();if((musicBuffSession.ready[skill.id]||0)>now)return;musicBuffSession.ready[skill.id]=now+(Number(skill.cd)||0)*1000;musicBuffPulse(skill.id);musicBuffUpdate()}
-function musicBuffKeyDown(e){if(state.page!=='rotation'||rotationView!=='music-lie'||!musicBuffSession||e.altKey||e.ctrlKey||e.metaKey||['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))return;const key=craftKeys.find(k=>k.toLowerCase()===e.key.toLowerCase());if(!key)return;const skill=musicSimSkills.find(s=>s.id===state.musicBuffLab.slots?.[key]);if(!skill)return;e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;musicBuffFire(skill)}
+function musicBuffKeyDown(e){if(state.page!=='rotation'||rotationView!=='music-lie'||!musicBuffSession||e.altKey||e.ctrlKey||e.metaKey||['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))return;const key=craftInputSlot(e,state.musicBuffLab);if(!key)return;const skill=musicSimSkills.find(s=>s.id===state.musicBuffLab.slots?.[key]);if(!skill)return;e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;musicBuffFire(skill)}
 function musicBuffAssign(key,id){if(musicBuffSession||!craftKeys.includes(key)||!musicSimSkills.find(s=>s.id===id))return;state.musicBuffLab.slots[key]=id;save();render()}
 function musicBuffMove(from,to){if(musicBuffSession||from===to)return;const slots=state.musicBuffLab.slots||{};const prev=slots[to];slots[to]=slots[from];if(prev)slots[from]=prev;else delete slots[from];save();render()}
 function musicBuffClear(key){if(musicBuffSession)return;delete state.musicBuffLab.slots[key];save();render()}
@@ -4233,7 +4258,7 @@ function musicGearRefresh(){
  }
  window.scrollTo(pageX,pageY);
 }
-function musicBuffBind(){if(state.page!=='rotation'||(rotationView!=='music-lie'&&rotationView!=='music-calc'))return;document.querySelectorAll('[data-music-gear-tab]').forEach(el=>el.addEventListener('click',()=>{musicGearState().active=el.dataset.musicGearTab;musicEnchantEditStep=-1;save();musicGearRefresh()}));
+function musicBuffBind(){if(state.page!=='rotation'||(rotationView!=='music-lie'&&rotationView!=='music-calc'))return;$('music-key-bindings')?.addEventListener('click',()=>{if(!musicBuffSession)craftEditBindings(state.musicBuffLab,k=>musicSimSkills.find(x=>x.id===state.musicBuffLab.slots?.[k])?.name,render);});document.querySelectorAll('[data-music-gear-tab]').forEach(el=>el.addEventListener('click',()=>{musicGearState().active=el.dataset.musicGearTab;musicEnchantEditStep=-1;save();musicGearRefresh()}));
  document.querySelectorAll('[data-music-gear-action]').forEach(el=>el.addEventListener('click',()=>{const g=musicGearState(),tab=musicGearTab(),act=el.dataset.musicGearAction,slot=el.dataset.musicGearSlot;
  if(act==='edit')musicEnchantEditStep=MUSIC_ENCHANT_SLOTS.indexOf(slot);
  else if(act==='close')musicEnchantEditStep=-1;
@@ -5154,12 +5179,689 @@ function rhDisplaySkillName(name,arcana=state.arcana){
 }
 function rhClock(s){const n=Math.floor(s);return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
 function rhAbbr(name){const words=String(name||'').trim().split(/\s+/).filter(Boolean);return words.length<=1?(words[0]||'SK').slice(0,2).toUpperCase():words.slice(0,2).map(x=>x[0]).join('').toUpperCase()}
+// Offline display-only fallback generated from icon-registry.json and the existing
+// packed skill assets. Only registered IDs with available PNGs are included.
+const RH_RECORDED_ICON_GROUPS=[
+ ["GUI_Option_weapon_4040icon_0_0.png","58102"],
+ ["GUI_Option_weapon_4040icon_1_0.png","58103"],
+ ["GUI_icon_skill_003_0_13.png","50204 50205"],
+ ["GUI_icon_skill_003_3_11.png","50070 50071"],
+ ["GUI_icon_skill_003_3_3.png","50511 50512 50513 50514 50515 50516 50517"],
+ ["GUI_icon_skill_003_4_11.png","50190"],
+ ["GUI_icon_skill_003_4_8.png","21014"],
+ ["GUI_icon_skill_003_5_11.png","50192"],
+ ["GUI_icon_skill_004_0_4.png","50207"],
+ ["GUI_icon_skill_004_1_4.png","50208"],
+ ["GUI_icon_skill_004_2_12.png","27100"],
+ ["GUI_icon_skill_004_3_12.png","27101"],
+ ["GUI_icon_skill_004_3_15.png","50229"],
+ ["GUI_icon_skill_004_4_12.png","27103"],
+ ["GUI_icon_skill_004_5_0.png","52058"],
+ ["GUI_icon_skill_004_5_11.png","50223"],
+ ["GUI_icon_skill_004_5_12.png","27102"],
+ ["GUI_icon_skill_004_5_15.png","50232"],
+ ["GUI_icon_skill_004_6_12.png","27104"],
+ ["GUI_icon_skill_004_6_15.png","50233 50236"],
+ ["GUI_icon_skill_004_7_15.png","50234"],
+ ["GUI_icon_skill_004_7_3.png","50213"],
+ ["GUI_icon_skill_005_0_0.png","50235"],
+ ["GUI_icon_skill_005_0_10.png","50651"],
+ ["GUI_icon_skill_005_0_2.png","50242"],
+ ["GUI_icon_skill_005_0_3.png","20022"],
+ ["GUI_icon_skill_005_0_7.png","50260"],
+ ["GUI_icon_skill_005_1_14.png","50273"],
+ ["GUI_icon_skill_005_1_2.png","50244"],
+ ["GUI_icon_skill_005_1_3.png","50250"],
+ ["GUI_icon_skill_005_1_7.png","50261"],
+ ["GUI_icon_skill_005_2_10.png","50269 50270"],
+ ["GUI_icon_skill_005_2_13.png","50527"],
+ ["GUI_icon_skill_005_2_14.png","50274"],
+ ["GUI_icon_skill_005_2_2.png","50245"],
+ ["GUI_icon_skill_005_2_3.png","50252"],
+ ["GUI_icon_skill_005_2_7.png","50262"],
+ ["GUI_icon_skill_005_3_10.png","50266"],
+ ["GUI_icon_skill_005_3_14.png","50275"],
+ ["GUI_icon_skill_005_3_2.png","50246"],
+ ["GUI_icon_skill_005_3_3.png","50251"],
+ ["GUI_icon_skill_005_3_6.png","50256"],
+ ["GUI_icon_skill_005_4_10.png","50267"],
+ ["GUI_icon_skill_005_4_14.png","50276"],
+ ["GUI_icon_skill_005_4_3.png","50253"],
+ ["GUI_icon_skill_005_5_10.png","50268"],
+ ["GUI_icon_skill_005_5_13.png","50528"],
+ ["GUI_icon_skill_005_5_3.png","50255"],
+ ["GUI_icon_skill_005_6_10.png","50265"],
+ ["GUI_icon_skill_005_6_13.png","50271"],
+ ["GUI_icon_skill_005_6_3.png","50254"],
+ ["GUI_icon_skill_005_7_13.png","59028"],
+ ["GUI_icon_skill_005_7_5.png","50300"],
+ ["GUI_icon_skill_005_7_6.png","50259"],
+ ["GUI_icon_skill_006_0_1.png","51110 51112"],
+ ["GUI_icon_skill_006_0_4.png","50280"],
+ ["GUI_icon_skill_006_1_1.png","51104"],
+ ["GUI_icon_skill_006_1_2.png","50085"],
+ ["GUI_icon_skill_006_1_4.png","50284"],
+ ["GUI_icon_skill_006_2_1.png","51105"],
+ ["GUI_icon_skill_006_2_2.png","50086"],
+ ["GUI_icon_skill_006_3_1.png","51106"],
+ ["GUI_icon_skill_006_4_0.png","51107"],
+ ["GUI_icon_skill_006_5_0.png","51108"],
+ ["GUI_icon_skill_006_5_3.png","50281"],
+ ["GUI_icon_skill_006_6_0.png","51109"],
+ ["GUI_icon_skill_006_6_2.png","59047"],
+ ["GUI_icon_skill_006_6_3.png","50282"],
+ ["GUI_icon_skill_006_7_0.png","50083"],
+ ["GUI_icon_skill_006_7_3.png","50283"],
+ ["GUI_icon_skill_kmn_0_0.png","50521"],
+ ["GUI_icon_skill_kmn_1_0.png","50519"],
+ ["GUI_icon_skill_kmn_2_0.png","50520"],
+ ["GUI_icon_skill_kmn_3_0.png","50523"],
+ ["GUI_icon_skill_kmn_4_0.png","50522"],
+ ["GUI_icon_skill_kmn_5_0.png","50230"],
+ ["GUI_icon_skill_kmn_6_0.png","50231"],
+ ["GUI_icon_skill_kmn_7_0.png","50518"],
+ ["gui_icon_customskill_001_0_2.png","50526"],
+ ["gui_icon_skill_000_0_0.png","10010 20010 20015 21008 22009 23001 23010 23015 23017 23023 23024 23025 23036 23041 23042 23044 23045 23047 23053 23054 23055 23057 30009 30010 30011 30012 30020 30021 30472 30473 35020 42001 50015 50031 50033 50035 50046 50051 50060 50063 50067 50101 50108 50110 50111 50112 50113 50114 50115 50116 50117 50118 50121 50122 50123 50124 50129 50130 50132 50133 50135 50168 50169 50176 50177 50178 50183 50184 50188 50189 50191 50193 50203 50210 50217 50237 50243 50247 50248 50249 50257 50258 50263 50264 50272 50301 50500 50501 50502 50503 50504 50505 50506 50507 50508 50509 50510 50700 50701 50702 52003 52004 52005 52006 52007 52008 52009 52011 52012 52013 52014 52015 52020 52021 52022 52023 52024 52025 52026 52027 52028 52029 52030 52031 52032 52033 52034 52035 52036 52037 52039 52040 52041 52042 52043 52044 52045 52046 52047 52048 52049 52050 52051 52052 52053 52054 52055 52056 52057 52059 52060 52061 52062 52063 52064 52065 52066 52067 52068 52069 52070 52071 52072 52073 52074 52075 52076 52077 52078 52079 52080 52081 52082 52083 52084 52085 52086 52087 52088 52089 52090 52091 52092 52093 52094 52095 52096 52097 52098 52099 52100 52101 52102 52103 52104 52105 52106 52107 52108 52109 52110 52111 52112 52113 52114 52115 52116 52117 52118 52119 52120 52121 52122 52123 52124 52161 52162 52163 52164 52165 52166 52200 52201 52202 52203 52204 52205 52206 52207 52208 52209 52400 52401 52402 52403 52404 52405 52406 52407 52408 52409 52410 52411 52412 52413 52414 52415 52416 52417 52418 52419 52420 52421 52422 52423 52424 52501 52502 52503 52504 57004 65005 65006"],
+ ["gui_icon_skill_000_0_1.png","10012 10025"],
+ ["gui_icon_skill_000_0_10.png","41011"],
+ ["gui_icon_skill_000_0_11.png","23011"],
+ ["gui_icon_skill_000_0_12.png","50019"],
+ ["gui_icon_skill_000_0_13.png","22005"],
+ ["gui_icon_skill_000_0_14.png","43001"],
+ ["gui_icon_skill_000_0_15.png","44012"],
+ ["gui_icon_skill_000_0_2.png","50004"],
+ ["gui_icon_skill_000_0_3.png","10009"],
+ ["gui_icon_skill_000_0_4.png","55001"],
+ ["gui_icon_skill_000_0_5.png","55006"],
+ ["gui_icon_skill_000_0_6.png","20009"],
+ ["gui_icon_skill_000_0_7.png","21006"],
+ ["gui_icon_skill_000_0_9.png","23033 23050 30102 30103 50125 50174 50179"],
+ ["gui_icon_skill_000_1_0.png","50650"],
+ ["gui_icon_skill_000_1_1.png","20002 23035 23051 52000 52131"],
+ ["gui_icon_skill_000_1_10.png","41012"],
+ ["gui_icon_skill_000_1_11.png","50013"],
+ ["gui_icon_skill_000_1_13.png","22007 22008"],
+ ["gui_icon_skill_000_1_14.png","43021"],
+ ["gui_icon_skill_000_1_15.png","44023"],
+ ["gui_icon_skill_000_1_2.png","21002"],
+ ["gui_icon_skill_000_1_3.png","55005"],
+ ["gui_icon_skill_000_1_4.png","30013"],
+ ["gui_icon_skill_000_1_5.png","55002"],
+ ["gui_icon_skill_000_1_8.png","40001"],
+ ["gui_icon_skill_000_1_9.png","10013 50306"],
+ ["gui_icon_skill_000_2_0.png","10001"],
+ ["gui_icon_skill_000_2_10.png","41013"],
+ ["gui_icon_skill_000_2_11.png","50014 50303"],
+ ["gui_icon_skill_000_2_12.png","50017"],
+ ["gui_icon_skill_000_2_13.png","21010 50131"],
+ ["gui_icon_skill_000_2_14.png","43022"],
+ ["gui_icon_skill_000_2_15.png","44021"],
+ ["gui_icon_skill_000_2_2.png","30006 50202"],
+ ["gui_icon_skill_000_2_3.png","30004 30005 50001 50011"],
+ ["gui_icon_skill_000_2_4.png","65001"],
+ ["gui_icon_skill_000_2_5.png","50006 50009 50034 50038 50277"],
+ ["gui_icon_skill_000_2_6.png","30202 30203 30204"],
+ ["gui_icon_skill_000_2_7.png","50010"],
+ ["gui_icon_skill_000_2_8.png","40004"],
+ ["gui_icon_skill_000_2_9.png","50005"],
+ ["gui_icon_skill_000_3_0.png","10002 52019"],
+ ["gui_icon_skill_000_3_10.png","41022"],
+ ["gui_icon_skill_000_3_11.png","23104"],
+ ["gui_icon_skill_000_3_12.png","50020"],
+ ["gui_icon_skill_000_3_13.png","50022"],
+ ["gui_icon_skill_000_3_14.png","43023"],
+ ["gui_icon_skill_000_3_15.png","44022"],
+ ["gui_icon_skill_000_3_2.png","23039 30301 30304 50308"],
+ ["gui_icon_skill_000_3_3.png","22001 22003 42002 50120 50309 52133 52134 52135 52136 52137 52138 52139 52140 52141 52142 52214 52215 52216 52217 52218 52219 52220 52221 52222 52223 52224 52225 52226 52227 52300 52301 52302 52303 52304 52305 52306 52307 52308 65002 65003 65004"],
+ ["gui_icon_skill_000_3_4.png","10015"],
+ ["gui_icon_skill_000_3_5.png","10023"],
+ ["gui_icon_skill_000_3_6.png","23032 23101 30302 30306"],
+ ["gui_icon_skill_000_3_7.png","23009"],
+ ["gui_icon_skill_000_3_8.png","40003"],
+ ["gui_icon_skill_000_3_9.png","30007"],
+ ["gui_icon_skill_000_4_1.png","10007"],
+ ["gui_icon_skill_000_4_10.png","41023"],
+ ["gui_icon_skill_000_4_11.png","22004 23034"],
+ ["gui_icon_skill_000_4_12.png","21007"],
+ ["gui_icon_skill_000_4_13.png","50102"],
+ ["gui_icon_skill_000_4_14.png","43002"],
+ ["gui_icon_skill_000_4_15.png","44002 52500"],
+ ["gui_icon_skill_000_4_2.png","23038 30201 50307"],
+ ["gui_icon_skill_000_4_4.png","10016"],
+ ["gui_icon_skill_000_4_5.png","20007"],
+ ["gui_icon_skill_000_4_6.png","20005 23005 23007 23008 23021 23022 23103 50008"],
+ ["gui_icon_skill_000_4_7.png","10020 50058 50305"],
+ ["gui_icon_skill_000_4_8.png","40002"],
+ ["gui_icon_skill_000_4_9.png","50012"],
+ ["gui_icon_skill_000_5_0.png","23002 50313"],
+ ["gui_icon_skill_000_5_1.png","23003"],
+ ["gui_icon_skill_000_5_10.png","41021"],
+ ["gui_icon_skill_000_5_13.png","43011"],
+ ["gui_icon_skill_000_5_14.png","44001"],
+ ["gui_icon_skill_000_5_15.png","30461"],
+ ["gui_icon_skill_000_5_2.png","23040 30101"],
+ ["gui_icon_skill_000_5_4.png","10011 10014"],
+ ["gui_icon_skill_000_5_5.png","20008"],
+ ["gui_icon_skill_000_5_6.png","20006 23006"],
+ ["gui_icon_skill_000_5_8.png","40012"],
+ ["gui_icon_skill_000_5_9.png","10024"],
+ ["gui_icon_skill_000_6_0.png","20001"],
+ ["gui_icon_skill_000_6_1.png","10004"],
+ ["gui_icon_skill_000_6_10.png","41002"],
+ ["gui_icon_skill_000_6_11.png","50018"],
+ ["gui_icon_skill_000_6_12.png","55004"],
+ ["gui_icon_skill_000_6_13.png","43012"],
+ ["gui_icon_skill_000_6_14.png","44013"],
+ ["gui_icon_skill_000_6_15.png","30462"],
+ ["gui_icon_skill_000_6_2.png","10008 50007 50304"],
+ ["gui_icon_skill_000_6_3.png","50002 50068"],
+ ["gui_icon_skill_000_6_4.png","55003"],
+ ["gui_icon_skill_000_6_5.png","21003 21004"],
+ ["gui_icon_skill_000_6_6.png","20004 23004"],
+ ["gui_icon_skill_000_6_7.png","10022 10038"],
+ ["gui_icon_skill_000_6_8.png","40013"],
+ ["gui_icon_skill_000_6_9.png","30008"],
+ ["gui_icon_skill_000_7_0.png","20003"],
+ ["gui_icon_skill_000_7_1.png","21001"],
+ ["gui_icon_skill_000_7_11.png","50016"],
+ ["gui_icon_skill_000_7_12.png","50021 50069"],
+ ["gui_icon_skill_000_7_13.png","43013"],
+ ["gui_icon_skill_000_7_14.png","44011"],
+ ["gui_icon_skill_000_7_15.png","30460"],
+ ["gui_icon_skill_000_7_2.png","30003"],
+ ["gui_icon_skill_000_7_3.png","50003"],
+ ["gui_icon_skill_000_7_4.png","55007"],
+ ["gui_icon_skill_000_7_5.png","21005"],
+ ["gui_icon_skill_000_7_7.png","10021"],
+ ["gui_icon_skill_000_7_8.png","40011"],
+ ["gui_icon_skill_000_7_9.png","23031 23046 41001"],
+ ["gui_icon_skill_001_0_0.png","30463"],
+ ["gui_icon_skill_001_0_1.png","10029"],
+ ["gui_icon_skill_001_0_10.png","50045"],
+ ["gui_icon_skill_001_0_11.png","50107"],
+ ["gui_icon_skill_001_0_12.png","30014"],
+ ["gui_icon_skill_001_0_14.png","23013"],
+ ["gui_icon_skill_001_0_6.png","50032"],
+ ["gui_icon_skill_001_0_7.png","35009"],
+ ["gui_icon_skill_001_0_8.png","45001 45004"],
+ ["gui_icon_skill_001_0_9.png","50040 50041"],
+ ["gui_icon_skill_001_1_0.png","10026"],
+ ["gui_icon_skill_001_1_1.png","21011 21013"],
+ ["gui_icon_skill_001_1_10.png","35013"],
+ ["gui_icon_skill_001_1_11.png","35014"],
+ ["gui_icon_skill_001_1_12.png","50050"],
+ ["gui_icon_skill_001_1_13.png","30016"],
+ ["gui_icon_skill_001_1_14.png","23014"],
+ ["gui_icon_skill_001_1_15.png","30307"],
+ ["gui_icon_skill_001_1_4.png","50029 50119"],
+ ["gui_icon_skill_001_1_6.png","35004"],
+ ["gui_icon_skill_001_1_8.png","23049 45003 45006"],
+ ["gui_icon_skill_001_2_0.png","10027"],
+ ["gui_icon_skill_001_2_1.png","50025"],
+ ["gui_icon_skill_001_2_10.png","45007"],
+ ["gui_icon_skill_001_2_11.png","10034"],
+ ["gui_icon_skill_001_2_13.png","30017"],
+ ["gui_icon_skill_001_2_14.png","35017"],
+ ["gui_icon_skill_001_2_15.png","10036"],
+ ["gui_icon_skill_001_2_4.png","23028"],
+ ["gui_icon_skill_001_2_6.png","35006"],
+ ["gui_icon_skill_001_2_7.png","50036 50147"],
+ ["gui_icon_skill_001_2_8.png","50039"],
+ ["gui_icon_skill_001_2_9.png","50042"],
+ ["gui_icon_skill_001_3_0.png","20011"],
+ ["gui_icon_skill_001_3_1.png","50103"],
+ ["gui_icon_skill_001_3_11.png","50048"],
+ ["gui_icon_skill_001_3_12.png","23052"],
+ ["gui_icon_skill_001_3_13.png","30018"],
+ ["gui_icon_skill_001_3_14.png","35016"],
+ ["gui_icon_skill_001_3_15.png","50138 50142"],
+ ["gui_icon_skill_001_3_4.png","23030"],
+ ["gui_icon_skill_001_3_5.png","35001"],
+ ["gui_icon_skill_001_3_6.png","22002"],
+ ["gui_icon_skill_001_3_7.png","50037"],
+ ["gui_icon_skill_001_3_8.png","50126"],
+ ["gui_icon_skill_001_3_9.png","50043"],
+ ["gui_icon_skill_001_4_0.png","10028"],
+ ["gui_icon_skill_001_4_1.png","50026 50027"],
+ ["gui_icon_skill_001_4_11.png","50049"],
+ ["gui_icon_skill_001_4_12.png","35015"],
+ ["gui_icon_skill_001_4_13.png","30019"],
+ ["gui_icon_skill_001_4_14.png","35019"],
+ ["gui_icon_skill_001_4_4.png","23029"],
+ ["gui_icon_skill_001_4_5.png","35005"],
+ ["gui_icon_skill_001_4_6.png","35007"],
+ ["gui_icon_skill_001_4_7.png","35011"],
+ ["gui_icon_skill_001_4_8.png","50127"],
+ ["gui_icon_skill_001_5_1.png","30464"],
+ ["gui_icon_skill_001_5_10.png","10033"],
+ ["gui_icon_skill_001_5_12.png","22011"],
+ ["gui_icon_skill_001_5_13.png","30453"],
+ ["gui_icon_skill_001_5_14.png","35018"],
+ ["gui_icon_skill_001_5_15.png","30104 50136"],
+ ["gui_icon_skill_001_5_4.png","35002"],
+ ["gui_icon_skill_001_5_5.png","35003"],
+ ["gui_icon_skill_001_5_6.png","23102 30305"],
+ ["gui_icon_skill_001_5_7.png","35010"],
+ ["gui_icon_skill_001_5_8.png","50128"],
+ ["gui_icon_skill_001_5_9.png","23037"],
+ ["gui_icon_skill_001_6_0.png","30471 50023"],
+ ["gui_icon_skill_001_6_10.png","50047 50052 50081"],
+ ["gui_icon_skill_001_6_11.png","45008"],
+ ["gui_icon_skill_001_6_12.png","20012"],
+ ["gui_icon_skill_001_6_13.png","23012"],
+ ["gui_icon_skill_001_6_14.png","35021"],
+ ["gui_icon_skill_001_6_15.png","50139 50149 50151 50156 50162 50163 50166 50175 50194 50200 50206 50214"],
+ ["gui_icon_skill_001_6_4.png","50030"],
+ ["gui_icon_skill_001_6_5.png","10030"],
+ ["gui_icon_skill_001_6_6.png","50105"],
+ ["gui_icon_skill_001_6_7.png","10032"],
+ ["gui_icon_skill_001_6_8.png","35012"],
+ ["gui_icon_skill_001_6_9.png","50044 50059"],
+ ["gui_icon_skill_001_7_0.png","50024"],
+ ["gui_icon_skill_001_7_10.png","50106"],
+ ["gui_icon_skill_001_7_11.png","45009"],
+ ["gui_icon_skill_001_7_12.png","20013 20014"],
+ ["gui_icon_skill_001_7_13.png","10035"],
+ ["gui_icon_skill_001_7_15.png","50140"],
+ ["gui_icon_skill_001_7_5.png","10031 50134"],
+ ["gui_icon_skill_001_7_6.png","35008"],
+ ["gui_icon_skill_001_7_7.png","23048 45002 45005"],
+ ["gui_icon_skill_001_7_8.png","30470"],
+ ["gui_icon_skill_001_7_9.png","23043"],
+ ["gui_icon_skill_002_0_0.png","50197 51002"],
+ ["gui_icon_skill_002_0_1.png","20017"],
+ ["gui_icon_skill_002_0_10.png","54082"],
+ ["gui_icon_skill_002_0_11.png","54202"],
+ ["gui_icon_skill_002_0_12.png","50154 50155"],
+ ["gui_icon_skill_002_0_13.png","52017"],
+ ["gui_icon_skill_002_0_14.png","50075 50209 50302"],
+ ["gui_icon_skill_002_0_15.png","54307"],
+ ["gui_icon_skill_002_0_2.png","50055"],
+ ["gui_icon_skill_002_0_3.png","51007"],
+ ["gui_icon_skill_002_0_4.png","35101"],
+ ["gui_icon_skill_002_0_5.png","24001"],
+ ["gui_icon_skill_002_0_8.png","30015"],
+ ["gui_icon_skill_002_0_9.png","53106"],
+ ["gui_icon_skill_002_1_0.png","51003"],
+ ["gui_icon_skill_002_1_1.png","50053 50054 50073 50074"],
+ ["gui_icon_skill_002_1_10.png","54081"],
+ ["gui_icon_skill_002_1_11.png","54201"],
+ ["gui_icon_skill_002_1_13.png","23058"],
+ ["gui_icon_skill_002_1_15.png","54402"],
+ ["gui_icon_skill_002_1_2.png","50143"],
+ ["gui_icon_skill_002_1_3.png","50146"],
+ ["gui_icon_skill_002_1_4.png","23063 52001 52038"],
+ ["gui_icon_skill_002_1_5.png","25001 59188"],
+ ["gui_icon_skill_002_1_8.png","10003"],
+ ["gui_icon_skill_002_1_9.png","53102"],
+ ["gui_icon_skill_002_2_0.png","51001"],
+ ["gui_icon_skill_002_2_1.png","50109"],
+ ["gui_icon_skill_002_2_10.png","54101 54151"],
+ ["gui_icon_skill_002_2_12.png","56001"],
+ ["gui_icon_skill_002_2_13.png","30105"],
+ ["gui_icon_skill_002_2_14.png","54302"],
+ ["gui_icon_skill_002_2_15.png","10042"],
+ ["gui_icon_skill_002_2_2.png","50145"],
+ ["gui_icon_skill_002_2_3.png","50148"],
+ ["gui_icon_skill_002_2_4.png","24201"],
+ ["gui_icon_skill_002_2_6.png","52002"],
+ ["gui_icon_skill_002_2_8.png","10005"],
+ ["gui_icon_skill_002_2_9.png","53001"],
+ ["gui_icon_skill_002_3_0.png","50211"],
+ ["gui_icon_skill_002_3_1.png","50104"],
+ ["gui_icon_skill_002_3_10.png","54102 54152"],
+ ["gui_icon_skill_002_3_12.png","22010"],
+ ["gui_icon_skill_002_3_13.png","23107"],
+ ["gui_icon_skill_002_3_14.png","54401"],
+ ["gui_icon_skill_002_3_15.png","10043"],
+ ["gui_icon_skill_002_3_2.png","23105"],
+ ["gui_icon_skill_002_3_3.png","23106"],
+ ["gui_icon_skill_002_3_4.png","24102"],
+ ["gui_icon_skill_002_3_5.png","25000"],
+ ["gui_icon_skill_002_3_8.png","10006"],
+ ["gui_icon_skill_002_3_9.png","10037"],
+ ["gui_icon_skill_002_4_0.png","23061"],
+ ["gui_icon_skill_002_4_1.png","51005"],
+ ["gui_icon_skill_002_4_10.png","54103 54153"],
+ ["gui_icon_skill_002_4_12.png","23027"],
+ ["gui_icon_skill_002_4_13.png","24103"],
+ ["gui_icon_skill_002_4_14.png","54303"],
+ ["gui_icon_skill_002_4_15.png","10040"],
+ ["gui_icon_skill_002_4_2.png","50057"],
+ ["gui_icon_skill_002_4_3.png","50150"],
+ ["gui_icon_skill_002_4_4.png","24101"],
+ ["gui_icon_skill_002_4_8.png","53101"],
+ ["gui_icon_skill_002_4_9.png","50160 50195"],
+ ["gui_icon_skill_002_5_0.png","23060"],
+ ["gui_icon_skill_002_5_1.png","51006"],
+ ["gui_icon_skill_002_5_10.png","54104 54154 65007"],
+ ["gui_icon_skill_002_5_12.png","23026 52016"],
+ ["gui_icon_skill_002_5_13.png","21012 52018"],
+ ["gui_icon_skill_002_5_14.png","54304"],
+ ["gui_icon_skill_002_5_15.png","10041"],
+ ["gui_icon_skill_002_5_4.png","24202"],
+ ["gui_icon_skill_002_5_8.png","53104"],
+ ["gui_icon_skill_002_5_9.png","50161 50196"],
+ ["gui_icon_skill_002_6_0.png","20016"],
+ ["gui_icon_skill_002_6_1.png","51004"],
+ ["gui_icon_skill_002_6_10.png","54105 54155"],
+ ["gui_icon_skill_002_6_12.png","50158"],
+ ["gui_icon_skill_002_6_14.png","54305"],
+ ["gui_icon_skill_002_6_15.png","50137"],
+ ["gui_icon_skill_002_6_3.png","21009"],
+ ["gui_icon_skill_002_6_4.png","24301"],
+ ["gui_icon_skill_002_6_7.png","22006"],
+ ["gui_icon_skill_002_6_8.png","53103"],
+ ["gui_icon_skill_002_6_9.png","55100"],
+ ["gui_icon_skill_002_7_0.png","23062"],
+ ["gui_icon_skill_002_7_1.png","50056"],
+ ["gui_icon_skill_002_7_10.png","54106 54156"],
+ ["gui_icon_skill_002_7_11.png","50061"],
+ ["gui_icon_skill_002_7_12.png","50157 50159"],
+ ["gui_icon_skill_002_7_13.png","10039"],
+ ["gui_icon_skill_002_7_14.png","54306"],
+ ["gui_icon_skill_002_7_15.png","50164"],
+ ["gui_icon_skill_002_7_3.png","30401"],
+ ["gui_icon_skill_002_7_4.png","24302"],
+ ["gui_icon_skill_002_7_5.png","50152"],
+ ["gui_icon_skill_002_7_7.png","50153"],
+ ["gui_icon_skill_002_7_8.png","53105"],
+ ["gui_icon_skill_002_7_9.png","54001"],
+ ["gui_icon_skill_003_0_0.png","50165"],
+ ["gui_icon_skill_003_0_1.png","50144"],
+ ["gui_icon_skill_003_0_10.png","60003"],
+ ["gui_icon_skill_003_0_12.png","50201"],
+ ["gui_icon_skill_003_0_14.png","27001"],
+ ["gui_icon_skill_003_0_15.png","27009"],
+ ["gui_icon_skill_003_0_2.png","35024"],
+ ["gui_icon_skill_003_0_3.png","10045"],
+ ["gui_icon_skill_003_0_5.png","26006"],
+ ["gui_icon_skill_003_0_8.png","20019"],
+ ["gui_icon_skill_003_1_0.png","23018"],
+ ["gui_icon_skill_003_1_1.png","53002"],
+ ["gui_icon_skill_003_1_10.png","60006"],
+ ["gui_icon_skill_003_1_12.png","45010"],
+ ["gui_icon_skill_003_1_14.png","27002"],
+ ["gui_icon_skill_003_1_15.png","27010"],
+ ["gui_icon_skill_003_1_2.png","50065 50076"],
+ ["gui_icon_skill_003_1_3.png","10046"],
+ ["gui_icon_skill_003_1_4.png","50173"],
+ ["gui_icon_skill_003_1_5.png","26007"],
+ ["gui_icon_skill_003_1_7.png","46003"],
+ ["gui_icon_skill_003_1_8.png","20018"],
+ ["gui_icon_skill_003_1_9.png","50186 50187"],
+ ["gui_icon_skill_003_2_0.png","23019"],
+ ["gui_icon_skill_003_2_1.png","53200"],
+ ["gui_icon_skill_003_2_10.png","60007"],
+ ["gui_icon_skill_003_2_13.png","50072"],
+ ["gui_icon_skill_003_2_14.png","27003"],
+ ["gui_icon_skill_003_2_15.png","27011"],
+ ["gui_icon_skill_003_2_2.png","50066"],
+ ["gui_icon_skill_003_2_4.png","50172"],
+ ["gui_icon_skill_003_2_5.png","26004"],
+ ["gui_icon_skill_003_2_8.png","30106"],
+ ["gui_icon_skill_003_2_9.png","50185"],
+ ["gui_icon_skill_003_3_0.png","23016"],
+ ["gui_icon_skill_003_3_1.png","53003"],
+ ["gui_icon_skill_003_3_10.png","60005"],
+ ["gui_icon_skill_003_3_12.png","23108"],
+ ["gui_icon_skill_003_3_14.png","27004"],
+ ["gui_icon_skill_003_3_15.png","27012"],
+ ["gui_icon_skill_003_3_2.png","35025"],
+ ["gui_icon_skill_003_3_4.png","26000"],
+ ["gui_icon_skill_003_3_5.png","50180"],
+ ["gui_icon_skill_003_3_6.png","46002"],
+ ["gui_icon_skill_003_3_8.png","30482"],
+ ["gui_icon_skill_003_4_0.png","30205"],
+ ["gui_icon_skill_003_4_1.png","50064"],
+ ["gui_icon_skill_003_4_10.png","60004"],
+ ["gui_icon_skill_003_4_12.png","23109"],
+ ["gui_icon_skill_003_4_14.png","27005"],
+ ["gui_icon_skill_003_4_2.png","57001 57005"],
+ ["gui_icon_skill_003_4_3.png","50167 50182 50529"],
+ ["gui_icon_skill_003_4_4.png","26001"],
+ ["gui_icon_skill_003_4_5.png","50181"],
+ ["gui_icon_skill_003_5_0.png","30480"],
+ ["gui_icon_skill_003_5_10.png","46004"],
+ ["gui_icon_skill_003_5_12.png","23110"],
+ ["gui_icon_skill_003_5_14.png","27006"],
+ ["gui_icon_skill_003_5_2.png","57002"],
+ ["gui_icon_skill_003_5_3.png","50170"],
+ ["gui_icon_skill_003_5_4.png","26002"],
+ ["gui_icon_skill_003_5_5.png","46001"],
+ ["gui_icon_skill_003_5_9.png","60000"],
+ ["gui_icon_skill_003_6_0.png","30481"],
+ ["gui_icon_skill_003_6_1.png","35022"],
+ ["gui_icon_skill_003_6_11.png","50199"],
+ ["gui_icon_skill_003_6_12.png","23111"],
+ ["gui_icon_skill_003_6_14.png","27007"],
+ ["gui_icon_skill_003_6_2.png","57003"],
+ ["gui_icon_skill_003_6_3.png","50171"],
+ ["gui_icon_skill_003_6_4.png","26003"],
+ ["gui_icon_skill_003_6_9.png","60001"],
+ ["gui_icon_skill_003_7_0.png","30022"],
+ ["gui_icon_skill_003_7_1.png","35023"],
+ ["gui_icon_skill_003_7_11.png","50198"],
+ ["gui_icon_skill_003_7_12.png","53107"],
+ ["gui_icon_skill_003_7_13.png","27000"],
+ ["gui_icon_skill_003_7_14.png","27008"],
+ ["gui_icon_skill_003_7_2.png","10044"],
+ ["gui_icon_skill_003_7_3.png","52010"],
+ ["gui_icon_skill_003_7_4.png","26005"],
+ ["gui_icon_skill_003_7_7.png","23064"],
+ ["gui_icon_skill_003_7_9.png","60002"],
+ ["gui_icon_skill_004_0_0.png","50224 52128 52129 52130 58200 58201 58202"],
+ ["gui_icon_skill_004_0_10.png","35121"],
+ ["gui_icon_skill_004_0_11.png","58016"],
+ ["gui_icon_skill_004_0_13.png","50484"],
+ ["gui_icon_skill_004_0_14.png","50431"],
+ ["gui_icon_skill_004_0_15.png","50226"],
+ ["gui_icon_skill_004_0_5.png","50215"],
+ ["gui_icon_skill_004_0_6.png","20020"],
+ ["gui_icon_skill_004_0_7.png","58012"],
+ ["gui_icon_skill_004_0_9.png","35112"],
+ ["gui_icon_skill_004_1_0.png","46006"],
+ ["gui_icon_skill_004_1_10.png","35122"],
+ ["gui_icon_skill_004_1_11.png","50219"],
+ ["gui_icon_skill_004_1_13.png","50485"],
+ ["gui_icon_skill_004_1_14.png","50432"],
+ ["gui_icon_skill_004_1_5.png","50216"],
+ ["gui_icon_skill_004_1_7.png","58013"],
+ ["gui_icon_skill_004_1_9.png","35114"],
+ ["gui_icon_skill_004_2_0.png","46007"],
+ ["gui_icon_skill_004_2_10.png","35123"],
+ ["gui_icon_skill_004_2_11.png","50220 52125 52126 52127 52143 52144 52145 52146 52147 52148 52149 52150 52151 52152 52153 52154 52155 52156 52157 52158 52159 52160 52167 52168 52169 52170 52171 52172 52173 52174 52175 52176 52177 52178 52179 52180 52181 52182 52183 52184 52185 52186 52187 52188 52210 52211 52212 52213 52350 52351 52352 52353 52354 52355 52356 52357 52358 52359 52360 52361 52362"],
+ ["gui_icon_skill_004_2_13.png","50483"],
+ ["gui_icon_skill_004_2_14.png","50433"],
+ ["gui_icon_skill_004_2_15.png","50228"],
+ ["gui_icon_skill_004_2_4.png","58000"],
+ ["gui_icon_skill_004_2_5.png","50218"],
+ ["gui_icon_skill_004_2_7.png","58014"],
+ ["gui_icon_skill_004_2_8.png","50400"],
+ ["gui_icon_skill_004_2_9.png","35116"],
+ ["gui_icon_skill_004_3_0.png","46008"],
+ ["gui_icon_skill_004_3_10.png","35125"],
+ ["gui_icon_skill_004_3_11.png","50221"],
+ ["gui_icon_skill_004_3_13.png","50482"],
+ ["gui_icon_skill_004_3_14.png","50434"],
+ ["gui_icon_skill_004_3_4.png","58001"],
+ ["gui_icon_skill_004_3_5.png","20021"],
+ ["gui_icon_skill_004_3_8.png","50401"],
+ ["gui_icon_skill_004_3_9.png","35117"],
+ ["gui_icon_skill_004_4_0.png","46005"],
+ ["gui_icon_skill_004_4_10.png","35126"],
+ ["gui_icon_skill_004_4_11.png","50222"],
+ ["gui_icon_skill_004_4_13.png","50481"],
+ ["gui_icon_skill_004_4_14.png","50435"],
+ ["gui_icon_skill_004_4_15.png","50077"],
+ ["gui_icon_skill_004_4_4.png","58005"],
+ ["gui_icon_skill_004_4_8.png","50402"],
+ ["gui_icon_skill_004_4_9.png","35115"],
+ ["gui_icon_skill_004_5_10.png","35124"],
+ ["gui_icon_skill_004_5_13.png","50403"],
+ ["gui_icon_skill_004_5_14.png","50436"],
+ ["gui_icon_skill_004_5_4.png","58006"],
+ ["gui_icon_skill_004_5_9.png","35118"],
+ ["gui_icon_skill_004_6_10.png","35127"],
+ ["gui_icon_skill_004_6_13.png","50404"],
+ ["gui_icon_skill_004_6_14.png","50227"],
+ ["gui_icon_skill_004_6_4.png","58007"],
+ ["gui_icon_skill_004_6_6.png","58010"],
+ ["gui_icon_skill_004_6_8.png","35111"],
+ ["gui_icon_skill_004_6_9.png","35120"],
+ ["gui_icon_skill_004_7_10.png","35128"],
+ ["gui_icon_skill_004_7_12.png","50480"],
+ ["gui_icon_skill_004_7_13.png","50405"],
+ ["gui_icon_skill_004_7_14.png","50225"],
+ ["gui_icon_skill_004_7_4.png","58002 58003 58004 58015 58017"],
+ ["gui_icon_skill_004_7_6.png","58011"],
+ ["gui_icon_skill_004_7_8.png","35113"],
+ ["gui_icon_skill_004_7_9.png","35119"],
+ ["gui_icon_skill_005_0_11.png","27201"],
+ ["gui_icon_skill_005_0_12.png","27209"],
+ ["gui_icon_skill_005_0_13.png","27215 27217"],
+ ["gui_icon_skill_005_0_14.png","59027"],
+ ["gui_icon_skill_005_0_15.png","59144"],
+ ["gui_icon_skill_005_0_4.png","59001"],
+ ["gui_icon_skill_005_0_5.png","59022"],
+ ["gui_icon_skill_005_0_8.png","59065"],
+ ["gui_icon_skill_005_0_9.png","30450"],
+ ["gui_icon_skill_005_1_0.png","58018"],
+ ["gui_icon_skill_005_1_10.png","59008"],
+ ["gui_icon_skill_005_1_11.png","27202"],
+ ["gui_icon_skill_005_1_12.png","27210"],
+ ["gui_icon_skill_005_1_13.png","50078"],
+ ["gui_icon_skill_005_1_15.png","59145"],
+ ["gui_icon_skill_005_1_4.png","59002"],
+ ["gui_icon_skill_005_1_5.png","59023"],
+ ["gui_icon_skill_005_1_8.png","59040"],
+ ["gui_icon_skill_005_1_9.png","30451"],
+ ["gui_icon_skill_005_2_1.png","51100"],
+ ["gui_icon_skill_005_2_11.png","27203"],
+ ["gui_icon_skill_005_2_12.png","27211"],
+ ["gui_icon_skill_005_2_15.png","59120"],
+ ["gui_icon_skill_005_2_4.png","59005"],
+ ["gui_icon_skill_005_2_5.png","59024"],
+ ["gui_icon_skill_005_2_8.png","59041"],
+ ["gui_icon_skill_005_2_9.png","30452"],
+ ["gui_icon_skill_005_3_0.png","10100"],
+ ["gui_icon_skill_005_3_1.png","50238"],
+ ["gui_icon_skill_005_3_11.png","27204"],
+ ["gui_icon_skill_005_3_12.png","35129"],
+ ["gui_icon_skill_005_3_13.png","50079"],
+ ["gui_icon_skill_005_3_15.png","59121"],
+ ["gui_icon_skill_005_3_4.png","59006"],
+ ["gui_icon_skill_005_3_5.png","59025"],
+ ["gui_icon_skill_005_3_7.png","59060"],
+ ["gui_icon_skill_005_3_8.png","59042"],
+ ["gui_icon_skill_005_4_0.png","10101"],
+ ["gui_icon_skill_005_4_1.png","50239"],
+ ["gui_icon_skill_005_4_11.png","27205"],
+ ["gui_icon_skill_005_4_12.png","27216"],
+ ["gui_icon_skill_005_4_13.png","51111"],
+ ["gui_icon_skill_005_4_15.png","59122"],
+ ["gui_icon_skill_005_4_4.png","59007"],
+ ["gui_icon_skill_005_4_5.png","59026"],
+ ["gui_icon_skill_005_4_6.png","51101"],
+ ["gui_icon_skill_005_4_7.png","59061"],
+ ["gui_icon_skill_005_4_8.png","59043"],
+ ["gui_icon_skill_005_4_9.png","50524"],
+ ["gui_icon_skill_005_5_0.png","10102"],
+ ["gui_icon_skill_005_5_1.png","50240"],
+ ["gui_icon_skill_005_5_11.png","27206"],
+ ["gui_icon_skill_005_5_12.png","27212"],
+ ["gui_icon_skill_005_5_14.png","59141"],
+ ["gui_icon_skill_005_5_15.png","59123"],
+ ["gui_icon_skill_005_5_4.png","59004"],
+ ["gui_icon_skill_005_5_6.png","51102"],
+ ["gui_icon_skill_005_5_7.png","59062"],
+ ["gui_icon_skill_005_5_8.png","59044"],
+ ["gui_icon_skill_005_5_9.png","50525"],
+ ["gui_icon_skill_005_6_0.png","10103"],
+ ["gui_icon_skill_005_6_1.png","50241"],
+ ["gui_icon_skill_005_6_11.png","27207"],
+ ["gui_icon_skill_005_6_12.png","27213"],
+ ["gui_icon_skill_005_6_14.png","59142"],
+ ["gui_icon_skill_005_6_15.png","59124"],
+ ["gui_icon_skill_005_6_4.png","59020"],
+ ["gui_icon_skill_005_6_6.png","51103"],
+ ["gui_icon_skill_005_6_7.png","59063"],
+ ["gui_icon_skill_005_6_8.png","59045"],
+ ["gui_icon_skill_005_6_9.png","21015"],
+ ["gui_icon_skill_005_7_0.png","10104"],
+ ["gui_icon_skill_005_7_10.png","27200"],
+ ["gui_icon_skill_005_7_11.png","27208"],
+ ["gui_icon_skill_005_7_12.png","27214"],
+ ["gui_icon_skill_005_7_14.png","59143"],
+ ["gui_icon_skill_005_7_15.png","59125"],
+ ["gui_icon_skill_005_7_3.png","59000"],
+ ["gui_icon_skill_005_7_4.png","59021"],
+ ["gui_icon_skill_005_7_7.png","59064"],
+ ["gui_icon_skill_005_7_8.png","59046"],
+ ["gui_icon_skill_005_7_9.png","21016"],
+ ["gui_icon_skill_006_0_0.png","59126"],
+ ["gui_icon_skill_006_0_3.png","58008"],
+ ["gui_icon_skill_006_1_0.png","59140"],
+ ["gui_icon_skill_006_1_3.png","58101"],
+ ["gui_icon_skill_006_2_3.png","58100"],
+ ["gui_icon_skill_006_3_0.png","50082"],
+ ["gui_icon_skill_006_3_2.png","35130"],
+ ["gui_icon_skill_006_3_3.png","58104"],
+ ["gui_icon_skill_006_4_1.png","50310"],
+ ["gui_icon_skill_006_4_2.png","59009"],
+ ["gui_icon_skill_006_4_3.png","35131"],
+ ["gui_icon_skill_006_5_1.png","50311"],
+ ["gui_icon_skill_006_6_1.png","50312"],
+ ["gui_icon_skill_006_7_2.png","58009"],
+ ["gui_icon_skill_AR_BL_0_0.png","59100"],
+ ["gui_icon_skill_AR_BL_1_0.png","59101"],
+ ["gui_icon_skill_AR_BL_2_0.png","59102"],
+ ["gui_icon_skill_AR_BL_3_0.png","59103"],
+ ["gui_icon_skill_AR_BL_4_0.png","59104"],
+ ["gui_icon_skill_AR_BL_5_0.png","59105"],
+ ["gui_icon_skill_AR_BL_6_0.png","59106"],
+ ["gui_icon_skill_AR_FF_0_0.png","59180"],
+ ["gui_icon_skill_AR_FF_1_0.png","59181"],
+ ["gui_icon_skill_AR_FF_2_0.png","59182"],
+ ["gui_icon_skill_AR_FF_3_0.png","59183"],
+ ["gui_icon_skill_AR_FF_4_0.png","59184"],
+ ["gui_icon_skill_AR_FF_5_0.png","59185"],
+ ["gui_icon_skill_AR_FF_6_0.png","59186"],
+ ["gui_icon_skill_AR_FF_7_0.png","59187"],
+ ["gui_icon_skill_AR_MP_0_0.png","59160"],
+ ["gui_icon_skill_AR_MP_1_0.png","59161 59167"],
+ ["gui_icon_skill_AR_MP_2_0.png","59162 59168"],
+ ["gui_icon_skill_AR_MP_3_0.png","59163 59169"],
+ ["gui_icon_skill_AR_MP_4_0.png","59164"],
+ ["gui_icon_skill_AR_MP_5_0.png","59165"],
+ ["gui_icon_skill_AR_MP_6_0.png","59166"],
+ ["gui_icon_skill_AR_SG_0_0.png","59080"],
+ ["gui_icon_skill_AR_SG_0_1.png","59087"],
+ ["gui_icon_skill_AR_SG_1_0.png","59081"],
+ ["gui_icon_skill_AR_SG_2_0.png","59082"],
+ ["gui_icon_skill_AR_SG_3_0.png","59083"],
+ ["gui_icon_skill_AR_SG_4_0.png","59084"],
+ ["gui_icon_skill_AR_SG_5_0.png","59085"],
+ ["gui_icon_skill_AR_SG_6_0.png","59086"],
+ ["gui_icon_skill_AR_SG_7_0.png","59088"]
+];
+// Defer the index until the first recorded skill actually needs the fallback.
+let rhRecordedIconIndex;
+function rhRecordedSkillIcon(id){
+ const numeric=String(id??'');
+ if(!/^\d+$/.test(numeric))return '';
+ if(!rhRecordedIconIndex){rhRecordedIconIndex=new Map();for(const [file,ids] of RH_RECORDED_ICON_GROUPS)for(const key of ids.split(' '))rhRecordedIconIndex.set(key,'assets/icons/skills/'+file);}
+ const path=rhRecordedIconIndex.get(numeric);
+ // A registry path is not a URL unless the packed resolver actually has it.
+ return path&&window.MIDIR_ICON_ATLAS?.dimensions(path)?window.MIDIR_ICON_URL?.(path)||'':'';
+}
 function rhSkillIcon(name,id){
  const exact=window.MIDIR_ROTATION_ICONS?.[name]||window.MIDIR_ROTATION_ICONS?.[String(name||'').replace(/\s+AI$/i,'').trim()];
- if(exact)return exact;
+ if(typeof exact==='string'&&exact)return exact;
  const numeric=id!=null?String(id):'';
  const byData=window.MIDIR_DATA?.arcana&&Object.values(window.MIDIR_DATA.arcana).flatMap(a=>Array.isArray(a.skills)?a.skills:[]).find(s=>String(s.id)===numeric||String(s.name||'').trim().toLowerCase()===String(name||'').trim().toLowerCase());
- return (byData&&window.MIDIR_ICONS?.skills?.[byData.id])||'';
+ const dataIcon=byData&&window.MIDIR_ICONS?.skills?.[byData.id];
+ return (typeof dataIcon==='string'&&dataIcon)||rhRecordedSkillIcon(numeric);
 }
 function rhTileInner(e){const icon=rhSkillIcon(e.name,e.id);return icon?`<img src="${esc(icon)}" alt="" loading="lazy"><small>${esc(rhAbbr(e.name))}</small>`:`<b>${esc(rhAbbr(e.name))}</b>`}
 function rhTrackTitle(name,id){const icon=id==='__other'?'':rhSkillIcon(name,id);return icon?`<span class="rh-track-title"> <img src="${esc(icon)}" alt="" loading="lazy"><span>${esc(name)}</span></span>`:`${esc(name)}`}
@@ -5586,6 +6288,9 @@ const vertragRenderPrevious=render;
 render=function(){
  vertragRenderPrevious();
  window.MIDIR_VERTRAG?.mount?.();
+ window.MIDIR_PIZZA_UI?.mount?.();
+ window.MIDIR_RUSH_UI?.mount?.();
+ window.MIDIR_DDR_UI?.mount?.();
 };
 // Apply all preferences and hide optional features on the initial page, too.
 // Companion 281: mobile report reader, ten active imports, and touch-ready SG Oath checklist.
@@ -5733,7 +6438,7 @@ render=function(){oghamRenderOriginal();if(state.page==='rotation'&&rotationView
 const lazyRenderOriginal=render;let lazyRenderTicket=0;
 render=function(){
  const ticket=++lazyRenderTicket,loader=window.MIDIR_LAZY_FEATURES;
- const view=lastHubArcana===state.arcana?rotationView:'reference';if(state.page!=='rotation'||view!=='highlights')rhExpanded=null;if(state.page!=='rotation'||!['highlights','craft'].includes(view))rhInteractiveCache=null;const keys=loader?.required(state.page,view,state)||[];loader?.claim(keys);
+ const view=state.page==='content'?contentView:lastHubArcana===state.arcana?rotationView:'reference';if(state.page!=='rotation'||view!=='highlights')rhExpanded=null;if(state.page!=='rotation'||!['highlights','craft'].includes(view))rhInteractiveCache=null;const keys=loader?.required(state.page,view,state)||[];loader?.claim(keys);
  if(state.page!=='rotation'||view!=='reforge')window.MIDIR_REFORGE?.releasePool?.();
  if(state.page!=='vault'&&vaultIndexedJob?.pending)vaultIndexedClear();
  if((state.page!=='rotation'||!['highlights','craft'].includes(view))&&rhBoundedJob?.pending)rhBoundedClear();
@@ -5790,6 +6495,7 @@ function deliveryBusy(){return backupBusy||bundleImportBusy||bundleSelectionBusy
 function deliveryPlaying(){if(state.page==='vault'||state.page==='settings')return false;
  // Unknown/open-ended practice is conservatively considered active; do not impose a
  // pause or end condition on a sandbox. Explicit lifecycle APIs expose real pauses/results.
+ if(state.page==='content')return contentView==='pizza'?!!window.MIDIR_PIZZA_UI?.achievementPlaying?.():contentView==='rush'?!!window.MIDIR_RUSH_UI?.achievementPlaying?.():contentView==='ddr'?!!window.MIDIR_DDR_UI?.achievementPlaying?.():contentView==='vertrag'&&!!window.MIDIR_VERTRAG?.achievementPlaying?.();
  if(state.page!=='rotation')return state.page==='debuff'||state.page==='encounter';
  if(rotationView==='craft')return !!craftSession;
  if(rotationView==='music-lie')return !!musicBuffSession;
@@ -5819,7 +6525,7 @@ function deliveryPump(){deliveryWakeTimer=0;
  }else{node.setAttribute('role','status');node.setAttribute('aria-live','polite');node.innerHTML=`<div class="delivery-cards">${selected.map(r=>deliveryCard(r.id,r.total-r.done)).join('')}</div>`;}
  document.body.appendChild(node);deliveryActive={node,rows,group,vault};if(group===2){node.showModal();node.querySelector('button').focus({preventScroll:true});}else deliveryTimer=setTimeout(deliveryComplete,group===1?4300:vault?4200:3000);}
 function deliveryWake(delay=0){if(deliveryWakeTimer)return;deliveryWakeTimer=setTimeout(deliveryPump,delay);}
-function deliveryProgress(){if(deliveryEvaluating||deliveryProgressTimer||deliveryBusy())return;deliveryProgressTimer=setTimeout(async()=>{deliveryProgressTimer=0;if(deliveryBusy())return;deliveryEvaluating=true;const owner=state;try{const loader=window.MIDIR_LAZY_FEATURES,keys=loader?.progressRequired?.(owner)||[];if(keys.some(k=>!loader.ready(k)))try{await loader.ensure(keys);}catch{/* unavailable catalogs are not evidence of an award; unrelated local awards still evaluate */}if(owner!==state||deliveryBusy())return;minigameAwards(false);deliveryCapture(true);}finally{deliveryEvaluating=false;}},500);}
+function deliveryProgress(){if(deliveryEvaluating||deliveryProgressTimer||deliveryBusy())return;deliveryProgressTimer=setTimeout(async()=>{deliveryProgressTimer=0;if(deliveryBusy())return;if(window.MIDIR_VERTRAG?.achievementPlaying?.()){deliveryProgress();return;}deliveryEvaluating=true;const owner=state;try{const loader=window.MIDIR_LAZY_FEATURES,keys=loader?.progressRequired?.(owner)||[];if(keys.some(k=>!loader.ready(k)))try{await loader.ensure(keys);}catch{/* unavailable catalogs are not evidence of an award; unrelated local awards still evaluate */}if(owner!==state||deliveryBusy())return;minigameAwards(false);deliveryCapture(true);}finally{deliveryEvaluating=false;}},500);}
 function deliveryCatalog(){if(deliveryBusy()){deliveryCapturePending=true;deliveryWake(350);return;}deliveryCapture(false);}
 function deliveryRestored(){deliveryRemove();delivery={seen:new Map(),pending:[],restoreMute:state.settings?.achievementRestorePopups===false};deliveryEvaluating=true;try{minigameAwards(false);deliveryCapture(false,state.settings?.achievementRestorePopups===false);if(state.settings?.achievementRestorePopups===false)delivery.restoreMute=true;}finally{deliveryEvaluating=false;deliveryPersist();}deliveryWake();}
 window.MIDIR_ACHIEVEMENT_DELIVERY={progress:deliveryProgress,catalog:deliveryCatalog,restored:deliveryRestored,refresh:()=>{deliveryWake();}};

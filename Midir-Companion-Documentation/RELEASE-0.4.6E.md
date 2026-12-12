@@ -1,0 +1,5 @@
+# 0.4.6e — Content practice mobile controls and frame pacing
+
+Storm Rush now uses real elapsed display time with fixed collision steps instead of a fixed step per display frame. It gains the common analog/D-pad, screen-relative movement, live zoom and camera facing controls, correct HS key dispatch, and route/input cleanup. Pizza adds touch zoom controls and prewarms the relevant encounter and teammate sprites. All three use bounded recovery for frame gaps up to 500 ms, HUD updates at approximately 10 Hz during play, and skip continuous canvas redraws when paused. Landscape practice positions movement and skill controls beside the arena. Extreme stalls beyond the catch-up bound may still slow simulation.
+
+No combat timings, hitboxes, map geometry, visual effects or artwork assets were changed. The two current Gate 2 floor renderers remain distinct pending user approval. Native-device performance and live encounter calibration remain unverified. See [content practice guide](features/06-VERTRAG-SURVIVAL.md) and [verification](VERIFICATION.md).

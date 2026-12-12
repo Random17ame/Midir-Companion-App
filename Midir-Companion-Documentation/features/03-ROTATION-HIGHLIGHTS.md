@@ -1,6 +1,6 @@
 # Rotation Highlights
 
-**Applies to:** Arcana Companion 0.4.1h.
+**Applies to:** Arcana Companion 0.4.6g.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
@@ -24,6 +24,7 @@
 - Prioritize precise, player-attributed **boss-target damage hits** across all supported gates when available. If no precise boss-only hits are available, prefer Gate 2 encounter windows; otherwise use available encounter windows with an explicit approximate-scope warning.
 - Recognize named Marionette Act damage skills, including source-labeled `AI` skill names, as actual puppet skill uses when tied to the player's damage. Passive procs (Redoubled Offensive, Flare, Blast) remain excluded.
 - Single Stream and Skill Tracks use the same recognized skill-use evidence. Every identified skill receives its own lane, including skills used only once. An inferred damage hit does not by itself prove a separate activation.
+- Single Stream and Skill Tracks resolve icons through the existing name aliases, Arcana skill definitions, then the recorded numeric skill ID against the offline bundled registry. This includes Ranged Attack (`21001`); unknown or unavailable icons retain text abbreviations. This is presentation only and does not change attribution or scoring.
 - Wireless Puppet active Act labels ending in `AI` (for example, `Act 7: Climactic Crash AI`) display under the ordinary Act name. The original exporter label and skill ID remain available in source data. This suffix does not mean a passive proc.
 
 ## Critical-hit normalization
@@ -87,3 +88,5 @@ Historical awards and interactive rotation results share optional revision-check
 6. [Combat worker](../../Companion%20Files/combat-worker.js), [transport](../../Companion%20Files/combat-worker-client.js), [worker parity](../../tests/combat0332_worker_test.js), [route lifecycle](../../tests/combat0332_route_test.js).
 7. [Injected Chromium worker integration](../../tests/combat0332_app_browser_test.py).
 8. [Rolling reference and shortlist regression](../../tests/rotation0336_recent_reference_test.js).
+
+9. [Recorded skill icon registry](../../Companion%20Files/icon-registry.json), [offline icon resolution regression](../../tests/rotation042a_icons_test.js).

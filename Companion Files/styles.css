@@ -2417,3 +2417,5 @@ html[data-rune-orientation="vertical"] .ogham-system .ogham-rune-art .ogham-word
 #ek-pig-balance-fill[data-level="warning"]{background:#ebcc7b}
 #ek-pig-balance-fill[data-level="danger"]{background:#f17f6d}
 @media(max-width:500px){.ek-pig-stage .ek-pig-meter{width:87%;gap:5px}.ek-pig-stage #ek-pig-balance-text{min-width:65px}}
+
+.companion-hotkey-dialog{max-width:min(620px,94vw);max-height:85vh;overflow:auto;color:var(--text,inherit);background:var(--panel,#202533);border:1px solid var(--line,#566171);padding:1rem}.companion-hotkey-dialog::backdrop{background:#0009}.companion-hotkey-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.5rem;margin:.75rem 0}.companion-hotkey-list label{display:flex;align-items:center;justify-content:space-between;gap:.5rem;font-size:.85rem}.companion-hotkey-list select{min-width:5em}.companion-hotkey-dialog .button-row{position:sticky;bottom:0;background:inherit;padding:.5rem 0} #evtd-wave-state{font-size:.85rem;align-self:center}

@@ -1,6 +1,79 @@
 # Verification ledger
 
-**Current release:** 0.4.1h. Historical entries record the checks performed for their own release, not new execution.
+**Current release:** 0.4.6g. Historical entries record the checks performed for their own release, not new execution.
+
+## 0.4.6g - Gate 2 floor colour correction (2026-12-11)
+
+PASS: shared sanctuary, Rush and DDR mechanic tests (50 seeded clears). Corrected floor preserves original alpha and southern pixels; all other assets unchanged. Visual inspection of the texture only; no native-device test.
+
+## 0.4.6f — Gate 2 arena and sanctuary calibration (2026-12-11)
+
+PASS: Rush and DDR mechanics (50 seeded clears), sprite padding, shared geometry and existing attack-effect regressions. Floor reconstruction uses user-supplied screenshots; exact world geometry and physical device performance are not verified in game.
+
+## 0.4.6e — Content practice mobile controls and frame pacing (2026-12-11)
+
+Targeted injected browser checks at 390×844 and 844×390 for all three content practice routes, controlled 30/60/120 Hz frame clocks and 300 ms stalls, touch movement/cancellation, zoom, Anchor, pause, and route cleanup. Pizza/DDR existing browser checks and mechanic regressions also passed. No physical-device performance claims.
+
+## 0.4.6d — Gate 2 attack visuals (2026-12-11)
+
+PASS: shared visual palette and lane bounds test, sprite renderer, Pizza, Storm Rush, DDR (50 seeded clears), both documentation contracts, 151 offline core paths, injected desktop and mobile DDR route tests, and actual Canvas palette/texture render. All 343 existing asset files are byte-identical to 0.4.6c. Live colour, pulse timing and native-device rendering remain approximate.
+
+## 0.4.6c — Shared Brontanas sprites (2026-12-11)
+
+Targeted checks: frame transparency/padding and unique gallop frames, shared sprite-renderer API and pivot, unchanged previous art hashes, offline cache manifest, content mechanic regressions and documentation contracts. Injected desktop/phone portrait/phone landscape DDR route smoke test and real-PNG Canvas draw checks passed. No physical-device or live-game calibration.
+
+## 0.4.6b — Vertrag mobile frame pacing (2026-12-11)
+
+- PASS: `vertrag046b_frame_pacing_test.js`: short-gap recovery, bounded long gaps, independent HUD cadence, paused and hidden-tab simulation.
+- PASS: `mobile035_vertrag_test.py`, `content043_browser_test.py`, `content043_anchor_test.js`, `vertrag_giant_rules_test.js`, `vertrag298_lock_test.js`. Injected browser checks are not native-device performance measurements.
+- PASS: current documentation structure and unchanged achievement catalog contract; Pizza, Storm Rush and Horse DDR mechanics; 329 existing asset files byte-identical to 0.4.6.
+- No artwork changes or attack tuning; the reported physical-device stutter has not yet been reproduced or measured on that device.
+
+## 0.4.6a — Achievement documentation correction (2026-12-11)
+
+- PASS: unchanged `documentation0323c_contract_test.js` with 557 total definitions, 352 local, 205 advanced, 331 initially visible, 16 hidden local, 537 non-meta and 316 ordinary non-meta local definitions.
+- PASS: `documentation0323b_test.py` structural documentation, local links, version and offline core contracts.
+- No achievement rules changed; prior failure retained below as historical evidence.
+
+## 0.4.6 — Horse DDR (2026-12-11)
+
+- PASS: `content046_ddr_test.js`: rock subsets and assignments for every party size, ready check and HP approach, occupancy/global dependency, death extension and same-volley cascade, actual corner geometry, Anchor crossing and landing, accelerating cadence and 50 seeded full clears (automated movement, not human timing).
+- PASS: `content046_ddr_browser_test.py`: injected Chromium desktop, phone portrait and landscape routes, configuration persistence, Anchor controls, zoom/rotation, random spawn, standard guidance hidden, exit cleanup. No physical-device or live network timing validation.
+- PASS: `content045_rush_test.js`, `content044_pizza_test.js`, `content043_anchor_test.js` existing mechanics; idle warmup, localization VM, 338 artwork/icon-code hashes, 136 offline core paths and worker lifecycle doubles, Pages staging (391 public files), and current documentation contract (23 guides, 685 local links).
+- Inherited failure: `documentation0323c_contract_test.js` reports the stale 557-achievement-definition sentinel; no achievement definitions changed in this release.
+- Limits: exact live timing, hitboxes, individual versus collective start of protection, gunk layout and NPC behavior need player calibration. Synthesized stereo cues and procedural artwork are approximations; no HS recovery in DDR.
+
+## 0.4.5 — Storm Rush (2026-12-11)
+
+- PASS: `content045_rush_test.js` (mechanic/syntax checks); the prior release did not complete a browser automation pass.
+
+## 0.4.4 — Pizza Practice (2026-12-11)
+
+- PASS: `content044_pizza_test.js`: two full ten-wave sequences, attack-end threshold gate, centered HP drain, angle-relative safe slices, center danger, initial/second Taunt catch and expiry, random corpse targets, committed landing versus forced death.
+- PASS: `content044_pizza_browser_test.py`: injected Chromium desktop and phone portrait/landscape route, keyboard/touch rally and Anchor Rush, Taunt, ten-wave progression, drain and second preparation, exit. No real HTTP/native PWA test: local HTTP was blocked by environment policy. Browser tests accelerate mechanics, not actual device timings.
+- PASS: `content043_anchor_test.js`, `vertrag298_lock_test.js`, `vertrag_giant_rules_test.js`, `content043_browser_test.py`: existing travel, locked attack, giant rules and survival controls.
+- PASS: combat worker parity, archive controller, icon fallback, idle warmup, rotation cache, pig balance, localization VM, 125 JavaScript syntax checks, 338 artwork and icon-code hashes, 23 current guides, 673 local links, service worker lifecycle doubles and Pages staging (389 public files).
+- Limits: provisional radii, preparation AI, 3 s charge/clear, 3 s drain and movement timing. Wave 10 is visual only; barrier damage and final protection are not simulated. No ranked achievements. Dynamic text uses English fallback. Real party playtesting needed.
+
+## 0.4.3 — Content Simulation and Anchor Rush (2026-12-11)
+
+- PASS: `content043_anchor_test.js`: fixed short/long travel duration, range and boundary limits, loading versus travelling immunity, all five damage types, landing, unranked result, March Song helper.
+- PASS: `content043_browser_test.py`: desktop, phone portrait and landscape; Content Simulation navigation, keyboard/touch targeting, landing and Party Challenge protection. Browser tests use injected scripts and controlled damage, not physical-device timing.
+- PASS: existing Vertrag giant rules, dash lock and cross-Arcana navigation; 338 asset/icon-code hashes unchanged.
+- PASS: 123 JavaScript syntax checks, Pages staging (388 public files including the service worker), service-worker lifecycle doubles, icon fallback, idle warming, rotation calculation cache, pig balance, archive controller and localization regressions.
+- Limitations: 0.6 s duration and 20 px/m are provisional. No Dorcha economy or new Brí Leith encounter has been implemented.
+
+## 0.4.2a — Recorded skill icons (2026-12-10)
+
+- PASS: `rotation042a_icons_test.js`: all 1,164 registry IDs with packed PNGs resolve to their exact existing data URLs, five unavailable entries retain fallback, Ranged Attack resolves in both timeline presentations, existing name and Arcana aliases retain precedence, unknown IDs and missing assets remain safe.
+- PASS: 338 unchanged artwork/icon-code hashes and unchanged art cache identity, offline shell lifecycle (storage doubles), localization VM, combat worker thread and canonical scoring/award/summary parity.
+- PASS: 121 JavaScript syntax checks, 23 current guides and 661 local documentation links, Pages staging, archive transaction safeguards.
+- Inherited failure: `documentation0323c_contract_test.js` reports `557 definitions` in both the original 0.4.2 and this release; the outdated achievement catalog sentinel is unchanged.
+- Limits: focused presentation markup tests use the actual JavaScript functions and bundled icons, not an imported live profile or physical-device rendering. Explicit existing aliases retain precedence; registry entries without images remain text-only.
+
+## 0.4.2 — Custom controls and Party Challenge (2026-12-10)
+
+Targeted controlled Chromium tests cover custom bindings, unchanged slot assignments, active-wave checkpoint resume, continuous wave advancement, and standardized Vertrag records. Existing 0.4.1g wave-plan regression and artwork integrity checks are retained. The affected tester's save and real-device performance are not available.
 
 ## 0.4.1h — Pig Pursuit balance (2026-12-09)
 

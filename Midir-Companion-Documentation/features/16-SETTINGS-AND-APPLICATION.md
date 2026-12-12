@@ -1,6 +1,6 @@
 # Settings, navigation and mobile app
 
-**Applies to:** Arcana Companion 0.4.1h.
+**Applies to:** Arcana Companion 0.4.6g.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
@@ -11,7 +11,7 @@
 
 ## UI and localization
 
-- The version badge reads **Offline Companion 0.4.1h** (localized in Korean and Spanish). Offline describes the application, not an edition or connection status; the version has no Draft suffix.
+- The version badge reads **Offline Companion 0.4.6g** (localized in Korean and Spanish). Offline describes the application, not an edition or connection status; the version has no Draft suffix.
 
 - Shared desktop/mobile visual palette with responsive layouts, menu controls and adjustable accessibility preferences including independent background and accent palettes, text size, reduced motion and tooltip timing.
 - **Appearance → Background theme** applies Midnight (default), Charcoal, Deep Ocean, Deep Forest, Amethyst or Ember to the shared shell, panels, navigation and ordinary button surfaces across routes. Accent, parchment, game artwork and semantic status colors remain independent; the preference is saved with the profile.

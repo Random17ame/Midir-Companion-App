@@ -1,6 +1,6 @@
 # Music Lab and Melodic Puppeteer
 
-**Applies to:** Arcana Companion 0.4.1h.
+**Applies to:** Arcana Companion 0.4.6g.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
@@ -81,6 +81,8 @@ Rate Isn't a Lie is untimed practice with in-activity Begin/Finish controls and 
 Cutting Chorus reuses note elements rather than recreating them each frame. Timing, scoring and rewards are unchanged.
 
 Cutting Chorus evaluates input against the current monotonic run clock rather than the last rendered frame. Existing hit windows and expiration rules remain intact.
+
+The Bard Buff Simulator shares the custom skill-key editor with Rotation Crafter, with separate saved bindings. Existing assignments and touch controls are retained; the former F1–F12 slots are unbound by default.
 
 ## Source references
 

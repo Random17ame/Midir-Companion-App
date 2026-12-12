@@ -1,0 +1,7 @@
+# 0.4.5 — Gate 2 Storm Rush
+
+Content Simulation now adds a first playable Brí Leith Gate 2 Storm Rush trainer beside the existing Gate 1 Pizza trainer. The new prototype covers the 90%, 75%, 60%, 40%, and 20% Rush phases with grouped lane telegraphs, persistent corrupted strips that transition from lethal red to crystallizing green, provisional circular knockback checks, and Breath handling on 40% and 20%. The 90/75/60 phases track whether North/East/South/West remain preserved for the later 50% phase; the dedicated 50% simulator is intentionally saved for a later release.
+
+Normal mode assumes party protection for the circular hits. Harmonic Saint mode exposes Pulse of Purification, Blessing of Protection, and Echoes of Salvation as practice tools. Veteran mode exposes self-protection options including Iron Will, Shield of Trust, Dance of Death, and Final Shot, with Final Shot using a limited-range shift-click teleport instead of Anchor Rush while active. The arena uses a new close-in camera with simple facing presets and a lightweight visual approximation of the Brí Leith Gate 2 floor and horse construct.
+
+Preferences and local Rush practice records persist and are included in optional backup extras, matching the Pizza practice approach. Timing, exact hitbox sizes, NPC AI, and camera presentation remain provisional and are intended to be refined further alongside the future 50% simulator.

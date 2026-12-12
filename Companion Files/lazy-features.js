@@ -1,10 +1,11 @@
 /* Feature code is cached offline but evaluated only when a route or profile operation requires it. */
 (function(g){'use strict';
-const modules={reforgeState:['MIDIR_REFORGE','reforge-simulator.js'],ergState:['MIDIR_ERG','erg-simulator.js'],herbState:['MIDIR_HERBS','herb-collection.js'],upgradeState:['MIDIR_SPECIAL_UPGRADE','special-upgrade.js'],reforgeData:['MIDIR_REFORGE_TABLE','reforge-data.js'],echoData:['MIDIR_ECHOSTONE_TALENTS','echostone-talent-map.js'],oghamData:['MIDIR_OGHAM_CATALOG','ogham-effect-levels.js'],theta:['MIDIR_THETA','theta-rhythm.js'],vertrag:['MIDIR_VERTRAG','vertrag-survival.js'],ev:['MIDIR_EV_DEFENSE','ev-defense.js'],crom:['MIDIR_AS_INVADERS','as-chicken-invaders.js'],pig:['MIDIR_PIG','ek-pig-pursuit.js'],bandit:['MIDIR_BB','bb-bandit-flip.js'],rhythm:['MIDIR_MP_RHYTHM','mp-rhythm.js'],frames:['MIDIR_FRAMES','frame-bowling.js'],litany:['MIDIR_HS_LITANY','hs-litany-lab.js']};
+const modules={reforgeState:['MIDIR_REFORGE','reforge-simulator.js'],ergState:['MIDIR_ERG','erg-simulator.js'],herbState:['MIDIR_HERBS','herb-collection.js'],upgradeState:['MIDIR_SPECIAL_UPGRADE','special-upgrade.js'],reforgeData:['MIDIR_REFORGE_TABLE','reforge-data.js'],echoData:['MIDIR_ECHOSTONE_TALENTS','echostone-talent-map.js'],oghamData:['MIDIR_OGHAM_CATALOG','ogham-effect-levels.js'],theta:['MIDIR_THETA','theta-rhythm.js'],vertrag:['MIDIR_VERTRAG','vertrag-survival.js'],pizza:['MIDIR_PIZZA_UI','content-pizza.js'],rush:['MIDIR_RUSH_UI','content-rush.js'],ddr:['MIDIR_DDR_UI','content-ddr.js'],ev:['MIDIR_EV_DEFENSE','ev-defense.js'],crom:['MIDIR_AS_INVADERS','as-chicken-invaders.js'],pig:['MIDIR_PIG','ek-pig-pursuit.js'],bandit:['MIDIR_BB','bb-bandit-flip.js'],rhythm:['MIDIR_MP_RHYTHM','mp-rhythm.js'],frames:['MIDIR_FRAMES','frame-bowling.js'],litany:['MIDIR_HS_LITANY','hs-litany-lab.js']};
 const all=Object.keys(modules),pending=new Map(),speculative=new Set(),base=document.currentScript?.src||document.baseURI;
 const gear=['reforgeData','echoData'],runes=['oghamData'],economy=['reforgeState','ergState','herbState','upgradeState'];
 function required(page,view,profile){
  if(['vault','home','imports','encounter','records'].includes(page))return progressRequired(profile);
+ if(page==='content')return view==='pizza'?['vertrag','pizza']:view==='rush'?['rush']:view==='ddr'?['ddr']:view==='vertrag'?[...economy,'vertrag']:[];
  if(page!=='rotation')return [];
  if(['reference','home','highlights','craft'].includes(view))return [];
  if(view==='litany')return [...gear,'litany'];
@@ -21,7 +22,7 @@ function required(page,view,profile){
 // Do not substitute provisional catalogs when evaluating such awards.
 // Saved providers alone are needed to recover local awards. No default game state
 // is initialized just to display an empty Vault. Restore/export still load all.
-const savedProviders={reforgeState:['midir-reforge-sandbox-v1'],ergState:['midir-erg-simulator-v1'],herbState:['midir-companion-herb-chest-v1','midir-companion-herb-challenge-v1'],upgradeState:['midir-special-upgrade-v1'],theta:['midir-theta-rhythm-v1'],vertrag:['midir-vertrag-survival-v1'],ev:['midir-ev-tower-lab-v1'],crom:['midir-as-crom-invaders-v1','midir-as-crom-global-bonuses-v1'],pig:['midir-companion-ek-pig-v1'],bandit:['midir-companion-bb-bandit-v1'],rhythm:['midir-mp-rhythm-v1'],frames:['midir-frame-bowling-v1']};
+const savedProviders={reforgeState:['midir-reforge-sandbox-v1'],ergState:['midir-erg-simulator-v1'],herbState:['midir-companion-herb-chest-v1','midir-companion-herb-challenge-v1'],upgradeState:['midir-special-upgrade-v1'],theta:['midir-theta-rhythm-v1'],vertrag:['midir-vertrag-survival-v1'],rush:['midir-content-rush-v1'],ev:['midir-ev-tower-lab-v1'],crom:['midir-as-crom-invaders-v1','midir-as-crom-global-bonuses-v1'],pig:['midir-companion-ek-pig-v1'],bandit:['midir-companion-bb-bandit-v1'],rhythm:['midir-mp-rhythm-v1'],frames:['midir-frame-bowling-v1']};
 function progressRequired(profile){
  const keys=new Set();for(const [provider,storage] of Object.entries(savedProviders)){if(ready(provider)&&!speculative.has(provider)||storage.some(key=>{try{return g.localStorage.getItem(key)!=null;}catch{return true;}}))keys.add(provider);}
  // Shared reward providers are initialized together where prior economy exists.

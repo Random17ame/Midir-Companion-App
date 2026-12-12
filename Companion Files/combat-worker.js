@@ -1089,15 +1089,15 @@ function projectWindow(w,kind){if(!w)return w;const out={score:w.score,precise:w
 function project(row,kind){const {best,repeatable,datedScores,improved,improvedDate,baseline,eligible,encounters,bossOnly,gate2,overrideFiltered,uncertainFiltered,shortlist}=row;const windows=x=>Object.fromEntries(Object.entries(x).map(([d,w])=>[d,projectWindow(w,kind)]));return {best:windows(best),repeatable:windows(repeatable),...(kind==='awards'?{datedScores,improved,improvedDate}:{baseline,eligible,encounters,bossOnly,gate2,overrideFiltered,uncertainFiltered,...(shortlist?{shortlist}:{})})};}
 // Feed one eligible record or comparison per acknowledged message, then score the complete pool.
 let kind=null,boundedIterator=null,boundedNeed=null,boundedPieces=null,boundedGroup=null,projectionNeed=null,projectionRunning=false;
-function projectionRead(entry){if(projectionNeed)throw Error('Concurrent award read');return new Promise((resolve,reject)=>{projectionNeed={id:entry.id,resolve,reject};self.postMessage({protocol:1,release:'0.4.1h',needReport:entry.id});});}
-function projectionSummary(op,group,value){if(projectionNeed)throw Error('Concurrent award read');return new Promise((resolve,reject)=>{projectionNeed={group,op,resolve,reject};self.postMessage({protocol:1,release:'0.4.1h',summaryGroup:group,summaryOp:op,value});});}
-function projectionFinish(result,error){state=null;projectionRunning=false;projectionNeed=null;window.MIDIR_BURST_COMPARISON.cache.clear();self.postMessage({protocol:1,release:'0.4.1h',...(error?{error:error.message||String(error)}:{result})});}
+function projectionRead(entry){if(projectionNeed)throw Error('Concurrent award read');return new Promise((resolve,reject)=>{projectionNeed={id:entry.id,resolve,reject};self.postMessage({protocol:1,release:'0.4.3',needReport:entry.id});});}
+function projectionSummary(op,group,value){if(projectionNeed)throw Error('Concurrent award read');return new Promise((resolve,reject)=>{projectionNeed={group,op,resolve,reject};self.postMessage({protocol:1,release:'0.4.3',summaryGroup:group,summaryOp:op,value});});}
+function projectionFinish(result,error){state=null;projectionRunning=false;projectionNeed=null;window.MIDIR_BURST_COMPARISON.cache.clear();self.postMessage({protocol:1,release:'0.4.3',...(error?{error:error.message||String(error)}:{result})});}
 function boundedAdvance(next){
- while(!next.done){const descriptor=next.value;if(descriptor.group!==boundedGroup||!boundedPieces){boundedPieces=null;boundedGroup=null;boundedNeed=descriptor;self.postMessage({protocol:1,release:'0.4.1h',need:descriptor.group});return;}next=boundedIterator.next(rhResolveDescriptor(boundedPieces,descriptor));}
- self.postMessage({protocol:1,release:'0.4.1h',result:next.value});boundedIterator=null;boundedNeed=null;boundedPieces=null;boundedGroup=null;state=null;
+ while(!next.done){const descriptor=next.value;if(descriptor.group!==boundedGroup||!boundedPieces){boundedPieces=null;boundedGroup=null;boundedNeed=descriptor;self.postMessage({protocol:1,release:'0.4.3',need:descriptor.group});return;}next=boundedIterator.next(rhResolveDescriptor(boundedPieces,descriptor));}
+ self.postMessage({protocol:1,release:'0.4.3',result:next.value});boundedIterator=null;boundedNeed=null;boundedPieces=null;boundedGroup=null;state=null;
 }
 self.onmessage=({data:m})=>{try{
- if(m.protocol!==1||m.release!=='0.4.1h')throw Error('Combat worker protocol mismatch');
+ if(m.protocol!==1||m.release!=='0.4.3')throw Error('Combat worker protocol mismatch');
  const cache=window.MIDIR_BURST_COMPARISON.cache;
  if(m.op==='bounded-start'){if(state||!m.prepared)throw Error('Invalid bounded worker start');state={arcana:m.arcana};kind='bounded';boundedIterator=rhScorePrepared(m.prepared,false,m.retention,true);boundedAdvance(boundedIterator.next());return;}
  else if(m.op==='bounded-group'){if(kind!=='bounded'||!boundedIterator||m.group!==boundedNeed?.group||!Array.isArray(m.pieces))throw Error('Invalid bounded recording group');boundedGroup=m.group;boundedPieces=m.pieces;boundedAdvance(boundedIterator.next(rhResolveDescriptor(boundedPieces,boundedNeed)));return;}
@@ -1110,7 +1110,7 @@ self.onmessage=({data:m})=>{try{
  else if(m.op==='run'){
   if(kind==='projection'){if(projectionRunning||!Array.isArray(state.reportIndex))throw Error('Invalid award projection start');state.reports=state.reportIndex;delete state.reportIndex;projectionRunning=true;achStreamProjection(projectionRead,undefined,state.sharedSummaries?{read:group=>projectionSummary('read',group),write:(group,value)=>projectionSummary('write',group,value)}:null).then(result=>projectionFinish(result),error=>projectionFinish(null,error));return;}
   let result;if(kind==='archive'){const record=state.reports[0];result=archiveRotationProjection(record,chosenPlayer(record));}else if(kind==='awards'){result=[];for(const arc of Object.keys(RH_ARCANA)){state.arcana=arc;if(rhEligible(arc).length)result.push(project(rhBuild(true,true),'awards'));}}else result=project(rhBuild(true,false,state.rotationShortlist),'highlights');
-  self.postMessage({protocol:1,release:'0.4.1h',result});state=null;cache.clear();return;
+  self.postMessage({protocol:1,release:'0.4.3',result});state=null;cache.clear();return;
  }else throw Error('Unsupported combat worker operation');
- self.postMessage({protocol:1,release:'0.4.1h',ack:true});
- }catch(e){if(projectionRunning){const pending=projectionNeed;projectionNeed=null;if(pending){pending.reject(e);return;}projectionFinish(null,e);return;}state=null;boundedIterator=null;boundedNeed=null;boundedPieces=null;boundedGroup=null;window.MIDIR_BURST_COMPARISON.cache.clear();self.postMessage({protocol:1,release:'0.4.1h',error:e.message||String(e)});}};
+ self.postMessage({protocol:1,release:'0.4.3',ack:true});
+ }catch(e){if(projectionRunning){const pending=projectionNeed;projectionNeed=null;if(pending){pending.reject(e);return;}projectionFinish(null,e);return;}state=null;boundedIterator=null;boundedNeed=null;boundedPieces=null;boundedGroup=null;window.MIDIR_BURST_COMPARISON.cache.clear();self.postMessage({protocol:1,release:'0.4.3',error:e.message||String(e)});}};
