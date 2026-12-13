@@ -44,8 +44,15 @@ jobs:
           node tests/content046i_rush_camera_test.js
           node tests/content046k_camera_stick_test.js
           node tests/content046l_setup_actor_test.js
+          node tests/content046t_setup_test.js
           node tests/content046f_arena_test.js
           node tests/content046_ddr_test.js
+          node tests/content046s_fidelity_test.js
+          node tests/vertrag046s_movement_test.js
+          node tests/vertrag047_sprite_test.js
+          node tests/vertrag048_pizza_forms_test.js
+          node tests/vertrag049_wind_throw_test.js
+          node tests/vertrag046b_frame_pacing_test.js
           node tests/content047_hs_test.js
           node tests/content046n_rush_state_test.js
           node tests/content046o_gate2_practice_test.js

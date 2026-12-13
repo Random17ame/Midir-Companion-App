@@ -1,0 +1,82 @@
+{
+  "frameSize": [
+    672,
+    608
+  ],
+  "sourceTile": [
+    1344,
+    1216
+  ],
+  "groundPivot": [
+    336,
+    450.1028
+  ],
+  "scaleRelativeToCharacterTile": 0.5,
+  "frameDurationMs": 60,
+  "cycleDurationMs": 720,
+  "characterSpinDurationMs": 360,
+  "loop": true,
+  "frames": [
+    {
+      "file": "overlays/wind-00.png",
+      "characterTile": 16,
+      "phaseDegrees": 0
+    },
+    {
+      "file": "overlays/wind-01.png",
+      "characterTile": 17,
+      "phaseDegrees": 30
+    },
+    {
+      "file": "overlays/wind-02.png",
+      "characterTile": 18,
+      "phaseDegrees": 60
+    },
+    {
+      "file": "overlays/wind-03.png",
+      "characterTile": 19,
+      "phaseDegrees": 90
+    },
+    {
+      "file": "overlays/wind-04.png",
+      "characterTile": 20,
+      "phaseDegrees": 120
+    },
+    {
+      "file": "overlays/wind-05.png",
+      "characterTile": 21,
+      "phaseDegrees": 150
+    },
+    {
+      "file": "overlays/wind-06.png",
+      "characterTile": 16,
+      "phaseDegrees": 180
+    },
+    {
+      "file": "overlays/wind-07.png",
+      "characterTile": 17,
+      "phaseDegrees": 210
+    },
+    {
+      "file": "overlays/wind-08.png",
+      "characterTile": 18,
+      "phaseDegrees": 240
+    },
+    {
+      "file": "overlays/wind-09.png",
+      "characterTile": 19,
+      "phaseDegrees": 270
+    },
+    {
+      "file": "overlays/wind-10.png",
+      "characterTile": 20,
+      "phaseDegrees": 300
+    },
+    {
+      "file": "overlays/wind-11.png",
+      "characterTile": 21,
+      "phaseDegrees": 330
+    }
+  ],
+  "note": "Integrated as a separate overlay in 0.4.9 using the shared ground pivot; last full spin plus partial exit lead-in has no wind."
+}

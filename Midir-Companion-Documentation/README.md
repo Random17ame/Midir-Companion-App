@@ -1,4 +1,4 @@
-# Arcana Companion 0.4.6r — Documentation
+# Arcana Companion 0.4.7 — Documentation
 
 This is the authoritative current-state documentation. Feature guides describe implemented behavior; release notes and the changelog retain history. Some developer references contain achievement spoilers and optional-feature details.
 
@@ -15,6 +15,10 @@ This is the authoritative current-state documentation. Feature guides describe i
 ## Current release
 
 - [Cloudflare release deployment setup](CLOUDFLARE-DEPLOYMENT.md)
+
+[0.4.7 — Vertrag combat animations](RELEASE-0.4.7.md).
+
+[0.4.6t — Compact illustrated practice setup](RELEASE-0.4.6T.md).
 
 [0.4.6r — Skill Knowledge audit, part one](RELEASE-0.4.6R.md).
 

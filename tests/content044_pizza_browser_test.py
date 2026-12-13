@@ -7,15 +7,13 @@ soup=BeautifulSoup((root/'index.html').read_text(),'html.parser');scripts=[x['sr
 for x in list(soup.find_all(['script','link','base'])):x.decompose()
 
 def walk_setup(page,mode,choices):
- for _ in range(20):
-  step=page.locator('.content-setup');step.wait_for();key=step.get_attribute('data-setup-step')
-  if key=='review':return
-  if key in choices: page.locator(f'[data-{mode}="wizard:pick:{choices[key]}"]').click()
-  else:
-   choice=page.locator(f'[data-{mode}^="wizard:pick:"][aria-pressed="true"]')
-   if choice.count(): choice.click()
-   else: page.locator(f'[data-{mode}="wizard:next"]').click()
- raise AssertionError('Wizard did not reach review')
+ step=page.locator('.content-setup');step.wait_for();assert step.get_attribute('data-setup-step')=='single'
+ for key,value in choices.items():
+  button=page.locator(f'[data-{mode}="wizard:pick:{key}:{value}"]')
+  if not button.count():continue
+  if not button.is_visible():page.locator('.content-setup details summary').click()
+  button.click()
+ assert page.locator(f'[data-{mode}=start]').count()==1
 
 with sync_playwright() as p:
  browser=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox'])

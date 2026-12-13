@@ -1,5 +1,51 @@
 # Historical changelog
 
+## 0.4.9 — Whirlwind wind and aimed axe throw
+
+- Add the approved 12-frame transparent wind overlay at 60 ms per frame, synchronized across two unchanged 360 ms character rotations. The final full spin and partial exit lead-in are bare; spin movement, hit timing and exit remain unchanged. [1]
+- Hold axe throw pose 4 for four seconds, track one random living player for the first 2.5 seconds, then lock the translucent red rectangular lane. Fill from the boss outward, resume the authored release, resolve one hit in the locked lane and wait for the off-arena projectile and recovery before progression. Both early throws and the mandatory post-55% throw use this behavior. [1, 2]
+- Preserve both synchronized Pizza slam sequences, rare early form changes, permanent knuckle preparation after the first Pizza and Giant Survival. Cache all 12 new overlay frames offline. [2, 3]
+
+[1] `Companion Files/vertrag-survival.js`, `features/vertrag-sprites/wind-atlas.json`; [2] `Companion Files/content-pizza.js`, `tests/vertrag049_wind_throw_test.js`; [3] `service-worker.js`, `tests/vertrag047_browser_test.py`.
+
+## 0.4.8a — Pizza slam correction
+
+- Both Pizza phases use the same event-synchronized overhead axe slam, while second preparation remains knuckle-only. No mechanic or artwork changes. [1]
+
+[1] `Companion Files/vertrag-survival.js`, `Companion Files/content-pizza.js`, `tests/vertrag047_sprite_test.js`, `tests/vertrag048_pizza_forms_test.js`.
+
+## 0.4.8 — Pizza combat and form flow
+
+- First Pizza prep uses three-swing combo and 9.96-second traveling Whirlwind with fixed straight legs, boundary stops and random living-target reselection every second reversal; the mechanic waits for spin exit and recovery. [1]
+- Before 55%, rare cosmetic off-arena axe throws and stationary reacquisition allow temporary knuckle combat. No floor weapon or pickup path. First Pizza always uses axe form; its final recovery leads immediately to a mandatory throw and permanent knuckle form, including the 15% Pizza. [1, 2]
+- Preserve Giant Survival, locked Pizza rules, all sprites and offline artwork. [2]
+
+[1] `Companion Files/vertrag-survival.js`, `tests/vertrag048_pizza_forms_test.js`; [2] `Companion Files/content-pizza.js`, `tests/vertrag047_sprite_test.js`, `tests/content044_pizza_test.js`.
+
+## 0.4.7 — Vertrag combat animations
+
+- Gate 1 uses the approved reusable character sprites, including axe idle, three swings, Whirlwind entry/loop/exit, Subsidence slam, form transition and knuckle attacks. [1]
+- Pizza’s first preparation uses axe attacks; all pattern pops use event-synchronized axe slams. The first HP drain includes a visual axe release into the retained knuckle preparation before 15%. Giant Survival timing, records and attacks remain unchanged. [2]
+- The new sprites are local, with losslessly trimmed transparent margins, shared ground pivot and full offline-cache coverage. [3]
+
+[1] `Companion Files/vertrag-survival.js`, `tests/vertrag047_sprite_test.js`; [2] `content-pizza.js`, `tests/content044_pizza_test.js`; [3] `service-worker.js`, `tests/performance041b_asset_test.py`.
+
+## 0.4.6t — Compact illustrated practice setup
+
+- Pizza, Storm Rush and Horse DDR use one illustrated setup screen with conditional choices and direct start. Optional controls, Pizza casualties/March calibration and DDR audio remain in Advanced. Existing skill icons, character sprites and arena art are reused. [1]
+- Both Gate 2 modes assume +65% March Song; removed DDR potion selection and legacy stacking. [2]
+
+[1] `Companion Files/content-movement.js`, `vertrag-survival.css`; [2] `content-ddr.js`, `content-pizza.js`, `tests/content046t_setup_test.js`.
+
+## 0.4.6s — Encounter geometry and strategy selection
+
+- Storm Rush and inherited DDR corruption strips widened to 6 m; third Breath pulse leaves persistent narrower-cone corruption with phase-based color and collision. DDR active laser width reduced to 47.5% of sanctuary diameter; late-phase attack intervals accelerate to 0.12 s with overlapping warnings on both axes. [1]
+- DDR setup restricts fallback and Anchor/Whatever Works options to parties of 1–3; 4+ use 2x2. Pizza direction is always random. Anchor travel shortened to 0.4 s with ornamental green cursor. Removed stale Charge icon override. [2]
+
+- Vertrag no longer walks or passively pursues players between attacks in Giant Survival or ordinary Pizza combat. [3]
+
+[1] `Companion Files/content-gate2-arena.js`, `content-rush.js`, `content-ddr.js`; [2] `content-pizza.js`, `content-movement.js`, `app.js`, `tests/content046s_fidelity_test.js`; [3] `Companion Files/vertrag-survival.js`, `tests/vertrag046s_movement_test.js`.
+
 ## 0.4.6r — Skill Knowledge audit, part one
 
 - Revised all 30 AS, DD and EK skill descriptions using the agreed audit wording; clarified AS and EK overview summaries to avoid contradictory advice. Remaining Arcana are unchanged. [1]

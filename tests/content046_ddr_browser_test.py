@@ -7,15 +7,13 @@ soup=BeautifulSoup((root/'index.html').read_text(),'html.parser');scripts=[x['sr
 for x in list(soup.find_all(['script','link','base'])):x.decompose()
 
 def walk_setup(page,mode,choices):
- for _ in range(20):
-  step=page.locator('.content-setup');step.wait_for();key=step.get_attribute('data-setup-step')
-  if key=='review':return
-  if key in choices: page.locator(f'[data-{mode}="wizard:pick:{choices[key]}"]').click()
-  else:
-   choice=page.locator(f'[data-{mode}^="wizard:pick:"][aria-pressed="true"]')
-   if choice.count(): choice.click()
-   else: page.locator(f'[data-{mode}="wizard:next"]').click()
- raise AssertionError('Wizard did not reach review')
+ step=page.locator('.content-setup');step.wait_for();assert step.get_attribute('data-setup-step')=='single'
+ for key,value in choices.items():
+  button=page.locator(f'[data-{mode}="wizard:pick:{key}:{value}"]')
+  if not button.count():continue
+  if not button.is_visible():page.locator('.content-setup details summary').click()
+  button.click()
+ assert page.locator(f'[data-{mode}=start]').count()==1
 
 with sync_playwright() as p:
  browser=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox'])
@@ -35,6 +33,6 @@ with sync_playwright() as p:
   assert page.evaluate('__ddrTest.run().player.anchor.loaded');c=page.locator('#ddr-canvas');b=c.bounding_box();(c.click if w==1200 else c.tap)(position={'x':b['width']*.62,'y':b['height']*.47});assert page.evaluate('__ddrTest.run().player.anchor.used===1')
   page.locator('[data-ddr=pause]').click();page.evaluate('''()=>{let r=__ddrTest.run();r.paused=false;r.player.anchor.flight=null;r.player.x=0;r.player.y=0;r.hp=50;MIDIR_CONTENT_DDR.step(r);r.paused=true;__ddrTest.hud();__ddrTest.draw()}''');assert page.evaluate('__ddrTest.run().rocks.length===2');assert page.locator('#ddr-status').inner_text()==''
   page.locator('[data-act="page:content"]').click();assert page.locator('#ddr-root').count()==0;assert page.evaluate('__ddrTest.run()===null')
-  page.locator('[data-act="content:ddr"]').click();assert page.locator('[data-ddr="wizard:pick:2"]').get_attribute('aria-pressed')=='true';assert not errors,errors
+  page.locator('[data-act="content:ddr"]').click();assert page.locator('[data-ddr="wizard:pick:party:2"]').get_attribute('aria-pressed')=='true';assert not errors,errors
   print(f'PASS {w}x{h}: actual route, setup persistence, canvas/Anchor, zoom/rotate, random spawn, no standard guidance, lifecycle',flush=True);page.close()
  browser.close()

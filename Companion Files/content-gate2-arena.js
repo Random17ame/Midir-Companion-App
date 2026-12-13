@@ -2,7 +2,7 @@
    Floor reconstructed from the user's north/east/west screenshots; scenery is schematic.
    No art or camera transform participates in collision. */
 (function(g){'use strict';
-const SCALE=2, R=452*SCALE, D=R*.82, S=R*.14, RUSH_WIDTH=76, TAU=Math.PI*2, angles=[-Math.PI/2,0,Math.PI/2,Math.PI];
+const SCALE=2, R=452*SCALE, D=R*.82, S=R*.14, RUSH_WIDTH=120, TAU=Math.PI*2, angles=[-Math.PI/2,0,Math.PI/2,Math.PI];
 const polar=(a,r)=>({x:Math.cos(a)*r,y:Math.sin(a)*r});
 const rock=id=>({id,...polar(angles[id],D)});
 // Storm Rush is a ray, not a diameter. DDR lasers use their own axis geometry.

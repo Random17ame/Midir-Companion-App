@@ -1,0 +1,520 @@
+{
+  "formatVersion": 1,
+  "indexing": "zero-based; clip events use sequence indices; tile IDs are global",
+  "tile": [
+    1344,
+    1216
+  ],
+  "groundPivot": [
+    672,
+    900.2056
+  ],
+  "origin": "top-left",
+  "pixelsPerMetre": 256,
+  "pages": [
+    {
+      "image": "Vertrag-01.png",
+      "firstTile": 0,
+      "count": 30,
+      "columns": 6,
+      "rows": 5
+    },
+    {
+      "image": "Vertrag-02.png",
+      "firstTile": 30,
+      "count": 22,
+      "columns": 6,
+      "rows": 4
+    },
+    {
+      "image": "Vertrag-03.png",
+      "firstTile": 52,
+      "count": 24,
+      "columns": 6,
+      "rows": 4
+    },
+    {
+      "image": "Vertrag-04.png",
+      "firstTile": 76,
+      "count": 22,
+      "columns": 6,
+      "rows": 4
+    }
+  ],
+  "clips": {
+    "axeIdle": {
+      "tiles": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "milliseconds": [
+        300,
+        300,
+        300,
+        300
+      ],
+      "loop": true
+    },
+    "slam": {
+      "tiles": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "milliseconds": [
+        145,
+        125,
+        115,
+        340,
+        75,
+        170,
+        110,
+        240
+      ],
+      "loop": false
+    },
+    "entry": {
+      "tiles": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "milliseconds": [
+        145,
+        100,
+        85,
+        72
+      ],
+      "loop": false
+    },
+    "spin": {
+      "tiles": [
+        16,
+        17,
+        18,
+        19,
+        20,
+        21
+      ],
+      "milliseconds": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60
+      ],
+      "loop": true
+    },
+    "exit": {
+      "tiles": [
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29
+      ],
+      "milliseconds": [
+        95,
+        120,
+        110,
+        105,
+        140,
+        75,
+        60,
+        225
+      ],
+      "loop": false
+    },
+    "formTransition": {
+      "tiles": [
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42
+      ],
+      "milliseconds": [
+        100,
+        100,
+        100,
+        140,
+        140,
+        160,
+        170,
+        85,
+        85,
+        95,
+        100,
+        110,
+        140
+      ],
+      "loop": false
+    },
+    "knuckleIdle": {
+      "tiles": [
+        43,
+        44,
+        45,
+        46
+      ],
+      "milliseconds": [
+        250,
+        250,
+        250,
+        250
+      ],
+      "loop": true
+    },
+    "threeSwingCombo": {
+      "tiles": [
+        47,
+        48,
+        49,
+        50,
+        51,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "milliseconds": [
+        140,
+        70,
+        210,
+        70,
+        135,
+        125,
+        115,
+        340,
+        75,
+        170,
+        110,
+        240
+      ],
+      "loop": false
+    },
+    "knuckleWindup": {
+      "tiles": [
+        52,
+        53,
+        54,
+        55
+      ],
+      "milliseconds": [
+        83.33333333333333,
+        83.33333333333333,
+        83.33333333333333,
+        83.33333333333333
+      ],
+      "loop": false
+    },
+    "knuckleCharge": {
+      "tiles": [
+        56,
+        57,
+        58,
+        59
+      ],
+      "milliseconds": [
+        83.33333333333333,
+        83.33333333333333,
+        83.33333333333333,
+        83.33333333333333
+      ],
+      "loop": false
+    },
+    "knuckleUppercut": {
+      "tiles": [
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "milliseconds": [
+        83.33333333333333,
+        83.33333333333333,
+        83.33333333333333,
+        83.33333333333333,
+        83.33333333333333,
+        83.33333333333333
+      ],
+      "loop": false
+    },
+    "knuckleTeleport": {
+      "tiles": [
+        66,
+        67,
+        68,
+        69,
+        70,
+        71
+      ],
+      "milliseconds": [
+        83.33333333333333,
+        83.33333333333333,
+        83.33333333333333,
+        83.33333333333333,
+        83.33333333333333,
+        83.33333333333333
+      ],
+      "loop": false
+    },
+    "knuckleRecoil": {
+      "tiles": [
+        72,
+        73,
+        74,
+        75
+      ],
+      "milliseconds": [
+        83.33333333333333,
+        83.33333333333333,
+        83.33333333333333,
+        83.33333333333333
+      ],
+      "loop": false
+    },
+    "knuckleFollowthrough": {
+      "tiles": [
+        76,
+        77,
+        78,
+        79,
+        80,
+        81
+      ],
+      "milliseconds": [
+        83.33333333333333,
+        83.33333333333333,
+        83.33333333333333,
+        83.33333333333333,
+        83.33333333333333,
+        83.33333333333333
+      ],
+      "loop": false
+    },
+    "knuckleTurnaround": {
+      "tiles": [
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97
+      ],
+      "milliseconds": [
+        83.33333333333333,
+        83.33333333333333,
+        83.33333333333333,
+        83.33333333333333,
+        83.33333333333333,
+        83.33333333333333,
+        83.33333333333333,
+        83.33333333333333,
+        83.33333333333333,
+        83.33333333333333,
+        83.33333333333333,
+        83.33333333333333,
+        83.33333333333333,
+        83.33333333333333,
+        83.33333333333333,
+        83.33333333333333
+      ],
+      "loop": false
+    }
+  },
+  "events": {
+    "threeSwingCombo": {
+      "movementStarts": [
+        0,
+        3,
+        5
+      ],
+      "leftHold": 2,
+      "rightFinish": 4,
+      "overheadHold": 7,
+      "slamImpact": 9
+    },
+    "slam": {
+      "anticipation": 3,
+      "impact": 5
+    },
+    "formTransition": {
+      "release": 6,
+      "releaseMs": 740,
+      "next": "knuckleIdle"
+    },
+    "whirlwind": {
+      "entry": "entry",
+      "loop": "spin",
+      "exitAfterSpinLocalFrame": 3,
+      "exit": "exit",
+      "recoveryTiles": [
+        10,
+        11
+      ],
+      "recoveryMilliseconds": [
+        110,
+        240
+      ]
+    }
+  },
+  "frames": [
+    "frames/000-idle-0.png",
+    "frames/001-idle-1.png",
+    "frames/002-idle-2.png",
+    "frames/003-idle-3.png",
+    "frames/004-slam-0.png",
+    "frames/005-slam-1.png",
+    "frames/006-slam-2.png",
+    "frames/007-slam-3.png",
+    "frames/008-slam-4.png",
+    "frames/009-slam-5.png",
+    "frames/010-slam-6.png",
+    "frames/011-slam-7.png",
+    "frames/012-entry-0.png",
+    "frames/013-entry-1.png",
+    "frames/014-entry-2.png",
+    "frames/015-entry-3.png",
+    "frames/016-spin-0.png",
+    "frames/017-spin-1.png",
+    "frames/018-spin-2.png",
+    "frames/019-spin-3.png",
+    "frames/020-spin-4.png",
+    "frames/021-spin-5.png",
+    "frames/022-exit-0.png",
+    "frames/023-exit-1.png",
+    "frames/024-exit-2.png",
+    "frames/025-exit-3.png",
+    "frames/026-exit-4.png",
+    "frames/027-exit-5.png",
+    "frames/028-exit-6.png",
+    "frames/029-exit-7.png",
+    "frames/030-form-01.png",
+    "frames/031-form-02.png",
+    "frames/032-form-03.png",
+    "frames/033-form-04.png",
+    "frames/034-form-05.png",
+    "frames/035-form-06.png",
+    "frames/036-form-07.png",
+    "frames/037-form-08.png",
+    "frames/038-form-09.png",
+    "frames/039-form-10.png",
+    "frames/040-form-11.png",
+    "frames/041-form-12.png",
+    "frames/042-form-13.png",
+    "frames/043-knuckle-01.png",
+    "frames/044-knuckle-02.png",
+    "frames/045-knuckle-03.png",
+    "frames/046-knuckle-04.png",
+    "frames/047-combo-1.png",
+    "frames/048-combo-2.png",
+    "frames/049-combo-3.png",
+    "frames/050-combo-4.png",
+    "frames/051-combo-5.png",
+    "frames/052-knuckle-windup0.png",
+    "frames/053-knuckle-windup1.png",
+    "frames/054-knuckle-windup2.png",
+    "frames/055-knuckle-windup3.png",
+    "frames/056-knuckle-charge0.png",
+    "frames/057-knuckle-charge1.png",
+    "frames/058-knuckle-charge2.png",
+    "frames/059-knuckle-charge3.png",
+    "frames/060-knuckle-uppercut0.png",
+    "frames/061-knuckle-uppercut1.png",
+    "frames/062-knuckle-uppercut2.png",
+    "frames/063-knuckle-uppercut3.png",
+    "frames/064-knuckle-uppercut4.png",
+    "frames/065-knuckle-uppercut5.png",
+    "frames/066-knuckle-teleport0.png",
+    "frames/067-knuckle-teleport1.png",
+    "frames/068-knuckle-teleport2.png",
+    "frames/069-knuckle-teleport3.png",
+    "frames/070-knuckle-teleport4.png",
+    "frames/071-knuckle-teleport5.png",
+    "frames/072-knuckle-recoil0.png",
+    "frames/073-knuckle-recoil1.png",
+    "frames/074-knuckle-recoil2.png",
+    "frames/075-knuckle-recoil3.png",
+    "frames/076-knuckle-followthrough0.png",
+    "frames/077-knuckle-followthrough1.png",
+    "frames/078-knuckle-followthrough2.png",
+    "frames/079-knuckle-followthrough3.png",
+    "frames/080-knuckle-followthrough4.png",
+    "frames/081-knuckle-followthrough5.png",
+    "frames/082-knuckle-turnaround0.png",
+    "frames/083-knuckle-turnaround1.png",
+    "frames/084-knuckle-turnaround2.png",
+    "frames/085-knuckle-turnaround3.png",
+    "frames/086-knuckle-turnaround4.png",
+    "frames/087-knuckle-turnaround5.png",
+    "frames/088-knuckle-turnaround6.png",
+    "frames/089-knuckle-turnaround7.png",
+    "frames/090-knuckle-turnaround8.png",
+    "frames/091-knuckle-turnaround9.png",
+    "frames/092-knuckle-turnaround10.png",
+    "frames/093-knuckle-turnaround11.png",
+    "frames/094-knuckle-turnaround12.png",
+    "frames/095-knuckle-turnaround13.png",
+    "frames/096-knuckle-turnaround14.png",
+    "frames/097-knuckle-turnaround15.png"
+  ],
+  "projectile": {
+    "image": "Soul-Liberator.png",
+    "tile": [
+      1344,
+      1216
+    ],
+    "alphaBoundsLTRB": [
+      111,
+      475,
+      669,
+      659
+    ],
+    "anchorsPx": {
+      "ornamentCentre": [
+        194.197,
+        566.784
+      ],
+      "gripMidpoint": [
+        469.604,
+        579.711
+      ]
+    }
+  }
+}

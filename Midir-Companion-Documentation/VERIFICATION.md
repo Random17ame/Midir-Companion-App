@@ -1,6 +1,38 @@
 # Verification ledger
 
-**Current release:** 0.4.6r. Historical entries record the checks performed for their own release, not new execution.
+**Current release:** 0.4.9. Historical entries record the checks performed for their own release, not new execution.
+
+## 0.4.9 — Whirlwind wind and aimed axe throw
+
+- PASS: 29 deployment-workflow commands (localized version badge corrected and retested), 464 artwork/icon-code hashes, 516 offline core paths and 519 staged public files. Approved wind PNGs copied unchanged; all prior artwork hashes retained.
+- PASS: deterministic render and state checks for 12-frame wind alignment, final bare spin/exit, four-second pose hold, 2.5-second tracking cutoff, red fill opacity and progress, one locked-lane hit at the authored release, projectile disappearance and progression gate. Existing 20-wave Pizza and both slam-cue tests pass. Injected Chromium actual-PNG rendering passed desktop 1200×850, portrait 390×844 and landscape 844×390.
+- Implementation choices: 52 world-unit lane width, 3000 ordinary throw damage, hit resolution at release, .55-second projectile flight, and the final 0.60 seconds of spin loop without wind (one full cycle and partial exit lead-in). The same damaging throw now applies after 55% Pizza; HP may finish draining before the throw finishes, but second prep waits. Physical-device playback, native installed-app performance and live deployment remain unverified.
+
+## 0.4.8a — Pizza slam correction
+
+- PASS: all 28 deployment-workflow test commands, 452 artwork/icon-code hashes, 504 offline core paths, 507 public files staged. Both sets of ten pop cues use axe anticipation, impact and recovery; live fixed-step regression verifies second barrier axe return and all ten second-phase impact frames.
+- PASS: actual PNG canvas draw checks in injected Chromium desktop, portrait and landscape viewports. No artwork, damage, mechanic timing or record changes. Native installed-app and physical-device playback not tested.
+
+## 0.4.8 — Pizza combat and form flow
+
+- PASS: all 28 release-workflow commands, 452 artwork/icon-code hashes, 504 offline core paths, 507 public files staged. Deterministic live UI stepping covers 9.96-second spin, boundary constraints, every-second reversal retargeting, threshold wait through recovery, rare temporary form changes, no floor weapon or retrieval travel, forced axe return before 55%, mandatory permanent throw, and both ten-wave phases.
+- PASS: injected Chromium actual-PNG render tests at 1200×850, 390×844 and 844×390, including projectile release and its absence after recovery and during the second Pizza. Native installed app, live game timing, and physical phone performance remain untested. 5% form-change rolls, movement speed/distance and reused reacquisition poses are provisional implementation choices. No new artwork.
+
+## 0.4.7 — Vertrag combat animations
+
+- PASS: both input archives passed CRC; all 98 atlas tiles exactly matched their individual decoded RGBA PNGs. Runtime crops preserve all visible RGBA pixels, original alpha geometry and pivot; 99 new PNGs, all original artwork retained. PASS: 452 guarded asset/icon-code hashes, 504 offline-core paths, local Pages staging (507 files), all 27 deployment-workflow test commands, 50 seeded DDR clears, Giant suppression/defeat and locked-dash regressions.
+- PASS: new deterministic animation tests for all authored clip holds, common scale/pivot, three combo hits and stationary hold, continuous Whirlwind and exit branch, locked Subsidence reappearance, all twenty pop cues, single 740 ms projectile release and recovery into knuckle form. Injected Chromium tests with actual PNG bytes passed desktop 1200×850, portrait 390×844 and landscape 844×390. Existing Pizza/Rush/DDR mobile-control tests passed both mobile orientations.
+- Limitations: native Chromium file navigation was policy-blocked; browser tests used injected source/PNG bytes rather than an installed PWA. Actual phone frame rate, native offline launch, live deployment and precise live-game ordinary attack timings are not verified. The two historical browser tests noted below were not rerun. Transition placement, cosmetic throw trajectory and ordinary axe attack tuning are implementation choices; Giant Survival and locked Pizza pattern rules are retained.
+
+## 0.4.6t — Compact illustrated practice setup
+
+- PASS: Pages staging (408 public files), all 25 workflow test commands, 353 guarded artwork/icon-code hashes, 405-path offline cache doubles, 50 seeded DDR clears, and all three injected Chromium practice routes in portrait and landscape (`content046j_skill_layout_test.py`). New setup coverage checks direct start, retained selection, conditional groups, existing asset references and removal of legacy potion bonuses.
+- Two older standalone browser tests (`content044_pizza_browser_test.py`, `content046_ddr_browser_test.py`) fail their preexisting HP-label and empty-status expectations identically on 0.4.6s and 0.4.6t. Live deployment and physical-device visual testing remain unverified. Equipment imagery is illustrative, not a claim to depict specific SL/NB gear.
+
+## 0.4.6s — Encounter geometry and strategy selection
+
+- PASS: local Pages staging (408 public files), all 24 deployment test commands, 353 asset/icon-code hashes, 405-path offline cache doubles, and 50 seeded DDR clears. New tests cover persistent Breath corruption, narrower accelerating DDR attacks, party-size setup restrictions, randomized Pizza direction, Anchor cursor and timing, and stationary Vertrag with locked movement attacks. Giant suppression/defeat and frame-pacing regressions also pass.
+- Rush width, Anchor timing, cursor appearance and late DDR cadence are provisional reference-based tuning; no physical-device, visual browser or live deployment verification performed.
 
 ## 0.4.6r — Skill Knowledge audit, part one
 

@@ -4303,7 +4303,7 @@ document.addEventListener('pointerdown',e=>{if(state.page==='rotation'&&rotation
 document.addEventListener('keydown',musicBuffKeyDown,true);
 
 Object.assign(window.MIDIR_ROTATION_ICONS||={}, {
-  'Charge':(window.MIDIR_ICON_URL?.('assets/icons/skills/gui_icon_skill_002_3_1.png')||'assets/icons/skills/gui_icon_skill_002_3_1.png'),
+  'Charge':(window.MIDIR_ICON_URL?.('assets/icons/skills/gui_icon_skill_001_3_0.png')||'assets/icons/skills/gui_icon_skill_001_3_0.png'),
   'Counterattack':(window.MIDIR_ICON_URL?.('assets/icons/skills/gui_icon_skill_000_7_0.png')||'assets/icons/skills/gui_icon_skill_000_7_0.png'),
   'Natural Shield':(window.MIDIR_ICON_URL?.('assets/icons/skills/gui_icon_skill_000_2_15.png')||'assets/icons/skills/gui_icon_skill_000_2_15.png'),
   'Stomp':(window.MIDIR_ICON_URL?.('assets/icons/skills/gui_icon_skill_000_1_13.png')||'assets/icons/skills/gui_icon_skill_000_1_13.png')

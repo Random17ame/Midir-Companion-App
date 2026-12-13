@@ -1,6 +1,6 @@
 # Arcana field guides
 
-**Applies to:** Arcana Companion 0.4.6r.
+**Applies to:** Arcana Companion 0.4.7.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
