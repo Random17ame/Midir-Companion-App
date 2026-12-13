@@ -54,6 +54,8 @@ jobs:
           node tests/vertrag049_wind_throw_test.js
           node tests/vertrag046b_frame_pacing_test.js
           node tests/content047_hs_test.js
+          node tests/content0410_timing_test.js
+          node tests/content0411_pizza_pull_test.js
           node tests/content046n_rush_state_test.js
           node tests/content046o_gate2_practice_test.js
           node tests/content046p_trust_navigation_test.js

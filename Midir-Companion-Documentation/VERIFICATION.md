@@ -1,6 +1,18 @@
 # Verification ledger
 
-**Current release:** 0.4.9. Historical entries record the checks performed for their own release, not new execution.
+**Current release:** 0.4.11. Historical entries record the checks performed for their own release, not new execution.
+
+## 0.4.11 — Pizza recovery and Whirlwind pull
+
+- PASS: 31 deployment regression commands, including 464 artwork/icon-code hashes, 516 offline core paths, full 20-wave phase flow, unchanged wind frames and throw timing, and new potion/pull tests. Recovery cannot revive or prevent forced death; pause, cooldown, Anchor flight, custom bind migration, outer/inner suction, core carry, escape and stage isolation covered.
+- PASS: injected Chromium desktop camera placement, selection, WASD, pause and active-skill cancellation; all three practice routes in 390×844 portrait and 844×390 landscape, including Pizza potion activation and disabled countdown. Native installation and physical-device performance remain unverified.
+- Tuning: pull radius extends 18 world units beyond the existing hit radius; nonlinear inward force reaches 105 units/s at the center, with stronger boss-motion carry within 12 units. Gameplay feel remains provisional. No artwork edits.
+
+## 0.4.10 — Encounter pacing and skill duration
+
+- PASS: 30 deployment regression commands including all existing Pizza, Rush, DDR, artwork and offline checks and new timing tests. Deterministic checks cover 1.5/3-second throw charge, wall-hold reversal, absence of passive Pizza damage, 45-second Final Shot with repeat teleport/cancellation, 180/600-second Iron Will, three Breath pulses before lethal red at 1.5 seconds, unchanged warning lengths, and rapid-skip versus real-time skill aging.
+- PASS: injected Chromium desktop 1200×850 camera drag/selection, WASD, in-arena pause/resume and overhead skill cancellation; portrait 390×844 and landscape 844×390 three-mode controls, pause and active skill badges. Native installation, physical device performance and live gameplay calibration remain unverified.
+- Decisions: late Rush-to-Rush interval is 2/3 of original (warning windows may overlap); existing Dance of Death duration/cooldown and Final Shot cooldown retained. No sprite edits.
 
 ## 0.4.9 — Whirlwind wind and aimed axe throw
 

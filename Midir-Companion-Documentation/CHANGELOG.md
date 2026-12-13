@@ -1,5 +1,21 @@
 # Historical changelog
 
+## 0.4.11 — Pizza recovery and Whirlwind pull
+
+- Pizza gains a full-HP recovery potion with a 30-second cooldown, rebindable H shortcut and on-screen control. Lethal Pizza patterns remain lethal.
+- Active Whirlwind gently pulls nearby players inward, with stronger core suction and movement carry. Active movement and Anchor Rush can escape; damage, timing and wind artwork are unchanged.
+- Place the Gate 2 camera selector in the desktop arena header; touch layouts retain their existing controls. [1]
+
+[1] `Companion Files/content-pizza.js`, `Companion Files/vertrag-survival.js`, `Companion Files/content-movement.js`, `Companion Files/vertrag-survival.css`, `tests/content0411_pizza_pull_test.js`.
+
+## 0.4.10 — Encounter pacing and skill duration
+
+- Shorten axe throw tracking/charge to 1.5/3 seconds, remove Pizza-only boss aura damage and rendering, and preserve Whirlwind leg timing at arena boundaries. [1]
+- Reduce 40%/20% Rush-to-Rush spacing by one third without changing warning lengths or geometry; Breath pulses three times before red corruption, with 1.5 seconds from first pulse to lethal impact. [2]
+- Gate 2 shows a resumable in-arena pause indicator and cancellable active Final Shot/Dance of Death skill icons. Final Shot lasts 45 seconds; Iron Will lasts 180 seconds with a 600-second cooldown. Rapid HP skips age all skill timers by 5 seconds per percentage point; slow drains remain real-time. [2, 3]
+
+[1] `Companion Files/vertrag-survival.js`, `Companion Files/content-pizza.js`; [2] `Companion Files/content-rush.js`, `Companion Files/content-ddr.js`; [3] `Companion Files/content-movement.js`, `tests/content0410_timing_test.js`, `tests/vertrag049_wind_throw_test.js`.
+
 ## 0.4.9 — Whirlwind wind and aimed axe throw
 
 - Add the approved 12-frame transparent wind overlay at 60 ms per frame, synchronized across two unchanged 360 ms character rotations. The final full spin and partial exit lead-in are bare; spin movement, hit timing and exit remain unchanged. [1]

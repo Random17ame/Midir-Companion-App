@@ -44,6 +44,7 @@ with sync_playwright() as p:
    assert moved[0]>4 and moved[1]<.05,(mode,moved)
    page.locator(f'#{mode}-root [data-midir-move-toggle]').tap()
    if mode=='pizza':
+    page.evaluate('__pizza.run().player.hp=2300');pot=page.locator('[data-pizza=potion]');pot.tap();assert page.evaluate('__pizza.run().player.hp===10000');assert pot.is_disabled();assert '30s' in pot.inner_text();
     page.locator('[data-pizza=out]').tap();page.locator('[data-pizza=in]').tap()
    if mode in ['rush','ddr']:
     pad=page.locator(f'#{mode}-root .content-camera-pad');assert pad.is_visible()
@@ -62,6 +63,12 @@ with sync_playwright() as p:
     page.locator('[data-rush=pulse]').tap();assert page.evaluate("__rush.run().action.mode==='pulse'")
     c=page.locator('#rush-canvas');b=c.bounding_box();c.tap(position={'x':b['width']*.62,'y':b['height']*.63});assert page.evaluate('__rush.run().supportZones.length===1')
     page.locator('[data-rush=echoes]').tap();assert page.evaluate("__rush.run().action.mode==='echoes'");c.tap(position={'x':b['width']*.5,'y':b['height']*.63});assert page.evaluate('__rush.run().player.shield>0')
+   if mode in ['rush','ddr']:
+    page.locator(f'[data-{mode}=final]').tap();badge=page.locator(f'#{mode}-active-skill');badge.wait_for();assert badge.get_attribute('data-active-skill')=='final'
+    badge.tap();assert page.evaluate(f'__{mode}.run().buffs.finalUntil<=__{mode}.run().elapsed');assert not badge.is_visible()
+    page.locator(f'[data-{mode}=iron]').tap();assert not badge.is_visible()
+    page.locator(f'[data-{mode}=dance]').tap();badge.wait_for();assert badge.get_attribute('data-active-skill')=='dance';badge.tap();assert not badge.is_visible()
+    page.locator(f'[data-{mode}=pause]').tap();pause=page.locator(f'#{mode}-paused');assert pause.is_visible();assert 'Paused' in pause.inner_text();pause.tap();assert not pause.is_visible()
    page.locator(f'[data-{mode}=anchor]').tap();c=page.locator(f'#{mode}-canvas');b=c.bounding_box();c.tap(position={'x':b['width']*.62,'y':b['height']*.47});assert page.evaluate(f'__{mode}.run().'+('player.anchor.used' if mode=='ddr' else 'anchor.used')+'===1')
    page.locator(f'[data-{mode}=pause]').tap();assert page.evaluate(f'__{mode}.run().paused');assert page.evaluate(f'()=>{{let a=__{mode},t=a.run().elapsed;a.advance(300);return a.run().elapsed===t}}')
    if w>h:
