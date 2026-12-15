@@ -1,6 +1,17 @@
 # Verification ledger
 
-**Current release:** 0.4.17. Historical entries record the checks performed for their own release, not new execution.
+**Current release:** 0.4.17b. Historical entries record the checks performed for their own release, not new execution.
+
+## 0.4.17b — Walking speed calibration
+
+- PASS: all 40 deployment regression test commands (Node 22 and Python), including exact new base walking speed and unchanged March Song multipliers, skill travel and Giant Survival. Both DDR seeded suites passed (100 ordinary preparation clears and 50 isolated/small-party clears).
+- Production staging checked locally; no deployment, browser/device playthrough, or live-game speed measurement performed.
+
+## 0.4.17a — Gate 2 Spit size calibration
+
+- PASS: targeted Gate 2 regression checks with actual source after increasing Spit sizes to 50/100 world-unit radius. `content0414_ddr_preparation_test.js` passed, including nine-ray geometry, sanctuary-safety Push/Stop, fixed farthest-target Spit and 100 seeded preparation-to-clear runs. `content0417_ordinary_combat_test.js` passed, confirming shared ordinary-combat behavior remains intact in both Gate 2 simulators.
+- PASS: isolated Chromium `content0414_ddr_browser_test.py` at 1200×850, 390×844 and 844×390 with actual source, CSS and local artwork. Existing Gate 2 controls, role UI, Taunt, Rescue, Push/Stop, pause, transition and mission result flow remained functional with the larger Spit circles.
+- Change scope is limited to Spit size calibration and the corresponding preparation dodge search. Full application navigation, physical devices, service-worker upgrade and live-game measurement are unverified.
 
 ## 0.4.17 — Brontanas ordinary combat and HS visuals
 

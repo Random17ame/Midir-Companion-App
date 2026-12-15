@@ -1,5 +1,18 @@
 # Historical changelog
 
+## 0.4.17b — Walking speed calibration
+
+- Increase base walking speed by 10% from 0.4.17a in Pizza, Storm Rush and Horse DDR for players and NPCs. March Song settings, skill travel, attack geometry and Giant Survival remain unchanged. [1]
+
+[1] `Companion Files/content-movement.js`; `tests/content0415_movement_pressure_test.js`.
+
+## 0.4.17a — Gate 2 Spit size calibration
+
+- Increase Brontanas Spit telegraph and puddle sizes in both Gate 2 simulators. Earthward Breath now uses a 5 meter circle (50 world-unit radius) and Earthward Exhalation uses a 10 meter circle (100 world-unit radius), preserving the 2× size relationship while making the small version substantially larger than before. Durations, crystallization timings and farthest-target behavior are unchanged. [1]
+- Expand preparation dodge search for the larger telegraphs so East/West wall baiting and seeded Horse DDR clears remain reliable with the new sizes. Existing Rush widths, DDR laser patterns and support visuals are unchanged. [1]
+
+[1] `Companion Files/content-gate2-arena.js`, `content-ddr.js`; `tests/content0414_ddr_preparation_test.js`, `tests/content0414_ddr_browser_test.py`, `tests/content0417_ordinary_combat_test.js`.
+
 ## 0.4.17 — Brontanas ordinary combat and HS visuals
 
 - Both Gate 2 practice modes now share ordinary Brontanas combat outside the scripted phases: proximity-weighted stomp and locked-location jump, 1–3 consecutive wall-to-wall charges with a 30 s cooldown after the chain, and farthest-living-target Spit. Simulated party members choose varied safe escape positions. Existing Rush widths, scripted timing and DDR laser geometry are unchanged; the DDR clear-layout isolation drill remains combat-free. [1]

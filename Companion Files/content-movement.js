@@ -42,7 +42,7 @@ function selfActive(b,id,t){return t<(b?.[id+'Until']||0);}
 function skillLocked(b,t){return selfActive(b,'dance',t)||selfActive(b,'final',t);}
 function cancelable(b,id,t){return (id==='final'||id==='dance')&&selfActive(b,id,t);}
 function selfCast(b,cd,anchor,id,t){if(cancelable(b,id,t)){b[id+'Until']=t;return true;}const spec=SELF_SKILLS[id];if(!spec||skillLocked(b,t)||anchor.flight||t<(cd[id]||0))return false;anchor.loaded=false;b[id+'Until']=t+spec.duration;cd[id]=t+spec.cd;return true;}
-const GATE2_MARCH=1.65, BRI_WALK_SCALE=.65;
+const GATE2_MARCH=1.65, BRI_WALK_SCALE=.715;
 function marchConfig(c={},legacyPizza=false){const n=Number(c.march),valid=c.march!=null&&Number.isFinite(n);return {marchEnabled:typeof c.marchEnabled==='boolean'?c.marchEnabled:!(legacyPizza&&valid&&n===0),march:valid&&n>0?Math.max(30,Math.min(99,Math.round(n))):65};}
 function marchMultiplier(c){const m=marchConfig(c);return m.marchEnabled?1+m.march/100:1;}
 function briWalk(base,c){return base*BRI_WALK_SCALE*marchMultiplier(c);}

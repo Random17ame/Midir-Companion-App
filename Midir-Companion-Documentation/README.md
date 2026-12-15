@@ -1,4 +1,4 @@
-# Arcana Companion 0.4.17 — Documentation
+# Arcana Companion 0.4.17b — Documentation
 
 This is the authoritative current-state documentation. Feature guides describe implemented behavior; release notes and the changelog retain history. Some developer references contain achievement spoilers and optional-feature details.
 
@@ -14,7 +14,7 @@ This is the authoritative current-state documentation. Feature guides describe i
 
 ## Current release
 
-[0.4.17 — Brontanas ordinary combat and HS visuals](RELEASE-0.4.17.md).
+[0.4.17b — Walking speed calibration](RELEASE-0.4.17b.md).
 
 - [Cloudflare release deployment setup](CLOUDFLARE-DEPLOYMENT.md)
 
