@@ -38,7 +38,7 @@ Wand controls are located inside the **Healing Wand equipment-slot editor**, not
 Typed quality override accepts the specific item's actual roll, including a lower-than-default Masterwork value. Setting a new tier resets the override to the tier's maximum. Soul Liberator is deliberately restricted to a single Masterwork quality. [1,6]
 
 - Special Upgrade is a stage dropdown **0–8**, applying the established +0 / +2 / +3 / +5 / +7 / +10 / +13 / +16 / +20% Healing Potency sequence on Nightbringer/Soul. It is hidden for No Wand and Tikka. [1,7]
-- Erg offers **B, A, S** and a **level 1–50** dropdown. B/A are modeled as **no flat Healing or Party Healing recovery increase** (their additional-recovery proc or cast-time effects are distinct). S50 uses the documented **+20% Healing Potency** endpoint. At **S41–49**, users can type their actual potency percentage; absent an input, no unknown potency is invented. Other levels do not receive the S-potency boost. B/A/S proc outcomes are not included as a flat recovery amount. [1,7]
+- Erg offers **B, A, S** and a **level 1–50** dropdown. Erg A41 now prefills the user-observed +9 Magic Recovery (provisionally flat to both skills); use the override for other actual values. Unknown levels do not invent a flat contribution. B/A additional-recovery procs and cast-time effects remain distinct. S50 uses the documented **+20% Healing Potency** endpoint. At **S41–49**, users can type their actual potency percentage; absent an input, no unknown potency is invented. Other levels do not receive the S-potency boost. B/A/S proc outcomes are not included as a flat recovery amount. [1,7]
 - Nightbringer grants its existing +5% Healing and Party Healing skill recovery; Soul grants +10% both, plus **direct Dissonance +0.8 Protection and +2 Defense *per stack***. The calculator separates these from the quality bonus. [1,6,7]
 - **Dark Erg** is selected **inside the Healing Wand editor** and is only exposed if the currently equipped wand has **Erg rank S, level 50**. Dark Erg can be 0 (off) or Lv1–50. The documented Lv50 endpoint is +25% Healing Potency; the default 0.5 percentage points per level at Lv1–49 is a provisional linear interpolation, not an independently sourced progression. A typed override permits other values. Switching away from S50 clears the currently selected Dark Erg level; hidden stored values never contribute. [1,7,12]
 
@@ -85,9 +85,39 @@ Uses `MIDIR_REFORGE_TABLE` from the EV Reforge Simulator. Only established Heali
 
 **Echostone rule:** `max(Party Healing accessory1 + accessory2, Party Healing Echostone)` + independently rolled Wand Party Healing. This differs from the existing music calculator's per-line replacement behavior, which remains unchanged; the user-provided requirement is to prevent the Echostone stacking with accessory Party Healing reforges. [1,3,8]
 
+## Current Dissonance and breakpoint model (0.4.13a)
+
+**Default: Measured gear comparison.** Configure the actual equipped gear, open Dissonance settings, enter the two per-stack tooltip magnitudes, and choose Use current equipment as reference. The capture includes equipment totals, base-recovery inputs, weapon/Erg/potency/buff state and direct bonuses. Saved profile schema v8 stores the reference. With the same scaling inputs, the local formula is:
+
+- Defense = captured Defense + 0.01556594 × change in flat Healing + 0.01348023 × change in flat Party Healing + 0.66 × change in Healing Enhancement activation (0 or 1), plus changes in explicit direct Defense bonuses.
+- Protection = captured Protection + one fifth of the above recovery-derived change, plus changes in explicit direct Protection bonuses. When consistent with displayed rounding, use (captured Defense − direct Defense)/5 + direct Protection for the captured Protection anchor. Direct effects are not added twice. Clamp reductions to zero.
+- Healing Enhancement is the 1.2× set effect, not a generic +20% gear roll. Its local 0.66 Defense contribution was measured with the rest of this build unchanged; combined set/flat changes and different weapons have not been validated. The older recovery-display arithmetic still uses its historical additive potency assumption, and is not the calibrated Dissonance formula.
+
+Observed test build (Nightbringer, masterwork +84% potency, step 7 +16% potency, base and upgrade +5% recovery each, Spirit +5% each with +10 Healing and +15 both, Erg A41 +9 Magic Recovery). Remaining equipment was not fully specified. All values are positive magnitudes, per stack:
+
+| Removed from full set | Measured Defense | Measured Protection | Predicted Defense (rounded) | Predicted Protection (rounded) |
+|---|---:|---:|---:|---:|
+| None | 8.06 | 1.61 | 8.06 | 1.61 |
+| +27 Healing accessory | 7.63 | 1.53 | 7.64 | 1.53 |
+| +40 Healing body | 7.44 | 1.49 | 7.44 | 1.49 |
+| Both | 7.02 | 1.40 | 7.02 | 1.40 |
+| Healing Enhancement | 7.40 | 1.48 | 7.40 | 1.48 |
+| +7 Party Healing rune | 7.97 | 1.59 | 7.97 | 1.59 |
+| Both runes | 7.76 | 1.55 | 7.76 | 1.55 |
+| +8 Healing / +6 Party Healing rune | 7.85 | 1.57 | 7.85 | 1.57 |
+| Wand (all base/upgrade/Spirit/Erg effects) | 3.79 | 0.76 | separate calibration required | separate calibration required |
+
+This is a local fit, not a universal in-game equation. Changing weapon, potency, buffs or base recovery invalidates the reference until restored or recaptured. The observed wandless value is a separate anchor, not evidence of a universal weapon multiplier. No automatic percentage-scaling prediction is fabricated. Other builds may have different marginal slopes even after capturing a new anchor. The two missing interaction tests (flat bonus removal without wand; flat bonus removal without Enhancement) remain unresolved. A41 +9 is provisionally treated as flat Healing and Party Healing, with a manual override for actual item values. The additional upgrade recovery percentage is separately editable; the three 5% sources are not assumed independently verified multiplicative factors.
+
+**Other modes:** Actual tooltip mode uses the exact entered values without equipment double counting; earlier community-reference estimate (`max(0,Hmax+Pmax+link−323) × .001 Protection / .005 Defense`, plus direct bonuses), manual, ratio and older estimates remain available, explicitly unverified. Old automatic reference profiles migrate to calibration; existing gear settings survive. Fresh or migrated calibration has no output until the user captures a tooltip.
+
+**Breakpoints:** Uppercut 5 is the default (28 flat; 30 was Uppercut 7). Custom debuffs are editable, and previous non-default values are preserved. Only the dynamically calculated protection, reduction, relative gain and next breakpoint are shown; no copied chart. Both damage types use the workbook physical lookup and the rounded-up total stack reduction; this is a workbook-based assumption, not live verification. The lookup range is bounded, and the next attainable hundredth per stack is calculated from current settings, not a fixed chart.
+
+Sources: user-provided live tooltip equipment-removal measurements and Baptism Calculator.xlsx; https://hatsu-mabinogi.com/Heal.dc.html and https://itsmabi.com/heal-calculator for historical community-reference model. Previous notes below describe historical estimates, not current defaults.
+
 ## Dissonance, breakpoint options and uncertainty
 
-- **Default — provisional recovery model:** `R = Healing_max + Party_Healing_max`; flat per-stack defense/magic defense = `0.01 × R` and protection/magic protection = `0.002 × R`, plus applicable direct bonuses, multiplied by selected stacks. This is a deliberately hypothetical planning model, NOT a verified formula or percent of enemy stats. Default R=333 gives 3.33 defense and 0.666 protection per stack (16.65 and 3.33 at five stacks). The pinned output labels the estimate. Existing untouched manual defaults migrate to this mode; custom manual and proportional calibrations are retained.
+- **Previous default — provisional recovery model:** `R = Healing_max + Party_Healing_max`; flat per-stack defense/magic defense = `0.01 × R` and protection/magic protection = `0.002 × R`, plus applicable direct bonuses, multiplied by selected stacks. This is a deliberately hypothetical planning model, NOT a verified formula or percent of enemy stats. Default R=333 gives 3.33 defense and 0.666 protection per stack (16.65 and 3.33 at five stacks). The pinned output labels the estimate. Existing untouched manual defaults migrate to this mode; custom manual and proportional calibrations are retained.
 - **Legacy 0.3.22a estimate:** retains the earlier `0.05 × R` defense and `0.01 × R` protection coefficients for comparison. Both recovery models are explicitly unverified.
 - **Manual:** user-entered one-stack Protection/M.Protection and Defense/M.Defense; direct wand/special boost values are added separately. Updating recovery does not silently change the manual Dissonance anchor.
 - **Proportional:** the explicitly optional comparison `(Healing_max + Party_Healing_max)/(anchor_Healing_max + anchor_Party_Healing_max)` scales entered reductions; it is an exploratory comparison, **not an established Dissonance coefficient**. Recovery maxima are separate from critical healing, Magic Attack or actual player HP received. [1,9]
@@ -98,7 +128,7 @@ Uses `MIDIR_REFORGE_TABLE` from the EV Reforge Simulator. Only established Heali
 
 ## Persistence and verification
 
-The calculator is independent of report analysis, Rotation Highlights and music simulator math. `state.hsLitanyLab` is the only persistent calculator object; `hydrate()` upgrades older states into schema v6, preserving valid names/Healing/reforges/grade settings while discarding formerly unsupported enchant Party Healing/potency and Murias flat rolls. Tests cover the compact four-column desktop / responsive mobile boost cards, visible configured boost summary, locale switching and prior grade caps, Soul-only Masterwork, Echostone replacement, set activation at 10 points, wand exclusion, offhand Shield/Spellbook state, editable offhand grade, Erg distinctions, locale-only display, per-slot wand controls, top Reset, 320/390/1200px viewports, modal and page scroll preservation. [1,5]
+The calculator is independent of report analysis, Rotation Highlights and music simulator math. `state.hsLitanyLab` is the only persistent calculator object; `hydrate()` upgrades older states into schema v8, preserving valid names/Healing/reforges/grade settings while discarding formerly unsupported enchant Party Healing/potency and Murias flat rolls. Tests cover the compact four-column desktop / responsive mobile boost cards, visible configured boost summary, locale switching and prior grade caps, Soul-only Masterwork, Echostone replacement, set activation at 10 points, wand exclusion, offhand Shield/Spellbook state, editable offhand grade, Erg distinctions, locale-only display, per-slot wand controls, top Reset, 320/390/1200px viewports, modal and page scroll preservation. [1,5]
 
 ## Korean observation-informed estimate
 
@@ -110,7 +140,7 @@ Official Korean notes exclude Magic Attack from Dissonance and specify Soul's di
 
 **Standing release follow-up:** Recheck Korean official patch notes, community tests and calculator sources for a verified Dissonance formula whenever preparing subsequent releases; prioritize replacing these provisional coefficients as soon as reliable evidence is available. Seek paired recovery and reduction measurements, separate Healing/Party Healing coefficients, exclusions, min/max basis, rounding, caps and stacking. Do not silently mark the estimate verified. Retain the original modes. [20]
 
-**Latest evidence check (2026-12-08):** Official Korean notes and the Hatsu calculator were rechecked; the latter still labels its calculation data as pre-live-verification. No independently confirmed recovery coefficient was established. [17,18,20]
+**Earlier evidence check (2026-12-08):** Official Korean notes and the Hatsu calculator were rechecked; the latter still labels its calculation data as pre-live-verification. No independently confirmed recovery coefficient was established. [17,18,20]
 
 ## Source references
 

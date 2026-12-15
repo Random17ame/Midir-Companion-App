@@ -1,0 +1,7 @@
+# Arcana Companion 0.4.13 — Litany reference model and breakpoints
+
+- Litany Lab defaults to a **community-reference estimate, not a verified game formula**: max(0, modeled Healing maximum + Party Healing maximum + optional link recovery − 323) × 0.001 protection / 0.005 defense per stack, plus existing direct bonuses. This fits the Hatsu displayed zero-gear example (333 − 323 = 10, 0.01/0.05), but the slope is inferred from one output and cannot establish live gear scaling. Previous models remain selectable; old automatic profiles migrate while gear and explicit manual/ratio/legacy choices are retained.
+- Actual tooltip mode accepts full per-stack values including equipped direct bonuses without adding those bonuses again. Healing display and gear rules are unchanged. The community-reported +0.005 per Healing Effect point and flat reforge marginal behavior have not been reconciled with this model; the calculator is not a confirmed substitute for live measurements.
+- Breakpoints follow the supplied workbook: floor debuffed protection, round the total stack reduction upward, use its physical lookup for both physical and magical, and show actual protection-only damage gain plus the next attainable hundredth per stack. Reference chart reproduces all 36 supplied values at threshold +0.01 with fixed 5-stack, standard debuffs; custom calculation remains independent. No extrapolation outside the supplied lookup range.
+
+See [verification](VERIFICATION.md) for scope and limits.

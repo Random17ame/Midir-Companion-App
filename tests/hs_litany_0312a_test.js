@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 const root=process.argv[2]||'.',ctx={window:{MIDIR_I18N:{language:()=> 'en'}},document:{}};
 vm.createContext(ctx);for(const f of ['reforge-data.js','hs-litany-lab.js'])vm.runInContext(fs.readFileSync(`${root}/Companion Files/${f}`,'utf8'),ctx);
 const api=ctx.window.MIDIR_HS_LITANY;const zero=api.initial();
-assert.equal(zero.version,6);assert.deepEqual([...api.calc(zero).healing],[97,106]);
+assert.equal(zero.version,8);assert.deepEqual([...api.calc(zero).healing],[97,106]);
 const pulse=api.initial();pulse.boosts.pulse.enabled=true;assert.equal(api.calc(pulse).hPct,20);assert.equal(api.calc(pulse).pPct,20);
 pulse.boosts.pulse.pct=100;assert.equal(api.calc(pulse).hPct,20);assert(!api.view(pulse).includes('data-hsl-open="boost:pulse"'));
 const amulet=api.initial();amulet.boosts.amulet.enabled=true;amulet.boosts.amulet.heal=6.6;amulet.boosts.amulet.party=999;amulet.boosts.amulet.pct=90;

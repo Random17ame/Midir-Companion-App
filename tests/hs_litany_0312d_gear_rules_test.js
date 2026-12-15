@@ -4,7 +4,7 @@ const assert=require('node:assert/strict'),fs=require('fs'),vm=require('vm');
 const root=process.argv[2]||'.';const ctx={window:{MIDIR_I18N:{language:()=> 'en'}},document:{}};vm.createContext(ctx);
 for(const f of ['reforge-data.js','hs-litany-lab.js'])vm.runInContext(fs.readFileSync(`${root}/Companion Files/${f}`,'utf8'),ctx);
 const api=ctx.window.MIDIR_HS_LITANY;
-const a=api.initial();assert.equal(a.version,6);
+const a=api.initial();assert.equal(a.version,8);
 a.slots.hat.enabled=true;a.slots.hat.prefix.name='Test Prefix';
 a.slots.hat.prefix.heal=8.9;a.slots.hat.prefix.magicAttack=17.7;
 a.slots.hat.suffix.name='Test Suffix';a.slots.hat.suffix.heal=4.2;a.slots.hat.suffix.magicAttack=2.2;
@@ -20,7 +20,7 @@ Object.assign(legacy.slots.hat.prefix,{name:'Keep me',heal:5,party:300,pct:400})
 Object.assign(legacy.slots.hat.suffix,{name:'Also keep',heal:7,party:200,pct:500});
 Object.assign(legacy.slots.hat.murias,{enabled:true,pct:3,heal:80,party:70});
 v=api.calc(legacy);
-assert.equal(v.state.version,6);assert.equal(v.state.slots.hat.prefix.name,'Keep me');
+assert.equal(v.state.version,8);assert.equal(v.state.slots.hat.prefix.name,'Keep me');
 assert.equal(v.state.slots.hat.suffix.name,'Also keep');assert.equal(v.state.slots.hat.prefix.heal,5);
 assert(!Object.hasOwn(v.state.slots.hat.prefix,'party'));
 assert(!Object.hasOwn(v.state.slots.hat.prefix,'pct'));

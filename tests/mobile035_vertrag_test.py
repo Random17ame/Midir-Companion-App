@@ -9,7 +9,7 @@ with sync_playwright() as p:
  b=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox'])
  for w,h in [(390,844),(844,390)]:
   page=b.new_page(viewport={'width':w,'height':h},is_mobile=True,has_touch=True,device_scale_factor=1,user_agent='Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/128.0 Mobile Safari/537.36'); errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
-  page.set_content('<div id="vt-root"></div>');page.add_style_tag(content=style);page.add_script_tag(content=common);page.add_script_tag(content=vt)
+  page.set_content('<div id="vt-root"></div>');page.add_style_tag(content=style);page.add_script_tag(content=common);page.add_script_tag(content=(root/'Companion Files/content-movement.js').read_text());page.add_script_tag(content=vt)
   page.evaluate('MIDIR_VERTRAG.mount()');assert page.locator('#vt-setup-canvas').count()==1
   original=page.evaluate('MIDIR_VERTRAG.exportState().config.giantOccupied[0]')
   # Invoke the setup click via a ground-truth giant coordinate in the setup canvas.
@@ -18,7 +18,7 @@ with sync_playwright() as p:
   page.locator('[data-vt="trial"]').click();assert page.locator('.vt-defense-card').count()==4
   page.locator('[data-vt="defense:standard"]').click()
   assert page.locator('#vt-canvas').count()==1
-  assert page.locator('.vt-touch-potion').count()==1
+  assert page.locator('[data-vt="potion"].content-skill').count()==1
   assert page.locator('.midir-analog-pad').count()==1
   start=page.evaluate('''()=>{let a=__vt035();return {x:a.run.player.x,y:a.run.player.y,zoom:a.run.zoom}}''')
   page.evaluate('''()=>{const el=document.querySelector('.midir-analog-pad'),r=el.getBoundingClientRect(),cx=(r.left+r.right)/2,cy=(r.top+r.bottom)/2;el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:71,clientX:cx+30,clientY:cy,pointerType:'touch'}))}''')
@@ -34,7 +34,7 @@ with sync_playwright() as p:
   page.evaluate('''()=>{const c=document.querySelector('#vt-canvas'),r=c.getBoundingClientRect(),cx=(r.left+r.right)/2,cy=(r.top+r.bottom)/2;const ev=(type,id,x)=>c.dispatchEvent(new PointerEvent(type,{bubbles:true,pointerType:'touch',pointerId:id,clientX:x,clientY:cy}));ev('pointerdown',81,cx-30);ev('pointerdown',82,cx+30);ev('pointermove',82,cx+50);ev('pointerup',81,cx-30);ev('pointerup',82,cx+50)}''')
   assert page.evaluate('__vt035().run.zoom')>start['zoom']
   page.evaluate('''()=>{const r=__vt035().run;r.stunUntil=0;r.knockUntil=0;r.potionReady=0;r.paused=false}''')
-  page.locator('.vt-touch-potion').click();assert page.evaluate('__vt035().run.potionReady>__vt035().run.elapsed+29')
+  page.locator('[data-vt="potion"].content-skill').click();assert page.evaluate('__vt035().run.potionReady>__vt035().run.elapsed+29')
   assert not errors,errors
   print('PASS Vertrag mobile',w,h,'movement, D-pad diagonal, zoom and potion')
   page.close()

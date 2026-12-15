@@ -60,3 +60,7 @@ The Vault initializes only saved or already loaded progression providers. The Bo
 2. ZIP transport and metadata: [`session-bundle.js`](../../Companion%20Files/session-bundle.js).
 3. Evidence rules: [`analysis.js`](../../Companion%20Files/analysis.js), [`skill-evidence.js`](../../Companion%20Files/skill-evidence.js), [`skill-use-rules.js`](../../Companion%20Files/skill-use-rules.js).
 4. [Lightweight recording browser tests](../../tests/storage0330_library_test.js), [responsive fixture](../../tests/recording0330_library_browser_test.py).
+
+### Storage diagnostics
+
+If an import is blocked by local storage, Companion now reports the storage stage, native browser error name and suggested recovery steps. Settings → Storage & Performance → Test local storage checks read/write access using temporary values. A blocked existing index requires recovery or reload; do not clear browser data without a backup. A successful small probe does not guarantee enough space for large files. Imports stop before parsing if the required storage is unavailable, or after the first confirmed storage write failure. Previous committed reports are retained.

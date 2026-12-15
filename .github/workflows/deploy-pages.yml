@@ -43,10 +43,16 @@ jobs:
           node tests/content045_rush_test.js
           node tests/content046i_rush_camera_test.js
           node tests/content046k_camera_stick_test.js
+          node tests/content0412b_camera_drag_test.js
           node tests/content046l_setup_actor_test.js
           node tests/content046t_setup_test.js
           node tests/content046f_arena_test.js
           node tests/content046_ddr_test.js
+          node tests/content0414_ddr_preparation_test.js
+          node tests/content0414a_rush_crystal_test.js
+          node tests/content0415_movement_pressure_test.js
+          node tests/content0416_gate1_camera_test.js
+          node tests/content0417_ordinary_combat_test.js
           node tests/content046s_fidelity_test.js
           node tests/vertrag046s_movement_test.js
           node tests/vertrag047_sprite_test.js
@@ -56,6 +62,7 @@ jobs:
           node tests/content047_hs_test.js
           node tests/content0410_timing_test.js
           node tests/content0411_pizza_pull_test.js
+          node tests/content0412_bri_progress_test.js
           node tests/content046n_rush_state_test.js
           node tests/content046o_gate2_practice_test.js
           node tests/content046p_trust_navigation_test.js
@@ -65,6 +72,8 @@ jobs:
           node tests/pig041h_balance_test.js
           node tests/arcana040_archive_test.js
           node tests/localization0310_vm_test.js
+          node tests/storage0412a_diagnostic_test.js
+          node tests/hs_litany_0413_breakpoints_test.js
       - name: Deploy production release
         shell: bash
         env:

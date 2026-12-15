@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('fs'),vm=require('vm'),assert=require('assert/strict'),path=require('path');
 const cx={window:{},console};vm.createContext(cx);for(const f of ['reforge-data.js','hs-litany-lab.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../Companion Files',f),'utf8'),cx);
-const lab=cx.window.MIDIR_HS_LITANY,a=lab.initial();const near=(x,y)=>assert(Math.abs(x-y)<1e-8,`${x} != ${y}`);
+const lab=cx.window.MIDIR_HS_LITANY,a={...lab.initial(),mode:"hypothetical"};const near=(x,y)=>assert(Math.abs(x-y)<1e-8,`${x} != ${y}`);
 assert.equal(a.mode,'hypothetical');let v=lab.calc(a);near(v.defEach,3.33);near(v.protEach,.666);near(v.defTotal,16.65);near(v.protTotal,3.33);
 for(const stacks of [1,3,5]){v=lab.calc({...a,wandType:'soul',stacks});const r=v.healing[1]+v.party[1];near(v.defEach,r*.01+2);near(v.protEach,r*.002+.8);near(v.defTotal,v.defEach*stacks);near(v.protTotal,v.protEach*stacks);}
 const previous={...a,mode:'hypothetical'};assert.equal(lab.hydrate(previous).mode,'hypothetical');v=lab.calc({...a,mode:'legacyHypothetical'});near(v.defEach,16.65);near(v.protEach,3.33);assert.equal(lab.hydrate(lab.hydrate({...a,mode:'legacyHypothetical'})).mode,'legacyHypothetical');

@@ -1,6 +1,70 @@
 # Verification ledger
 
-**Current release:** 0.4.11. Historical entries record the checks performed for their own release, not new execution.
+**Current release:** 0.4.17. Historical entries record the checks performed for their own release, not new execution.
+
+## 0.4.17 — Brontanas ordinary combat and HS visuals
+
+- PASS: 40 deployment regression commands (Node 22.16.0 and Python), including the new `content0417_ordinary_combat_test.js` for shared charge chains of one/two/three, locked directions, circular wall collision, post-chain cooldown, short perimeter charge, stomp selection and collision, locked jump destination and airborne state, and integration/cancellation in both Gate 2 simulators. Existing geometry, scripted timing, support and crystallization, progression, storage, Litany and asset tests passed. The 100 seeded four-to-eight-player DDR preparation-to-clear runs retain ordinary combat; old static deployment fixtures and the 50 laser-isolation/small-party runs suppress ordinary attack scheduling to isolate those contracts, not to grant invulnerability in normal play.
+- PASS: isolated Chromium `content0417_ordinary_browser_test.py` at 1200×850, 390×844 and 844×390 with actual source, CSS, and local artwork. Controlled rendering probes check real horse rear/stomp/gallop assets, invisible airborne horse, dark/white Pulse, green Echoes ring/bar, blue Blessing shield and horizontal fit; desktop combined-effects screenshot visually inspected. These are controlled module checks, not complete interactive fight playthroughs or full application navigation.
+- Production staging passed with placeholder HTTPS host and v0.4.17 release tag (519 public files). No deployment performed. Artwork and install icons are byte-identical to 0.4.16. Live-game dimensions, damage, attack weights, timings and individual HS healing skills are unverified; see feature guide for provisional values. Physical devices, full app navigation and browser service-worker upgrade were not tested. Gate 3 remains planned.
+
+## 0.4.16 — Gate 1 camera and controls
+
+- PASS: all 39 workflow regression test commands with Node 22.16.0 and Python, including the new Gate 1 camera projection, inverse, movement-vector, zoom-bound and drag-direction checks. Production staging validated with a placeholder HTTPS host and v0.4.16 release tag. No deployment performed.
+- PASS: isolated Chromium `content0416_gate1_browser_test.py` for Pizza and Giant Survival at 1200×850, 390×844 and 844×390. Checks number/Tab key assignment, Pizza duplicate rejection, current-binding rally confirmation and back/start flow, loaded Anchor hotkey, cardinal presets and custom drag/stick rotation while paused, horizontal fit and page errors. These are module checks; full application navigation, loaded-art visual comparison, native touch hardware and service-worker upgrade were not tested.
+- PASS: isolated Chromium `content0416_hotbar_browser_test.py` across all four modes at 1200×850, 390×844 and 844×390: single desktop row above canvas, native right-click on disabled skills, conflict refusal, Tab and 9 activation, Escape cancellation, pause restoration, separate mobile touch section, movement/camera controls and horizontal fit. Existing Rush rescue browser checks passed at all three sizes; DDR real-art browser checks passed desktop and portrait, but the additional landscape check did not complete before the tool timeout.
+- Camera preserves the original top-down view rather than introducing Gate 2 pitch. Existing artwork, combat timing and geometry remain unchanged.
+
+## 0.4.15 — Movement calibration and Giant Survival pressure
+
+- PASS: all 38 deployment workflow regression test commands (Node 22.16.0 and Python). `content0415_movement_pressure_test.js` checks exact base reduction, bounds, legacy Pizza migration, actual DDR travel, defensive skill multipliers, setup markup, independent teleport selection and one second between completed attack patterns in the Survival update loop. The prior DDR isolated test allows 20 seconds rather than 10 to repeatedly attempt the ready check; gameplay timing is unchanged. All 100 seeded DDR preparation clears and 50 isolated/small-party clears still pass.
+- PASS: isolated Chromium `content0415_movement_browser_test.py`, all three setup modules at 1200×850, 390×844 and 844×390. Tests default strength, both bounds, persisted value, On/Off and retained disabled slider, horizontal fit. Full application browser navigation, native mobile devices, service-worker upgrade and live-game movement calibration not tested.
+- The 85% teleport probability is a chosen practice tuning value, not measured in-game frequency. Higher enabled March Song bonuses than 65% are custom practice; legacy records are retained. Artwork and attack widths/timings are unchanged.
+
+## 0.4.14a — Storm Rush crystallization
+
+- PASS: all 37 deployment workflow test commands (Node 22), including the new `content0414a_rush_crystal_test.js`, existing Rush timing/geometry and role-specific active casualty tests, DDR preparation and lasers, storage, progression, Litany and artwork integrity. New coverage includes 20% HP/s, immobility, blocked skills, pause, safe Anchor traversal versus landing on green, player and NPC deaths, automatic and manual HS rescue, invalid casters, range and three-second grace expiry, and unchanged red lethality.
+- PASS: isolated Chromium `content0414a_rush_browser_test.py` at 1200×850, 390×844 and 844×390, using actual module, CSS and local artwork with an in-memory storage fixture. Tested Rescue control, HP and status display, keyboard and pointer skill lockout, pause/resume, existing controls and horizontal overflow. Full application navigation, service-worker upgrade in a browser, native devices and live-game timing were not tested.
+- Rescue range is the same provisional 15 m as DDR. Generic status removal does not simulate individual healing skills or cast timing. Existing Veteran self-reliance and non-HS active-phase NPC casualty policy remain unchanged; green crystallization can cause actual NPC casualties in every mode.
+
+## 0.4.14 — Horse DDR preparation
+
+- PASS: all 36 deployment workflow test commands (Node 22), including artwork/cache identity, storage diagnostics, Litany measurements, existing content/reward tests and the new preparation suite. Pages staging passed (519 public files). The new suite covers 256 seeded layouts and starting corners, direct West route and staged deployment, sanctuary-safety Push/Stop, 11-second aggro and taunt, fixed furthest-target Spit, variant dimensions/lifetimes, crystallization drain, HS-only rescue and grace, pause and transition, and 100 seeded full clears across both layouts and every party size 4–8. The earlier 50-run suite retains isolated four/eight-player and small-party laser/protection tests.
+- PASS: isolated Chromium module tests using actual DDR source, real CSS, packed icons and local asset bytes at 1200×850, 390×844 and 844×390. Tested the new player-role/HP, Taunt, Rescue, Push/Stop, pause, transition, mission result/reward sink and settings round-trip. Storage and reward sink were in-memory fixtures. The original injected full-app DDR and mission browser harnesses timed out reaching Content Simulation navigation in this environment; a direct local HTTP browser probe was blocked by administrator policy. No native installed-app, real-device, full profile-backup/browser or live-game test is claimed for this release.
+- The ordinary combat hitboxes/damage, actual healing skills, live Spit threshold/frequency and rescue range remain unverified. Chase and leap use provisional movement/pose timing; the previewed geometry and preparation behaviors are implemented. Landed fields persist at 50%; unlanded warnings are canceled pending reference confirmation. Gate 3 remains a separate planned drill.
+
+## 0.4.13a — Measured Litany equipment comparisons
+
+- All 35 deployment workflow test commands passed locally, including asset integrity, simulator regressions, storage diagnostics and updated Litany calculation tests. Five additional historical Litany/linked-impact test commands passed.
+- Measured gear tests reproduce eight geared Protection values to two decimals and Defense to within 0.01; the wandless observation is a separate calibration, not a predicted value. Weapon/Erg/potency/buff changes invalidate the reference. Negative tooltip inputs are normalized to magnitudes. Schema v8 migration and tooltip no-double-counting tested. All 36 supplied chart values remain mathematical test cases, not displayed content.
+- Injected Chromium module tests passed at 1200, 390 and 320px widths, exercising capture, gear delta, invalidation, tooltip mode, dynamic breakpoint results, locale and horizontal overflow. Full installed-app and live-game tests were not performed.
+- Previous reference-model recovery arithmetic, the inferred +9 Magic Recovery interpretation, cross-build slopes, and combined Healing Enhancement/flat bonus changes remain provisional. Protection rounding/lookup follows supplied workbook rather than new in-game measurements.
+
+## 0.4.13 — Litany reference model and breakpoints
+
+- PASS: all 35 deployment regression commands, including 464 artwork/icon-code hashes, 516 offline core paths, and the new Litany baseline, profile migration, gear and buff, manual tooltip, and breakpoint tests. Pages staging: 519 public files. Five existing Litany/impact Node suites passed with version/default expectations updated; historical coefficients remain explicitly tested.
+- PASS: 36/36 fixed reference chart cells, workbook example (146/136 → 139/129, 74/72% → 72/70%), exact rounding boundaries, out-of-range lookup guard, next-breakpoint search across the table, three locales, and no double counting of equipment in tooltip mode. The table matches the supplied worksheet's N-column lookup exactly.
+- PASS: injected Chromium Litany module and real CSS at 1200×850, 390×844 and 320×568; reference recovery field, tooltip mode, breakpoint results, locale and horizontal layout. This is module-level testing, not native installed-app or live game testing.
+- Limitation: only a static default output of the Hatsu and It's Mabinogi calculators was accessible. Their executable formula and custom gear configurations were not available for cross-checking; Mabinote's controls only were visible. The revised default is an inferred model (Hatsu baseline 323), not an authenticated game formula. The published +0.005 marginal community claims conflict with this model and have not been reconciled. No healing gear calculation or combat logic was changed. Actual-tooltip mode is provided as a reliable input path for workbook projections.
+
+## 0.4.12b — Gate 2 camera direction
+
+- PASS: all 34 deployment regression commands, including right-drag direction in both directions, pointer release/cancellation, left-click isolation, both Gate 2 bindings, existing mobile camera stick and projection checks. Pages staging passed.
+- No artwork, skill or encounter changes. Physical mouse feel and native installed-app testing remain unverified.
+
+## 0.4.12a — Storage diagnostics and import errors
+
+- PASS: 33 deployment checks (including new storage fault tests), 464 artwork/icon-code hashes, 516 offline core paths and 519 staged public files. Five additional storage, backup and import worker regressions pass.
+- PASS: simulated quota, restricted access, blocked database opens, late connection close, incompatible version, write failure, safe initialization retry, blocked profile handling, diagnostic probe cleanup and mid-ZIP batch termination with committed count retained.
+- PASS: injected Chromium desktop 1200×850 and mobile portrait 390×844 Settings and Vault error handling with simulated quota/access errors. Native-origin navigation was blocked by the environment; actual device/browser storage failures and large-import capacity remain unverified.
+- Decision: all Vault import selections now require functioning local storage, including legacy data-only imports. An existing blocked index requires reload/recovery rather than unsafe in-place retry. No database deletion or reset is performed.
+
+## 0.4.12 — Brí Leith achievements and mission results
+
+- PASS: all 32 deployment regression commands (31 Node suites and artwork check), 464 artwork/icon-code hashes, and Pages staging of 519 public files. Existing 50 seeded Horse DDR clears and all Pizza phase-flow regressions pass.
+- PASS: new catalog count and unique IDs (57, 12 Secret), progress sanitization and round-trip, sample clear/avoidance/streak awards, standard/practice/abandon eligibility, 250-point cap, one-credit-per-result and ready-check/three-strip cases.
+- PASS: injected Chromium mission clear/fail screens and return to setup in all three modes at desktop 1200×850, portrait 390×844 and landscape 844×390; deterministic forced completion fixtures for UI, real quit action and DDR ready instruction. Not exhaustive live attainment tests of all achievements. Native installed-app and physical-device testing remain unverified.
+- Decisions: 2 points per observed avoidance, 30 clear bonus, 250 cap; no currency for guided/custom easier attempts or abandons. Standard failed attempts can earn avoidance points. No retroactive reconstruction of unrecorded events. The assigned sanctuary is the existing DDR ready prerequisite. Actual Gate 2 boss combat during DDR is deferred to the next milestone.
 
 ## 0.4.11 — Pizza recovery and Whirlwind pull
 

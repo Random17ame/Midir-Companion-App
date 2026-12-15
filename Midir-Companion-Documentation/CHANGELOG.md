@@ -1,5 +1,80 @@
 # Historical changelog
 
+## 0.4.17 — Brontanas ordinary combat and HS visuals
+
+- Both Gate 2 practice modes now share ordinary Brontanas combat outside the scripted phases: proximity-weighted stomp and locked-location jump, 1–3 consecutive wall-to-wall charges with a 30 s cooldown after the chain, and farthest-living-target Spit. Simulated party members choose varied safe escape positions. Existing Rush widths, scripted timing and DDR laser geometry are unchanged; the DDR clear-layout isolation drill remains combat-free. [1]
+- Pulse of Purification has a translucent dark ground field and white rim; Echoes of Salvation has a green ground indicator and green overhead shield bars; Blessing of Protection shows a translucent blue sphere around protected actors. Support effects and cooldowns are unchanged. [1]
+
+[1] `Companion Files/content-gate2-arena.js`, `content-rush.js`, `content-ddr.js`; `tests/content0417_ordinary_combat_test.js`, `tests/content0417_ordinary_browser_test.py`.
+
+## 0.4.16 — Gate 1 camera and controls
+
+- Pizza and Giant Survival gain live facing presets, right-button rotation, and independent mobile camera rotation/zoom. Walking, clicking and skill targeting follow the rotated view; the top-down projection, upright actor art and world geometry remain intact. [1]
+- Action bindings accept number keys and Tab, with duplicate/reserved-key checks and local persistence. All four Brí Leith modes display a single compact desktop skill row above the arena with visible keys; right-click to reassign without restarting. Mobile retains a separate touch skill section. Pizza confirms the current rally flag binding and placement instructions before each attempt. [1]
+
+[1] `Companion Files/content-movement.js`, `content-pizza.js`, `vertrag-survival.js`, `vertrag-survival.css`; `tests/content0416_gate1_camera_test.js`, `tests/content0416_gate1_browser_test.py`, `tests/content0416_hotbar_browser_test.py`; `content-rush.js`, `content-ddr.js`.
+
+## 0.4.15 — Movement calibration and Giant Survival pressure
+
+- Reduce unbuffed walking speeds by 35% across Pizza, Storm Rush and Horse DDR (player and teammates); Advanced March Song On/Off and 30–99% strength, default +65%. Keep Anchor Rush and Final Shot travel unchanged. [1]
+- Giant Survival Vertrag attacks again after one second of recovery/idle time and independently chooses teleport 85% of the time; repeated teleports are allowed. Pizza attack scheduling is unchanged. [1]
+
+[1] `Companion Files/content-movement.js`, `content-pizza.js`, `content-rush.js`, `content-ddr.js`, `vertrag-survival.js`; `tests/content0415_movement_pressure_test.js`.
+
+## 0.4.14a — Storm Rush crystallization
+
+- Replace the between-phase green-ground slowdown with immobilization, blocked actions and 20% HP drain per second for five seconds. Apply the same rule to NPCs. Normal practice uses one designated living, available HS for rescue; HS practice gains a Rescue action; Veteran retains self-reliant practice. Rescue grants three seconds of crystallization immunity. Show personal HP, living party count and affected actor HP. Existing active red corruption, attack geometry and timing remain unchanged. [1]
+
+[1] `Companion Files/content-rush.js`; `tests/content0414a_rush_crystal_test.js`.
+
+## 0.4.14 — Horse DDR preparation
+
+- Add four- to eight-player preparation with West-first crossing, North/HS staging, perimeter Spit baiting and sanctuary-safety Push/Stop signals. Reconstruct nine prior Rush strips for Compact and Split layouts and assign their respective 2×2 starting corners. Keep the no-gunk isolation drill and small-party methods.
+- Add ordinary aggro holds, optional Tenacious Taunt, pursuit/leap poses and stationary furthest-target Spit telegraphs. Persistent fields crystallize on contact, drain HP, and can be rescued by HS with three seconds of renewed-status immunity. Existing fields remain at 50%; new ordinary attacks stop. Attack cadence, targeting threshold, rescue range and chase/leap animation timing are provisional; ordinary damage and healing spells await references. Storm Rush and DDR laser widths/cadence are unchanged. [1]
+
+[1] `Companion Files/content-ddr.js`, `content-movement.js`; `tests/content0414_ddr_preparation_test.js`, `tests/content0414_ddr_browser_test.py`.
+
+## 0.4.13a — Measured Litany equipment comparisons
+
+- Default Dissonance calculation to measured gear comparison: save the live Defense and Protection tooltip for the configured gear, then compare flat Healing, Party Healing and Healing Enhancement changes. The local Nightbringer fit uses +0.01556594 Defense per Healing point, +0.01348023 per Party Healing point and +0.66 for activating Healing Enhancement; Protection changes are one fifth. This reproduces all eight geared Protection measurements to displayed precision and Defense within 0.01. No universal recovery formula is claimed. Changing the weapon, potency, buffs or base-recovery inputs requires recalibration. The earlier community estimate is retained as an explicitly unverified option; direct tooltip mode and existing gear data are retained.
+- Separate weapon-upgrade recovery percentage and Erg Magic Recovery controls. The observed A41 +9 is prefilled and provisionally treated as flat recovery for both skills; other Erg recovery values are editable. Base weapon, special-upgrade potency and Spirit bonuses retain their independent inputs. Percentage stacking in the legacy recovery display remains provisional.
+- Default Midir Uppercut to 5 (28 flat reduction); replace the old default of 30 during profile hydration while preserving other custom values. Remove the reproduced reference chart. Current debuffs and stack count generate the effective gain and next breakpoint, including gain from crossing it. Protection lookup and upward rounding remain workbook-derived assumptions.
+
+[1] `Companion Files/hs-litany-lab.js`, `styles.css`; `tests/hs_litany_0413_breakpoints_test.js`, `tests/hs_litany_0413_browser_test.py`.
+
+## 0.4.13 — Litany reference model and breakpoints
+
+- Litany Lab defaults to a **community-reference estimate, not a verified game formula**: max(0, modeled Healing maximum + Party Healing maximum + optional link recovery − 323) × 0.001 protection / 0.005 defense per stack, plus existing direct bonuses. This fits the Hatsu displayed zero-gear example (333 − 323 = 10, 0.01/0.05), but the slope is inferred from one output and cannot establish live gear scaling. Previous models remain selectable; old automatic profiles migrate while gear and explicit manual/ratio/legacy choices are retained.
+- Actual tooltip mode accepts full per-stack values including equipped direct bonuses without adding those bonuses again. Healing display and gear rules are unchanged. The community-reported +0.005 per Healing Effect point and flat reforge marginal behavior have not been reconciled with this model; the calculator is not a confirmed substitute for live measurements.
+- Breakpoints follow the supplied workbook: floor debuffed protection, round the total stack reduction upward, use its physical lookup for both physical and magical, and show actual protection-only damage gain plus the next attainable hundredth per stack. Reference chart reproduces all 36 supplied values at threshold +0.01 with fixed 5-stack, standard debuffs; custom calculation remains independent. No extrapolation outside the supplied lookup range.
+
+[1] `Companion Files/hs-litany-lab.js`, `styles.css`; `tests/hs_litany_0413_breakpoints_test.js`.
+
+## 0.4.12b — Gate 2 camera direction
+
+- Correct the right-mouse drag rotation direction in Storm Rush and Horse DDR. Mobile camera stick, camera presets, zoom, movement, pause behavior and attack mechanics are unchanged. [1]
+
+[1] `Companion Files/content-movement.js`, `tests/content0412b_camera_drag_test.js`.
+
+## 0.4.12a — Storage diagnostics and import errors
+
+- Run a small local storage read/write/delete preflight before report import. Retry a failed initial storage setup when safe; do not automatically recover a blocked existing report index in place. Import stops before parsing if storage is unavailable, including legacy data-only fallback imports.
+- Preserve native error names and storage stages, with specific advice for quota, denied storage access, blocked connections/timeouts, incompatible database versions and transaction failures. Stop the remaining batch after a confirmed storage write failure; previously committed reports remain stored. Original HTML and parsed detail retain their joint transaction and index rollback protection.
+- Add **Test local storage** under Settings → Storage & Performance. It checks profile storage and both report database stores with temporary diagnostic values, not live reports. No diagnostic data is transmitted. Small probes cannot guarantee capacity for large files.
+- Keep existing report formats, game content, artwork and achievement rules unchanged. The next planned content milestone remains authentic Gate 2 boss attacks during Horse DDR. [1]
+
+[1] `Companion Files/app.js`, `i18n.js`, `tests/storage0412a_diagnostic_test.js`, `tests/storage0412a_browser_test.py`.
+
+## 0.4.12 — Brí Leith achievements and mission results
+
+- Add 57 achievements: 16 Pizza, 19 Storm Rush, 17 Horse DDR and 5 shared Brí Leith mastery achievements. Twelve are Secret. New per-mode earned IDs, counters, party sizes, sanctuary clears and streaks persist in existing profile exports; unrecorded historical events are not backfilled.
+- Standard attempts award two shared Training Points per observed avoidance and 30 for a clear, capped at 250 per attempt. Guided/custom easier attempts and abandoned attempts earn no currency. Introductory achievements may be earned in practice. Completed failures may earn avoidance points. Spend the points at the existing Giant Survival Training Shop; no duplicate wallet.
+- Mission Clear / Mission Fail screens for Pizza, Storm Rush and Horse DDR display results, Training Points and newly earned achievement counts, with Return to setup.
+- Horse DDR retains three previous Rush corruption strips (90%, 75%, 60%) rather than nine overlapping strips. The clear practice layout remains hazard-free. The ready check identifies your assigned sanctuary, highlights it, and distinguishes your own positioning from teammates not being ready.
+- Next development milestone (not implemented in this release): emulate the actual Gate 2 boss attacks during Horse DDR, using verified references and preserving the existing sanctuary, laser and protection rules. [1]
+
+[1] `Companion Files/content-movement.js`, `content-pizza.js`, `content-rush.js`, `content-ddr.js`, `vertrag-survival.js`, `app.js`; `tests/content0412_bri_progress_test.js`.
+
 ## 0.4.11 — Pizza recovery and Whirlwind pull
 
 - Pizza gains a full-HP recovery potion with a 30-second cooldown, rebindable H shortcut and on-screen control. Lethal Pizza patterns remain lethal.

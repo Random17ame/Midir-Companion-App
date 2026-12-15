@@ -1,0 +1,21 @@
+const assert=require('node:assert/strict');
+require('../Companion Files/content-movement.js');require('../Companion Files/content-rush.js');require('../Companion Files/content-ddr.js');
+const R=global.MIDIR_CONTENT_RUSH,M=global.MIDIR_CONTENT_MOVEMENT,D=global.MIDIR_CONTENT_DDR;
+assert.equal(R.T.crystalDuration,D.C.breathCrystal);assert.equal(R.T.crystalDrain,D.C.drain);assert.equal(R.T.rescueGrace,D.C.rescueGrace);assert.equal(R.T.rescueRange,D.C.rescueRange);
+function run(difficulty='veteran',party=1){const r=R.makeRun({difficulty,party});R.setupPhase(r,1);r.elapsed=10;r.boss.nextAttack=Infinity;R.spawnRush(r,0,0);r.hazards[0].redUntil=0;Object.assign(r.player,{x:400,y:0});return r;}
+function near(a,b){assert(Math.abs(a-b)<1e-5,`${a} != ${b}`)}
+// Entering during preparation immobilizes, cancels loaded movement, and drains even off-field.
+let r=run();r.anchor.loaded=true;r.clickTarget={x:400,y:200};R.step(r,1/60);assert(r.player.crystallized);assert(!r.anchor.loaded&&!r.clickTarget);r.clickTarget={x:400,y:200};for(const id of R.skillIds(r))assert(!R.useSkill(r,id));R.step(r,1);near(r.player.hp,80);near(r.player.y,0);r.paused=true;R.step(r,10);near(r.player.hp,80);r.paused=false;R.step(r,4);assert(r.done&&!r.player.alive);near(r.player.hp,0);
+// Same effect for teammates, even in Normal; only the assigned HS can rescue.
+r=run('normal',3);let [hs,npc]=r.party;Object.assign(hs,{x:400,y:100});Object.assign(npc,{x:500,y:0});assert(R.checkHazardCollision(r,r.player,false)==='green');assert(R.checkHazardCollision(r,npc,false)==='green');assert(!R.rescue(r,npc,r.player));assert(R.rescue(r,hs,r.player));assert(!r.player.crystallized);near(r.player.crystalGraceUntil,13);assert(R.rescue(r,hs,npc));assert(!npc.crystallized);R.checkHazardCollision(r,r.player,false);assert(!r.player.crystallized);r.elapsed=12.999;R.checkHazardCollision(r,r.player,false);assert(!r.player.crystallized);r.elapsed=13;R.checkHazardCollision(r,r.player,false);assert(r.player.crystallized);
+// Available auto HS removes status, no fake replacement when incapacitated or dead.
+for(const blocker of ['dead','crystal','flight','knockback','range']){r=run('normal',3);[hs,npc]=r.party;Object.assign(hs,{x:400,y:100});Object.assign(npc,{x:500,y:100});R.checkHazardCollision(r,r.player,false);if(blocker==='dead')hs.alive=false;if(blocker==='crystal')R.crystallize(r,hs);if(blocker==='flight')hs.anchor.flight={};if(blocker==='knockback')hs.knocked=11;if(blocker==='range')hs.y=500;R.autoRescue(r);assert(r.player.crystallized,blocker);assert(!R.rescue(r,npc,r.player));}
+r=run('normal',2);hs=r.party[0];Object.assign(hs,{x:400,y:100});R.step(r,1/60);assert(!r.player.crystallized);assert(r.player.crystalGraceUntil>r.elapsed);r.clickTarget={x:400,y:200};R.step(r,.5);assert(r.player.y>60);
+// HS player saves a party member manually; no self-rescue, and unavailable while skill-locked.
+r=run('hs',2);npc=r.party[0];Object.assign(r.player,{x:400,y:100});Object.assign(npc,{x:400,y:0});R.checkHazardCollision(r,npc,false);assert(R.skillIds(r).includes('rescue'));assert(R.useSkill(r,'dance'));assert(!R.useSkill(r,'rescue'));R.useSkill(r,'dance');assert(R.useSkill(r,'rescue'));assert(!npc.crystallized);assert(!R.rescue(r,r.player,r.player));
+// Flight clears the strip if landing safely; landing on it crystallizes immediately.
+for(const y of [100,0]){r=run();Object.assign(r.player,{x:400,y:-100});r.anchor.loaded=true;assert(M.begin(r.anchor,r.player,{x:400,y},r.elapsed,20,p=>p));R.step(r,.2);assert(!r.player.crystallized);R.step(r,.25);assert.equal(r.player.crystallized,y===0);}
+// Red remains lethal even during rescue grace; no new crystallization outside prep.
+r=run();r.player.crystalGraceUntil=20;R.beginMechanic(r);assert.equal(R.checkHazardCollision(r,r.player,false),'red');assert(!r.player.crystallized);R.step(r,1/60);assert(r.done&&!r.player.alive);
+r=run('normal',3);[hs,npc]=r.party;hs.alive=false;Object.assign(r.player,{x:-400,y:100});Object.assign(npc,{x:400,y:0});R.step(r,5.1);assert(!npc.alive);assert(r.player.alive);
+console.log('PASS Rush green corruption: immobilization, 20% HP/s, five-second death, pause, Anchor landing, HS-only rescue, grace expiry, unavailable HS, NPC casualties and red lethality');

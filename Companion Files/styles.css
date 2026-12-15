@@ -2423,3 +2423,9 @@ html[data-rune-orientation="vertical"] .ogham-system .ogham-rune-art .ogham-word
 /* Skill Knowledge: readable paragraph and elemental effect list spacing. */
 .rotation-skill-card .skill-knowledge-effects{margin:6px 0 10px;padding-inline-start:1.25em;font-size:.92rem;line-height:1.5;overflow-wrap:anywhere}
 @media(max-width:650px){#app .rotation-skill-card .skill-knowledge-effects{font-size:.84rem}}
+
+/* Litany workbook breakpoint panel: compact, scroll-safe on narrow screens. */
+.hsl-break-result{border:1px solid #5e6b7866;border-radius:8px;padding:8px;display:grid;gap:4px;min-width:0}.hsl-table-wrap{max-width:100%;overflow-x:auto}.hsl-break-table{width:100%;border-collapse:collapse;font-size:.78rem;font-variant-numeric:tabular-nums}.hsl-break-table th,.hsl-break-table td{padding:5px;text-align:center;border:1px solid #5e6b7866}.hsl-break-table thead th{background:#69849625}.hsl-break-table tbody tr:nth-child(even){background:#69849612}.hsl-settings .hsl-table-wrap+small{display:block;margin-top:8px;line-height:1.45}.hsl-break-result small{line-height:1.4}
+
+/* Litany measured gear calibration */
+.hsl-calibration{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;grid-column:1/-1;align-items:end;min-width:0}.hsl-calibration>button,.hsl-calibration>small{grid-column:1/-1}.hsl-calibration>small{overflow-wrap:anywhere}.hsl-calibration button:disabled{opacity:.5}

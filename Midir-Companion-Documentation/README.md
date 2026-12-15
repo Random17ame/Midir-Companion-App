@@ -1,4 +1,4 @@
-# Arcana Companion 0.4.7 — Documentation
+# Arcana Companion 0.4.17 — Documentation
 
 This is the authoritative current-state documentation. Feature guides describe implemented behavior; release notes and the changelog retain history. Some developer references contain achievement spoilers and optional-feature details.
 
@@ -13,6 +13,8 @@ This is the authoritative current-state documentation. Feature guides describe i
 - [Launch, installation and data safety](../README.md)
 
 ## Current release
+
+[0.4.17 — Brontanas ordinary combat and HS visuals](RELEASE-0.4.17.md).
 
 - [Cloudflare release deployment setup](CLOUDFLARE-DEPLOYMENT.md)
 

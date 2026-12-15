@@ -24,7 +24,7 @@ with sync_playwright() as p:
    src=(base/f).read_text()
    if f=='content-pizza.js':src=src.replace('g.MIDIR_PIZZA_UI={','g.__pizzaTest={run:()=>r,step,hud,draw,finish};g.MIDIR_PIZZA_UI={')
    page.add_script_tag(content=src)
-  page.locator('nav [data-page=content]').click();page.locator('[data-act="content:pizza"]').click();walk_setup(page,'pizza',{'count':'1','dead':'1'});page.locator('[data-pizza=start]').click();page.locator('#pizza-canvas').wait_for();page.wait_for_timeout(100)
+  page.locator('nav [data-page=content]').click();page.locator('[data-act="content:pizza"]').click();walk_setup(page,'pizza',{'count':'1','dead':'1'});page.locator('[data-pizza=start]').click();page.locator('[data-pizza=confirm-start]').click();page.locator('#pizza-canvas').wait_for();page.wait_for_timeout(100)
   assert page.locator('#pizza-hp').inner_text().endswith('%');assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+2')
   if w==1200:page.keyboard.press('r')
   else:page.locator('[data-pizza=flag]').tap()

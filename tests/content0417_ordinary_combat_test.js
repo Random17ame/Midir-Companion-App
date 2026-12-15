@@ -1,0 +1,21 @@
+'use strict';
+const assert=require('node:assert/strict');
+require('../Companion Files/content-movement.js');require('../Companion Files/content-rush.js');require('../Companion Files/content-ddr.js');
+const A=global.MIDIR_GATE2_ARENA,O=A.ordinary,C=O.C,R=global.MIDIR_CONTENT_RUSH,D=global.MIDIR_CONTENT_DDR;
+const near=(a,b,e=1e-6)=>assert(Math.abs(a-b)<e,`${a} != ${b}`),len=p=>Math.hypot(p.x,p.y);
+function fixture(rolls,players=[{id:0,x:200,y:0,alive:true}],at={x:0,y:0}){const events=[],hits=[];const r={elapsed:0,boss:{...at,nextAttack:0,nextCharge:0,nextSpit:Infinity},rng:()=>rolls.length?rolls.shift():.5,spits:[]};const h={roster:()=>players,target:()=>players[0],flying:p=>!!p.flying,spit:()=>false,hit:(p,kind,damage)=>hits.push({id:p.id,kind,damage}),emit:(kind,extra)=>events.push({kind,time:r.elapsed,...extra})};const step=(seconds=1/60)=>{r.elapsed+=seconds;O.tick(r,seconds,h);};return {r,h,players,events,hits,step};}
+assert.equal(C.chargeCooldown,30);assert.equal(A.RUSH_WIDTH,120);assert.equal(D.T.telegraph,1);
+for(const n of [1,2,3]){const f=fixture([.05,(n-.5)/3]);f.step();assert.equal(f.r.boss.action.total,n);assert.equal(f.r.boss.action.to.x,A.R);f.players[0].y=120; // locked direction, not tracking
+const first=f.r.boss.action;for(let i=0;i<600&&f.r.boss.action;i++){f.step();if(f.r.boss.action?.phase==='gap'){f.players[0].x=-Math.sign(f.r.boss.x)*200;f.players[0].y=0;}}
+assert(!f.r.boss.action);assert.equal(f.events.filter(e=>e.kind==='charge-start').length,n);assert.equal(f.events.filter(e=>e.kind==='charge-wall').length,n);for(const e of f.events.filter(e=>e.kind==='charge-wall'))near(len(e),A.R);near(f.r.boss.nextCharge,f.r.elapsed+30);f.r.rng=()=>.01;f.step(C.recovery+.01);assert.notEqual(f.r.boss.action.kind,'charge');O.stop(f.r);f.r.elapsed=f.r.boss.nextCharge;f.r.boss.nextAttack=0;f.step();assert.equal(f.r.boss.action.kind,'charge');}
+near(O.wallEnd({x:A.R-1,y:0},0).x,A.R);near(len(O.wallEnd({x:A.R,y:0},Math.PI/2)),A.R);near(O.wallEnd({x:A.R,y:0},0).x,A.R);
+let f=fixture([.05,.1],[{id:0,x:A.R,y:0,alive:true}],{x:A.R-2,y:0});f.step();for(let i=0;i<100&&f.r.boss.action;i++)f.step();assert(f.events.some(e=>e.kind==='charge-wall'));near(f.r.boss.x,A.R);assert(f.r.elapsed<1);
+// Near target => stomp; one distant target => locked leap; in-flight actor hidden.
+f=fixture([.5],[{id:0,x:10,y:0,alive:true},{id:1,x:800,y:0,alive:true}]);f.step();assert.equal(f.r.boss.action.kind,'stomp');f.step(C.stompWindup);assert.equal(f.r.boss.pose,'stomp');assert.deepEqual(f.hits.map(h=>h.id),[0]);
+f=fixture([.5],[{id:0,x:400,y:100,alive:true},{id:1,x:400,y:105,alive:true}]);f.step();assert.equal(f.r.boss.action.kind,'jump');assert.equal(f.r.boss.pose,'rear');f.players[0].x=700;f.step(C.jumpWindup);assert(f.r.boss.airborne);f.step(C.jumpFlight);assert(!f.r.boss.airborne);near(f.r.boss.x,400);near(f.r.boss.y,100);assert.equal(f.r.boss.pose,'stomp');assert.deepEqual(f.hits.map(h=>h.id),[1]);
+f=fixture([.9],[{id:0,x:20,y:0,alive:true},{id:1,x:400,y:0,alive:true}]);f.step();assert.equal(f.r.boss.action.kind,'jump');assert.equal(f.r.boss.action.to.x,400);O.stop(f.r);assert(!f.r.boss.action&&!f.r.boss.airborne);
+// Both adapters actually use the shared controller, and cancel on scripted phase transition.
+let r=R.makeRun({difficulty:'veteran',party:1},()=>.5);R.setupPhase(r,0);Object.assign(r.player,{x:400,y:0});r.boss.nextAttack=0;r.boss.nextSpit=Infinity;R.step(r,1/60);assert.equal(r.boss.action.kind,'jump');R.step(r,C.jumpWindup);assert(r.boss.airborne);R.beginMechanic(r);assert(!r.boss.action&&!r.boss.airborne);assert.equal(r.mechanic.script.find(x=>x.type==='stomp').t,R.T.stompWindup);
+r=D.makeRun({party:4,layout:'standard',npcTaunt:false},()=>.5);r.boss.nextAttack=0;r.boss.nextSpit=Infinity;D.step(r);assert.equal(r.boss.action.kind,'stomp');D.spawn(r);assert(!r.boss.action&&!r.boss.airborne);
+assert.equal(R.SUPPORT_GROUND.pulse.stroke,'#ffffff');assert.match(R.SUPPORT_GROUND.pulse.fill,/rgba\(0,0,0,\./);assert.equal(R.SUPPORT_GROUND.echoes.stroke,'#70d7ac');
+console.log('PASS shared ordinary combat: 1/2/3 locked wall charges, cooldown, short wall travel, stomp preference, locked/hidden jump and landing collision, both adapters, scripted phase cancellation, support colors');
