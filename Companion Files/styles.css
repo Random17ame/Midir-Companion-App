@@ -2429,3 +2429,6 @@ html[data-rune-orientation="vertical"] .ogham-system .ogham-rune-art .ogham-word
 
 /* Litany measured gear calibration */
 .hsl-calibration{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;grid-column:1/-1;align-items:end;min-width:0}.hsl-calibration>button,.hsl-calibration>small{grid-column:1/-1}.hsl-calibration>small{overflow-wrap:anywhere}.hsl-calibration button:disabled{opacity:.5}
+
+/* Weekly quest reference uses the existing book layout. */
+.weekly-settings{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.25rem .75rem;margin:.5rem 0;font-size:.85rem}.weekly-settings dt{opacity:.75;overflow-wrap:anywhere}.weekly-settings dd{margin:0;overflow-wrap:anywhere}.weekly-book-reference{padding:.35rem .75rem;max-height:40vh;overflow:auto;flex-shrink:0}.weekly-book-reference summary{cursor:pointer}.weekly-book-reference h3{margin:.5rem 0}.weekly-quest-shortcut{margin:.4rem 0}.weekly-book-reference p{margin:.4rem 0}

@@ -1,0 +1,4 @@
+# 0.4.21 — Gate 3 progression and temporary arena
+
+- Add 14 Gate 3 achievements for practice, mist reaction, survival, party protection, five-halo clears and 25 Standard clears. Standard requires default attack calibration, at least eight attacks, unguided and March Song at most 65%. Save Gate 3 progress in existing profile backups; no weekly roster or Training Point changes.
+- Temporarily reuse Gate 2 floor, arena radius, pitched camera presets, right-drag, zoom and mobile camera stick. Add original vector Midir stand-in with white feathered wings, blond hair and dark teal clothing. Three/five floating orbs fan over the shoulders and emit green particles only during the mist phase; ground collision rays retain their world origins. The Gate 3 map, boss likeness and attack calibration are provisional.

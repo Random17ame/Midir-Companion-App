@@ -1,0 +1,12 @@
+'use strict';
+const assert=require('node:assert/strict');require('../Companion Files/content-movement.js');require('../Companion Files/content-gate3.js');const G=global.MIDIR_GATE3,M=global.MIDIR_CONTENT_MOVEMENT;
+const stepTo=(r,t)=>{while(!r.done&&r.elapsed<t-1e-8)G.step(r,Math.min(G.T.step,t-r.elapsed));};
+const run=c=>G.makeRun({rounds:2,...c},()=>.5);
+for(const halos of [3,5])for(const party of [1,2,4,8]){let r=run({halos,party});let a=G.startLaser(r);assert(a.lock<3);stepTo(r,a.lock-.015);assert(G.taunt(r));assert(!G.taunt(r));stepTo(r,a.lock);assert.equal(a.beams.length,halos);assert(a.beams.every(b=>b.target===0));assert(!G.taunt(r));const ray=a.beams[0],old=G.beamEnd(ray,r.player);r.player.x+=50;assert.notDeepEqual(G.beamEnd(ray,r.player),old);assert.equal(ray.target,0);stepTo(r,a.fire-.2);r.player.anchor.loaded=true;assert(G.anchor(r,r.player,{x:r.player.x+100,y:r.player.y}));stepTo(r,a.fire);assert(r.player.alive);assert.equal(r.stats.laserDodges,1);}
+let r=run({party:4,halos:3});let a=G.startLaser(r);stepTo(r,a.lock);const ids=a.beams.map(b=>b.target);assert.equal(new Set(ids).size,3);assert(!G.taunt(r));assert.deepEqual(a.beams.map(b=>b.target),ids);
+r=run({party:1,halos:5});a=G.startLaser(r);stepTo(r,a.lock);r.player.anchor.loaded=true;stepTo(r,a.fire);assert(r.player.hp<100&&r.stats.laserDodges===0,'loading alone is not immunity');
+r=run({party:1,halos:3});a=G.startCircle(r,r.player);for(let i=0;i<4;i++){r.player.x+=r.config.circleRadius+2;G.step(r);}assert.equal(a.circles.length,3);assert(a.circles[0].x!==a.circles[1].x);assert(a.circles[0].hit<a.circles[2].hit);stepTo(r,a.circles.at(-1).hit);assert(r.player.alive);
+r=run({party:2});a=G.startCircle(r,r.player);Object.assign(r.people[1],{x:r.player.x,y:r.player.y});r.people[1].anchor.loaded=true;stepTo(r,G.T.stackTime+.1);assert.equal(r.player.hp,1,'stacking triggers early impact');assert(r.elapsed<a.circles[0].hit);
+r=run({party:1});a=G.startCircle(r,r.player);stepTo(r,a.last.hit-.2);r.player.anchor.loaded=true;assert(G.anchor(r,r.player,{x:r.player.x+20,y:r.player.y}));stepTo(r,a.last.hit);assert(r.player.alive);assert.equal(r.stats.circleDodges,1);
+r=run({party:1});a=G.startLaser(r);r.paused=true;G.step(r,10);assert.equal(r.elapsed,0);assert(!G.taunt(r));r.paused=false;assert(G.taunt(r));assert(G.config({mist:10}).mist<3);assert.equal(G.config({}).mist,2.2);assert.equal(G.config({}).march,65);
+console.log('PASS Gate 3: 3/5 halos, solo/party, exact taunt lock, moving targets, Anchor timing, linked circles/cap, early stacked detonation, pause');

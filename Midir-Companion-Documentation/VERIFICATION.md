@@ -1,6 +1,47 @@
 # Verification ledger
 
-**Current release:** 0.4.17b. Historical entries record the checks performed for their own release, not new execution.
+**Current release:** 0.4.23. Historical entries record the checks performed for their own release, not new execution.
+
+## 0.4.23 — Gate 3 survival and quest preparation
+
+- PASS: all 47 deployment regression commands, including exact finite boss HP timers, pause, Endless, progressive damage, fatal-at-1 major damage, recovery/cooldown, personal and party failure, new achievement predicates, 186 catalog presets and legacy 172-preset synchronization. Historical damage assertions were updated to the new HP model rather than immediate death. Five seeded automated timing-policy clears per configuration (Normal solo, Normal four-player, Advanced four-player, Hard eight-player Mixed) all cleared. These are not human difficulty measurements.
+- PASS: isolated Gate 3 and Weekly UI Chromium checks at desktop 1200×850, portrait 390×844, and landscape 844×390, including potion hotkey/cooldown, mode setup, existing skills, and duplicate-safe Weekly claim flow with a mock API. Production staging passed with 523 public files. No deployment or live claims. Gate 3 missions still require coordinated bot and Worker rollout, and actual human playthrough/calibration is pending.
+
+## 0.4.22 — Gate 3 flight, Defense and laser effects
+
+- PASS: 46 deployment regression commands including new `content0422_gate3_idle_test.js`: exact radii and warning time, Defense consumption and bonus only on impact, nonlethal minor hits, jet direction/distance and boundary truncation, translated beam origins, immutable taunt lock, no simultaneous major/minor attacks, scorch expiry and pause. Existing Gate 3 and Weekly Quest tests pass.
+- PASS: isolated Chromium `content0420_gate3_browser_test.py` at 1200×850, 390×844 and 844×390, including Defense score and key migration/rebind, red/green pixels, jet rendering calls, Anchor, TT, pause and layout. Production staging passed (523 public files). No hosted deployment, physical-device playthrough or measured live timing test.
+- New visual/cadence values and minor damage/score are provisional. Temporary Gate 2 floor and vector boss retained; no new shared currency, weekly roster or backend changes.
+
+## 0.4.21 — Gate 3 progression and temporary arena
+
+- PASS: 44 Node regression commands, artwork integrity, production staging, Gate 3 projection/inverse, award idempotence, Standard/guided eligibility and clear milestones. Isolated Chromium tests pass desktop, portrait and landscape for mist, taunt, Anchor Rush, pause and remapping.
+- Existing artwork and icon bytes unchanged; only a new original Gate 3 vector sprite was added. Full live-game calibration, physical devices, full app navigation and real service-worker upgrade remain unverified. No deployment or backend changes.
+
+## 0.4.20 — Gate 3 practice
+
+- PASS: 44 deployment regression commands, including `content0420_gate3_test.js` for 3/5 halos, 1–8 party sizes (representative 1/2/4/8), immediate TT in mist, immutable target assignment at lock, moving beam targets, Anchor timing, linked circle cap, provisional stacked detonation and pause. The historical navigation assertion now checks the playable Gate 3 entry. Existing weekly presets, attempts, gateway and Gate 1/2 tests pass.
+- PASS: isolated Chromium `content0420_gate3_browser_test.py` at 1200×850, 390×844 and 844×390. Checks green mist pixels, keyboard TT, all five links, Anchor click, pause/resume, right-click Tab binding, return to setup and horizontal fit. This is a module fixture, not a complete hosted app or real device playthrough.
+- PASS: production staging with approved Pages origin (522 public files); all 459 existing artwork/icon files byte-identical to 0.4.19a. Actual Midir artwork, measured live geometry and timing, full fight, exact TT cooldown, native touch and hosted deployment remain unverified. No reward/weekly roster or Worker changes. No production deployment performed.
+
+## 0.4.19a — Same-origin Weekly Quests gateway
+
+- PASS: all 43 deployment regression commands, including exact gateway path/method allowlist, service-binding-only dispatch, request bounds, origin checks, credential stripping, no redirect/internal-error forwarding, API status capability filtering and service-worker API cache exclusion. All 172 presets and tracked-attempt regressions passed.
+- PASS: isolated Chromium Weekly interface at 1200×850, 390×844 and 844×390 with mocked same-origin HTTPS API. Verified banner activation, progress, bookcase and future claim contract. Actual schedule-only Worker from the integration bundle also passed status/current and absent participation endpoint checks through a mocked binding and empty local database fixture.
+- PASS: production staging with the approved Pages origin and release tag (521 public files); the static tree contains no legacy event-service origin. Wrangler deployment now runs from the repository root to discover Functions; route configuration limits Functions to the event API. No real Cloudflare deployment, Wrangler compilation, service-binding verification on the live host, or live claims were performed. Existing production backend, database and scheduler remain untouched. Backend reward endpoints and production abuse controls still require verification/implementation before claims are enabled.
+
+## 0.4.19 — Weekly Quest attempts and milestones
+
+- PASS: 42 deployment regression commands including 172 canonical mission comparators, activation, matching settings, duplicate result protection, first attempt, three failures, fourth-attempt clear, ten failures, profile recovery, owner isolation, deadline, storage rollback and multi-wave progress. All 13 activity adapters are wired; exhaustive live-game mission calibration is not claimed.
+- PASS: isolated Chromium Weekly UI at desktop, portrait and landscape using mocked event responses and a mocked game navigation target. Tested activation, banner dismissal, book reference, tracked first-attempt submission and stack presentation. Not full hosted gameplay or native-device verification.
+- Local attempt state remains in the normal profile. Participation and first-attempt milestones require an updated events service. Production has not been changed by this release preparation.
+
+
+## 0.4.18 — Weekly Quests
+
+- PASS: all 41 deployment regression commands, including validation of all 172 mission presets, normalized identities, repeatable award totals, restored cache projection and mock API requests. Existing achievement catalog and offline-cache checks passed.
+- PASS: isolated Chromium Weekly UI and Achievement Book tests at 1200×850, 390×844 and 844×390 using mock responses and a simulated HTTPS predicate. Verified consent before sending usernames, one claim, repeated synchronization without duplicate credit, 16-entry Weekly shelf, stack display and navigation dispatch. This is not a full application or real-device test.
+- PASS: production staging with placeholder HTTPS origins. Live CORS, deployed claims, production database and hosted gameplay remain unverified. Online quests remain unconfigured in the portable source. Sharing and public results presentation are not implemented.
 
 ## 0.4.17b — Walking speed calibration
 

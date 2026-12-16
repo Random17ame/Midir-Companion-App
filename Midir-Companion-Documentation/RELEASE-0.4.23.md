@@ -1,0 +1,5 @@
+# 0.4.23 — Gate 3 survival, recovery and quest preparation
+
+Normal, Advanced and Hard clear at zero boss HP after 100/300/500 active seconds. Endless drains every five seconds to 1% and continues until failure. Legacy attack-count drill remains. Personal/full-party survival rules; full recovery potion H, 30s cooldown. Allies use their own potion at 35 HP or lower. Dangerous circles and sub-20% lasers reduce a surviving actor to 1 HP; another major hit at 1 HP kills. Earlier laser damage scales from 20% at full boss HP to 80% at 20% (provisional). Dodges exclude damaging hits. Preserve existing 22 achievements and add 14, including recovery, mode clears, survival, precision and two secrets. Add client support for 14 Gate 3 weekly presets and four weekly awards, retaining the existing 172-preset server and frozen 13-game collection. New presets require coordinated bot and server updates before publication.
+
+The temporary arena and existing artwork remain unchanged. Live catalog activation and balance validation are pending.

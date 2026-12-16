@@ -1,5 +1,52 @@
 # Historical changelog
 
+## 0.4.23 — Gate 3 survival, recovery and quest preparation
+
+- Normal, Advanced and Hard clear at zero boss HP after 100/300/500 active seconds. Endless drains every five seconds to 1% and continues until failure. Legacy attack-count drill remains. Personal/full-party survival rules; full recovery potion H, 30s cooldown. Allies use their own potion at 35 HP or lower. Dangerous circles and sub-20% lasers reduce a surviving actor to 1 HP; another major hit at 1 HP kills. Earlier laser damage scales from 20% at full boss HP to 80% at 20% (provisional). Dodges exclude damaging hits. Preserve existing 22 achievements and add 14, including recovery, mode clears, survival, precision and two secrets. Add client support for 14 Gate 3 weekly presets and four weekly awards, retaining the existing 172-preset server and frozen 13-game collection. New presets require coordinated bot and server updates before publication. [1]
+
+[1] `Companion Files/content-gate3.js`, `weekly-quests.js`, `app.js`; `tests/content0423_gate3_hp_test.js`.
+
+## 0.4.22 — Gate 3 flight, Defense and laser effects
+
+- Midir continuously hovers and occasionally jets backward 300–400 world units (15–20 m, shortened at the temporary arena boundary), with a fading red trail. Halo world origins and rendered orbs follow the boss. Repositioning and minor attacks are restricted to intermissions.
+- Minor circles target a living player and pop after 1.5 s at radius 31.35 units (3.135 m diameter, 95% of original 33-unit Spit). Load rebindable Defense (F by default; conflict-safe migration) and remain in the circle to block for +5 run-local bonus points; the block consumes Defense. Unblocked minor hits deal 5% nonlethal HP damage. Defense does not protect from major attacks. Dangerous-circle radius remains 100 units (10 m diameter).
+- Green mist remains the immediate TT window; target lock switches orbs to red mist. Bright red tracking beams flicker three times in the final flash window, then fire intensely; a short-lived fiery scorch remains on the ground. Existing hit timing and target-lock rules are preserved. A small directional mist-color cue appears only if all orbs are offscreen. All new cadence, chip damage, score and effect-duration values are provisional practice tuning. No Training Point, Weekly Quest, backend or existing artwork changes.
+
+[1] `Companion Files/content-gate3.js`, `content-movement.js`; `tests/content0422_gate3_idle_test.js`, `tests/content0420_gate3_browser_test.py`.
+
+## 0.4.21 — Gate 3 progression and temporary arena
+
+- Add 14 Gate 3 achievements for practice, mist reaction, survival, party protection, five-halo clears and 25 Standard clears. Standard requires default attack calibration, at least eight attacks, unguided and March Song at most 65%. Save Gate 3 progress in existing profile backups; no weekly roster or Training Point changes.
+- Temporarily reuse Gate 2 floor, arena radius, pitched camera presets, right-drag, zoom and mobile camera stick. Add original vector Midir stand-in with white feathered wings, blond hair and dark teal clothing. Three/five floating orbs fan over the shoulders and emit green particles only during the mist phase; ground collision rays retain their world origins. The Gate 3 map, boss likeness and attack calibration are provisional.
+
+## 0.4.20 — Gate 3 practice
+
+- Add an independent Midir Divine Edge / Divine Spear calibration drill with mixed, laser-only and circle-only practice. Green halo mist precedes target lock; immediate Tenacious Taunt during that window redirects all beams to the player, never after lock. Target tracking, flash, Anchor Rush timing, linked circles and party overlap practice use adjustable provisional geometry. Existing weekly catalog and Gate 1/2 mechanics remain unchanged. [1]
+
+[1] `Companion Files/content-gate3.js`, `app.js`, `lazy-features.js`; `tests/content0420_gate3_test.js`.
+
+## 0.4.19a — Same-origin Weekly Quests gateway
+
+- Hosted Weekly Quests now use the application’s own HTTPS origin. Offline play, local attempts and the Achievement Book are unchanged. The existing release workflow includes a narrowly scoped Pages Function for weekly event requests; online rewards still depend on backend readiness. [1]
+
+[1] `functions/api/events/[[path]].js`, `Companion Files/weekly-quests.js`, `tools/build-pages.py`, `.github/workflows/deploy-pages.yml`; `tests/weekly0419a_gateway_test.js`.
+
+## 0.4.19 — Weekly Quest attempts and milestones
+
+- Expand the Weekly volume with participation, variety, streak, per-game mastery, Maximum-tier and first-attempt milestones. Each activity's Mythic award requires completing its Maximum-tier quest. Existing repeatable counters are preserved. [1]
+- Start a weekly challenge from the Vault banner to open the featured minigame with required settings and activate tracking. Subsequent qualifying runs count from ordinary navigation. The banner becomes a compact Weekly shortcut; the book retains requirements, attempts, failures and clear status. Locked protocols and occupied Tower Range Lab campaigns retain normal progression and require manual selection if automatic setup is unavailable. [1]
+- Record qualifying starts, clears and failures locally, including interrupted attempts recovered from profile storage. Multi-round objectives use their actual session/campaign semantics; qualifying Tower Range Lab waves accumulate for the week. Add three attempt milestones, including recovery after repeated failures. Manual claims remain available; first-attempt credit uses the tracked successful run. [1]
+
+[1] `Companion Files/weekly-quests.js`, `app.js`, the 13 activity adapters; `tests/weekly0419_attempts_test.js`, `tests/weekly0418_browser_test.py`.
+
+
+## 0.4.18 — Weekly Quests
+
+- Add a Weekly volume to the Achievement Book with 13 game awards, universal, full collection and maximum-tier awards; counts stack from accepted weekly completions. Existing ordinary collection thresholds remain unchanged.
+- Add optional online weekly quest discovery, challenge navigation, username participation and reward synchronization. Ordinary play and profiles remain local and offline-capable. Online quests require publisher configuration. [1]
+
+[1] `Companion Files/weekly-quests.js`, `app.js`, `host-config.js`, `i18n.js`; `tests/weekly0418_test.js`.
+
 ## 0.4.17b — Walking speed calibration
 
 - Increase base walking speed by 10% from 0.4.17a in Pizza, Storm Rush and Horse DDR for players and NPCs. March Song settings, skill travel, attack geometry and Giant Survival remain unchanged. [1]

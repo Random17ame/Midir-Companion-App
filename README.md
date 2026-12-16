@@ -1,4 +1,4 @@
-# Arcana Companion 0.4.17b
+# Arcana Companion 0.4.23
 
 An independent, offline-capable Mabinogi training companion, with Arcana practice, minigames, equipment simulators, calculators and an Achievement Book. AI was used in developing the application.
 
@@ -10,7 +10,7 @@ An independent, offline-capable Mabinogi training companion, with Arcana practic
 
 ## Data and privacy
 
-Progress and profiles are local to your browser; Static hosting does not synchronize them. Use Settings → Your progress → Backup regularly, especially before clearing storage or moving devices. Different browser origins and devices have separate storage. Never commit personal data or backups to the public repository.
+Ordinary progress and profiles are local to your browser. Optional online Weekly Quests synchronize only weekly achievement counts by reported username; the rest of the app remains local. Use Settings → Your progress → Backup regularly, especially before clearing storage or moving devices. Different browser origins and devices have separate storage. Never commit personal data or backups to the public repository.
 
 Companion does not capture live gameplay or authenticate Mabinogi accounts. Training damage, simulated economy rates and provisional calculator models are not verified live-game calculations.
 
@@ -18,7 +18,7 @@ Companion does not capture live gameplay or authenticate Mabinogi accounts. Trai
 
 - [Documentation home](Midir-Companion-Documentation/README.md)
 - [Current features — all 23 guides](Midir-Companion-Documentation/CURRENT-FEATURES.md)
-- [Current release notes](Midir-Companion-Documentation/RELEASE-0.4.17b.md)
+- [Current release notes](Midir-Companion-Documentation/RELEASE-0.4.23.md)
 - [Historical changelog](Midir-Companion-Documentation/CHANGELOG.md)
 - [Design and testing principles](Midir-Companion-Documentation/DESIGN-AND-TESTING-PRINCIPLES.md)
 - [Verification record and limits](Midir-Companion-Documentation/VERIFICATION.md)

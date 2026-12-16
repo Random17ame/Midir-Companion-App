@@ -478,3 +478,12 @@ Seven public Vertrag Party Challenge awards recognize standardized Veteran four-
 6. [Imported projection cache regression](../../tests/achievement0325_projection_test.js).
 7. [Persistent projection regression](../../tests/achievement0326_persistence_test.js) and [scoped Book browser regression](../../tests/book0326_scoped_browser_test.py).
 8. [Prestige and section catalog regression](../../tests/book0336b_catalog_test.js).
+
+## Weekly Quests
+
+The Weekly bookcase volume has 16 repeatable awards: 13 activity awards, one universal award, one full-set award, and one maximum-tier award. The displayed stack is the synchronized count; each full set of all 13 activities adds one collection stack. Weekly awards do not change ordinary collection milestones. Open Weekly Quest in the Vault to view the current challenge, navigate to its game, and claim a reward when online participation is available. Username disclosure occurs before participation. Ordinary offline play remains independent; the last saved weekly counts remain available in the matching profile, including backups. Online participation is currently supported on the configured hosted HTTPS application; portable play remains offline-capable.
+
+
+### Gate 3 survival and weekly expansion (0.4.23)
+
+Gate 3 has 36 local achievements, retaining all 22 existing IDs. Four Gate 3 weekly entries (repeatable participation, three completions, five completions, Maximum clear) expand the Weekly catalog to 90 definitions. The original 13-game collection is frozen. Existing 172-preset services synchronize as before; the 14 new presets are not publishable until the service and event producer are updated.

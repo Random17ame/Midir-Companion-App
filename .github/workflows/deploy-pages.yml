@@ -53,6 +53,10 @@ jobs:
           node tests/content0415_movement_pressure_test.js
           node tests/content0416_gate1_camera_test.js
           node tests/content0417_ordinary_combat_test.js
+          node tests/content0420_gate3_test.js
+          node tests/content0421_gate3_progress_test.js
+          node tests/content0422_gate3_idle_test.js
+          node tests/content0423_gate3_hp_test.js
           node tests/content046s_fidelity_test.js
           node tests/vertrag046s_movement_test.js
           node tests/vertrag047_sprite_test.js
@@ -72,6 +76,9 @@ jobs:
           node tests/pig041h_balance_test.js
           node tests/arcana040_archive_test.js
           node tests/localization0310_vm_test.js
+          node tests/weekly0418_test.js
+          node tests/weekly0419_attempts_test.js
+          node tests/weekly0419a_gateway_test.js
           node tests/storage0412a_diagnostic_test.js
           node tests/hs_litany_0413_breakpoints_test.js
       - name: Deploy production release
@@ -83,5 +90,6 @@ jobs:
           set -euo pipefail
           test -n "$CLOUDFLARE_API_TOKEN"
           test -n "$CLOUDFLARE_ACCOUNT_ID"
-          cd "$RUNNER_TEMP"
+          # Wrangler discovers functions/ in the checked-out repository root.
+          cd "$GITHUB_WORKSPACE"
           npx --yes wrangler@4 pages deploy "$RUNNER_TEMP/arcana-pages" --project-name "$PAGES_PROJECT" --branch "$PAGES_BRANCH"
