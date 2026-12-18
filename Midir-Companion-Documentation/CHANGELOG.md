@@ -1,5 +1,9 @@
 # Historical changelog
 
+## 0.4.27b — Localization maintenance
+
+- Translate the offline version badge dynamically in Korean and Spanish, including future version suffixes. Preserve gameplay and artwork.
+
 ## 0.4.27a — Maintenance
 
 No gameplay or artwork changes.
