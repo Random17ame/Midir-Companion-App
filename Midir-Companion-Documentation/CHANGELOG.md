@@ -1,5 +1,47 @@
 # Historical changelog
 
+## 0.4.28h — Gate 3 setup simplification
+
+- Shared button-based party size and difficulty setup; regular practice uses the full encounter.
+- Personal survival determines clear; keeping the party alive is an additional goal and never ends a run early. Existing achievement IDs are preserved and former isolated-pattern achievements are obtainable in mixed practice.
+- Published weekly quest settings remain compatible through a temporary weekly-only preset.
+
+## 0.4.28g — Gate 3 sprite isolation
+
+- Corrected the uneven attack-atlas frame boundaries and isolated all attack, orb and beam texture samples.
+- Pixel-aligned hover strips prevent sampling seams; approved artwork and combat behavior remain unchanged.
+
+## 0.4.28f — Gate 3 orb summoning
+
+- The chase orb appears on a randomly chosen visible side of the boss, at its initial 5.5 m orbital radius. The orb holds its boss-relative position until its movement begins, with no early contact damage.
+
+## 0.4.28e — Gate 3 idle and spell animation
+
+- Three looping vortex frames and a distinct spark-release frame on orb shrinkage, including Defense and final clearance.
+- Gentle wing-only hover poses sampled from the approved character art; subtle mist and flicker on green warning halos.
+- Combat timings, targeting, orb spiral and collision are unchanged.
+
+## 0.4.28d — Gate 3 attack artwork
+
+- Original illustrated attack sprites for the orb, halos, circle rims, impacts, lasers and backward dash trails.
+- Approved boss artwork and all calibrated combat timings, scales and collision rules remain unchanged.
+
+## 0.4.28c — Gate 3 sprite refinement
+
+- Refined the original winged boss artwork with more anime-inspired rendering and long blonde hair.
+- Preserved the boss scale, existing attack effects and combat mechanics.
+
+## 0.4.28b — Gate 3 laser and visual refinement
+
+- Thin laser warnings pulse only in opacity; directions freeze for the last 0.2 seconds before discharge.
+- Original detailed winged boss art, textured energy attacks, and reference-based scale adjustments.
+- Smaller orb and tighter initial spiral; three 8.8-second turns and the 15 m late-fight endpoint remain.
+
+## 0.4.28a — Gate 3 orb and Defense
+
+- Slower orb with three 8.8-second outward spirals, growing in pitch at lower Midir HP; final radius reaches 15 m in the late phase.
+- Defense permits movement at 70% of ordinary speed and shows the loaded skill icon above the character.
+
 ## 0.4.28 — Weekly quest invitations
 
 - Centered, animated weekly challenge banner on every page with game-specific flavor, mission requirements, dates and achievement rewards.
