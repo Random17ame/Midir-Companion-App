@@ -2432,3 +2432,44 @@ html[data-rune-orientation="vertical"] .ogham-system .ogham-rune-art .ogham-word
 
 /* Weekly quest reference uses the existing book layout. */
 .weekly-settings{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.25rem .75rem;margin:.5rem 0;font-size:.85rem}.weekly-settings dt{opacity:.75;overflow-wrap:anywhere}.weekly-settings dd{margin:0;overflow-wrap:anywhere}.weekly-book-reference{padding:.35rem .75rem;max-height:40vh;overflow:auto;flex-shrink:0}.weekly-book-reference summary{cursor:pointer}.weekly-book-reference h3{margin:.5rem 0}.weekly-quest-shortcut{margin:.4rem 0}.weekly-book-reference p{margin:.4rem 0}
+
+/* Weekly quest: a compact gold invitation centered in the shared page header. */
+#weekly-header-banner[hidden]{display:none!important}
+body>header:has(#weekly-header-banner:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.25fr) minmax(0,1fr);align-items:center;gap:14px;padding-top:16px;padding-bottom:12px}
+body>header:has(#weekly-header-banner:not([hidden]))>div:first-child h1{font-size:clamp(1.55rem,2.6vw,2.1rem)}
+body>header:has(#weekly-header-banner:not([hidden]))>.header-right{justify-self:end;align-items:flex-end;text-align:right;min-width:0}
+#weekly-header-banner{min-width:0;width:100%;justify-self:center}
+.weekly-header-feature{position:relative;isolation:isolate;overflow:hidden;border:1px solid #d4a654;border-radius:12px;background:radial-gradient(ellipse at 3% 25%,#9d692c55,transparent 45%),linear-gradient(120deg,#2b2039 0%,#26304b 52%,#342535 100%);box-shadow:0 0 16px #eac05e24,inset 0 0 18px #ffde8510;color:#fff5d8;animation:weekly-halo 10s ease-in-out infinite}
+.weekly-header-feature::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(112deg,transparent 38%,#ffe7a025 47%,#fff6d54d 50%,#ffe7a025 53%,transparent 62%);transform:translateX(-115%);animation:weekly-shimmer 10s ease-in-out infinite}
+.weekly-banner-inner{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px}
+.weekly-trophy{display:grid;place-items:center;flex:none;font-size:30px;line-height:1;filter:drop-shadow(0 0 8px #f9cf6d8c)}
+.weekly-banner-copy{min-width:0;overflow-wrap:anywhere;line-height:1.28}
+.weekly-banner-kicker{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 8px;color:#f8cf77;font-size:.72rem;line-height:1.2}
+.weekly-banner-kicker strong{text-transform:uppercase;letter-spacing:.09em;font-size:.78rem;font-weight:850}
+.weekly-banner-kicker span{white-space:nowrap;color:#e8d7b3;font-weight:650}
+.weekly-banner-flavor{font-size:.92rem;font-weight:760;margin:4px 0 2px;color:#fff4d4}
+.weekly-banner-objective{font-size:.77rem;color:#edf0fa}
+.weekly-banner-tier{text-transform:capitalize}
+.weekly-banner-objective strong{font-weight:700;color:#fff3d1}
+.weekly-banner-reward{font-size:.74rem;color:#f5cf80;margin-top:4px}
+.weekly-banner-begin{white-space:nowrap;padding:9px 10px;font-size:.72rem;font-weight:850;letter-spacing:.035em;text-transform:uppercase;border:1px solid #ffde91;border-radius:8px;background:linear-gradient(180deg,#ffe19b,#e9ab4c);color:#2b1b13;box-shadow:0 3px 12px #09081780}
+.weekly-banner-begin:hover{background:linear-gradient(180deg,#fff1c8,#f7c874);color:#24170d}
+.weekly-banner-begin:focus-visible,.weekly-header-progress:focus-visible{outline-color:#fff3cf}
+.weekly-banner-begin:disabled{opacity:.65;cursor:wait}
+.weekly-header-compact{max-width:350px}
+.weekly-header-progress{display:flex;width:100%;align-items:center;gap:10px;padding:8px 12px;text-align:left;background:linear-gradient(110deg,#30263a,#1e2c42);border-color:#a88148;color:#f5d898}
+.weekly-header-progress:hover{background:#3a3044}
+.weekly-header-progress .weekly-trophy{font-size:24px}
+.weekly-header-progress>span:nth-child(2){flex:1;min-width:0}
+.weekly-header-progress strong,.weekly-header-progress small{display:block;line-height:1.3}
+.weekly-header-progress small{color:#e1d6c5;font-size:.73rem;overflow-wrap:anywhere}
+@keyframes weekly-shimmer{0%,65%{transform:translateX(-115%)}82%,100%{transform:translateX(115%)}}
+@keyframes weekly-halo{0%,60%,100%{box-shadow:0 0 12px #eac05e24,inset 0 0 18px #ffde8510}74%{box-shadow:0 0 21px #f8ce6270,inset 0 0 18px #ffde8524}}
+@media(max-width:880px){
+ body>header:has(#weekly-header-banner:not([hidden])),html[data-midir-mobile="true"] body>header:has(#weekly-header-banner:not([hidden])){grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:10px 12px}
+ body>header:has(#weekly-header-banner:not([hidden]))>.header-right{grid-column:2;grid-row:1}
+ #weekly-header-banner{grid-column:1/-1;grid-row:2;max-width:620px}
+ .weekly-header-compact{max-width:350px!important}
+}
+@media(max-width:480px){.weekly-banner-inner{grid-template-columns:30px minmax(0,1fr);gap:6px 8px;padding:8px 10px}.weekly-trophy{font-size:25px;align-self:start;margin-top:3px}.weekly-banner-begin{grid-column:2;justify-self:start;padding:7px 12px;min-height:34px}.weekly-banner-flavor{font-size:.86rem}.weekly-banner-objective{font-size:.76rem}}
+@media(prefers-reduced-motion:reduce){.weekly-header-feature,.weekly-header-feature::after{animation:none}.weekly-header-feature::after{display:none}}

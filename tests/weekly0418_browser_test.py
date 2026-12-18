@@ -23,15 +23,33 @@ with sync_playwright() as p:
     for width,height in [(1200,850),(390,844),(844,390)]:
         pg=browser.new_page(viewport={'width':width,'height':height},has_touch=width<500,is_mobile=width<500);pg.set_default_timeout(5000)
         errors=[];pg.on('pageerror',lambda e:errors.append(str(e)))
-        pg.set_content('<meta name="viewport" content="width=device-width,initial-scale=1"><div id="app"></div>');pg.add_style_tag(content=(root/'Companion Files/styles.css').read_text());pg.add_script_tag(content=(root/'Companion Files/weekly-quests.js').read_text());pg.add_script_tag(content=script)
+        header=(root/'index.html').read_text().split('<body>',1)[1].split('</header>',1)[0]+'</header>';pg.set_content('<meta name="viewport" content="width=device-width,initial-scale=1">'+header+'<div id="app"></div>');pg.add_style_tag(content=(root/'Companion Files/styles.css').read_text());pg.add_script_tag(content=(root/'Companion Files/weekly-quests.js').read_text());pg.add_script_tag(content=script)
         def click(act):pg.locator(f'[data-act="{act}"]').click()
-        pg.locator('#weekly-quest-panel [data-act="weekly-play"]').wait_for();assert pg.evaluate('calls.length')==2
-        pg.locator('#weekly-quest-panel .weekly-username').fill('Tester');click('weekly-sync');pg.locator('[data-act="weekly-claim"]').wait_for();assert pg.evaluate('saved.characterName')=='Tester';assert pg.evaluate('queue.length')==0
-        click('weekly-play');pg.wait_for_function('routes.includes("hub:pig")&&state.arcana==="ek"');assert pg.evaluate('configured.mode')=='normal';assert pg.evaluate('weeklyTracker.record(event).attempts')==0
+        banner=pg.locator('#weekly-header-banner')
+        banner.locator('[data-act="weekly-play"]').wait_for();assert pg.evaluate('calls.length')==2
+        assert 'Weekly Pig Pursuit' in banner.inner_text() and '15 seconds' in banner.inner_text()
+        assert 'Keep those pesky pigs' in banner.inner_text()
+        assert banner.evaluate('e=>e.getBoundingClientRect().right<=innerWidth&&e.getBoundingClientRect().left>=0')
+        assert banner.evaluate('e=>e.scrollWidth<=e.clientWidth+1')
+        if width>880:
+            assert banner.evaluate('e=>Math.abs(e.getBoundingClientRect().left+e.clientWidth/2-innerWidth/2)<3')
+        else:
+            assert banner.evaluate('e=>e.getBoundingClientRect().top>=document.querySelector(".header-right").getBoundingClientRect().bottom-1')
+        pg.emulate_media(reduced_motion='reduce')
+        assert banner.evaluate('e=>getComputedStyle(e).animationName')=='none'
+        pg.emulate_media(reduced_motion='no-preference')
+        assert banner.evaluate('e=>getComputedStyle(e,"::after").animationName')=='weekly-shimmer'
+        # Promotion follows every page until the quest starts; opening the details also remains possible.
+        pg.evaluate('page("debuff")');banner.locator('[data-act="weekly-play"]').wait_for()
+        pg.evaluate('page("vault")');pg.locator('#weekly-quest-panel [data-act="weekly-book"]').click()
+        pg.locator('#weekly-book-panel .weekly-username').fill('Tester');pg.locator('#weekly-book-panel [data-act="weekly-sync"]').click();pg.locator('#weekly-book-panel [data-act="weekly-claim"]').wait_for();assert pg.evaluate('saved.characterName')=='Tester';assert pg.evaluate('queue.length')==0
+        click('achievement-book-close');pg.evaluate('page("content")')
+        banner.locator('[data-act="weekly-play"]').click();pg.wait_for_function('routes.includes("hub:pig")&&state.arcana==="ek"');assert pg.evaluate('configured.mode')=='normal';assert pg.evaluate('weeklyTracker.record(event).attempts')==0
+        banner.locator('[data-act="weekly-book"]').wait_for();assert 'In progress' in banner.inner_text()
         assert pg.evaluate('weeklyTracker.begin("pig",{mode:"hard"})===null');assert pg.evaluate('(()=>{let t=weeklyTracker.begin("pig",{mode:"normal"});return weeklyTracker.result(t,{survivalSeconds:15})})()')
-        pg.evaluate('page("vault")');pg.locator('[data-act="weekly-book"]').wait_for();assert pg.locator('#weekly-quest-panel [data-act="weekly-play"]').count()==0
-        click('weekly-book');assert pg.locator('.chronicle-cover h2').inner_text()=='Weekly';pg.locator('#weekly-book-panel').get_by_text('Attempts:',exact=False).wait_for();assert 'Attempts: 1' in pg.locator('#weekly-book-panel').inner_text();assert pg.locator('#weekly-first-try').count()==0
-        click('weekly-claim');pg.locator('#weekly-book-panel').get_by_text('Completed',exact=True).last.wait_for();assert pg.evaluate('saved.weeklyProgress.awards["weekly-total"].count')==1;assert pg.evaluate('firstTrySent');assert pg.evaluate('queue.length')==2
+        pg.evaluate('page("debuff")');banner.locator('[data-act="weekly-book"]').click();assert pg.evaluate('state.page')=='vault';assert pg.locator('#weekly-quest-panel [data-act="weekly-play"]').count()==0
+        assert pg.locator('.chronicle-cover h2').inner_text()=='Weekly';pg.locator('#weekly-book-panel').get_by_text('Attempts:',exact=False).wait_for();assert 'Attempts: 1' in pg.locator('#weekly-book-panel').inner_text();assert pg.locator('#weekly-first-try').count()==0
+        click('weekly-claim');pg.locator('#weekly-book-panel').get_by_text('Completed',exact=True).last.wait_for();assert pg.evaluate('saved.weeklyProgress.awards["weekly-total"].count')==1;assert pg.evaluate('firstTrySent');assert pg.evaluate('queue.length')==2;assert 'Completed' in banner.inner_text()
         click('achievement-book-shelf');shelf=pg.locator('[data-act="achievement-book-filter:weekly"]');assert shelf.is_visible();shelf.click();assert pg.locator('.chronicle-cover h2').inner_text()=='Weekly'
         pg.evaluate('achBookNavigate(achievementBookModel.pages.findIndex(p=>p.section==="weekly"&&p.grade===1))');item=pg.locator('[data-act="catalog-details:weekly-game-pig"]');assert '×1' in item.inner_text();item.click();assert '×1' in pg.locator('.achievement-book-detail-page').inner_text()
         assert pg.locator('.chronicle-spread').evaluate('e=>e.scrollWidth<=e.clientWidth+1');click('achievement-book-close');assert not errors,errors

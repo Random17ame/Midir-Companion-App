@@ -1,5 +1,10 @@
 # Historical changelog
 
+## 0.4.28 — Weekly quest invitations
+
+- Centered, animated weekly challenge banner on every page with game-specific flavor, mission requirements, dates and achievement rewards.
+- Begin directly from the invitation; revisit progress and rewards through a compact shortcut.
+
 ## 0.4.27b — Localization maintenance
 
 - Translate the offline version badge dynamically in Korean and Spanish, including future version suffixes. Preserve gameplay and artwork.

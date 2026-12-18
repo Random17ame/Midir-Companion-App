@@ -81,6 +81,7 @@ jobs:
           node tests/arcana040_archive_test.js
           node tests/localization0310_vm_test.js
           node tests/weekly0418_test.js
+          node tests/weekly0428_banner_test.js
           node tests/weekly0419_attempts_test.js
           node tests/weekly0419a_gateway_test.js
           node tests/storage0412a_diagnostic_test.js
