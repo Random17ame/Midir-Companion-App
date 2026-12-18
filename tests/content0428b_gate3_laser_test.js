@@ -118,3 +118,12 @@ for(const [name,xs,ys] of [['spell-effects.png',bounds('VFX_X'),bounds('VFX_Y')]
 const beam=pngAlpha('crimson-beam.png');assert(beam.edge(0,231,beam.width,522,4,false,true)<=5,'beam top and bottom must fade to transparent; horizontal endpoints are intentional');
 const bossImage=pngAlpha('winged-sentinel-v3.png');assert(bossImage.edge(0,0,bossImage.width,bossImage.height,1)<=5,'approved art extends beyond sprite texture');
 console.log('PASS exact packaged PNG alpha: all 13 atlas frame gutters <=5/255 over four pixels, beam vertical margins and boss outer edges transparent');
+
+// Actual overhead bars for all live actors, including full HP, injured and deadly.
+rr=run(100,{party:4});context.run=rr;rr.player.hp=100;rr.player.shield=T.echoesShield[rr.config.mode]*.6;rr.people[1].hp=50;rr.people[2].hp=1;rr.people[3].alive=false;
+const rects=[];ctx.fillRect=(x,y,w,h)=>rects.push({x,y,w,h,style:state.fillStyle});paint();
+const bars=rects.filter(x=>['#70d7ac','#f5a85e','#ff5050'].includes(x.style)&&Math.abs(x.h-4*rr.camera.zoom)<1e-6);
+assert.equal(bars.length,3);near(bars[0].w+bars[1].w+bars[2].w,28*rr.camera.zoom*1.51);
+for(const bar of bars)assert(rr.people.filter(p=>p.alive).some(p=>Math.abs(bar.y-(G.projectAt(rr,p).y-62*rr.camera.zoom))<1e-6));
+const shields=rects.filter(x=>x.style==='#7bdcf4');assert.equal(shields.length,1);near(shields[0].w,28*rr.camera.zoom*.6);
+console.log('PASS overhead player and living teammate HP bars, actual fill widths and deadly color');

@@ -1,5 +1,15 @@
 # Historical changelog
 
+## 0.4.28j — Gate 3 party behavior
+
+- Adjusted NPC dodge reliability, shared potion cooldown, Echoes healing and overshields.
+- Unrestricted laser cadence with cooldown-aware perfect-pull achievements.
+
+## 0.4.28i — Gate 3 party training and cadence
+
+- Overhead health bars, a simulated Harmonic Saint casting regular Echoes of Salvation, and improved NPC dangerous-circle dodges.
+- Faster sequential attack cadence at high HP, extra dangerous-circle sequences, and preserved low-HP overlap rules.
+
 ## 0.4.28h — Gate 3 setup simplification
 
 - Shared button-based party size and difficulty setup; regular practice uses the full encounter.
