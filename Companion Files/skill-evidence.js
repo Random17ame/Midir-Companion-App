@@ -5,7 +5,7 @@
  */
 window.MIDIR_SKILL_EVIDENCE=(()=>{
  'use strict';
- const ACTION=0x7926,EFFECT=0x9093,DELAYED=0x9095;
+ const ACTION=0x7926,NEW_ACTION=0x7936,EFFECT=0x9093,DELAYED=0x9095;
  const validId=v=>{const s=String(v??'');return /^\d{1,9}$/.test(s)&&Number(s)>0&&Number(s)!==9999?s:''};
  const asNumber=(v)=>Number.isFinite(Number(v))?Number(v):null;
  const namedCues=new Map([
@@ -16,12 +16,13 @@ window.MIDIR_SKILL_EVIDENCE=(()=>{
  // Typed skill positions from the Midir 45 controlled study. Not free-form
  // scanning: arbitrary numeric effect fields are not skill identifiers.
  const typedSpec=new Map([[304,[2,2]],[419,[1,3]],[833,[1,2]],[660,[1,2]],[661,[1,2]],[145,[2,2]]]);
- function typedSkill(o){if(!o||!Array.isArray(o.fields)||!Array.isArray(o.fieldTypes))return '';
-  const fields=o.fields,types=o.fieldTypes;let spec;
+ const knownRanges=[[10001,10016],[10020,10046],[10100,10104],[20001,20022],[21001,21016],[22001,22011],[23001,23019],[23021,23055],[23057,23058],[23060,23064],[23101,23111],[24001,24001],[24101,24103],[24201,24202],[24301,24302],[25000,25001],[26000,26007],[27000,27012],[27100,27104],[27200,27217],[30003,30022],[30101,30106],[30201,30205],[30301,30302],[30304,30307],[30401,30401],[30450,30453],[30460,30464],[30470,30473],[30480,30482],[35001,35025],[35101,35101],[35111,35131],[40001,40004],[40011,40013],[41001,41002],[41011,41013],[41021,41023],[42001,42002],[43001,43002],[43011,43013],[43021,43023],[44001,44002],[44011,44013],[44021,44023],[45001,45010],[46001,46008],[50001,50027],[50029,50061],[50063,50079],[50081,50086],[50101,50140],[50142,50277],[50279,50284],[50300,50313],[50400,50405],[50431,50436],[50480,50485],[50500,50529],[50650,50651],[50700,50702],[50900,50900],[51001,51007],[51100,51112],[52000,52131],[52133,52188],[52200,52227],[52300,52308],[52350,52362],[52400,52424],[52500,52504],[53001,53003],[53101,53107],[53200,53200],[54001,54001],[54081,54082],[54101,54106],[54151,54156],[54201,54202],[54302,54307],[54401,54402],[55001,55007],[55100,55100],[56001,56001],[57001,57005],[58000,58018],[58100,58104],[58200,58202],[59000,59009],[59020,59028],[59040,59047],[59060,59065],[59080,59088],[59100,59106],[59120,59126],[59140,59145],[59160,59169],[59180,59188],[60000,60007],[65001,65007]];
+ function typedSkill(o){if(!o||!Array.isArray(o.fields)||!(Array.isArray(o.fieldTypes)||typeof o.fieldTypes==='string'))return '';
+  const fields=o.fields;let types=o.fieldTypes; if(typeof types==='string'){try{types=Array.from(atob(types),c=>c.charCodeAt(0));}catch{return '';}}let spec;
   if(o.opcode===EFFECT)spec=typedSpec.get(Number(o.subtype));
   else if(o.opcode===DELAYED&&fields[1]==='419')spec=[2,3];
   if(!spec)return '';
-  const [slot,type]=spec;return Number(types[slot])===type?validId(fields[slot]):'';
+  const [slot,type]=spec;const id=validId(fields[slot]);return Number(types[slot])===type&&knownRanges.some(([lo,hi])=>Number(id)>=lo&&Number(id)<=hi)?id:'';
  }
  function cue(o){if(!o||!Array.isArray(o.fields))return null;
   if(o.opcode===EFFECT){
@@ -38,8 +39,9 @@ window.MIDIR_SKILL_EVIDENCE=(()=>{
   return null;
  }
  function interpret(o){
-  const verified=o.opcode===ACTION&&o.actorVerified===true;
-  const direct=verified?validId(o.skillId):'';
+  const action=[ACTION,NEW_ACTION].includes(Number(o.opcode));
+  const verified=action&&o.actorVerified===true&&(Number(o.opcode)===ACTION||(Number(o.actionType)&2)!==0);
+  const direct=verified?(validId(o.skillId)||validId(o.candidateSkillId)):'';
   // Exporter candidate IDs are checked against their documented typed slot.
   // For effect packets, a typed ID still does not establish the caster.
   const typed=typedSkill(o);
@@ -48,7 +50,7 @@ window.MIDIR_SKILL_EVIDENCE=(()=>{
   const fallback=identified?'':cue(o);
   return {skillId:identified||fallback?.id||'',skillName:identified?(o.skillName||''):fallback?.name||'',
    kind:verified?(direct?'verified-combat-action':'verified-unidentified-action'):
-    o.opcode===ACTION?'unverified-combat-action':identified?'recipient-typed-effect':fallback?'recipient-effect-cue':'unresolved-effect',
+    action?'unverified-combat-action':identified?'recipient-typed-effect':fallback?'recipient-effect-cue':'unresolved-effect',
    confidence:verified&&direct?'actor-verified':verified?'actor-verified-unidentified':identified?'recipient-only':fallback?'provisional-recipient':'unresolved',
    caveat:fallback?.kind||'',source:o};
  }

@@ -1,6 +1,17 @@
+## 0.4.27 Gate 3 mastery
+
+- PASS: 51 deployment regression commands; focused mastery test covers actual cooldown, cadence, contribution credit, orb finishing, linked-circle triggers, cooperative Defense, preserved IDs and revised awards.
+- PASS: isolated Chromium at desktop, portrait and landscape sizes. Human difficulty and NPC cooperation frequency are not yet calibrated; no Harmonic Saint role expansion in this release.
+- PASS: production staging, unchanged weekly catalog and unchanged existing art.
+
 # Verification ledger
 
-**Current release:** 0.4.23. Historical entries record the checks performed for their own release, not new execution.
+**Current release:** 0.4.24. Historical entries record the checks performed for their own release, not new execution.
+
+## 0.4.24 — Gate 3 arena survey and laser presentation
+
+- PASS: all 48 deployment regression commands, including the new arena test for pre-pull clock/resource freeze, single center-seal activation, opening red cue and unchanged tracking interval, collision and circle sizes. Existing Weekly and survival tests pass.
+- PASS: isolated Gate 3 Chromium checks at 1200×850, 390×844 and 844×390 with controlled center-seal activation, Defense, TT, red/green indicators, Anchor, potion, pause, rebind and return. Production staging passed with 523 public files. All 460 pre-existing artwork and icon files remain byte-identical. Live arena dimensions and unidentified effects remain unverified; no production deployment or human playthrough performed.
 
 ## 0.4.23 — Gate 3 survival and quest preparation
 

@@ -57,6 +57,10 @@ jobs:
           node tests/content0421_gate3_progress_test.js
           node tests/content0422_gate3_idle_test.js
           node tests/content0423_gate3_hp_test.js
+          node tests/content0424_gate3_arena_test.js
+          node tests/content0425_gate3_calibration_test.js
+          node tests/weekly0426_gate3_test.js
+          node tests/content0427_gate3_mastery_test.js
           node tests/content046s_fidelity_test.js
           node tests/vertrag046s_movement_test.js
           node tests/vertrag047_sprite_test.js

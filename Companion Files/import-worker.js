@@ -11,7 +11,7 @@ function decodeObservationFieldTypes(value){
 function cleanExport(comp,outer,filename){
  if(!comp||comp.format!=='midir-companion'||comp.version!==1)throw Error('Unsupported companion version or format');
  const session=comp.session||{};
- const players=(comp.players||[]).map(p=>({name:String(p.name||'Unknown'),entityId:String(p.entityId||''),arcana:p.arcana||null,
+ const players=(comp.players||[]).map(p=>({name:String(p.name||'Unknown'),entityId:String(p.entityId||''),arcana:p.arcana||null,arcanaEvidence:p.arcanaEvidence&&typeof p.arcanaEvidence.status==='string'?{status:p.arcanaEvidence.status,names:Array.isArray(p.arcanaEvidence.names)?p.arcanaEvidence.names.map(String):[]}:null,
   deathTimes:Array.isArray(p.deathTimes)?p.deathTimes.filter(Number.isFinite):null,
   reviveTimes:Array.isArray(p.reviveTimes)?p.reviveTimes.filter(Number.isFinite):[],
   conditions:Array.isArray(p.conditions)?p.conditions:[],
@@ -34,7 +34,7 @@ function cleanExport(comp,outer,filename){
   // Midir 45: preserve typed, source/recipient-distinguished evidence as supplied.
   // Numeric protocol fields intentionally remain strings (some are uint64 IDs).
   skillObservations:(outer?.skillObservationSchemaVersion===1&&Array.isArray(outer.skillObservations)?outer.skillObservations:[])
-   .filter(e=>e&&e.playerId!=null&&Number.isFinite(Number(e.relativeMs))&&[31014,37011,37013].includes(Number(e.opcode)))
+   .filter(e=>e&&e.playerId!=null&&Number.isFinite(Number(e.relativeMs))&&[31014,31030,37011,37013].includes(Number(e.opcode)))
    .map(e=>({playerId:String(e.playerId),playerName:e.playerName==null?'':String(e.playerName),
     atMs:Number.isFinite(Number(e.atMs))?Number(e.atMs):null,relativeMs:Number(e.relativeMs),opcode:Number(e.opcode),
     skillId:String(e.skillId??0),skillName:e.skillName==null?null:String(e.skillName),candidateSkillId:String(e.candidateSkillId??0),

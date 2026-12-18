@@ -1,5 +1,32 @@
 # Historical changelog
 
+## 0.4.27a — Maintenance
+
+No gameplay or artwork changes.
+
+## 0.4.27 — Gate 3 mastery
+
+- Add 23 Gate 3 achievements (59 total), tracking personal orb contributions, Defense cooperation, circle-chain resolution, dodge methods and overlapping attacks. Preserve existing unlock IDs; revise perfect-taunt, endurance and party mastery requirements to reflect player agency. Ordinary orb contact is excluded from Not a Scratch.
+- Tenacious Taunt has a 30-second cooldown. Normal and attack-count practice space laser starts for recovery; Advanced, Hard and Endless can cast during cooldown. Perfect-taunt awards consider only available casts. Weekly catalog unchanged.
+
+## 0.4.26 — Gate 3 Weekly calibration
+
+- Align all 14 Gate 3 weekly presets with automatic laser counts and standard 2.5s mist, 0.8s flicker and 2s circle fill. Replace redundant selectable-five-halo Normal quest with a successful Defense-assisted orb clear. Preserve original 172 presets and all reward IDs. Exact legacy Gate 3 snapshots remain accepted for existing events and receipts.
+- Confirm active Anchor Rush movement prevents orb detonation damage; merely loading the skill or completed movement does not. Add regression coverage for this and the new orb quest.
+
+## 0.4.25 — Gate 3 mechanic calibration
+
+- Three lasers initially, five below 60% HP; remove manual halo selection. Green warning 2.5s, lock 5s including final 0.8s flicker, discharge 0.3s and residual 1.2s.
+- Two-second linked danger circles, common detonation on fill, last exit, or non-overlapping placement. Jump practice, cooperative Defense warning and one-second small-circle fill.
+- Rotating orb in Mixed: three 4.4s rotations, gradual contact consumption, Defense removes one-third original size, arena-wide critical damage if unresolved. Defense consumes cooldown only on a successful interaction and a small-circle block removes one feather stack. Swipe/feather attacks and their stack generation remain deferred.
+- HP-dependent overlap, TT duration/visuals, 0.6s backward jet, deadly-state handling. Existing achievement IDs retained. Weekly catalog redesign deferred; legacy Gate 3 setting aliases accepted locally.
+
+## 0.4.24 — Gate 3 arena survey and laser presentation
+
+- Replace the temporary Gate 2 floor with a dedicated schematic Gate 3 arena based on the survey: permanent medallion, engraved panels, crests, segmented/interwoven rings and north/south scenery. Enter the center seal to start combat and qualifying Weekly tracking; pre-pull exploration does not consume time or attempts. Existing camera, movement, collisions and achievements are preserved. Opening red cue at about 9.2 s in laser-first play, default five-second tracking; broaden the red-black firing presentation without expanding the hitbox. The observed lavender field and other unidentified effects are not modeled as new attacks. [1]
+
+[1] `Companion Files/content-gate3.js`; `tests/content0424_gate3_arena_test.js`, `tests/content0420_gate3_browser_test.py`.
+
 ## 0.4.23 — Gate 3 survival, recovery and quest preparation
 
 - Normal, Advanced and Hard clear at zero boss HP after 100/300/500 active seconds. Endless drains every five seconds to 1% and continues until failure. Legacy attack-count drill remains. Personal/full-party survival rules; full recovery potion H, 30s cooldown. Allies use their own potion at 35 HP or lower. Dangerous circles and sub-20% lasers reduce a surviving actor to 1 HP; another major hit at 1 HP kills. Earlier laser damage scales from 20% at full boss HP to 80% at 20% (provisional). Dodges exclude damaging hits. Preserve existing 22 achievements and add 14, including recovery, mode clears, survival, precision and two secrets. Add client support for 14 Gate 3 weekly presets and four weekly awards, retaining the existing 172-preset server and frozen 13-game collection. New presets require coordinated bot and server updates before publication. [1]

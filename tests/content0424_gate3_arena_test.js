@@ -1,0 +1,11 @@
+'use strict';
+const assert=require('node:assert/strict');
+require('../Companion Files/content-movement.js');require('../Companion Files/content-gate3.js');
+const G=global.MIDIR_GATE3,T=G.T;
+const r=G.makeRun({party:4,mode:'hard',pattern:'laser'},()=>.5,true);
+assert(r.awaitingPull);assert.equal(r.boss.hp,100);assert.equal(G.startLaser(r),null);assert.equal(G.startMinor(r),null);assert.equal(G.startJet(r),null);assert(!G.taunt(r));assert(!G.toggleDefense(r));assert(!G.potion(r));
+for(let i=0;i<1200;i++)G.step(r);assert(r.awaitingPull);assert.equal(r.elapsed,0);assert.equal(r.boss.hp,100);assert.equal(r.attack,null);assert(r.surveyTime>19);assert.equal(r.stats.missed,0);
+r.player.x=T.sealRadius+1;r.player.y=0;assert(!G.pull(r));r.paused=true;r.player.x=0;assert(!G.pull(r));r.paused=false;G.step(r);assert(!r.awaitingPull);assert.equal(r.elapsed,0);assert(!G.pull(r));
+while(!r.attack)G.step(r);assert.equal(r.attack.phase,'mist');while(r.attack.phase==='mist')G.step(r);assert(Math.abs(r.elapsed-T.openingRedCue)<.05);assert.equal(r.attack.phase,'track');assert.equal(r.attack.fire-r.attack.lock,r.config.track);assert.equal(r.config.track,5);
+assert.equal(G.T.minorRadius,31.35);assert.equal(G.config().circleRadius,100);assert.equal(G.T.radius,global.MIDIR_GATE2_ARENA.R);assert.equal(G.T.jetMin,300);assert.equal(G.T.jetMax,400);
+console.log('PASS Gate 3 survey freezes combat, resources and clock; seal starts once, opening red cue and tracking interval, unchanged collision scale');

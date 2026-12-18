@@ -153,9 +153,11 @@ window.MIDIR_SKILL_USES=(()=>{
   // Composite self/placement signatures (not generic recipient buffs).
   const explicitIds=new Set((report.skillUseEvents||[]).filter(e=>String(e.playerId)===pid).map(e=>String(e.skillId)));
   for(const o of rows){const id=signature(o);if(id&&validSignature(o,id,rows)&&!explicitIds.has(id))add(id,Number(o.relativeMs),'signature');}
-  const startMarkers=new Set(rows.filter(o=>Number(o.opcode)===31014&&o.actorVerified===true&&Number(o.actionType)===114).map(o=>String(o.skillId)));
-  for(const o of rows){if(Number(o.opcode)!==31014||o.actorVerified!==true)continue;
-   const id=numericId(o.skillId);if(!id)continue;
+  const actor=o=>[31014,31030].includes(Number(o.opcode))&&o.actorVerified===true&&(Number(o.opcode)===31014||(Number(o.actionType)&2)!==0);
+  const actionId=o=>numericId(o.skillId)||numericId(o.candidateSkillId);
+  const startMarkers=new Set(rows.filter(o=>actor(o)&&Number(o.actionType)===114).map(actionId));
+  for(const o of rows){if(!actor(o))continue;
+   const id=actionId(o);if(!id)continue;
    if(explicitIds.has(id))continue;
    // For skills with explicit action-start stages, the repeated type-66 rows
    // are damage/projectile stages and do not create additional uses.

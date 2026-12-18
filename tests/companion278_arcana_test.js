@@ -5,7 +5,7 @@ const arcanaStart=src.indexOf('const RH_ARCANA='),arcanaEnd=src.indexOf('functio
 const tableStart=src.indexOf('const RH_MIN_COOLDOWNS='),tableEnd=src.indexOf('const RH_EXTRA_COOLDOWNS',tableStart);
 const canonical=src.slice(src.indexOf('const rhCanonicalName='),src.indexOf('// Only explicit skill-ID metadata',src.indexOf('const rhCanonicalName=')));
 const context={window:{},state:{characterName:'Tester',arcana:'fa',reports:[]},console,Set,Map,Number,Object,String,Array,Math};vm.createContext(context);
-// Arcana detection uses declared minimum-cooldown names only for attribution.
+// Arcana detection uses exclusive skill IDs.
 vm.runInContext(src.slice(arcanaStart,arcanaEnd)+src.slice(tableStart,tableEnd)+canonical+`this.api={rhEncounterArcana,rhEligible,rhEncounter};`,context);
 const a=context.api;const player={entityId:'p',name:'Tester',arcana:'Forbidden Alchemist',skills:[{skillId:35024,name:'Hydra Transmutation'},{skillId:59001,name:'Echoes of Salvation'},{skillId:59004,name:'Pulse of Purification'},{skillId:22001,name:'Windmill'}],damageEvents:[]};
 const report={players:[player],encounters:[
@@ -28,7 +28,7 @@ report.damageHitEvents=[{playerId:'p',targetId:'b2',skillId:22001,relativeMs:120
 assert.equal(a.rhEncounterArcana(report,player,windows[1]).arc,'fa');
 assert.equal(a.rhEncounterArcana(report,player,windows[1]).evidence,'session-fallback');
 // Conflicting exclusive skill types should not silently misassign an encounter.
-report.damageHitEvents.push({playerId:'p',targetId:'b2',skillId:59001,relativeMs:121000,damage:10},{playerId:'p',targetId:'b2',skillId:35024,relativeMs:122000,damage:10});
+report.damageHitEvents.push({playerId:'p',targetId:'b2',skillId:59001,relativeMs:121000,damage:10},{playerId:'p',targetId:'b2',skillId:59144,relativeMs:122000,damage:10});
 assert.equal(a.rhEncounterArcana(report,player,windows[1]).arc,null);
 // Legacy damage-only seconds still establish per-encounter Arcana.
 report.damageHitEvents=[];player.damageEvents=[{time:20,skills:[{skillId:35024,hits:2}]},{time:121,skills:[{skillId:59001,hits:2}]}];

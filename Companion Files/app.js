@@ -19,7 +19,7 @@ function decodeObservationFieldTypes(value){
 function cleanExport(comp,outer,filename){
  if(!comp||comp.format!=='midir-companion'||comp.version!==1)throw Error('Unsupported companion version or format');
  const session=comp.session||{};
- const players=(comp.players||[]).map(p=>({name:String(p.name||'Unknown'),entityId:String(p.entityId||''),arcana:p.arcana||null,
+ const players=(comp.players||[]).map(p=>({name:String(p.name||'Unknown'),entityId:String(p.entityId||''),arcana:p.arcana||null,arcanaEvidence:p.arcanaEvidence&&typeof p.arcanaEvidence.status==='string'?{status:p.arcanaEvidence.status,names:Array.isArray(p.arcanaEvidence.names)?p.arcanaEvidence.names.map(String):[]}:null,
   deathTimes:Array.isArray(p.deathTimes)?p.deathTimes.filter(Number.isFinite):null,
   reviveTimes:Array.isArray(p.reviveTimes)?p.reviveTimes.filter(Number.isFinite):[],
   conditions:Array.isArray(p.conditions)?p.conditions:[],
@@ -42,7 +42,7 @@ function cleanExport(comp,outer,filename){
   // Midir 45: preserve typed, source/recipient-distinguished evidence as supplied.
   // Numeric protocol fields intentionally remain strings (some are uint64 IDs).
   skillObservations:(outer?.skillObservationSchemaVersion===1&&Array.isArray(outer.skillObservations)?outer.skillObservations:[])
-   .filter(e=>e&&e.playerId!=null&&Number.isFinite(Number(e.relativeMs))&&[31014,37011,37013].includes(Number(e.opcode)))
+   .filter(e=>e&&e.playerId!=null&&Number.isFinite(Number(e.relativeMs))&&[31014,31030,37011,37013].includes(Number(e.opcode)))
    .map(e=>({playerId:String(e.playerId),playerName:e.playerName==null?'':String(e.playerName),
     atMs:Number.isFinite(Number(e.atMs))?Number(e.atMs):null,relativeMs:Number(e.relativeMs),opcode:Number(e.opcode),
     skillId:String(e.skillId??0),skillName:e.skillName==null?null:String(e.skillName),candidateSkillId:String(e.candidateSkillId??0),
@@ -1056,8 +1056,9 @@ async function importVaultReport(f,c){
  r.bundleIdentity=identity;r.bundleHistory=identity?[identity]:[];r.retainOriginalHtml=htmlFile&&(!!f.fromZip||!!identity);r.bundleFileHash=htmlFile?(f.fileHash??await MIDIR_BUNDLE.sha(content)):null;
  let stableOutcome=null;let prior=identity?state.reports.find(x=>x.bundleIdentity?.id===identity.id):null;
  if(prior){prior=await bundlePrior(prior);const chosen=prior.bundleIdentity,known=bundleHistory(prior).some(x=>x.scopeKey===identity.scopeKey&&x.payloadHash===identity.payloadHash);const same=chosen.scopeKey===identity.scopeKey;const upgrade=!same&&bundleScopeCovers(identity,chosen)&&!bundleScopeCovers(chosen,identity);const repairExact=!prior.playerScope&&chosen.payloadHash===identity.payloadHash;const attach=(same||repairExact)&&chosen.payloadHash===identity.payloadHash&&!prior.htmlSaved;
-  if(!upgrade&&!attach){if(known){c.duplicate++;return}const next={...prior,bundleHistory:bundleHistory(prior,identity)};await bundleWriteRecord(next,null,prior);if(bundleHistory(prior).some(x=>x.scopeKey===identity.scopeKey))c.revised++;else c.variant++;return}
-  r.bundleHistory=bundleHistory(prior,identity);stableOutcome=upgrade?'variant':'duplicate';
+  const corrected=same&&!known&&identity.exporterVersion==='64.f'&&chosen.exporterVersion==='64.e';
+  if(!upgrade&&!attach&&!corrected){if(known){c.duplicate++;return}const next={...prior,bundleHistory:bundleHistory(prior,identity)};await bundleWriteRecord(next,null,prior);if(bundleHistory(prior).some(x=>x.scopeKey===identity.scopeKey))c.revised++;else c.variant++;return}
+  r.bundleHistory=bundleHistory(prior,identity);stableOutcome=corrected?'revised':upgrade?'variant':'duplicate';
  }else{
   // Durable IDs are authoritative; heuristic matching is only for unidentified legacy reports.
   const exact=htmlFile&&state.reports.find(x=>x.bundleFileHash===r.bundleFileHash||x.archiveFileDigest===r.bundleFileHash);if(exact){if(exact.htmlSaved&&!exact.archiveCompact){if(r.retainOriginalHtml&&!exact.retainOriginalHtml){const detail=await bundlePrior(exact);await bundleWriteRecord({...detail,retainOriginalHtml:true},null,detail);}c.duplicate++;return}prior=exact;stableOutcome='duplicate';}
@@ -1542,23 +1543,23 @@ const achievementKinds=[
  {"id": "gate3-mist", "name": "Green Means Go", "description": "Activate Tenacious Taunt before the halos lock.", "icon": "✦", "grade": 0},
  {"id": "gate3-edge", "name": "A Close Shave", "description": "Survive a Divine Edge attack targeting you.", "icon": "✦", "grade": 1},
  {"id": "gate3-spear", "name": "Mind the Circle", "description": "Survive a Divine Spear sequence targeting you.", "icon": "✦", "grade": 1},
- {"id": "gate3-pull", "name": "Leave Them to Me", "description": "Redirect all halos and survive without any ally lost during that attack in Standard practice.", "icon": "✦", "grade": 2},
+ {"id": "gate3-pull", "name": "Leave Them to Me", "description": "Redirect all lasers and dodge the cast without any ally taking laser damage in Standard practice.", "icon": "✦", "grade": 2},
  {"id": "gate3-laser-clear", "name": "Light Show", "description": "Clear Standard Lasers practice.", "icon": "✦", "grade": 2},
  {"id": "gate3-circle-clear", "name": "Going in Circles", "description": "Clear Standard Circles practice.", "icon": "✦", "grade": 2},
  {"id": "gate3-mixed-clear", "name": "Double Trouble", "description": "Clear Standard Mixed practice.", "icon": "✦", "grade": 2},
- {"id": "gate3-five", "name": "Five Against One", "description": "Clear Standard Lasers practice with five halos.", "icon": "✦", "grade": 3},
+ {"id": "gate3-five", "name": "Five Against One", "description": "Clear Standard Lasers practice after resolving a five-beam cast below 60% HP.", "icon": "✦", "grade": 3},
  {"id": "gate3-guardian", "name": "Watch Over Us", "description": "Clear Standard Mixed practice with at least four players and everyone alive.", "icon": "✦", "grade": 3},
- {"id": "gate3-perfect-pull", "name": "All Eyes on Me", "description": "Clear Standard Lasers with five halos and at least four players, pulling every attack successfully without a missed taunt or a death.", "icon": "✦", "grade": 4},
- {"id": "gate3-full-house", "name": "Everyone Comes Home", "description": "Clear Standard Mixed practice with eight players, five halos and everyone alive.", "icon": "✦", "grade": 4},
+ {"id": "gate3-perfect-pull", "name": "All Eyes on Me", "description": "Clear Standard Lasers with at least four players, safely pulling every cast where TT is available, with everyone alive.", "icon": "✦", "grade": 4},
+ {"id": "gate3-full-house", "name": "Everyone Comes Home", "description": "Clear Standard Mixed practice with eight players and everyone alive.", "icon": "✦", "grade": 4},
  {"id": "gate3-no-anchor", "name": "No Strings Attached", "description": "Clear Standard Circles without Anchor Rush and survive at least one targeted sequence.", "icon": "✦", "grade": 5, "hidden": true},
  {"id": "gate3-veteran", "name": "Halo Veteran", "description": "Complete 25 Standard Gate 3 clears.", "icon": "✦", "grade": 3},
  {"id": "gate3-defense-first", "name": "Standing Your Ground", "description": "Block a minor circle with Defense.", "icon": "✦", "grade": 1},
  {"id": "gate3-defense-three", "name": "Hold the Line", "description": "Block at least three minor circles in one Standard run.", "icon": "✦", "grade": 2},
  {"id": "gate3-defense-25", "name": "A Solid Defense", "description": "Block 25 minor circles across finished Standard runs.", "icon": "✦", "grade": 3},
  {"id": "gate3-defense-100", "name": "Unshakable", "description": "Block 100 minor circles across finished Standard runs.", "icon": "✦", "grade": 3},
- {"id": "gate3-clean-mixed", "name": "Not a Scratch", "description": "Clear Standard five-halo Mixed practice with at least four players, everyone alive and no personal damage.", "icon": "✦", "grade": 4},
- {"id": "gate3-two-mechanics", "name": "Master of Both", "description": "Clear Standard Mixed practice with at least four players, three safe laser pulls and a targeted circle survived.", "icon": "✦", "grade": 3},
- {"id": "gate3-marathon", "name": "Heavenly Endurance", "description": "Clear a 20-attack Standard Mixed practice with five halos, at least four players and everyone alive.", "icon": "✦", "grade": 4},
+ {"id": "gate3-clean-mixed", "name": "Not a Scratch", "description": "Clear Standard Mixed practice with at least four players, everyone alive and no personal damage except ordinary orb contact.", "icon": "✦", "grade": 4},
+ {"id": "gate3-two-mechanics", "name": "Master of Both", "description": "Clear Standard Mixed practice with at least four players, three safe laser pulls and a targeted circle dodged.", "icon": "✦", "grade": 3},
+ {"id": "gate3-marathon", "name": "Heavenly Endurance", "description": "Clear Standard Hard Mixed with at least four players and everyone alive.", "icon": "✦", "grade": 4},
  {"id": "gate3-minor-mishap", "name": "A Minor Inconvenience", "description": "Clear Standard practice after taking at least three unblocked minor-circle hits without blocking any.", "icon": "✦", "grade": 5, "hidden": true},
  {"id": "gate3-defense-five", "name": "Shield of Resolve", "description": "Block five minor circles in one Standard run.", "icon": "✦", "grade": 2},
  {"id": "gate3-normal", "name": "First Light", "description": "Clear Standard Normal.", "icon": "✦", "grade": 1},
@@ -1566,14 +1567,37 @@ const achievementKinds=[
  {"id": "gate3-hard", "name": "Until the Last Light", "description": "Clear Standard Hard.", "icon": "✦", "grade": 3},
  {"id": "gate3-endless", "name": "Beyond the Limit", "description": "Survive 10 minutes in Standard Endless.", "icon": "✦", "grade": 4},
  {"id": "gate3-untouchable", "name": "Untouchable", "description": "Clear Standard Advanced Mixed without taking a major hit.", "icon": "✦", "grade": 3},
- {"id": "gate3-hard-laser", "name": "Against the Light", "description": "Clear Standard five-halo Hard Lasers without a laser hit.", "icon": "✦", "grade": 4},
+ {"id": "gate3-hard-laser", "name": "Against the Light", "description": "Clear Standard Hard Lasers without a laser hit.", "icon": "✦", "grade": 4},
  {"id": "gate3-recover", "name": "Not Today", "description": "Recover from 1 HP using a potion.", "icon": "✦", "grade": 1},
  {"id": "gate3-last-light", "name": "Living on the Edge", "description": "Clear Standard Hard without using a potion during the final 20%.", "icon": "✦", "grade": 3},
- {"id": "gate3-hard-party", "name": "Nobody Left Behind", "description": "Clear Standard eight-player five-halo Hard Mixed with everyone alive.", "icon": "✦", "grade": 4},
- {"id": "gate3-safe-ten", "name": "A Guiding Light", "description": "Safely pull ten laser sequences in one Standard run without allies taking hits.", "icon": "✦", "grade": 3},
+ {"id": "gate3-hard-party", "name": "Nobody Left Behind", "description": "Clear Standard eight-player Hard Mixed with everyone alive.", "icon": "✦", "grade": 4},
+ {"id": "gate3-safe-ten", "name": "A Guiding Light", "description": "Safely pull ten laser sequences in one Standard run without you or allies taking laser hits.", "icon": "✦", "grade": 3},
  {"id": "gate3-three-recover", "name": "A Second Chance", "description": "Recover from 1 HP three times and clear the same Standard run.", "icon": "✦", "grade": 2},
  {"id": "gate3-one-hp", "name": "Just a Flesh Wound", "description": "Clear Standard Hard at exactly 1 HP.", "icon": "✦", "grade": 5, "hidden": true},
- {"id": "gate3-flawless-party", "name": "Flawless Ascension", "description": "Clear Standard eight-player Hard Mixed without anyone taking a major hit.", "icon": "✦", "grade": 5, "hidden": true},
+ {"id": "gate3-flawless-party", "name": "Flawless Ascension", "description": "Clear Standard eight-player Hard Mixed with everyone alive, no personal damage except ordinary orb contact, three safe laser pulls and a personal contribution to an orb clear.", "icon": "✦", "grade": 5, "hidden": true},
+ {"id": "gate3-orb-eater", "name": "Orb Eater", "description": "Personally contribute to successfully clearing an orb.", "icon": "✦", "grade": 1},
+ {"id": "gate3-orb-third", "name": "A Third of the Problem", "description": "Successfully use Defense against an orb.", "icon": "✦", "grade": 1},
+ {"id": "gate3-orb-finisher", "name": "Orb Disposal Specialist", "description": "Finish an orb with Defense in Standard practice.", "icon": "✦", "grade": 2},
+ {"id": "gate3-orb-25", "name": "Containment Specialist", "description": "Personally contribute to clearing 25 orbs across finished Standard runs.", "icon": "✦", "grade": 3},
+ {"id": "gate3-orb-dodge", "name": "Crisis Averted", "description": "Dodge an orb explosion using active Anchor Rush in Standard practice.", "icon": "✦", "grade": 2},
+ {"id": "gate3-orb-no-fail", "name": "Nothing Left to Chance", "description": "Clear Standard Hard Mixed after resolving at least one orb, with none detonating.", "icon": "✦", "grade": 3},
+ {"id": "gate3-orb-chaos", "name": "Uncontained Chaos", "description": "Personally contribute to clearing an orb during an active major attack below 40% HP in Standard practice.", "icon": "✦", "grade": 4},
+ {"id": "gate3-orb-deadly", "name": "I Meant to Do That", "description": "Dodge an orb explosion with Anchor Rush at 1 HP in Standard practice.", "icon": "✦", "grade": 5, "hidden": true},
+ {"id": "gate3-jump-first", "name": "Just in Time", "description": "Jump to avoid a targeted dangerous-circle detonation.", "icon": "✦", "grade": 1},
+ {"id": "gate3-chain-three", "name": "Connecting the Dots", "description": "Create three overlapping circles and avoid their detonation in Standard practice.", "icon": "✦", "grade": 2},
+ {"id": "gate3-jump-five", "name": "Staying Put", "description": "Dodge five targeted single circles by jumping in one Standard run.", "icon": "✦", "grade": 2},
+ {"id": "gate3-chain-clean", "name": "Controlled Demolition", "description": "Safely resolve five targeted three-circle chains without anyone taking circle damage in one Standard run.", "icon": "✦", "grade": 3},
+ {"id": "gate3-chain-break", "name": "Breaking the Chain", "description": "Trigger a non-overlapping circle and avoid the resulting detonation in Standard practice.", "icon": "✦", "grade": 2},
+ {"id": "gate3-circle-party", "name": "Personal Space", "description": "Clear Standard Hard Circles with eight players alive, without personally taking circle damage and with at least one targeted circle dodge.", "icon": "✦", "grade": 4},
+ {"id": "gate3-defense-other", "name": "Standing Together", "description": "Successfully defend inside a circle targeting another party member.", "icon": "✦", "grade": 1},
+ {"id": "gate3-defense-shared", "name": "Shared Protection", "description": "Successfully defend alongside another player in the same circle in Standard practice.", "icon": "✦", "grade": 2},
+ {"id": "gate3-defense-formation", "name": "Defensive Formation", "description": "Successfully defend a circle alongside at least three teammates in Standard practice.", "icon": "✦", "grade": 3},
+ {"id": "gate3-defense-ten-other", "name": "Never Stand Alone", "description": "Block ten circles targeting other party members during one Standard run.", "icon": "✦", "grade": 3},
+ {"id": "gate3-overlap-orb", "name": "Divided Attention", "description": "Dodge a targeted major attack while an orb is active in Standard practice.", "icon": "✦", "grade": 2},
+ {"id": "gate3-overlap-two", "name": "Multitasking", "description": "Personally dodge both targeted attacks in an overlapping laser and dangerous-circle sequence in Standard practice.", "icon": "✦", "grade": 3},
+ {"id": "gate3-late-clean", "name": "Grace Under Pressure", "description": "Clear Standard Hard Mixed without personal damage from any source in the final 40%.", "icon": "✦", "grade": 4},
+ {"id": "gate3-divine-intervention", "name": "Divine Intervention", "description": "Clear Standard Hard Mixed with eight players alive, contribute to an orb clear, resolve every orb, and safely pull every available laser cast.", "icon": "✦", "grade": 4},
+ {"id": "gate3-deadly-thirty", "name": "One Step from Death", "description": "Remain at 1 HP for 30 seconds while dodging at least three targeted major attacks in Standard practice.", "icon": "✦", "grade": 5, "hidden": true},
  {"id": "bri-roots", "name": "Roots of Knowledge", "description": "Clear both Pizza phases and a standardized Giant Survival trial.", "icon": "🏆", "grade": 2},
  {"id": "bri-foundation", "name": "A Stable Foundation", "description": "Clear Veteran Storm Rush and Horse DDR with four players.", "icon": "🏆", "grade": 3},
  {"id": "bri-champion", "name": "Two Gates, One Champion", "description": "Clear all four Brí Leith simulations under standardized conditions.", "icon": "🏆", "grade": 3},
@@ -2013,7 +2037,7 @@ function achLinkedImpact(rows,diagnostics){
 function achAllNine(target,A,start,end){let span=[[start,end]];if(A?.fullCoverageSlots?.length!==9)return [];for(const slot of A.fullCoverageSlots){const parts=[];for(const id of slot.any){const c=A.categories.find(x=>x.id===id);if(!c)continue;let intervals=c.all?[[start,end]]:[];if(c.all){for(const sid of c.statuses)intervals=achIntersect(intervals,achIntervals(target.conditions,[sid],start,end));}else intervals=achIntervals(target.conditions,c.statuses,start,end);parts.push(...intervals);}const union=achIntervals(parts.map(([start,end])=>({conditionId:1,start,end})),[1]);span=achIntersect(span,union);if(!span.length)break;}return span;}
 function achModeledMusic(){const out={sets:0,damage:0,march:0,defense:0,protection:0};if(typeof musicCalcForKey!=='function')return out;const g=state.musicBuffLab?.gearTabs;if(!Array.isArray(g?.tabs)||!g.items)return out;const configurations=new Set();for(const tab of g.tabs){const items=Object.entries(tab.slots||{}).map(([slot,id])=>[slot,g.items[id]||{}]);const meaningful=items.some(([slot,item])=>item.setEffect||item.prefix?.name||item.suffix?.name||item.reforges?.some(r=>r.key&&Number(r.level)>0)||Object.values(item.stats||{}).some(n=>Number(n)>0)||Number(item.muriasWater)>0||Number(item.enchantOverride)>0)||Object.values(tab.unassigned||{}).some(n=>Number(n)>0)||Number(tab.legacySetEffect)>0||Number(tab.enchantOverride)>0||Number(tab.muriasOverride)>0;if(!meaningful)continue;configurations.add(JSON.stringify([items.map(([slot,i])=>[slot,i.prefix,i.suffix,i.reforges,i.setEffect,i.stats,i.muriasWater,i.enchantOverride]),tab.unassigned,tab.legacySetEffect,tab.enchantOverride,tab.muriasOverride]));for(const [k,key,mult] of [['damage','bo_damage',100],['march','march_ally',100],['defense','enduring_def',1],['protection','enduring_prot',1]])out[k]=Math.max(out[k],musicCalcForKey(key,tab.id).inspiring*mult);}out.sets=configurations.size;return out;}
 function achExtraReport(r,p){const A=window.MIDIR_ANALYSIS,rows=r.damageHitEvents||[],pid=String(p.entityId),out={impact:0,hits:0,bossDamage:0,lifetime:0,oath:false,oathChain:false,pallOpening:false,nineOpening:false,nineBurst:0,deathless:false,perfectDay:false,roster:null,arcs:{}};if(r.provenance!=='companion-v1'||r.archiveCompact||!Array.isArray(r.damageHitEvents))return out;const seen=new Set(),gates=new Map(),arcKeys=new Set(),all=(r.players||[]),scope=r.bundleIdentity?.scope,full=(r.playerScope==='all'||(!r.playerScope&&scope&&Object.hasOwn(scope,'playerId')&&scope.playerId===null&&!scope.playerIds))&&!(scope?.playerId!=null||scope?.playerIds?.length),music=achIntervals(p.conditions,[680,192]),ts=achIntervals(p.conditions,[487]);
- const uses=[...(r.skillUseEvents||[]),...(r.skillObservations||[]).filter(u=>u.actorVerified===true)].filter(u=>String(u.playerId)===pid&&u.relativeMs!=null&&Number.isFinite(Number(u.relativeMs))).map(u=>({id:String(u.skillId||u.candidateSkillId),t:Number(u.relativeMs)/1000}));const oathIntervals=achIntervals(p.conditions,[1179]);const checklist=window.MIDIR_SG_OATH?.exportState?.()?.checklist?.order;const steps=checklist?[...(checklist.full||[]),...(checklist.quick||[])]:['f1','o1'];const expectsFate=steps.some(k=>/^(f[123]|em-f-\d+)$/.test(k)),expectsOath=steps.some(k=>/^(o[123]|em-o-\d+)$/.test(k));let lastEnd=0;
+ const uses=[...(r.skillUseEvents||[]),...(r.skillObservations||[]).filter(rhActorAction)].filter(u=>String(u.playerId)===pid&&u.relativeMs!=null&&Number.isFinite(Number(u.relativeMs))).map(u=>({id:String(rhActionId(u)),t:Number(u.relativeMs)/1000}));const oathIntervals=achIntervals(p.conditions,[1179]);const checklist=window.MIDIR_SG_OATH?.exportState?.()?.checklist?.order;const steps=checklist?[...(checklist.full||[]),...(checklist.quick||[])]:['f1','o1'];const expectsFate=steps.some(k=>/^(f[123]|em-f-\d+)$/.test(k)),expectsOath=steps.some(k=>/^(o[123]|em-o-\d+)$/.test(k));let lastEnd=0;
  for(const w of [...(A?.encounters(r)||[])].sort((a,b)=>a.start-b.start)){const ids=new Set(w.targetIds.map(String)),own=rows.filter(h=>String(h.playerId)===pid&&ids.has(String(h.targetId))&&Number(h.damage)>0&&Number(h.relativeMs)/1000>=w.start&&Number(h.relativeMs)/1000<w.end);if(!own.length){lastEnd=Math.max(lastEnd,w.end);continue;}const damage=own.reduce((n,h)=>n+Number(h.damage),0);for(const h of own)seen.add(h);out.impact=Math.max(out.impact,achLinkedImpact(own));out.hits=Math.max(out.hits,own.length);out.bossDamage=Math.max(out.bossDamage,damage);const evidence=typeof rhEncounterArcana==='function'?rhEncounterArcana(r,p,w):null;
   if(evidence?.arc==='sg'&&evidence.evidence==='encounter-skill'){const start=Math.max(0,lastEnd,w.start-300),end=w.end,within=uses.filter(u=>u.t>=start&&u.t<end),fate=within.filter(u=>u.id==='58011'),oath=within.filter(u=>u.id==='59088').map(u=>u.t).concat(oathIntervals.filter(([a,b])=>a>=start&&a<end).map(x=>x[0]));out.oath||=expectsFate&&fate.length>0||expectsOath&&(oath.length>0||achIntersect(oathIntervals,[[w.start,w.end]]).length>0);out.oathChain||=expectsFate&&expectsOath&&fate.some(u=>oath.some(t=>t>=u.t));}
   lastEnd=Math.max(lastEnd,w.end);if(w.clear&&w.spawnObserved){if(evidence?.arc&&evidence.evidence==='encounter-skill'){const k=JSON.stringify([w.group,w.start,w.end]);if(!arcKeys.has(k)){arcKeys.add(k);out.arcs[evidence.arc]=(out.arcs[evidence.arc]||0)+1;}}if(/^bri-g[123]$/.test(w.group))gates.set(w.group,w);}
@@ -2272,7 +2296,7 @@ function achImportedDates(combat,extra){
 // Derived results only. This small, replaceable, release-scoped cache is NOT an earned
 // achievement ledger and is deliberately outside the profile and backup payload.
 let achImportedProjectionCache=null,achWorkerProjection=null;
-const ACH_PROJECTION_STORAGE='midir-companion-derived-awards-v1',ACH_PROJECTION_RULES='0.4.6f',ACH_PROJECTION_MAX=32768;
+const ACH_PROJECTION_STORAGE='midir-companion-derived-awards-v1',ACH_PROJECTION_RULES='0.4.27a',ACH_PROJECTION_MAX=32768;
 let achPersistentTicket=null,achProjectionGeneration=0;
 function achProjectionInputs(){return JSON.stringify([String(state.characterName||''),Intl.DateTimeFormat().resolvedOptions().locale,state.achievementCombatFacts||{},window.MIDIR_SG_OATH?.exportState?.()?.checklist?.order]);}
 function achPersistentAvailable(){try{return typeof localStorage!=='undefined'&&typeof archiveDigest==='function'&&typeof achCombatSnapshot==='function'&&typeof reportDetailsDeferred!=='undefined'&&reportDbReady&&!reportDetailsDeferred&&!reportStorageBlocked;}catch{return false;}}
@@ -4771,23 +4795,43 @@ function rhArcana(value){const v=rhKey(value);return Object.keys(RH_ARCANA).find
 // Arcana is fixed within a single encounter, but NOT across a whole export.
 // Strong actor-attributed use or damage evidence for an exclusive Arcana skill
 // overrides session Arcana. Shared basic skills are not Arcana identifiers.
-const RH_ARCANA_SIGNATURE_SKILLS={hs:['Resonant Litany'],ag:['Bullet Barrage','Heavy Artillery','Calamity Cannon','Fatal Scope'],bb:['Ignite: Hammerblow','Ignite: Cyclone Drive'],ev:['Dreadnought Burst'],fa:['Hydra Transmutation'],mp:['Cutting Chorus']};
-const RH_GENERIC_ARCANA_SKILLS=new Set(['healing','party healing','bash','defense','counterattack','charge','smash','windmill','rage impact','death mark','thunder','fireball','ice spear','meteor strike','magnum shot','support shot','reload','redoubled offensive','flare','blast','final hit']);
+const RH_ARCANA_SIGNATURE_SKILLS={
+ as:['Hermetic Harmony','Ignis Plume','Aqua Volley','Tri-Assault','Terra Scourge','Ventus Howl'],
+ dd:['Render Dorcha','Render Mana','Seething Mana','Thunderblight','Hexshroud','Shadow Flare','Polar Vortex','Twilight Surge'],
+ ek:['Instill Flame','Instill Frost','Instill Thunder','Instill Elements','Dauntless Defense','Dynavolt Smash','Shattering Windmill','Blazing Assault Slash','Flashing Steel'],
+ hs:['Blessing of Protection','Echoes of Salvation','Hand of Restoration','Hymn of Resurrection','Pall of Ruination','Pulse of Purification','Voice of Vitality','Resonant Litany','Polyphonic Melody','Song of Harmonic Minor'],
+ sg:['Pledge of Penance','Provoke','Martyr’s Consecration','Ardent Advance','Rend Armor','Zealous Conviction','Deliver Judgment','Divine Retribution','Virtuous Oath'],
+ ev:['Recharge Shells','Relentless Thrust','Arc Impact','Blast Zone','Drill Charge','Dreadnought Burst','Blaze of Glory'],
+ ag:['Bullet Barrage','Heavy Artillery','Tracer Pod','Detonation Field',"Gunner's Crest",'Fatal Scope','Calamity Cannon'],
+ fa:['Compound Catalyst','Elemental Amplification','Elemental Compounding','Fangs of Stone','Serpentcall','Chemical Carnival'],
+ mp:['Cutting Chorus','Downbeat Drop','Relentless Tempo','Showstopper','Live Wire','Wireless Connection','Moving Performance','Downbeat Drop AI','Relentless Tempo AI','Showstopper AI'],
+ bb:['Ignite: Hammerblow','Ignite: Flurry of Fists','Ignite: Cyclone Drive','Radiant Storm','Piercing Gale','Earthshaker','Fire Within',"Berserker's Fury",'Raging Rebound']
+};
+// Exact recorded skill IDs from the bundled registry. Historic Arcana skills
+// remain recognizable; ordinary registry IDs cannot be promoted by a label.
+const RH_ARCANA_SKILL_IDS={"59000":"hs","59001":"hs","59002":"hs","59003":"hs","59004":"hs","59005":"hs","59006":"hs","59007":"hs","59008":"hs","59009":"hs","59020":"ek","59021":"ek","59022":"ek","59023":"ek","59024":"ek","59025":"ek","59026":"ek","59027":"ek","59028":"ek","59040":"dd","59041":"dd","59042":"dd","59043":"dd","59044":"dd","59045":"dd","59046":"dd","59047":"dd","59060":"as","59061":"as","59062":"as","59063":"as","59064":"as","59065":"as","59080":"sg","59081":"sg","59082":"sg","59083":"sg","59084":"sg","59085":"sg","59086":"sg","59087":"sg","59088":"sg","59100":"ev","59101":"ev","59102":"ev","59103":"ev","59104":"ev","59105":"ev","59106":"ev","59120":"ag","59121":"ag","59122":"ag","59123":"ag","59124":"ag","59125":"ag","59126":"ag","59140":"fa","59141":"fa","59142":"fa","59143":"fa","59144":"fa","59145":"fa","59160":"mp","59161":"mp","59162":"mp","59163":"mp","59164":"mp","59165":"mp","59166":"mp","59167":"mp","59168":"mp","59169":"mp","59180":"bb","59181":"bb","59182":"bb","59183":"bb","59184":"bb","59185":"bb","59186":"bb","59187":"bb","59188":"bb"};
+const RH_NON_ARCANA_ID_SPANS=[[10001,10016],[10020,10046],[10100,10104],[20001,20022],[21001,21016],[22001,22011],[23001,23019],[23021,23055],[23057,23058],[23060,23064],[23101,23111],[24001,24001],[24101,24103],[24201,24202],[24301,24302],[25000,25001],[26000,26007],[27000,27012],[27100,27104],[27200,27217],[30003,30022],[30101,30106],[30201,30205],[30301,30302],[30304,30307],[30401,30401],[30450,30453],[30460,30464],[30470,30473],[30480,30482],[35001,35025],[35101,35101],[35111,35131],[40001,40004],[40011,40013],[41001,41002],[41011,41013],[41021,41023],[42001,42002],[43001,43002],[43011,43013],[43021,43023],[44001,44002],[44011,44013],[44021,44023],[45001,45010],[46001,46008],[50001,50027],[50029,50061],[50063,50079],[50081,50086],[50101,50140],[50142,50277],[50279,50284],[50300,50313],[50400,50405],[50431,50436],[50480,50485],[50500,50529],[50650,50651],[50700,50702],[50900,50900],[51001,51007],[51100,51112],[52000,52131],[52133,52188],[52200,52227],[52300,52308],[52350,52362],[52400,52424],[52500,52504],[53001,53003],[53101,53107],[53200,53200],[54001,54001],[54081,54082],[54101,54106],[54151,54156],[54201,54202],[54302,54307],[54401,54402],[55001,55007],[55100,55100],[56001,56001],[57001,57005],[58000,58018],[58100,58104],[58200,58202],[60000,60007],[65001,65007]];
+function rhArcanaSkillEvidence(id,label,specific){
+ const key=String(id??'');if(Object.hasOwn(RH_ARCANA_SKILL_IDS,key))return RH_ARCANA_SKILL_IDS[key];
+ const n=Number(key);if(key&&Number.isInteger(n)&&RH_NON_ARCANA_ID_SPANS.some(([lo,hi])=>n>=lo&&n<=hi))return null;
+ const arcs=specific.get(rhCanonicalName(label));return arcs?.size===1?[...arcs][0]:null;
+}
 function rhArcanaSkillMap(){
- const names=new Map();for(const [arc,skills] of Object.entries(RH_MIN_COOLDOWNS))for(const name of [...Object.keys(skills),...(RH_ARCANA_SIGNATURE_SKILLS[arc]||[])]){
-  const key=rhCanonicalName(name);if(RH_GENERIC_ARCANA_SKILLS.has(key))continue;
-  if(!names.has(key))names.set(key,new Set());names.get(key).add(arc);
+ const names=new Map();for(const [arc,skills] of Object.entries(RH_ARCANA_SIGNATURE_SKILLS))for(const name of skills){
+  const key=rhCanonicalName(name);if(!names.has(key))names.set(key,new Set());names.get(key).add(arc);
  }
  return names;
 }
+function rhActorAction(o){return [31014,31030].includes(Number(o.opcode))&&o.actorVerified===true&&(Number(o.opcode)===31014||(Number(o.actionType)&2)!==0);}
+function rhActionId(o){return Number(o.skillId)>0?o.skillId:o.candidateSkillId;}
 function rhEncounterArcana(r,p,win){
  const specific=rhArcanaSkillMap(),byId=new Map();
  for(const sk of p.skills||[])if(sk.name&&sk.skillId!=null)byId.set(String(sk.skillId),String(sk.name));
- for(const u of r.skillUseEvents||[])if(u.skillName&&u.skillId!=null)byId.set(String(u.skillId),String(u.skillName));
- for(const o of r.skillObservations||[])if(o.skillName&&(o.skillId||o.candidateSkillId))byId.set(String(o.skillId||o.candidateSkillId),String(o.skillName));
+ for(const u of r.skillUseEvents||[])if(String(u.playerId)===String(p.entityId)&&u.skillName&&u.skillId!=null)byId.set(String(u.skillId),String(u.skillName));
+ for(const o of r.skillObservations||[])if(String(o.playerId)===String(p.entityId)&&rhActorAction(o)&&o.skillName&&rhActionId(o))byId.set(String(rhActionId(o)),String(o.skillName));
  const scores=new Map();const add=(id,label,weight)=>{
-  const arcs=specific.get(rhCanonicalName(label||byId.get(String(id))||''));
-  if(arcs?.size!==1)return;const arc=[...arcs][0];scores.set(arc,(scores.get(arc)||0)+weight);
+  const arc=rhArcanaSkillEvidence(id,label||byId.get(String(id))||'',specific);
+  if(arc)scores.set(arc,(scores.get(arc)||0)+weight);
  };
  const within=t=>Number.isFinite(Number(t))&&Number(t)>=Number(win.start)&&Number(t)<=Number(win.end);
  const pid=String(p.entityId);
@@ -4799,15 +4843,15 @@ function rhEncounterArcana(r,p,win){
  // Older damage-only exports still identify Arcana skills by per-second hits.
  if(!(r.damageHitEvents||[]).some(h=>String(h.playerId)===pid&&within(Number(h.relativeMs)/1000)))for(const bucket of p.damageEvents||[])if(within(bucket.time))for(const hit of bucket.skills||[])add(hit.skillId,hit.name,Math.max(1,Number(hit.hits)||1));
  // Only actor-verified observations can identify the player as a caster.
- for(const o of r.skillObservations||[])if(String(o.playerId)===pid&&o.actorVerified===true&&within(Number(o.relativeMs)/1000))add(o.skillId,o.skillName,4);
+ for(const o of r.skillObservations||[])if(String(o.playerId)===pid&&rhActorAction(o)&&within(Number(o.relativeMs)/1000))add(rhActionId(o),o.skillName,4);
  if(scores.size===1)return {arc:[...scores.keys()][0],evidence:'encounter-skill'};
  if(scores.size>1)return {arc:null,evidence:'conflicting-encounter-skills'};
  // Absence of an exclusive ability is not proof that the session label is
  // correct; keep the previous session fallback for older sparse recordings.
- return {arc:rhArcana(p.arcana),evidence:'session-fallback'};
+ return {arc:p.arcanaEvidence?.status==='mixed'?null:rhArcana(p.arcana|| (p.arcanaEvidence?.names?.length===1?p.arcanaEvidence.names[0]:null)),evidence:'session-fallback'};
 }
 function rhEncounterArcanaLabel(r,p){
- const windows=rhEncounter({r,p});if(!windows.length)return p.arcana||'Arcana unknown';
+ const windows=rhEncounter({r,p});if(!windows.length)return p.arcanaEvidence?.status==='mixed'?'Multiple Arcanas: '+p.arcanaEvidence.names.join(', '):p.arcana||p.arcanaEvidence?.names?.[0]||'Arcana unknown';
  const items=windows.map(w=>{const identified=rhEncounterArcana(r,p,w);const arc=identified.arc?RH_ARCANA[identified.arc]:'Unresolved Arcana';return `Gate ${w.gate||'?'}: ${arc}${identified.evidence==='session-fallback'?' (session label)':''}`;});
  return [...new Set(items)].join(' · ');
 }
@@ -4815,7 +4859,7 @@ function rhEligible(key=state.arcana,includeBursts=true){return rhEligibleFrom(s
 function rhEligibleFrom(records,comparisons,name,key,includeBursts=true,options=null){
  if(!name)return [];
  const reports=(records||[]).flatMap((r,i)=>(r.players||[]).filter(p=>String(p.name||'').trim().toLowerCase()===name&&
-  (r.damageHitEvents?.some(e=>String(e.playerId)===String(p.entityId))||r.skillUseEvents?.some(e=>String(e.playerId)===String(p.entityId))||Array.isArray(p.damageEvents)&&p.damageEvents.length)
+  (r.damageHitEvents?.some(e=>String(e.playerId)===String(p.entityId))||r.skillUseEvents?.some(e=>String(e.playerId)===String(p.entityId))||r.skillObservations?.some(e=>String(e.playerId)===String(p.entityId)&&rhActorAction(e))||Array.isArray(p.damageEvents)&&p.damageEvents.length)
  ).map((p,j)=>({r,p,...(options?{order:[0,options.reportOrder[i],j]}:{})})));
  const bursts=includeBursts?(window.MIDIR_BURST_COMPARISON?.rotationSources(comparisons,reports,name,options)||[]):[];
  return [...reports,...bursts].filter(x=>rhEncounter(x).some(win=>rhEncounterArcana(x.r,x.p,win).arc===key));
@@ -6208,7 +6252,7 @@ function vaultFactsRecord(r){
  return {present:!!p,stats:p?participantStats(r,p):null,arcana:p?rhEncounterArcanaLabel(r,p):null,history:r.archiveCompact?null:vaultHistoryRecord(r),collectibles,needsArchive:r.archived==null&&!reportIsFull(r)};
 }
 async function vaultReadFacts(entry,name,current){
- const key=['midir-vault-facts-v1',name,entry.id],sig=await archiveDigest(JSON.stringify([1,state.rhCacheEpoch||'',Intl.DateTimeFormat().resolvedOptions().locale,reportIndexEntry(entry)]));
+ const key=['midir-vault-facts-v1',name,entry.id],sig=await archiveDigest(JSON.stringify([1,'0.4.27a:'+ (state.rhCacheEpoch||''),Intl.DateTimeFormat().resolvedOptions().locale,reportIndexEntry(entry)]));
  const saved=await rhCacheAccess('readonly',key);if(!current())throw Error('Vault calculation cancelled');
  if(saved?.signature===sig&&saved?.summary?.hash&&saved.summary.collectibles)return saved.summary;
  const r=await readIndexedDetail(entry);if(!current())throw Error('Vault calculation cancelled');const summary={...vaultFactsRecord(r),hash:await archiveDigest(JSON.stringify(r))};
@@ -6223,7 +6267,7 @@ async function vaultIndexedRun(job){
  const evidence=await archiveDigest(JSON.stringify([entries.length,comparisons.length,hashes]));check();
  // Only the active (capped) set needs detailed current-report milestone evaluation.
  const milestoneKey=['midir-vault-milestones-v1',name];let milestoneStamp=null;
- if(name){const input=await archiveDigest(JSON.stringify([1,state.rhCacheEpoch||'',name,Intl.DateTimeFormat().resolvedOptions().locale,evidence,entries.map(e=>[e.id,!!archiveLedger().sources[e.id]])]));
+ if(name){const input=await archiveDigest(JSON.stringify([1,'0.4.27a:'+ (state.rhCacheEpoch||''),name,Intl.DateTimeFormat().resolvedOptions().locale,evidence,entries.map(e=>[e.id,!!archiveLedger().sources[e.id]])]));
   const signature=()=>archiveDigest(JSON.stringify((state.metricMilestones||[]).filter(e=>e.reportId)));const existing=await rhCacheAccess('readonly',milestoneKey);check();
   if(existing?.input!==input||existing?.checksum!==await signature()){await rebuildOwnedMilestonesBounded(entries.map(e=>facts.get(e.id).history),current);check();milestoneStamp={input,checksum:await signature()};}
  }check();
@@ -6257,7 +6301,7 @@ async function rhSharedSummaryContext(entries,comparisons,name,cache,current){
  const retained=new Set(groups.slice().sort((a,b)=>stamp(b)-stamp(a)).slice(0,256).map(g=>g.key));
  const check=()=>{if(!current())throw Error('Recording summary inputs changed');};
  for(const entry of comparisons){check();hashes.push(await archiveDigest(JSON.stringify([entry,entry.backupFileOmitted?null:cache.get(entry.id)])));}
- const comparisonDigest=hashes.length?await archiveDigest(JSON.stringify(hashes)):'';const epoch=state.rhCacheEpoch||'',signatures=new Map();
+ const comparisonDigest=hashes.length?await archiveDigest(JSON.stringify(hashes)):'';const epoch='0.4.27a:'+ (state.rhCacheEpoch||''),signatures=new Map();
  const key=id=>['midir-rh-shared-v1',name,id];
  const signature=async id=>{check();if(signatures.has(id))return signatures.get(id);const g=byKey.get(id);if(!g||!retained.has(id)||g.entries.some(r=>!r.rhRevision&&!r.bundleFileHash&&!r.archiveFileDigest&&!r.archiveDigest))return null;const sig=await archiveDigest(JSON.stringify([1,epoch,g.orders,g.entries.map(reportIndexEntry),g.comparison?comparisonDigest:'']));check();signatures.set(id,sig);return sig;};
  return {comparisonDigest,groups,retained,read:async id=>{const sig=await signature(id);if(!sig)return null;const row=await rhCacheAccess('readonly',key(id));check();return row?.signature===sig&&rhValidSharedSummary(row.value)?row.value:null;},
@@ -6278,7 +6322,7 @@ async function rhBoundedRun(job){
  for(const entry of comparisons){if(!current())throw Error('Rotation calculation cancelled');if(entry.backupFileOmitted)continue;if(!api.cache.has(entry.id)){const raw=await readHtml(entry.id);if(!current())throw Error('Rotation calculation cancelled');const parsed=JSON.parse(raw);if(parsed?.kind!=='midir-burst-comparison'||!Array.isArray(parsed.players))throw Error('Comparison evidence unavailable');api.cache.set(entry.id,parsed);}}
  const shared=await rhSharedSummaryContext(s.refs,comparisons,s.name,api.cache,current),comparisonDigest=shared.comparisonDigest;
  const key=g=>['midir-rh-summary-v1',s.name,s.arcana,g.key];
- const signature=async g=>{if(g.entries.some(r=>!r.rhRevision&&!r.bundleFileHash&&!r.archiveFileDigest&&!r.archiveDigest))return null;return archiveDigest(JSON.stringify([1,state.rhCacheEpoch||'',g.orders,g.entries.map(reportIndexEntry),g.comparison?comparisonDigest:'']));};
+ const signature=async g=>{if(g.entries.some(r=>!r.rhRevision&&!r.bundleFileHash&&!r.archiveFileDigest&&!r.archiveDigest))return null;return archiveDigest(JSON.stringify([1,'0.4.27a:'+ (state.rhCacheEpoch||''),g.orders,g.entries.map(reportIndexEntry),g.comparison?comparisonDigest:'']));};
  const scoreWorker=window.MIDIR_COMBAT_WORKER?.available()&&window.MIDIR_COMBAT_WORKER?.startBounded?async(prepared,retention,readGroup)=>{job.handle=window.MIDIR_COMBAT_WORKER.startBounded(s.arcana,prepared,retention,readGroup);try{return await job.handle.promise;}finally{job.handle=null;}}:null;
  const result=await rhBoundedCompute({entries:s.refs,comparisons,name:s.name,arcana:s.arcana,retention:rhReadShortlist(),read:e=>reportDbRead(e.id),signature,current,pause:()=>new Promise(resolve=>setTimeout(resolve,0)),referenceOnly,scoreWorker,
   cacheRead:async(g,sig)=>{const row=await rhCacheAccess('readonly',key(g));if(row?.signature===sig&&row.summary?.version===1)return row.summary;const all=await shared.read(g.key);return all?all.arcs.find(([arc])=>arc===s.arcana)?.[1]||rhGroupSummary([],[]):null;},cacheWrite:(g,sig,summary)=>rhCacheAccess('readwrite',key(g),{signature:sig,summary})});
