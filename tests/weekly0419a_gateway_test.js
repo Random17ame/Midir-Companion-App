@@ -17,6 +17,25 @@ const root=path.resolve(__dirname,'..'),site='https://arcana-companion.pages.dev
  const payload={eventId:'weekly-2026-12-17',username:'Tester',firstTry:true};reply=()=>Response.json({alreadyClaimed:false,awards:{}});const claim=await call('/v1/claims',{method:'POST',headers:{Origin:site,'Content-Type':'application/json',Authorization:'secret',Cookie:'session=1'},body:JSON.stringify(payload)});assert.equal(claim.status,200);const forwarded=calls.at(-1);assert.deepEqual(await forwarded.json(),payload);assert.equal(forwarded.headers.get('Origin'),site);assert.equal(forwarded.headers.get('Authorization'),null);assert.equal(forwarded.headers.get('Cookie'),null);assert.equal(forwarded.redirect,'manual');
  reply=()=>new Response(null,{status:302,headers:{Location:'https://private.invalid/secret'}});const redirected=await call('/v1/current');assert.equal(redirected.status,502);assert.equal(redirected.headers.get('Location'),null);
  reply=()=>Response.json({error:'secret'},{status:500});assert.equal((await call('/v1/current')).status,502);reply=()=>new Response('html',{status:200});assert.equal((await call('/v1/current')).status,502);reply=()=>Response.json({payload:'x'.repeat(131073)});assert.equal((await call('/v1/current')).status,502);assert.equal((await call('/v1/current',{},{})).status,503);reply=()=>{throw Error('private upstream hostname');};assert.deepEqual(await (await call('/v1/current')).json(),{error:'Weekly quests unavailable'});
+
+ // GitHub Pages gets exact-origin CORS, including JSON POST preflight and safe error responses.
+ const github='https://random17ame.github.io';
+ reply=()=>Response.json({schemaVersion:1,event:null});
+ const read=await call('/v1/current',{headers:{Origin:github}});
+ assert.equal(read.status,200);assert.equal(read.headers.get('Access-Control-Allow-Origin'),github);assert.equal(read.headers.get('Vary'),'Origin');
+ assert.equal(read.headers.get('Access-Control-Allow-Credentials'),null);
+ assert.equal((await call('/v1/current')).headers.get('Access-Control-Allow-Origin'),null);
+ for(const bad of ['https://random17ame.github.io.evil.invalid','https://unrelated.github.io','null'])await denied('/v1/current',{headers:{Origin:bad}},403);
+ const n=calls.length,preflight=await call('/v1/claims',{method:'OPTIONS',headers:{Origin:github,'Access-Control-Request-Method':'POST','Access-Control-Request-Headers':'content-type'}});
+ assert.equal(preflight.status,204);assert.equal(calls.length,n);assert.equal(preflight.headers.get('Access-Control-Allow-Origin'),github);assert.equal(preflight.headers.get('Access-Control-Allow-Methods'),'POST');assert.equal(preflight.headers.get('Access-Control-Allow-Headers'),'Content-Type');
+ await denied('/v1/claims',{method:'OPTIONS',headers:{Origin:github,'Access-Control-Request-Method':'POST','Access-Control-Request-Headers':'authorization'}},403);
+ await denied('/v1/claims',{method:'OPTIONS',headers:{Origin:'https://evil.invalid','Access-Control-Request-Method':'POST'}},403);
+ await denied('/v1/admin/status',{method:'OPTIONS',headers:{Origin:github,'Access-Control-Request-Method':'GET'}},404);
+ await denied('/v1/current',{method:'OPTIONS',headers:{Origin:github,'Access-Control-Request-Method':'POST'}},403);
+ reply=()=>Response.json({alreadyClaimed:false});
+ const ghClaim=await call('/v1/claims',{method:'POST',headers:{Origin:github,'Content-Type':'application/json',Cookie:'secret',Authorization:'never-forward'},body:JSON.stringify(payload)});
+ assert.equal(ghClaim.status,200);assert.equal(ghClaim.headers.get('Access-Control-Allow-Origin'),github);assert.equal(calls.at(-1).headers.get('Origin'),site);assert.equal(calls.at(-1).headers.get('Cookie'),null);assert.equal(calls.at(-1).headers.get('Authorization'),null);
+ reply=()=>Response.json({error:'private'},{status:429});const ghErr=await call('/v1/current',{headers:{Origin:github}});assert.equal(ghErr.status,429);assert.equal(ghErr.headers.get('Access-Control-Allow-Origin'),github);
  const workflow=fs.readFileSync(path.join(root,'.github/workflows/deploy-pages.yml'),'utf8');assert(workflow.includes('cd "$GITHUB_WORKSPACE"'));assert(!workflow.includes('ARCANA_EVENTS_ORIGIN'));assert(!fs.readFileSync(path.join(root,'Companion Files/host-config.js'),'utf8').includes('ARCANA_EVENTS_ORIGIN'));
- console.log('PASS same-origin gateway: exact public allowlist, binding-only dispatch, method/query/origin/body limits, no credential forwarding or redirect/error leakage, schedule-only status, future claim adapter, workflow root');
+ console.log('PASS same-origin and exact GitHub Pages CORS gateway: exact public allowlist, binding-only dispatch, method/query/origin/body limits, no credential forwarding or redirect/error leakage, schedule-only status, future claim adapter, workflow root');
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -1,5 +1,9 @@
 # Historical changelog
 
+## 0.4.28k — Weekly Quests on both web editions
+
+- Connected the GitHub Pages edition to the same Cloudflare weekly quest service, including participation and rewards.
+
 ## 0.4.28j — Gate 3 party behavior
 
 - Adjusted NPC dodge reliability, shared potion cooldown, Echoes healing and overshields.

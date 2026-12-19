@@ -23,7 +23,7 @@ for rel in sorted(paths):
  if not src.is_file() or src.is_symlink() or not src.resolve().is_relative_to(root):raise SystemExit('Missing or invalid runtime asset: '+str(rel))
  if src.stat().st_size>25*1024*1024:raise SystemExit('Pages individual asset limit: '+str(rel))
  dest=out/rel;dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(src,dest)
-(out/'Companion Files/host-config.js').write_text('window.ARCANA_HOST_URL = '+json.dumps(args.host)+';\nwindow.ARCANA_EVENTS_GATEWAY = '+json.dumps(bool(args.host))+';\n')
+(out/'Companion Files/host-config.js').write_text('window.ARCANA_HOST_URL = '+json.dumps(args.host)+';\nwindow.ARCANA_EVENTS_GATEWAY = '+json.dumps(bool(args.host))+';\nwindow.ARCANA_WEEKLY_URL = "";\n')
 # Development QA triggers are not part of the public runtime; keep the API shape for app compatibility.
 (out/'Companion Files/runtime-profile.js').write_text('window.MIDIR_RUNTIME_SCOPE=Object.freeze({active:false,matches:()=>false,enter(){},leave(){}});\n')
 (out/'404.html').write_text('<!doctype html><meta charset="utf-8"><title>Arcana Companion</title><a href="/">Arcana Companion</a>\n')

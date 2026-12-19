@@ -6,7 +6,15 @@ const catalog=JSON.parse(source.match(/const games=(\[.*?\]);\n/s)[1]);
 const week=604800000,start=Math.floor(Date.now()/week)*week;
 const event=(g,m)=>({schemaVersion:1,id:'weekly-'+new Date(start).toISOString().slice(0,10),start,end:start+week,gameId:g.id,gameName:g.name,route:g.route,missionId:m.id,tier:m.tier,settings:m.settings,objective:m.objective,description:m.description});
 assert.equal(catalog.length,14);assert.equal(catalog.reduce((n,g)=>n+g.missions.length,0),186);assert.equal(W.awardIds.length,17);
-for(const g of catalog)for(const m of g.missions){const e=event(g,m);assert.deepEqual(W.validateEvent(e),e);assert.throws(()=>W.validateEvent({...e,route:{...e.route,view:'https://example.invalid'}}));assert.throws(()=>W.validateEvent({...e,tier:'wrong'}));assert.throws(()=>W.validateEvent({...e,settings:{...e.settings,invalid:true}}));}
+for(const g of catalog)for(const m of g.missions){const cf='https://arcana-test.pages.dev',gh={protocol:'https:',origin:'https://site.github.io'};
+assert.equal(W.gatewayBase({ARCANA_EVENTS_GATEWAY:true,ARCANA_WEEKLY_URL:cf},gh),cf);
+assert.equal(W.gatewayBase({ARCANA_EVENTS_GATEWAY:true,ARCANA_WEEKLY_URL:''},{protocol:'https:',origin:cf}),cf);
+assert.equal(W.gatewayBase({ARCANA_EVENTS_GATEWAY:false,ARCANA_WEEKLY_URL:cf},gh),'');
+assert.equal(W.gatewayBase({ARCANA_EVENTS_GATEWAY:true,ARCANA_WEEKLY_URL:cf},{protocol:'file:',origin:'null'}),'');
+assert.equal(W.gatewayBase({ARCANA_EVENTS_GATEWAY:true,ARCANA_WEEKLY_URL:cf,MIDIR_RUNTIME_SCOPE:{active:true}},gh),'');
+assert.equal(W.gatewayBase({ARCANA_EVENTS_GATEWAY:true,ARCANA_WEEKLY_URL:'http://example.test'},gh),'');
+assert.equal(W.gatewayBase({ARCANA_EVENTS_GATEWAY:true,ARCANA_WEEKLY_URL:cf+'/api'},gh),'');
+const e=event(g,m);assert.deepEqual(W.validateEvent(e),e);assert.throws(()=>W.validateEvent({...e,route:{...e.route,view:'https://example.invalid'}}));assert.throws(()=>W.validateEvent({...e,tier:'wrong'}));assert.throws(()=>W.validateEvent({...e,settings:{...e.settings,invalid:true}}));}
 assert.equal(W.envelope({schemaVersion:1,event:null}),null);assert.throws(()=>W.envelope({schemaVersion:2,event:null}));
 assert.equal(W.identity('  TE\u0301ST '),'tést');assert.equal(W.identity('<script>'),'');assert.equal(W.identity('A\u202eB'),'');assert.equal(W.origin('https://example.invalid/'),'https://example.invalid');assert.equal(W.origin('https://example.invalid/path'),'');assert.equal(W.origin('http://example.invalid'),'');
 const e=event(catalog[0],catalog[0].missions[0]),name='Tést',now=Date.now(),receipt={eventId:e.id,gameId:e.gameId,missionId:e.missionId,tier:e.tier,claimedAt:now};

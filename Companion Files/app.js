@@ -6975,7 +6975,7 @@ const weeklyTr=x=>esc(window.MIDIR_I18N?.t(x)||x);
 const WQ=window.ARCANA_WEEKLY;
 const weeklyTracker=WQ.createTracker(()=>state,save,()=>Date.now(),id=>{deliveryWake();});
 window.ARCANA_WEEKLY_TRACK=weeklyTracker;
-function weeklyAvailable(){return !window.MIDIR_RUNTIME_SCOPE?.active&&window.ARCANA_EVENTS_GATEWAY===true&&location.protocol==='https:'&&WQ.origin(location.origin);}
+function weeklyAvailable(){return WQ.gatewayBase(window,location);}
 function weeklyCurrent(){return weeklyFetched?weeklyEvent:weeklyEvent||weeklyTracker.event();}
 // Keep the promotional header separate from the Vault/Book controls and cached between renders.
 const weeklyFlavor={
