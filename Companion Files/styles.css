@@ -2473,3 +2473,41 @@ body>header:has(#weekly-header-banner:not([hidden]))>.header-right{justify-self:
 }
 @media(max-width:480px){.weekly-banner-inner{grid-template-columns:30px minmax(0,1fr);gap:6px 8px;padding:8px 10px}.weekly-trophy{font-size:25px;align-self:start;margin-top:3px}.weekly-banner-begin{grid-column:2;justify-self:start;padding:7px 12px;min-height:34px}.weekly-banner-flavor{font-size:.86rem}.weekly-banner-objective{font-size:.76rem}}
 @media(prefers-reduced-motion:reduce){.weekly-header-feature,.weekly-header-feature::after{animation:none}.weekly-header-feature::after{display:none}}
+
+/* Arcana Dungeon and responsive primary navigation */
+@media(max-width:760px){
+ .nav-shell,body:has(.music-compact-workspace) .nav-shell{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:3px 10px 10px;align-items:stretch}
+ .nav-shell #nav,html[data-midir-mobile="true"] .nav-shell #nav{display:contents!important}
+ .nav-shell #nav button,body:has(.music-compact-workspace) .nav-shell #nav button,.nav-shell .menu-toggle{width:100%;min-width:0;min-height:44px;height:auto;white-space:normal;overflow-wrap:anywhere;line-height:1.15;font-size:clamp(.72rem,2.7vw,.88rem);padding:7px 4px;text-align:center;border-radius:8px}
+ .nav-shell .menu-toggle{font-size:1.2rem}
+}
+.bastion{--ba-panel:#1a252d;--ba-border:#415560;--ba-gold:#ecd19d;padding:clamp(10px,2vw,20px);overflow:hidden}
+.bastion h2{margin:0;color:#f0e3c4}.bastion p{margin:5px 0;color:var(--muted)}
+.bast-head,.bast-gamehead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.bast-head small,.bast-gamehead small{color:#c4ac7e;font-weight:700}
+.bast-stats{display:flex;gap:7px;align-items:baseline;color:var(--muted)}.bast-stats strong{color:var(--ba-gold)}
+.bast-arcana,.bast-floor-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:7px;margin:12px 0}
+.bast-arcana button,.bast-floor-list button{text-align:left;display:grid;gap:3px;background:#202e37;border:1px solid var(--ba-border);min-height:58px}
+.bast-arcana button[aria-pressed=true]{border-color:#9ecbc1;background:#294440;box-shadow:inset 0 0 0 1px #9ecbc1}
+.bast-arcana button small,.bast-floor-list button small{color:#a9bbc5;font-size:.78rem}
+.bast-actions{display:flex;gap:6px;flex-wrap:wrap}.bast-actions button{min-height:40px}
+.bast-hud{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:9px;background:#121e25;border:1px solid var(--ba-border);border-radius:8px 8px 0 0;font-size:.85rem}
+.bast-hud #ba-health{display:flex;align-items:center;gap:8px}.bast-hud i{display:block;width:85px;height:7px;border-radius:5px;overflow:hidden;background:#633c3b}.bast-hud em{display:block;height:100%;background:#8bd4ad}
+.bast-stage{position:relative;background:#142028;overflow:hidden;border:1px solid var(--ba-border);border-top:0;border-radius:0 0 8px 8px}
+#ba-canvas{display:block;width:100%;height:clamp(350px,56vh,650px);touch-action:none;outline:none;cursor:crosshair}
+#ba-canvas:focus-visible{outline:2px solid #9ecbc1;outline-offset:-2px}
+#ba-notice,#ba-prompt{position:absolute;pointer-events:none;left:10px;right:10px;text-align:center;color:#e0e8e4;text-shadow:0 1px 3px #000;background:#132029dd;border-radius:6px;padding:5px 9px;font-size:.85rem}
+#ba-notice{top:9px;right:auto;max-width:65%;text-align:left}#ba-prompt{bottom:8px;color:#f4d5a3}#ba-notice:empty,#ba-prompt:empty{display:none}
+#ba-end{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:#111b23dd;padding:16px}#ba-end[hidden]{display:none}
+.bast-skillbar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:8px 0}.bast-skillbar button{min-width:0;min-height:48px;white-space:normal;line-height:1.15;padding:7px 4px}.bast-skillbar kbd{display:block;color:var(--ba-gold);font-size:.75rem}.bast-skillbar small{display:block;color:#a3c4bc;font-size:.7rem}
+.bast-touch{display:none;text-align:center}.bast-touch button{width:54px;height:44px;margin:2px;touch-action:none}
+@media(max-width:760px),(pointer:coarse){.bast-touch{display:block}.bast-skillbar{grid-template-columns:repeat(3,minmax(0,1fr))}.bast-arcana,.bast-floor-list{grid-template-columns:repeat(2,minmax(0,1fr))}#ba-canvas{height:clamp(300px,49vh,520px)}.bast-gamehead .bast-actions{width:100%}.bast-gamehead .bast-actions button{flex:1;font-size:.77rem;padding:6px 4px}.bast-hud{font-size:.76rem}}
+.bast-relics{display:grid;gap:8px;margin-top:12px}.bast-relics button{display:grid;gap:4px;padding:11px 15px;border:1px solid #a89572;background:#29343c}.bast-relics small{color:#c9c0ac}
+.bast-resource{padding:8px 10px;color:#aee1d0;font-weight:600;background:#17252d;border:1px solid #415560;font-size:.85rem}.bast-resource:empty{display:none}.bast-guide{border:1px solid #415560;border-radius:7px;padding:8px;margin:6px 0}.bast-guide summary{cursor:pointer;color:#bad9d4;font-weight:600}.bast-guide p{font-size:.8rem}.bast-skillbar .bast-casting{border-color:#eac77f;background:#524332}
+
+/* Offline status doubles as an explicit release-update action. */
+#arcana-offline-status.arcana-update-available{color:var(--gold,#f4d08d);border-color:#b9954e;background:#493819;box-shadow:0 0 9px #d4a64b30;font-weight:700}
+#arcana-offline-status:disabled{opacity:.8;cursor:progress}
+.pwa-update-note{max-width:260px;margin:2px 0 0;font-size:.72rem;white-space:normal;text-wrap:pretty;text-align:right}
+@media(max-width:760px){.pwa-update-note{max-width:160px;font-size:.66rem;line-height:1.2}}
+.bast-wip{color:#ffc875;font-weight:700}.bast-wip-notice{color:#ffe2a1;background:#72501925;border:1px solid #ad8047;border-radius:6px;padding:8px 10px}

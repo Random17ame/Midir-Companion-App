@@ -467,5 +467,10 @@
   "icons/arcana-192.png": "c429d4aac61aa228a20c4bdcdb9b24c5f3f1c0e94eaf33d91a4cc19b7d2abb17",
   "icons/arcana-512.png": "ad86edd699dded3ad8304912d3c12e792dcf2d726e40a2da3ced25e2f382f229",
   "icons/midir-192.png": "5617b2e2d8108947b81392bf2fc13b7dcbd6d706ca42904af84420e2fcaf208a",
-  "icons/midir-512.png": "adb180e5ad936ddaf7887bf7c9d6cf92c6735dac230a5b6bd8107b0161a8fa2b"
+  "icons/midir-512.png": "adb180e5ad936ddaf7887bf7c9d6cf92c6735dac230a5b6bd8107b0161a8fa2b",
+  "Companion Files/assets/bri-hub/gate3.webp": "b292e5c96c073f96e04f868d36cd6b262df1d2bb5c813febd849c8b5b042d21b",
+  "Companion Files/assets/bri-hub/ddr.webp": "bcd9b8ae5e8c7ae29c63452d8cf7a9b9a6463c13cf29a96eaae0b123f96726c1",
+  "Companion Files/assets/bri-hub/vertrag.webp": "0652d60a3f9f49797b4919a847fffd155cf255bfb282ccb02470dcbf3518c4cc",
+  "Companion Files/assets/bri-hub/pizza.webp": "8ca2bb43d8db78fb18a70022c2d99620fc9a014539cda60ee9183449d35663c2",
+  "Companion Files/assets/bri-hub/rush.webp": "d55c894cecbbab28f8df5b3cc926e155bb01da328925433c210b2e51176e226c"
 }

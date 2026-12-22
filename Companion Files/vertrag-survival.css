@@ -179,3 +179,56 @@
  .vt-mobile-shell .vt-touch-row{display:flex}
 }
 .content-key-dialog{max-width:440px}.content-key-dialog [role=status]{min-height:1.3em;color:#ffd39b}
+
+/* Shared Brí training hub and cosmetic store. */
+.bri-hub-header{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.bri-hub-header h2{margin-bottom:.2rem}
+.bri-hub-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin:0 0 1.4rem}
+.bri-hub-card{display:flex;flex-direction:column;align-items:stretch;overflow:hidden;text-align:left;padding:0;min-height:0;white-space:normal;border:1px solid var(--line,#476464);border-radius:12px;background:var(--panel,#172b32);transition:border-color .2s,transform .2s}
+.bri-hub-card:hover,.bri-hub-card:focus-visible{border-color:#55c9b4;transform:translateY(-2px)}
+.bri-hub-card img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;display:block}
+.bri-hub-label{display:flex;flex-direction:column;gap:.35rem;padding:.8rem 1rem;line-height:1.35}
+.bri-hub-label strong{font-size:1rem}.bri-hub-label small{font-weight:400;opacity:.8}
+.bri-shop-button{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}.bri-shop-button small{opacity:.85}
+.bri-skin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));gap:10px;margin-bottom:1.5rem}
+.bri-skin{display:flex;align-items:center;flex-direction:column;text-align:center;gap:.5rem}
+.bri-skin img{width:100%;height:120px;object-fit:contain;image-rendering:auto;background:radial-gradient(ellipse,#35645c77,transparent 70%)}
+.bri-skin.equipped{border-color:#52c5aa;box-shadow:inset 0 0 0 1px #52c5aa}
+.bri-skin button{width:100%;margin-top:auto}
+@media(prefers-reduced-motion:reduce){.bri-hub-card{transition:none}.bri-hub-card:hover{transform:none}}
+
+/* 0.4.38: one bordered game surface, with a dedicated control dock that never
+   obscures attack warnings or player movement on the actual canvas. */
+.bri-game-frame{width:100%;max-width:850px;box-sizing:border-box;margin:0 auto;background:#101b27;border:1px solid #50667b;border-radius:10px;overflow:hidden;min-width:0}
+.bri-game-frame .pizza-arena{width:100%;max-width:none;margin:0;display:block}
+.bri-game-frame .pizza-arena canvas{border:0;border-radius:0}
+.bri-game-frame .content-skillbar{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;width:100%;max-width:none;padding:7px 5px;margin:0;background:#1c2c3b;box-sizing:border-box;border-top:1px solid #50667b;overflow-x:auto}
+.bri-game-frame .pizza-actionbar,.bri-game-frame .bri-vt-actions{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:5px;padding:6px;background:#1c2c3b;margin:0}
+.bri-game-frame .pizza-actionbar button,.bri-game-frame .bri-vt-actions button{min-height:34px;font-size:.85rem;padding:5px 10px}
+.pizza-shell:has(.bri-game-frame){display:block}
+.pizza-shell:has(.bri-game-frame) .pizza-top{margin-bottom:6px}
+.pizza-shell:has(.bri-game-frame) .pizza-touch{margin:6px auto}
+.vt-game-frame .vt-arena-row{margin:0;grid-template-columns:minmax(0,1fr) auto;gap:0}
+.vt-game-frame #vt-canvas{grid-column:1;grid-row:1;width:100%;max-width:100%;border-radius:0}
+.vt-game-frame .vt-skillbar{grid-column:1/-1;grid-row:2}
+.vt-game-frame .vt-mobile-controls{grid-column:2;grid-row:1}
+@media(pointer:coarse) and (orientation:landscape){
+ .pizza-shell:has(.bri-game-frame){display:grid;grid-template-columns:minmax(0,1fr) minmax(85px,18%);gap:5px}
+ .pizza-shell:has(.bri-game-frame)>.bri-game-frame{grid-column:1;grid-row:2}
+ .pizza-shell:has(.bri-game-frame)>.pizza-touch{grid-column:2;grid-row:2;align-self:center;display:flex}
+ .pizza-shell:has(.bri-game-frame)>.ddr-camera,.pizza-shell:has(.bri-game-frame)>.pizza-status{grid-column:1/-1;grid-row:auto}
+ .bri-game-frame .content-skillbar .content-skill{flex:0 0 48px;min-height:50px;height:auto;width:48px}
+}
+@media(pointer:coarse) and (orientation:portrait),(max-width:700px) and (orientation:portrait){
+ .vt-game-frame .vt-arena-row{grid-template-columns:minmax(0,1fr) auto}
+ .vt-game-frame #vt-canvas{grid-column:1/-1;grid-row:1}
+ .vt-game-frame .vt-skillbar{grid-column:1;grid-row:2}
+ .vt-game-frame .vt-mobile-controls{grid-column:2;grid-row:2;display:block;margin:0}
+}
+@media(pointer:coarse) and (orientation:landscape){
+ .vt-game-frame .vt-arena-row{display:grid;grid-template-columns:minmax(0,1fr) auto}
+ .vt-game-frame #vt-canvas{width:100%;max-width:100%;grid-column:1;grid-row:1}
+ .vt-game-frame .vt-mobile-controls{display:block;grid-column:2;grid-row:1}
+ .vt-game-frame .vt-touch-row{display:flex}
+ .vt-game-frame .vt-skillbar{display:flex;grid-column:1/-1;grid-row:2}
+}

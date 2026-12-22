@@ -79,15 +79,102 @@ if('serviceWorker' in navigator&&window.isSecureContext&&location.protocol!=='fi
  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();pending=e;installControls()});
  window.addEventListener('appinstalled',()=>{installed=true;pending=null;installControls();void navigator.storage?.persist?.().catch(()=>{});});
  for(const mode of ['standalone','fullscreen','minimal-ui','window-controls-overlay'])matchMedia(`(display-mode: ${mode})`).addEventListener?.('change',installControls);
- const badge=document.createElement('button');badge.type='button';badge.id='arcana-offline-status';badge.className='subtle';badge.setAttribute('aria-live','polite');badge.title='Check offline files and request persistent storage';document.querySelector('.header-right')?.append(badge);
- let registration;
- function report(value,ready=false){offlineState=value;offlineReady=ready;badge.textContent=value;const note=dialog?.querySelector('[data-offline-status]');if(note)note.textContent=value;installControls();translate();}
- async function verify(repair=false){const check=++offlineCheck,worker=navigator.serviceWorker.controller;if(!worker){report('Preparing offline files…');return;}const channel=new MessageChannel();const result=await new Promise(resolve=>{const timer=setTimeout(()=>{channel.port1.close();resolve(null)},10000);channel.port1.onmessage=e=>{clearTimeout(timer);channel.port1.close();resolve(e.data)};try{worker.postMessage({type:'arcana-offline-status',repair},[channel.port2]);}catch{clearTimeout(timer);resolve(null);}});if(check!==offlineCheck)return;if(result?.ready)report('Offline ready',true);else report(result?.missing?'Offline files missing · retry':'Offline not verified · retry');}
- async function register(){report('Preparing offline files…');try{registration=await navigator.serviceWorker.register('../service-worker.js',{scope:'../',updateViaCache:'none'});const reg=registration;
- const show=()=>{let note=document.getElementById('pwa-update-ready');if(!reg.waiting||!navigator.serviceWorker.controller){note?.remove();return;}if(!note){note=document.createElement('p');note.id='pwa-update-ready';note.className='hint';note.setAttribute('role','status');note.textContent='Update ready. Close all Companion tabs and windows, then reopen.';document.body.appendChild(note);translate();}};
- const watch=()=>{const w=reg.installing;if(w)w.addEventListener('statechange',()=>{show();if(w.state==='redundant'&&!navigator.serviceWorker.controller)report('Offline preparation failed · retry');if(w.state==='activated')void verify();});};reg.addEventListener('updatefound',watch);watch();show();if(navigator.serviceWorker.controller)void verify();}catch(err){if(navigator.serviceWorker.controller)void verify();else report('Offline preparation failed · retry');console.warn('Companion offline installation unavailable:',err);}}
- badge.onclick=async()=>{try{await navigator.storage?.persist?.();}catch{}if(navigator.onLine){if(!offlineReady){try{await registration?.update();}catch{}await register();await verify(true);}else await verify();}else await verify();};
- navigator.serviceWorker.addEventListener('controllerchange',()=>void verify());window.addEventListener('online',()=>{if(!offlineReady)void register();});
- if(document.readyState==='complete')void register();else window.addEventListener('load',register,{once:true});
+ const APP_RELEASE='0.4.38',UPDATE_INTERVAL=300000;
+ const badge=document.createElement('button');badge.type='button';badge.id='arcana-offline-status';badge.className='subtle';badge.setAttribute('aria-live','polite');document.querySelector('.header-right')?.append(badge);
+ let registration,registering=null,latest='',lastProbe=0,probe=null,operation='',baseStatus='Preparing offline files…',message='',manualRestart=false,previousController=navigator.serviceWorker.controller;
+ const watched=new WeakSet();
+ const versionParts=v=>{const m=/^(\d+)\.(\d+)\.(\d+)([a-z]?)$/.exec(String(v));return m?[+m[1],+m[2],+m[3],m[4]?m[4].charCodeAt(0)-96:0]:null;};
+ const newer=(a,b)=>{const x=versionParts(a),y=versionParts(b);if(!x||!y)return false;for(let i=0;i<4;i++)if(x[i]!==y[i])return x[i]>y[i];return false;};
+ const available=()=>!!navigator.serviceWorker.controller&&(newer(latest,APP_RELEASE)||!!registration?.waiting||!!registration?.installing);
+ function renderStatus(){
+  const value=operation||(available()?'Updates Available':baseStatus);
+  offlineState=value;badge.textContent=value;badge.disabled=!!operation;badge.classList.toggle('arcana-update-available',!operation&&available());
+  badge.title=available()?'Download and apply the update. Companion will restart.':'Check for updates and verify offline files';
+  const note=dialog?.querySelector('[data-offline-status]');if(note)note.textContent=value;
+  let hint=document.getElementById('pwa-update-ready');
+  if(message){if(!hint){hint=document.createElement('p');hint.id='pwa-update-ready';hint.className='hint pwa-update-note';hint.setAttribute('role','status');badge.insertAdjacentElement('afterend',hint);}hint.textContent=message;}
+  else hint?.remove();
+  installControls();translate();
+ }
+ function report(value,ready=false){baseStatus=value;offlineReady=ready;renderStatus();}
+ async function workerRequest(worker,data,timeout=15000){
+  if(!worker)return null;const channel=new MessageChannel();
+  return new Promise(resolve=>{let done=false;const finish=v=>{if(done)return;done=true;clearTimeout(timer);channel.port1.close();resolve(v);};const timer=setTimeout(()=>finish(null),timeout);channel.port1.onmessage=e=>finish(e.data);try{worker.postMessage(data,[channel.port2]);}catch{finish(null);}});
+ }
+ async function verify(repair=false){const check=++offlineCheck,worker=navigator.serviceWorker.controller;if(!worker){report('Preparing offline files…');return;}const result=await workerRequest(worker,{type:'arcana-offline-status',repair});if(check!==offlineCheck)return;if(result?.ready)report('Offline ready',true);else report(result?.missing?'Offline files missing · retry':'Offline not verified · retry');}
+ function watch(){
+  if(!registration)return;const worker=registration.installing||registration.waiting;
+  if(worker&&!watched.has(worker)){watched.add(worker);worker.addEventListener('statechange',()=>{if(worker.state==='redundant'&&!navigator.serviceWorker.controller)report('Offline preparation failed · retry');if(worker.state==='activated')void verify();renderStatus();watch();});}
+  renderStatus();
+ }
+ async function register(){
+  if(registering)return registering;if(registration)return registration;
+  registering=(async()=>{try{registration=await navigator.serviceWorker.register('../service-worker.js',{scope:'../',updateViaCache:'none'});registration.addEventListener('updatefound',watch);watch();if(navigator.serviceWorker.controller)void verify();return registration;}
+   catch(err){if(navigator.serviceWorker.controller)void verify();else report('Offline preparation failed · retry');console.warn('Companion offline installation unavailable:',err);return null;}
+   finally{registering=null;}})();return registering;
+ }
+ async function checkLatest(force=false){
+  if(!navigator.onLine)return false;if(probe)return probe;
+  if(!force&&Date.now()-lastProbe<UPDATE_INTERVAL)return true;
+  lastProbe=Date.now();
+  probe=(async()=>{let timer,abort;try{
+    abort=new AbortController();timer=setTimeout(()=>abort.abort(),10000);
+    const url=new URL('../arcana-release.json',document.baseURI);url.searchParams.set('check',String(Date.now()));
+    const res=await fetch(url,{cache:'no-store',credentials:'same-origin',signal:abort.signal});
+    if(!res.ok)throw Error('release probe unavailable');const data=await res.json();
+    if(data?.schema!==1||!versionParts(data.version))throw Error('invalid release probe');
+    latest=data.version;renderStatus();return true;
+   }catch{return false;}finally{clearTimeout(timer);probe=null;}})();return probe;
+ }
+ async function waitForDownload(reg){
+  // A newly found worker remains installing until its entire offline cache is staged.
+  const end=Date.now()+240000;let emptySince=0;
+  while(Date.now()<end){if(reg.waiting)return reg.waiting;if(!reg.installing){if(!emptySince)emptySince=Date.now();if(Date.now()-emptySince>4000)return null;}else emptySince=0;await new Promise(r=>setTimeout(r,350));}
+  return null;
+ }
+ async function startUpdate(){
+  if(!navigator.onLine&&!registration?.waiting){message='Connect to the internet to download the update.';renderStatus();return;}
+  operation='Downloading update…';message='';renderStatus();
+  try{
+   const reg=await register();if(!reg)throw Error('registration unavailable');
+   // If the browser already downloaded the next worker, reuse it.
+   let worker=reg.waiting;
+   if(worker&&newer(latest,APP_RELEASE)){const status=await workerRequest(worker,{type:'arcana-offline-status'});if(status?.version&&newer(latest,status.version))worker=null;}
+   if(!worker){if(!reg.installing){try{await reg.update();}catch{if(!reg.installing&&!reg.waiting)throw Error('update check failed');}}worker=await waitForDownload(reg);}
+   if(!worker){message='Update not downloaded. Check your connection and try again.';return;}
+   operation='Verifying update…';renderStatus();
+   const info=await workerRequest(worker,{type:'arcana-offline-status'});
+   if(!info?.ready){message='Update verification failed. Try again while online.';return;}
+   if(info.version&&newer(latest,info.version)){message='A newer release is available. Check again shortly.';return;}
+   if(!window.confirm(window.MIDIR_I18N?.t?.('The update is ready. Restart Companion now? Saved progress is preserved, but an active practice session will end.')||'The update is ready. Restart Companion now? Saved progress is preserved, but an active practice session will end.')){message='Update ready. Click Updates Available when you are ready to restart.';return;}
+   operation='Applying update…';renderStatus();manualRestart=true;
+   const reply=await workerRequest(worker,{type:'arcana-apply-update',version:info.version||null});
+   if(!reply?.ok){manualRestart=false;message=reply?.reason==='other-windows'?'Close other Companion tabs and app windows, then click Updates Available again.':'Update could not be applied. Close all Companion tabs and reopen, or retry.';return;}
+   // controllerchange normally fires immediately. Do not leave the button stuck if it does not.
+   setTimeout(()=>{if(manualRestart){manualRestart=false;operation='';message='Restart Companion to finish applying the update.';renderStatus();}},12000);
+  }catch{manualRestart=false;message='Update download failed. Your current offline version is still usable. Try again.';}
+  finally{if(!manualRestart){operation='';renderStatus();}}
+ }
+ badge.onclick=async()=>{
+  if(operation)return;
+  // Persistence remains an opt-in request from the existing offline control.
+  try{void navigator.storage?.persist?.().catch(()=>{});}catch{}
+  if(available()){await startUpdate();return;}
+  operation='Checking for updates…';message='';renderStatus();
+  try{await register();const checked=await checkLatest(true);await verify(!offlineReady&&navigator.onLine);
+   if(!available())message=!navigator.onLine?'Offline. Connect to check for updates.':checked?'You are up to date.':'Could not check for updates. Try again later.';
+  }finally{operation='';renderStatus();}
+ };
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{
+  const next=navigator.serviceWorker.controller,hadController=!!previousController;previousController=next;
+  if(next&&(manualRestart||hadController)){manualRestart=false;location.reload();return;}
+  void verify();renderStatus();
+ });
+ const backgroundCheck=()=>{if(!operation&&document.visibilityState!=='hidden')void checkLatest();};
+ window.addEventListener('online',()=>{if(!offlineReady)void register();if(!operation)void checkLatest(true);});
+ window.addEventListener('focus',backgroundCheck);document.addEventListener('visibilitychange',backgroundCheck);setInterval(backgroundCheck,UPDATE_INTERVAL);
+ const launch=async()=>{await register();await checkLatest(true);};
+ if(document.readyState==='complete')void launch();else window.addEventListener('load',launch,{once:true});
+ renderStatus();
 }
 })();

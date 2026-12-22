@@ -18,6 +18,6 @@ let src=fs.readFileSync(__dirname+'/../Companion Files/vertrag-survival.js','utf
 const r={kind:'endless',elapsed:0,boss:{x:V.ARENA.x,y:V.ARENA.y,mode:'chase',sequence:0},player:{x:V.ARENA.x+40,y:V.ARENA.y+40}};for(let i=0;i<100;i++){r.rng=()=>i/100;V.startAttack(r);assert.equal(r.boss.mode,i<15?'chargeWindup':'teleportWindup');assert.equal(r.attackTimer,1);}
 r.rng=()=>.9;for(let i=0;i<10;i++){V.startAttack(r);assert.equal(r.boss.mode,'teleportWindup');}
 delete r.kind;r.rng=()=>.3;V.startAttack(r);assert.equal(r.boss.mode,'chargeWindup');assert(r.attackTimer>=4.2&&r.attackTimer<=6.4);
-const t=ctx.window.testVT;t.init('endless');const live=t.getRun();live.rng=()=>.9;live.hp=live.maxHP=1e9;live.attackTimer=1;live.stompTimer=1e6;
+const t=ctx.window.testVT;t.init('endless');const live=t.getRun();Object.assign(live.player,live.startZone);t.update(0);live.rng=()=>.9;live.hp=live.maxHP=1e9;live.attackTimer=1;live.stompTimer=1e6;
 let ended=null,lastSeq=0,repeats=0;for(let i=0;i<900;i++){const was=live.boss.mode;t.update(1/60);if(was!=='chase'&&live.boss.mode==='chase')ended=live.elapsed;if(live.boss.sequence>lastSeq){if(ended!==null){near(live.elapsed-ended,1);repeats++;}else near(live.elapsed,1);assert.equal(live.boss.mode,'teleportWindup');lastSeq=live.boss.sequence;ended=null;}}assert(repeats>=4);
 console.log('PASS 10% increase over prior calibrated base, March defaults/migration/bounds/toggle, actual DDR movement, skill multipliers, shared setup, 85% teleport selection and repeat eligibility, unchanged Pizza ordinary attack selection');

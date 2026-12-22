@@ -14,6 +14,10 @@ if args.host:
 core=json.loads(re.search(r'const CORE=(\[.*?\]);',(root/'service-worker.js').read_text())[1]);paths={Path(x) for x in core if x!='./'}
 # The registration endpoint must be published even though a worker does not cache itself.
 paths.add(Path('service-worker.js'))
+# The release probe is deliberately network-only, not a service-worker CORE asset.
+release=json.loads((root/'arcana-release.json').read_text())
+if release != {'schema':1,'version':version}:raise SystemExit('Release probe does not match app version')
+paths.add(Path('arcana-release.json'))
 # Include all runtime artwork, including assets cached only after first visit.
 paths.update(p.relative_to(root) for p in (root/'Companion Files/assets').rglob('*') if p.is_file() and p.suffix.lower() in {'.png','.jpg','.jpeg','.gif','.webp','.svg'})
 # Preserve the upstream codec notice even though the retired atlas is not used by the live app.
@@ -27,7 +31,7 @@ for rel in sorted(paths):
 # Development QA triggers are not part of the public runtime; keep the API shape for app compatibility.
 (out/'Companion Files/runtime-profile.js').write_text('window.MIDIR_RUNTIME_SCOPE=Object.freeze({active:false,matches:()=>false,enter(){},leave(){}});\n')
 (out/'404.html').write_text('<!doctype html><meta charset="utf-8"><title>Arcana Companion</title><a href="/">Arcana Companion</a>\n')
-(out/'_headers').write_text('/service-worker.js\n  Cache-Control: no-cache\n/\n  Cache-Control: no-cache\n/index.html\n  Cache-Control: no-cache\n/Companion%20Files/host-config.js\n  Cache-Control: no-cache\n/*\n  Referrer-Policy: no-referrer\n  X-Content-Type-Options: nosniff\n')
+(out/'_headers').write_text('/service-worker.js\n  Cache-Control: no-cache\n/arcana-release.json\n  Cache-Control: no-store, max-age=0, must-revalidate\n/\n  Cache-Control: no-cache\n/index.html\n  Cache-Control: no-cache\n/Companion%20Files/host-config.js\n  Cache-Control: no-cache\n/*\n  Referrer-Policy: no-referrer\n  X-Content-Type-Options: nosniff\n')
 (out/'_routes.json').write_text(json.dumps({'version':1,'include':['/api/events','/api/events/*'],'exclude':[]})+'\n')
 files=[x for x in out.rglob('*') if x.is_file()]
 if len(files)>20000:raise SystemExit('Pages file count exceeded')

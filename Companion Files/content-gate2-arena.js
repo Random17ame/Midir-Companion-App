@@ -42,7 +42,7 @@ function ordinaryTick(r,dt,h){const b=r.boss,t=r.elapsed,live=h.roster().filter(
  if(act.kind==='jump'&&act.phase==='tell'){act.phase='air';act.end=t+OC.jumpFlight;b.airborne=true;b.lift=0;emit('jump-air',point(act.to));return;}
  if(act.kind==='jump'){Object.assign(b,act.to);b.airborne=false;b.lift=0;pose(r,'stomp');hitCircle(b,OC.jumpRadius,'jump',OC.jumpDamage);}
  else if(act.kind==='stomp'){pose(r,'stomp');hitCircle(b,OC.stompRadius,'stomp',OC.stompDamage);}
- else pose(r,'idle');b.action=null;b.nextAttack=t+OC.recovery;return;}
+ else pose(r,'idle');b.action=null;b.nextAttack=t+OC.recovery+(act.kind==='stomp'?1:0);return;}
  if(t<(b.nextAttack??0))return;
  if(t>=(b.nextSpit??Infinity)){b.nextSpit=t+OC.spitEvery+r.rng()*2;if(h.spit(r.rng()<.5?'breath':'exhalation'))return;}
  const near=live.filter(p=>od(b,p)<=OC.stompRadius),far=live.filter(p=>od(b,p)>OC.stompRadius),target=h.target(live)||pick(live),chargeReady=t>=(b.nextCharge||0),roll=r.rng();
