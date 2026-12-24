@@ -81,6 +81,8 @@ jobs:
           node tests/content0430_bastion_test.js
           node tests/content0431_arcana_dungeon_test.js
           node tests/content0438_training_controls_test.js
+          node tests/content0440_guide_gear_test.js
+          node tests/content0441_bastion_ui_test.js
           node tests/content046c_brontanas_render_test.js
           node tests/performance041e_warmup_test.js
           node tests/performance041f_craft_test.js

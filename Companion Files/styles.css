@@ -2511,3 +2511,84 @@ body>header:has(#weekly-header-banner:not([hidden]))>.header-right{justify-self:
 .pwa-update-note{max-width:260px;margin:2px 0 0;font-size:.72rem;white-space:normal;text-wrap:pretty;text-align:right}
 @media(max-width:760px){.pwa-update-note{max-width:160px;font-size:.66rem;line-height:1.2}}
 .bast-wip{color:#ffc875;font-weight:700}.bast-wip-notice{color:#ffe2a1;background:#72501925;border:1px solid #ad8047;border-radius:6px;padding:8px 10px}
+
+/* Bastion combat HUD: all combat actions and state stay inside the world. */
+.bastion .bast-stage{border:1px solid var(--ba-border);border-radius:9px;isolation:isolate}
+.bastion #ba-canvas{height:clamp(500px,66vh,760px)}
+.bast-combat-ui{position:absolute;z-index:2;left:10px;top:10px;display:grid;gap:5px;width:max-content;max-width:calc(100% - min(29%,186px) - 24px);pointer-events:none}
+.bast-hp{display:flex;align-items:center;gap:8px;width:max-content;max-width:100%;padding:4px 8px;border:1px solid #64757d69;border-radius:7px;background:#132029e6;color:#f7ebea;font-size:.76rem;line-height:1.2;white-space:nowrap}
+.bast-hp .asci-hpbar{width:clamp(72px,12vw,150px);height:9px}
+.bastion .bast-skillbar{display:grid;grid-template-columns:repeat(7,52px);gap:4px;margin:0;width:max-content;max-width:100%}
+.bastion .bast-skillbar .bast-skill{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-width:0;min-height:0;height:62px;padding:2px 1px;gap:1px;border:1px solid #82959885;border-radius:6px;background:linear-gradient(#263c45f0,#15242cf7);pointer-events:auto;overflow:hidden;line-height:1}
+.bast-skill img,.bast-skill-glyph{width:30px;height:30px;object-fit:contain;border-radius:3px;flex-shrink:0}
+.bast-skill-glyph{display:grid;place-items:center;background:#20313b;color:#d9e7dd;font-size:21px;font-weight:800}
+.bastion .bast-skillbar kbd{position:absolute;top:1px;right:1px;font-size:10px;padding:2px 3px;background:#111c25ec;color:#fff0bc;border:1px solid #6b7e86;border-radius:3px;line-height:1}
+.bast-skill-name{display:block;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:8px;color:#e4ece9;font-weight:600;line-height:1.2}
+.bastion .bast-skillbar small{font-size:8px;line-height:1.05;color:#afcfc7;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bastion .bast-skillbar .bast-casting{border-color:#ffdd91;box-shadow:0 0 7px #ffd87b8c;background:#594c33f5}
+.bastion .bast-skillbar .bast-recovering img{filter:brightness(.55) saturate(.65)}
+.bastion .bast-skillbar [data-passive]{border-color:#a99ed9a0;background:linear-gradient(#40374ff0,#211f35f7)}
+.bastion .bast-skillbar .bast-interactable{border-color:#fff4c0;box-shadow:0 0 8px #f7f1bd99}
+.bastion #ba-orbs{width:max-content;padding:3px 7px;background:#14212ae8;border-radius:6px;border:1px solid #52626b70}
+.bastion #ba-orbs .asci-orb-row{gap:6px;justify-content:flex-start}
+.bastion #ba-orbs .craft-orb{min-width:38px!important}
+.bastion #ba-orbs .craft-orb-ball{width:26px;height:26px}
+.bastion #ba-orbs small{font-size:9px}
+.bastion #ba-resource{font-size:10px;width:max-content;max-width:100%;padding:3px 6px;border-radius:4px;background:#132029df;border:0;line-height:1.2;color:#d3e8df;overflow-wrap:anywhere}
+.bast-area{position:absolute;z-index:1;top:137px;right:10px;max-width:min(29%,180px);padding:5px 7px;border-radius:6px;background:#132029d9;display:grid;gap:3px;text-align:right;font-size:10px;color:#d8e2db;pointer-events:none}
+.bast-area #ba-room{font-weight:700;color:#f6e4bf}
+.bastion #ba-notice{position:absolute;z-index:3;top:40%;left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:min(74%,620px);text-align:center;line-height:1.4;font-size:clamp(11px,1.3vw,15px);padding:7px 10px;background:#101b23ed;color:#f4eddb;border:1px solid #9fa9a64f;border-radius:7px;box-shadow:0 3px 12px #0005;transition:opacity .12s linear}
+.bastion #ba-intro{position:absolute;z-index:4;left:50%;bottom:15%;transform:translateX(-50%);width:max-content;max-width:86%;text-align:center;display:grid;gap:4px;padding:9px 14px;background:#101b23e8;border:1px solid #b5cbca70;border-radius:8px;pointer-events:none;color:#e9f2ed;font-size:12px;box-shadow:0 3px 15px #0006}
+.bastion #ba-intro b{font-size:15px;color:#fae6b8}.bastion #ba-intro[hidden]{display:none}.bast-touch-instruction{display:none}
+.bast-intro-muted{opacity:.45;pointer-events:none}.bast-intro-muted .bast-skill{pointer-events:none!important}
+.bast-camera{position:absolute;right:9px;bottom:10px;z-index:3;display:flex;gap:4px}
+.bast-camera button{position:relative;width:37px;height:35px;padding:0 0 2px;border:1px solid #7890978c;background:#14242eec;color:#ebf3ef;font-size:21px;line-height:1;touch-action:manipulation}
+.bast-camera kbd{position:absolute;bottom:2px;right:2px;font-size:9px;color:#ffde9e}
+.bastion .bast-touch{position:absolute;bottom:10px;left:7px;z-index:3;text-align:center}.bastion .bast-touch button{background:#182b36df;color:#eef3ef;border:1px solid #7799a689;margin:1px;width:42px;height:39px}
+.bastion #ba-end{z-index:6}
+#ba-bind-panel{position:absolute;inset:0;z-index:7;display:grid;place-items:center;padding:12px;background:#0b141de8;overflow:auto}
+#ba-bind-panel[hidden]{display:none}#ba-bind-panel>div{width:min(100%,580px);max-height:100%;overflow:auto;background:#172630;border:1px solid #72858c;border-radius:10px;padding:14px}
+#ba-bind-panel h3{margin:0 0 5px;color:#f1deac}#ba-bind-panel p{font-size:12px}
+#ba-bind-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:9px 0}
+#ba-bind-list button{display:flex;align-items:center;justify-content:space-between;gap:5px;text-align:left;min-height:32px;padding:5px 7px;background:#263841;border:1px solid #70868c80;font-size:11px}
+#ba-bind-list button[aria-pressed=true]{border-color:#ffdb9a;background:#51442e}
+#ba-bind-list kbd{flex-shrink:0;color:#ffe9b5;font-size:11px}
+#ba-bind-feedback{min-height:1.3em;color:#ffe2a4}
+@media(max-width:900px){.bastion .bast-skillbar{grid-template-columns:repeat(6,48px)}.bastion .bast-skillbar .bast-skill{height:57px}.bast-skill img,.bast-skill-glyph{width:27px;height:27px}}
+@media(max-width:600px),(pointer:coarse){
+ .bastion #ba-canvas{height:clamp(550px,77vh,720px)}
+ .bast-combat-ui{left:6px;top:6px;gap:4px;max-width:calc(100% - min(29%,112px) - 16px)}
+ .bastion .bast-skillbar{grid-template-columns:repeat(5,40px);gap:3px}
+ .bastion .bast-skillbar .bast-skill{height:48px}
+ .bastion .bast-skill-name{font-size:7px}.bastion .bast-skillbar small{font-size:7px}.bast-skill img,.bast-skill-glyph{width:24px;height:24px}.bastion .bast-skillbar kbd{font-size:9px;padding:1px 2px}
+ .bastion #ba-orbs .craft-orb-ball{width:20px;height:20px}.bastion #ba-orbs .craft-orb{min-width:33px!important}.bastion #ba-orbs small{font-size:8px}
+ .bast-area{top:132px;right:5px;font-size:9px;max-width:29%;padding:4px}
+ .bastion #ba-notice{max-width:88%;font-size:11px;line-height:1.3}
+ .bast-touch-instruction{display:block}.bastion #ba-intro span:not(.bast-touch-instruction){display:none}
+ .bast-camera{gap:3px;right:5px}.bast-camera button{width:30px;height:34px}
+}
+@media(max-width:370px){.bastion .bast-skillbar{grid-template-columns:repeat(5,34px);gap:2px}.bastion .bast-skillbar .bast-skill{height:46px}.bast-skill img,.bast-skill-glyph{width:22px;height:22px}.bast-hp{font-size:10px}.bast-hp .asci-hpbar{width:63px}.bastion #ba-resource{font-size:9px}}
+@media(max-width:600px){
+ .bast-combat-ui{max-width:calc(100% - 12px)}
+ .bastion .bast-skillbar{grid-template-columns:repeat(6,40px)}
+ .bast-area{top:auto;bottom:147px;right:7px;max-width:34%;font-size:9px}
+}
+@media(max-width:370px){.bastion .bast-skillbar{grid-template-columns:repeat(6,34px)}}
+/* Keep the reading space clear above the avatar even on shorter desktop screens. */
+@media(min-width:601px) and (pointer:fine){
+ .bastion #ba-canvas{height:clamp(580px,68vh,760px)}
+ .bast-combat-ui{grid-template-columns:max-content max-content;align-items:center}
+ .bast-combat-ui .bast-hp{grid-row:1;grid-column:1}
+ .bast-combat-ui #ba-orbs{grid-row:1;grid-column:2}
+ .bast-combat-ui .bast-skillbar{grid-row:2;grid-column:1/-1}
+ .bast-combat-ui #ba-resource{grid-row:3;grid-column:1/-1}
+ .bastion .bast-skillbar .bast-skill{height:54px}
+ .bastion .bast-skill img,.bastion .bast-skill-glyph{width:27px;height:27px}
+}
+@media(min-width:601px) and (max-width:760px) and (pointer:fine){
+ .bast-combat-ui{grid-template-columns:1fr}
+ .bast-combat-ui .bast-hp{grid-row:1;grid-column:1}
+ .bast-combat-ui #ba-orbs{grid-row:3;grid-column:1}
+ .bast-combat-ui #ba-resource{grid-row:4;grid-column:1}
+ .bastion #ba-canvas{height:clamp(620px,70vh,760px)}
+}

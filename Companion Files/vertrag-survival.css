@@ -232,3 +232,16 @@
  .vt-game-frame .vt-touch-row{display:flex}
  .vt-game-frame .vt-skillbar{display:flex;grid-column:1/-1;grid-row:2}
 }
+/* Guided encounter dialogue stays attached to the game viewport. */
+.bri-guide{position:absolute;z-index:8;box-sizing:border-box;color:#eef7ff;background:rgba(11,25,40,.94);border:1px solid #6bafcf;border-radius:10px;box-shadow:0 6px 22px #0008;padding:9px 12px;text-align:left;font-size:clamp(11px,1.5vw,14px);line-height:1.3}
+.bri-guide[hidden]{display:none}
+.bri-guide-live{top:4px;left:50%;transform:translateX(-50%);width:min(94%,580px);pointer-events:none}
+.bri-guide-dialog{top:50%;left:50%;transform:translate(-50%,-50%);width:min(92%,490px);max-height:94%;overflow:auto;padding:16px}
+.bri-guide-title{font-weight:800;font-size:1.05em;color:#a4e6ff}
+.bri-guide-title small{font-size:.82em;color:#c1d0da;font-weight:500}
+.bri-guide p{margin:5px 0 0;line-height:1.35}
+.bri-guide-buttons{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.bri-guide-buttons button{pointer-events:auto;min-height:34px;padding:5px 9px;font-size:.9em}
+.bri-guide-live .bri-guide-buttons{position:absolute;top:5px;right:5px;margin:0}
+.bri-guide-live:has(.bri-guide-buttons){padding-right:65px}
+@media(max-width:540px){.bri-guide{padding:6px 8px}.bri-guide-dialog{padding:10px}.bri-guide-live .bri-guide-buttons button{min-height:26px;padding:3px 6px}.bri-guide-buttons button{min-height:30px}.bri-guide-live:has(.bri-guide-buttons){padding-right:50px}}

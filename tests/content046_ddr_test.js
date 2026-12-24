@@ -21,8 +21,24 @@ const k=D.rock(0),w=2*T.rockRadius*D.config().width/100,x={axis:'x',coord:k.x,wi
 r=D.makeRun({party:1,layout:'clear'},rng(6));D.spawn(r);const a=D.rock(r.player.assigned);at(r.player,D.local(a,0,45));D.updateOccupancy(r);const start=r.player.entered;r.elapsed=1;assert(D.startAnchor(r,r.player,D.local(a,55,0)));D.updateOccupancy(r);assert.equal(r.player.entered,start);assert(!D.hit({axis:'x',coord:a.x-50,width:20},D.effective(r.player)));while(r.player.anchor.flight)D.step(r);assert.equal(r.player.entered,start);
 // Standard north gap cannot be walked but can be skipped with a legal anchor.
 r=D.makeRun({party:4,layout:'standard'},rng(7));const dest={x:0,y:-300};assert(D.inGunk(r,{x:0,y:0}));assert(!D.inGunk(r,dest));at(r.player,{x:0,y:-80});assert(D.startAnchor(r,r.player,dest));while(r.player.anchor.flight)D.step(r);assert.equal(r.player.crystalAt,null);assert.equal(r.player.y,-300);
-// Cadence decreases and clamps; attack directions use locked coordinates and span both sides.
-r=D.makeRun({party:1,layout:'clear'},rng(8));D.spawn(r);at(r.player,D.rock(r.player.assigned));r.config.protection=0;r.nextTell=0;let times=[];let peak=0,both=0,lateMin=Infinity;while(r.phaseTime<18.9&&!r.done){const n=r.serial;D.step(r);if(r.serial!==n)times.push(r.lines.at(-1).spawn);if(r.phaseTime>17.8){const pending=r.lines.filter(l=>!l.hit);peak=Math.max(peak,pending.length);lateMin=Math.min(lateMin,pending.length);if(new Set(pending.map(l=>l.axis)).size===2)both++;}}assert(times.length>20);assert(times[1]-times[0]>.55);assert(Math.abs(times.at(-1)-times.at(-2)-.12)<.035);assert(peak>=8&&lateMin>=7&&both>50,`late pressure ${peak}/${lateMin}/${both}`);
+// Same-third positions share an exact locked lane but remain separate attacks.
+r=D.makeRun({party:1,layout:'clear'},rng(91));D.spawn(r);
+const targetRock=D.rock(r.player.assigned),radius=T.rockRadius;
+for(const axis of ['x','y'])for(const third of [-1,0,1]){
+ const center=targetRock[axis]+third*2*radius/3;
+ const a={...targetRock,[axis]:center-radius*.1},b={...targetRock,[axis]:center+radius*.1};
+ at(r.player,a);const first=D.newLine(r,{axis});at(r.player,b);const second=D.newLine(r,{axis});
+ assert.equal(first.coord,center);assert.equal(second.coord,center);assert.notEqual(first.id,second.id);
+ assert(D.hit(first,r.player));at(r.player,{...targetRock,[axis]:targetRock[axis]-third*2*radius/3});assert.equal(first.coord,center);
+}
+const outside={x:0,y:0};assert.equal(D.laneCoord(r,outside,'x'),0);
+// Cadence: exact opening clearance, then progressively earlier and faster rushes.
+r=D.makeRun({party:1,layout:'clear'},rng(8));D.spawn(r);at(r.player,D.rock(r.player.assigned));r.config.protection=0;r.nextTell=0;const attacks=[];let peak=0,both=0;
+while(r.phaseTime<19.99&&!r.done){const n=r.serial;D.step(r);if(r.serial!==n)attacks.push(r.lines.at(-1));if(r.phaseTime>15){const pending=r.lines.filter(l=>!l.hit);peak=Math.max(peak,pending.length);if(new Set(pending.map(l=>l.axis)).size===2)both++;}}
+const near=(a,b)=>assert(Math.abs(a-b)<1e-6,`${a} != ${b}`);
+assert(attacks.length>=18);near(attacks[1].spawn-attacks[0].end,T.firstGap);near(attacks[2].spawn,attacks[1].end);near(attacks[3].spawn-attacks[2].end,-T.firstOverlap);
+for(let i=1;i<attacks.length;i++){assert(attacks[i].tell<=attacks[i-1].tell);assert(attacks[i].flash<=attacks[i-1].flash);assert(attacks[i].impact<=T.phaseLength+1e-6);if(i>1)assert(attacks[i].spawn-attacks[i-1].spawn<=attacks[i-1].spawn-attacks[i-2].spawn+1e-6);}
+near(attacks.at(-1).spawn-attacks.at(-2).spawn,T.finalInterval);assert(peak>=2&&peak<=3&&both>50,`late pressure ${peak}/${both}`);
 // Complete seeded runs with the same player/NPC rules; no invulnerability overrides.
 for(const party of [1,2,3,4,8])for(let seed=1;seed<=10;seed++){r=D.makeRun({party,...(party>=4?{layout:'clear'}:{})},rng(seed));r.boss.nextAttack=Infinity;const p=r.player;if(party>=4){at(p,p.home);for(let i=0;i<1200&&r.stage==='ready';i++){D.step(r);D.ready(r);}}while(!r.spawned&&!r.done&&r.elapsed<35)D.step(r);assert(r.spawned);const k=D.rock(p.assigned);if(party<4)D.approach(r,p,k);let last=0;while(!r.done&&r.elapsed<65){if(!p.anchor.flight){if(!D.circleOf(r,p))D.approach(r,p,k);else{const first=r.lines.find(l=>!l.hit);if(first&&first.id!==last){last=first.id;const ch=D.chooseDodge(r,p,k);if(ch){if(ch.jump)D.startAnchor(r,p,ch.p);else p.goal=ch.p;}}}}D.step(r);}assert.equal(r.result,'cleared',`${party}p seed ${seed}: ${r.result}`);assert(r.stats.firstProtection>=7-1e-6);assert.equal(r.hp,40);}
 console.log('PASS DDR cardinal subsets and fallback, ready/HP, individual/global protection, death extension and simultaneous cascade, exact corner geometry, Anchor occupancy/gunk, accelerating locked full-map lasers, 50 seeded isolated/small-party full clears');
