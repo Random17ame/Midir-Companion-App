@@ -79,7 +79,7 @@ if('serviceWorker' in navigator&&window.isSecureContext&&location.protocol!=='fi
  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();pending=e;installControls()});
  window.addEventListener('appinstalled',()=>{installed=true;pending=null;installControls();void navigator.storage?.persist?.().catch(()=>{});});
  for(const mode of ['standalone','fullscreen','minimal-ui','window-controls-overlay'])matchMedia(`(display-mode: ${mode})`).addEventListener?.('change',installControls);
- const APP_RELEASE='0.4.50',UPDATE_INTERVAL=300000;
+ const APP_RELEASE='0.4.53',UPDATE_INTERVAL=300000;
  const badge=document.createElement('button');badge.type='button';badge.id='arcana-offline-status';badge.className='subtle';badge.setAttribute('aria-live','polite');document.querySelector('.header-right')?.append(badge);
  let registration,registering=null,latest='',lastProbe=0,probe=null,operation='',baseStatus='Preparing offline files…',message='',manualRestart=false,previousController=navigator.serviceWorker.controller;
  const watched=new WeakSet();

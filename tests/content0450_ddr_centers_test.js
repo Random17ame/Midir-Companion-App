@@ -15,7 +15,7 @@ for(const party of [1,2,3,4,5,6,7,8])for(const layout of ['clear','compact','sta
   if(t&&t!==last){
    last=t;axes.add(t.axis);assert(centers.some(q=>distance(t.to,q)<1e-6),'centered dodge');
    const l=r.lines.find(l=>l.id===t.line);assert(l&&D.hit(l,t.from)&&!D.hit(l,t.to),'move out of actual threatening lane');
-   assert(D.guideCopy(r).includes(t.axis==='x'?'Vertical Rush':'Horizontal Rush'));
+   assert(['dodge','choice'].includes(D.guideOverview(r).active));
    // The painted arrow tip must follow the actual destination under a rotated projection.
    const project=q=>({x:400-q.y,y:300+q.x*.62}),pts=[];
    const ctx={save(){},restore(){},beginPath(){},moveTo(){},lineTo(x,y){pts.push({x,y})},stroke(){},fill(){},closePath(){},measureText(){return {width:40}},fillRect(){},strokeRect(){},fillText(){}};

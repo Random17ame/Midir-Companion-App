@@ -211,15 +211,18 @@ const ownsInput=r=>!blocked(r)&&!watching(r);
 const rate=(r,combat=true)=>!r?.guide?1:blocked(r)?0:combat?(r.guide.stage==='slow'?.5:1):1;
 const names={intro:'Watch the mechanic',demo:'Instructor demonstration',handoff:'Your turn',slow:'Slow-motion practice',offer:'Tutorial complete!',full:'Full-speed guided practice',retry:'Try again',complete:'Full-speed clear!',demoError:'Demonstration interrupted'};
 function markup(mode){return '<aside id="'+mode+'-guide" class="bri-guide" hidden></aside>';}
-function sync(host,mode,r,copy){
+function sync(host,mode,r,copy,overview=null){
  const el=host?.querySelector('#'+mode+'-guide');if(!el)return;
  if(!r?.guide){el.hidden=true;return;}
- const stage=r.guide.stage,modal=blocked(r),text=String(copy||''),signature=[stage,text,r.paused].join('|');el.hidden=false;if(el.dataset.signature===signature)return;el.dataset.signature=signature;
+ const stage=r.guide.stage,modal=blocked(r),text=String(copy||''),tree=!modal&&overview?.rows?.length?overview:null,signature=[stage,text,r.paused,tree?JSON.stringify(tree.rows):''].join('|');el.hidden=false;
+ if(tree){if(el.dataset.guideActive!==tree.active)el.dataset.guideActive=tree.active;}else if(el.dataset.guideActive!==undefined)delete el.dataset.guideActive;
+ if(el.dataset.signature===signature)return;el.dataset.signature=signature;
  el.className='bri-guide '+(modal?'bri-guide-dialog':'bri-guide-live');el.setAttribute('role',modal?'dialog':'status');if(modal){el.setAttribute('aria-label',names[stage]);el.setAttribute('aria-modal','false');}else{el.removeAttribute('aria-label');el.removeAttribute('aria-modal');}
  const button=(id,label,primary=false)=>'<button type="button" '+(primary?'class="primary" ':'')+'data-'+mode+'="guide:'+id+'">'+escape(label)+'</button>';
  const controls=stage==='intro'?button('watch','Watch demonstration',true)+button('slow','Skip to practice'):stage==='handoff'?button('slow','Begin slow practice',true)+button('watch','Watch again'):stage==='offer'?button('full','Try at full speed',true)+button('slow','Repeat slow practice')+button('exit','Return to setup'):stage==='retry'?button(r.guide.retry||'slow','Try again',true)+button('watch','Watch demonstration')+button('exit','Return to setup'):stage==='complete'?button('full','Play again',true)+button('exit','Return to setup'):stage==='demoError'?button('watch','Watch again',true)+button('slow','Begin practice')+button('exit','Return to setup'):watching(r)?button('slow','Skip'):''; 
  const label=stage==='demo'?' · 1× during mechanics':stage==='slow'?' · 0.5× during mechanics':stage==='full'?' · 1×':'';
- el.innerHTML='<div class="bri-guide-title">'+escape(names[stage]||'Guided practice')+'<small>'+escape(label)+'</small></div><p>'+escape(text)+'</p>'+(controls?'<div class="bri-guide-buttons">'+controls+'</div>':'');
+ const body=tree?'<div class="bri-guide-tree">'+tree.rows.map(row=>'<div class="bri-guide-step" data-guide-step="'+escape(row.id)+'">'+escape(row.text)+'</div>').join('')+'</div>':'<p>'+escape(text)+'</p>';
+ el.innerHTML='<div class="bri-guide-title">'+escape(names[stage]||'Guided practice')+'<small>'+escape(label)+'</small></div>'+body+(controls?'<div class="bri-guide-buttons">'+controls+'</div>':'');
 }
 function arrow(ctx,project,a,b,label='',color='#81d9ff'){
  const p=project(a),q=project(b),dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);if(d<5)return;const ux=dx/d,uy=dy/d,tip={x:q.x,y:q.y},tail={x:p.x+ux*Math.min(14,d*.22),y:p.y+uy*Math.min(14,d*.22)};

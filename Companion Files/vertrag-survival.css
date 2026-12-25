@@ -245,3 +245,12 @@
 .bri-guide-live .bri-guide-buttons{position:absolute;top:5px;right:5px;margin:0}
 .bri-guide-live:has(.bri-guide-buttons){padding-right:65px}
 @media(max-width:540px){.bri-guide{padding:6px 8px}.bri-guide-dialog{padding:10px}.bri-guide-live .bri-guide-buttons button{min-height:26px;padding:3px 6px}.bri-guide-buttons button{min-height:30px}.bri-guide-live:has(.bri-guide-buttons){padding-right:50px}}
+
+/* DDR decision tree: keep every branch legible; highlight without replacing copy. */
+.bri-guide-tree{display:grid;gap:2px;margin-top:5px}
+.bri-guide-step{border-left:2px solid transparent;padding:2px 5px;line-height:1.25;border-radius:2px}
+.bri-guide[data-guide-active="wait"] [data-guide-step="wait"],
+.bri-guide[data-guide-active="dodge"] [data-guide-step="dodge"],
+.bri-guide[data-guide-active="choice"] [data-guide-step="choice"],
+.bri-guide[data-guide-active="protected"] [data-guide-step="protected"]{border-color:#81d9ff;background:#28516980;color:#e8fbff}
+.bri-guide[data-guide-active="protected"] [data-guide-step="protected"]{border-color:#7ae8b0;background:#24574280}
