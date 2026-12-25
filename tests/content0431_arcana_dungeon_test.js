@@ -20,17 +20,17 @@ if(C.ADVANCED.dd){
 }
 if(C.ADVANCED.ag){
  [s,e]=room('ag');A(!C.castArc(s,'crest'));at(s,'cannon',e);A.equal(s.r.energy,100);at(s,'crest');A.equal(s.r.energy,0);at(s,'slide',{x:s.player.x+10,y:s.player.y});A.equal(s.r.energy,50);
- [s,e]=room('ag');A(C.castArc(s,'barrage',e));s.t+=.8;A(C.castArc(s,'barrage',e));A(s.r.energy>60&&s.r.energy<300);at(s,'scope',e);A(s.r.follow>s.t);let energy=s.r.energy;s.t+=1.6;at(s,'scope',e);A.equal(s.r.energy,energy-100);
- [s,e]=room('ag');at(s,'cannon',e);at(s,'tracer',e);A(e.tracer>s.t);A(C.castArc(s,'scope',e));A.equal(s.r.cast.end-s.r.cast.start,1);
- console.log('PASS Gunner: charged barrages, cartridge accumulation/spend, crest recovery, scoped follow-up and tracer');
+ [s,e]=room('ag');A(C.castArc(s,'barrage',e));s.t+=.8;C.combatTick(s,.8);A(C.castArc(s,'barrage',e));A(s.r.energy>60&&s.r.energy<300);at(s,'scope',e);A(s.r.scopeVolley);let energy=s.r.energy;s.t+=.4;C.combatTick(s,.4);A.equal(s.r.energy,energy-100);
+ [s,e]=room('ag');at(s,'cannon',e);at(s,'tracer',e);A(e.tracer>s.t);A(C.castArc(s,'scope',e));A(C.commitLoaded(s,e));A.equal(s.r.cast.end-s.r.cast.start,1);
+ console.log('PASS Gunner: continuous barrages, cartridge accumulation/spend, crest recovery, scoped follow-up and tracer');
 }
 if(C.ADVANCED.hs){
- [s,e]=room('hs');let hp=e.hp;at(s,'echo');A.equal(s.r.ward,40);A.equal(e.hp,hp);A.equal(s.r.notes,undefined);at(s,'ray',e);A(e.hp<hp);s.player.hp=10;at(s,'hand',e);A.equal(s.player.hp,58);at(s,'blessing');A.equal(s.r.ward,55);
- [s,e]=room('hs');s.player.hp=20;at(s,'echo');A.equal(s.player.hp,80);A.equal(s.r.ward,0);at(s,'pall',e);A(e.exposed>s.t);at(s,'march');at(s,'melody');let cd=s.r.cd.echo;at(s,'encore');A.equal(s.r.cd.echo,cd);A(s.r.cd.march<=s.t);A(s.r.cd.melody<=s.t);
- console.log('PASS Saint: heal/ward choice, no invented resource, fields, music-only cooldown reset');
+ [s,e]=room('hs');let hp=e.hp;at(s,'echo',s.player);A.equal(s.r.ward,20);A(e.hp<hp);hp=e.hp;at(s,'litany',e);s.t+=1;C.combatTick(s,1);A(e.hp<hp);s.player.hp=10;at(s,'hand',s.player);A.equal(s.player.hp,70);A.equal(s.r.ward,60);at(s,'blessing');A(C.blessed(s));
+ [s,e]=room('hs');s.player.hp=20;at(s,'echo',s.player);A.equal(s.player.hp,40);A.equal(s.r.ward,20);at(s,'pall');A(e.pallUntil>s.t);A(!C.skillsFor(s).some(k=>['march','melody','encore'].includes(k.id)));
+ console.log('PASS Saint: targeted healing and overshields, primary Litany, Protection immunity, room vulnerability, passive music');
 }
 
-for(const [a, names] of Object.entries({as:['Magnum Shot','Ignis Plume','Aqua Volley','Terra Scourge','Ventus Howl','Tri-Assault','Hermetic Harmony','Golden Time','Urgent Shot'],ek:['Bash','Instill Elements','Dauntless Defense','Dynavolt Smash','Shattering Windmill','Blazing Assault Slash','Flashing Steel','Rage Impact'],dd:['Thunder','Thunderblight','Shadow Flare','Hexshroud','Render Dorcha','Render Mana','Seething Mana','Polar Vortex','Twilight Surge'],ag:['Flash Launcher','Bullet Barrage','Calamity Cannon',"Gunner's Crest",'Tracer Pod','Detonation Field','Fatal Scope','Grapple Shot','Bullet Slide','Heavy Artillery'],hs:['Normal Attack','Echoes of Salvation','Hand of Restoration','Blessing of Protection','Pall of Ruination','Pulse of Purification','Voice of Vitality','Encore','March Song','Enduring Melody']})){
+for(const [a, names] of Object.entries({as:['Magnum Shot','Ignis Plume','Aqua Volley','Terra Scourge','Ventus Howl','Tri-Assault','Hermetic Harmony','Golden Time','Urgent Shot'],ek:['Bash','Instill Elements','Dauntless Defense','Dynavolt Smash','Shattering Windmill','Blazing Assault Slash','Flashing Steel','Rage Impact'],dd:['Thunder','Thunderblight','Shadow Flare','Hexshroud','Render Dorcha','Render Mana','Seething Mana','Polar Vortex','Twilight Surge'],ag:['Flash Launcher','Bullet Barrage','Calamity Cannon',"Gunner's Crest",'Tracer Pod','Detonation Field','Fatal Scope','Grapple Shot','Bullet Slide','Heavy Artillery','Bullet Storm','Shooting Rush','Reload','Way of the Gun'],hs:['Resonant Litany','Echoes of Salvation','Hands of Restoration','Blessing of Protection','Pall of Ruination','Pulse of Purification','Voice of Vitality']})){
  A.deepEqual(C.ADVANCED[a].skills.map(k=>k.name).sort(),names.sort(),a);
 }
 console.log('PASS familiar skill identities for all five expanded kits');

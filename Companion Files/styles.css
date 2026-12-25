@@ -2621,3 +2621,24 @@ body>header:has(#weekly-header-banner:not([hidden]))>.header-right{justify-self:
 @media(max-width:760px),(pointer:coarse){.bast-dorcha-orb{width:27px;height:27px}.bast-chain i{width:8px;height:10px}.bast-dorcha{gap:5px}.bast-dorcha-detail{gap:4px}}
 @media(max-width:370px){.bast-chain i{width:7px;height:9px}.bast-chain{gap:1px}.bast-chain i:not(:last-child)::after{width:2px}}
 @media(prefers-reduced-motion:reduce){.bast-residual.full,.bast-residual.full span,#ba-bash[data-stacks="4"],#ba-bash[data-stacks="5"]{animation:none}.bast-residual.full{box-shadow:0 0 7px #bc83f9}}
+
+.bri-rescue-choice{padding:18px;margin:10px 0;border:1px solid #d9b36c;border-radius:12px;background:#241f2b;color:#f6e4cb;text-align:center;position:relative;z-index:20}
+.bri-rescue-choice h3{margin:0 0 6px}.bri-rescue-choice p{margin:6px 0 12px}
+.bri-rescue-wait{position:absolute;top:60px;left:50%;transform:translateX(-50%);z-index:19;padding:8px 12px;border:1px solid #d9b36c;border-radius:8px;background:#241f2bee;color:#f6e4cb;pointer-events:none;white-space:nowrap}
+
+.bast-voice-tick{color:#a0f0b4;font-weight:700;text-shadow:0 0 7px #61ecae;min-width:0;pointer-events:none}
+.bast-voice-tick:empty{display:none}
+.bast-relics button:has(img){grid-template-columns:32px 1fr;column-gap:10px;text-align:left;align-items:center}
+.bast-relics button img{width:30px;height:30px;object-fit:contain;grid-row:span 2}
+.bast-relics button:has(img) small{grid-column:2}
+.bastion #ba-end{overflow:auto;place-content:safe center}
+.bastion #ba-end:has(.bast-relics){padding:12px}
+.bastion .bast-relics{width:min(440px,88vw);gap:5px}
+.bastion .bast-relics button{padding:7px 12px;line-height:1.2}
+
+/* Bastion: moving Virtue crest above the HP track. */
+.bast-hp:has(.bast-virtue) .asci-hpbar{position:relative;overflow:visible}
+.bast-virtue{position:absolute;top:50%;width:14px;height:17px;transform:translate(-50%,-50%);pointer-events:none;z-index:2;filter:drop-shadow(0 1px 1px #071019)}
+.bast-virtue>span{display:block;width:100%;height:100%;background:linear-gradient(140deg,#a2a8aa,#656e75 60%,#4f5961);clip-path:polygon(0 0,100% 0,88% 60%,50% 100%,12% 60%)}
+.bast-virtue.full{filter:drop-shadow(0 0 4px #f9cf64)}
+.bast-virtue.full>span{background:linear-gradient(140deg,#fff0a6,#e4b84e 60%,#a76e20)}

@@ -11,7 +11,7 @@ const C=sb.MIDIR_BASTION_CORE, near=(x,y)=>Math.abs(x-y)<1e-8;
 A.equal(C.DEFAULT_KEYS.potion,'h');A.equal(C.readProfile().bindings.potion,'h');
 let b=C.readBindings({});A(C.rebind(b,'potion','J'));A.equal(b.potion,'j');A(C.rebind(b,'interact','F'));A(!C.rebind(b,'interact','w'));A(!C.rebind(b,'interact','j'));A(!C.rebind(b,'interact','Escape'));A.equal(C.keyText(b.interact),'F');A.equal(C.keyText(' '),'Space');
 storage['arcana-bastion-prototype-v1']=JSON.stringify({arcana:'as',checkpoint:2,bindings:b,cameraAngle:1.25});let profile=C.readProfile();A.equal(profile.bindings.potion,'j');A.equal(profile.bindings.interact,'f');A.equal(profile.cameraAngle,1.25);
-for(let [a,kit] of Object.entries(C.ADVANCED))for(const sk of kit.skills)A(C.skillIcon(sk.name).startsWith('data:image/png;base64,'),a+' '+sk.name);
+for(let [a,kit] of Object.entries(C.ADVANCED))for(const sk of kit.skills){let icon=C.skillIcon(sk.name);A(icon.startsWith('data:image/png;base64,')||sk.name==='Golden Magic Wool'&&fs.existsSync(path.join(base,icon)),a+' '+sk.name);}
 A.equal(C.ADVANCED.as.skills[1].name,'Urgent Shot');A(C.ADVANCED.as.skills.at(-1).passive);
 for(let f=1;f<=10;f++){
  let s=C.makeRun(f,'as',undefined,true),p={...s.player};A.equal(s.enemies.length,0);A.equal(s.t,0);

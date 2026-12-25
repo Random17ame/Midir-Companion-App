@@ -84,6 +84,10 @@ jobs:
           node tests/content0440_guide_gear_test.js
           node tests/content0441_bastion_ui_test.js
           node tests/content0442_bastion_guided_test.js
+          node tests/content0444_resurrection_test.js
+          node tests/content0445_saint_music_test.js
+          node tests/content0446_gunner_guardian_vanguard_test.js
+          node tests/content0447_resource_huds_test.js
           node tests/content046c_brontanas_render_test.js
           node tests/performance041e_warmup_test.js
           node tests/performance041f_craft_test.js

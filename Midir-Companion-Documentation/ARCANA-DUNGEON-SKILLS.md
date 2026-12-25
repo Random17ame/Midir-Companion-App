@@ -1,10 +1,10 @@
 # Arcana Dungeon — expanded kits (0.4.42)
 
-The Forgotten Bastion is an original dungeon. Its five expanded Arcana kits use familiar skill names and effects, with dungeon-specific numbers, puzzle interactions and solo adjustments. This is not a live-game combat calculator. Other kits are provisional.
+The Forgotten Bastion is an original dungeon. Its seven expanded Arcana kits use familiar skill names and effects, with dungeon-specific numbers, puzzle interactions and solo adjustments. This is not a live-game combat calculator. Sacred Guardian and Explosive Vanguard are explicitly first-pass kits; other kits remain simplified.
 
 ## Controls
 - Click open ground or use WASD / arrows to move; [ / ] and right-drag rotate the camera; scroll zooms. Aim with the cursor or touch.
-- Use 1–7, Q (utility), 9 and - (tenth skill where present), or the skill buttons. H uses a potion. Existing custom bindings can be changed in Controls.
+- Use 1–7, Q (utility), 9, -, 0, =, R and T (additional skills where present), or the skill buttons. H uses a potion. Existing custom bindings can be changed in Controls.
 - Charged abilities release at full charge or when pressed again; holding and releasing the key also works. Space dodges and cancels a pending cast.
 - E interacts with mechanisms; compatible skills can affect unlocked puzzles directly.
 - Damage, ranges, cooldowns, shield values and the simplified resources are provisional.
@@ -54,31 +54,79 @@ The Forgotten Bastion is an original dungeon. Its five expanded Arcana kits use 
 
 | Key | Skill | Base cooldown | Cast | Dungeon behavior |
 |---|---|---:|---:|---|
-| 1 | Flash Launcher | 0.5s | 0.08s | Dual Gun attack; Gunner’s Crest grants 50 energy. |
-| 2 | Bullet Barrage | 9s (variable) | 3s | Load for 0.5–3 seconds; build 60–300 energy and scale recovery with duration. |
-| 3 | Calamity Cannon | 8s | 0.6s | A heavy straight shot through enemies, generating 100 energy. |
+| 1 | Flash Launcher | 0.5s | 0.08s | Spend two ordinary bullets; push the target away. Gunner’s Crest grants 50 energy. |
+| 2 | Bullet Barrage | 9s (variable) | 3s | Hold to fire immediately and steer throughout the three-second maximum; generates 100 energy per second and recovers in 1–9s depending on hold duration. |
+| 3 | Calamity Cannon | 8s | 0.6s | Preview a rectangular firing lane; confirm direction to fire through enemies and generate 100 energy. |
 | 4 | Gunner's Crest | 10s | 0s | Spend one Energy Bullet; for four minutes compatible Dual Gun skills generate 50 energy. |
 | 5 | Tracer Pod | 7s | 0.15s | Spend one cartridge to mark a target for 12s; Fatal Scope aims twice as fast against it. |
-| 6 | Detonation Field | 8s | 0.3s | Spend one cartridge to place a four-second field; damages enemies each second, and assists precision aim. |
-| 7 | Fatal Scope | 1.5s | 2s (variable) | First shot generates 100 energy; full aim opens re-aim, follow-ups spend 100. Tracer Pod or Detonation Field halves aim time. |
-| Q | Grapple Shot | 6s | 0s | Pulls yourself toward a visible landing point, respecting gates; can remotely release a timed latch. Crest adds 50 energy. |
-| 9 | Bullet Slide | 5s | 0s | Slide 24 units and fire a short line of shots. Crest adds 50 energy. |
-| - | Heavy Artillery | 7s | 0.5s | Heavy hit with splash; generates 100 energy. |
+| 6 | Detonation Field | 0s | 0s | One cartridge per four-second field; maximum four active. One zone grants +10% damage taken and overlapping zones grant +30%; assists precision aim. |
+| 7 | Fatal Scope | 1.5s | 2s (variable) | Select and lock an enemy; pierces foes along the shot path. First shot builds one cartridge; follow-ups spend one each, maximum five shots total. Tracer Pod or Detonation Field halves aim time. Long range permits shots through open passages. |
+| Q | Grapple Shot | 6s | 0s | Spend two ordinary bullets. Travel at constant speed (2 m/s; provisional 10 dungeon units/m), immune to damage during transit and respecting gates; can remotely release a timed latch. Crest adds 50 energy. |
+| 9 | Bullet Slide | 5s | 0s | Spend two ordinary bullets; slide 24 units backward and fire a short line of shots. Crest adds 50 energy. |
+| - | Heavy Artillery | 7s | 0.5s | Preview a ground circle, then confirm the impact point; generates 100 energy. |
+
+| 0 | Bullet Storm | 6s | 0.24s | Fire at nearby visible enemies, four ordinary bullets per target, up to five. Crest generates 50 energy. |
+| = | Shooting Rush | 5s | 0.16s | Spend eight ordinary bullets, dash forward and knock enemies along the attack direction. Crest generates 50 energy. |
+| R | Reload | 0s | 0.8s | Refill 20 ordinary bullets; does not refill Energy Bullets. Removed if Automatic Reload is acquired. |
+| T | Way of the Gun | 45s | 0s | Fill the magazine, grant unlimited ordinary ammunition and +15% Dual Gun damage for 12 seconds; magazine empties afterward. |
+
+A 20-round ordinary magazine and five gold Energy Bullets are separate resources. The ordinary segment bar is blue until five or fewer rounds remain, then red. Gunner starts each floor with a full magazine. Manual reload is blocked when the magazine is full; an insufficient magazine prevents casting ordinary Dual Gun attacks. Arcana-only energy skills remain independent of ordinary ammunition.
+
+Automatic Reload is an Arsenal Gunner-only, one-time secret-room boon, with a 7% chance per eligible cache. It immediately refills a magazine that is empty or insufficient for a skill, including after the last round is spent, and removes manual Reload for the remainder of the expedition. It cannot be found after acquisition. It is carried between floors along with other expedition boons. The current zone contains ten floors; the same probability is intended to work with future floors. Bullet capacity, costs, warning threshold, Way of the Gun duration and reload time are provisional; sources used are the existing Companion rotation reference, [Nexon Dual Guns Renovation](https://www.nexon.com/mabinogi/news/19902/renovation-season-3-dual-guns-ninja-and-puppetry-talent-changes), [Arsenal Gunner update](https://www.nexon.com/mabinogi/news/33752/arcana-surefire-solutions-update), and a historical [Gunslinger guide](https://forums.mabinogi.nexon.net/discussion/639/gunslinger-guide-wip).
 
 ## Harmonic Saint
 
 | Key | Skill | Base cooldown | Cast | Dungeon behavior |
 |---|---|---:|---:|---|
-| 1 | Normal Attack | 0.65s | 0.15s | Basic wand attack for solo combat. |
-| 2 | Echoes of Salvation | 9s | 0.18s | Heal 60% maximum HP if injured; at full health grant an overshield instead. |
-| 3 | Hand of Restoration | 13s | 0.4s | Emergency self-heal; sends an offensive effect toward the aimed enemy. |
-| Q | Blessing of Protection | 17s | 0s | Protect yourself with a temporary ward. |
-| 5 | Pall of Ruination | 16s | 0.4s | Weaken enemies within the field, increasing damage taken. |
-| 6 | Pulse of Purification | 9s | 0.3s | Support field heals and protects against unstable-floor hazards. Can restore compatible mechanisms. |
-| 7 | Voice of Vitality | 17s | 0s | Sustains vitality over time; dungeon version heals four HP every two seconds. |
-| 4 | Encore | 24s | 0s | Refresh music performance cooldowns, not Arcana healing skills. |
-| 9 | March Song | 24s | 0s | Music buff increases movement speed temporarily. |
-| - | Enduring Melody | 24s | 0s | Music buff with a small protective ward in the dungeon. |
+| 1 / enemy click | Resonant Litany | 1s | 0.1s | Seven hits on a single enemy, each successful hit heals nearby allies. |
+| 2 | Echoes of Salvation | 5s | 0.18s | Load and preview the mouse-centered AoE; click or press again to confirm. Heal and overshield allies, damage enemies in the radius. |
+| 3 | Hands of Restoration | 2s | 0.18s | Load, then click a living ally (including yourself). Three times Echoes' healing and overshield; strikes the nearest visible enemy to the recipient. |
+| Q | Blessing of Protection | 17s | 0s | Eight seconds of complete damage and status immunity; clears active status effects. No damage. Blue shield visual. |
+| 5 | Pall of Ruination | 16s | 0.4s | All enemies physically in the current room receive a 10-second vulnerability to all damage sources. No area field or direct damage. |
+| 6 | Pulse of Purification | 9s | 0.3s | Heal allies and damage enemies during each pulse; retains unstable-floor protection and compatible puzzle interactions. |
+| 7 | Voice of Vitality | 17s | 0s | 7.5 HP every two seconds for 25 seconds, with a visible +7.5 HUD notification even at full HP; fades out before the next tick. |
+
+Dungeon coefficients are provisional: Echoes 20% max HP heal and 20% max HP overshield, Hands 60% each; Litany seven 3-damage hits separated by 0.12s and 2 HP healed per successful hit; Pall +15% damage taken; Pulse 6 damage per healing tick. Protection duration, targeting and the seven-hit sequence are confirmed requirements. Ally support uses the same targeting contract for the player and future recruited allies; no new allied NPC encounter system has been added.
+
+### Expedition music boons (all Arcana)
+
+Music performance hotkeys have been removed from HS. Secrets offer a permanent expedition bonus instead: each damage boon gives a cumulative 7% (Vivace for HS, DD and FA; Battlefield Overture for other Arcana). March Song and Enduring Melody compete for one active music slot; selecting either advances the shared music rank and can swap the active song. Provisional values per rank: +7% movement speed for March; +2 flat defense, +1 percentage point damage reduction (75% cap) and +20% passive non-HP resource recovery for Enduring. Enduring does not heal HP. Existing maximum-HP and cooldown relics remain selectable.
+
+## Sacred Guardian — provisional
+| Key | Skill | Dungeon behavior |
+|---|---|---|
+| 1 | Bash | Close in, build Bash stacks. |
+| 2 | Zealous Conviction | Three escalating shield attacks; build Virtue. |
+| 3 | Rend Armor | Sweep and apply Broken Armor; timed incoming damage grants Virtue and resets recovery. |
+| 4 | Deliver Judgment | Ground shockwave and Virtue gain. |
+| 5 | Pledge of Penance | Moving persistent damage field, extended by other attacks; generates Virtue with Oath. |
+| 6 | Provoke | Directional attack and aggression effect. |
+| 7 | Divine Retribution | Requires 100 Virtue; signature blast, refreshes active Pledge and grants Lingering Reflection. |
+| Q | Ardent Advance | Directional advancing attack and pull; travel-dependent cooldown. |
+| 9 | Virtuous Oath | Toggle at a cost of 20% max HP, gain 15% max HP, prepared defenses and passive Virtue. |
+| - | Fateweaver | Simplified defensive preparation. |
+| 0 | Golden Magic Wool | Simplified defense preparation for Oath. |
+| = | Rage Impact | Vulnerability and compatible puzzle interaction. |
+
+The Virtue meter is a grey shield marker travelling across the health bar; at 100 Virtue it turns gold with a subtle glow.
+
+## Explosive Vanguard — provisional
+| Key | Skill | Dungeon behavior |
+|---|---|---|
+| 1 | Relentless Thrust | Repeated close-range stabs; reloads shells and maintains Mounted. |
+| 2 | Lance Charge | Closes distance to an enemy and strikes. |
+| 3 | Arc Impact | Heavy single-target slam; consumes shells and builds pressure. |
+| 4 | Blast Zone | Confirm a surrounding circular explosion. |
+| 5 | Drill Charge | Two independently recovering directional charges with damage along the path. |
+| 6 | Dreadnought Burst | Heavy lance thrust with nearby knockback. |
+| 7 | Blaze of Glory | Confirm a piercing explosion scaled by shells/pressure; consumes both, returns 15 shells. |
+| Q | Lance Leap | Retreat from the aimed threat. |
+| 9 | Recharge Shells | Restore shells to 30. |
+| - | Lance Impact | Close-range strike, renews Mounted. |
+
+Blue Mana Shell and orange Mana Pressure gauges are displayed vertically to the player’s right with the shell count below.
+
+Initial values are playtest assumptions, not verified live-game coefficients: SG's damage/defense and resource gains, EV's 30-shell cap, starting 15 shells, pressure gains, cooldowns, Mounted and movement tuning. Equipment-dependent bonuses, mana upkeep, fine-grained skill ranks, Ogham and other advanced upgrade effects are not fully simulated. References: existing Companion skill and rotation entries; [Nexon Faith and Fury](https://www.nexon.com/mabinogi/news/28264/arcana-faith-and-fury-update) for core identities, [Renovation Season 8](https://www.nexon.com/mabinogi/news/44409/steam-referral) for current Sacred Guardian Oath/Virtue and subsequent adjustments. The newer base mechanics take precedence.
 
 ## Scope of the next review
 Weapon-specific loadouts, full equipment and resource systems, exact damage coefficients, duration/range tuning and party-dependent skills remain outside this prototype. Hymn of Resurrection is not given a fictitious self-revive effect in solo play. The Hermetic Harmony button is a secondary-element selector, not a new damage skill.

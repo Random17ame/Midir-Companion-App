@@ -196,3 +196,6 @@ Guided Practice starts at the selected mechanic checkpoint with instructor dialo
 ### Crystallization appearance (0.4.43)
 
 The shared actor renderer draws the approved connected green faceted crystal formation over immobilized players and NPCs. Its translucent central prism extends from head to foot, with smaller side growths fused into the broad base. Visual only; existing status and rescue rules remain unchanged.
+
+### Party rescue (0.4.44)
+One Hymn resurrection per actor per attempt; player rescue requires choosing Wait for Rescue. A living NPC HS casts in range; no guaranteed automatic restoration. Solo has no NPC HS. Provisional simulator parameters: 1-second cast, 4-second cooldown, 50% restored HP, 10-second rescue window, Hands of Restoration restores 35% HP with a 2-second cooldown. Assisted training points are halved without a standard clear bonus. Gate 2 green corruption immediately reapplies on revival; successful HS healing releases it with the existing grace interval. Instructor HS actors cannot crystallize. Rush lane targets use radial offsets and varied clipping tolerances.
