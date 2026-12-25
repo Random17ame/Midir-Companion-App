@@ -4,7 +4,7 @@ require('../Companion Files/content-movement.js');require('../Companion Files/co
 const D=global.MIDIR_CONTENT_DDR,A=global.MIDIR_GATE2_ARENA,R=global.MIDIR_CONTENT_RUSH,T=D.T,C=D.C;
 const rng=seed=>()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/2**32;
 const near=(a,b,e=1e-6)=>assert(Math.abs(a-b)<=e,`${a} != ${b}`),at=(p,q)=>Object.assign(p,{x:q.x,y:q.y,goal:null}),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-assert(C.exhaleRadius>R.T.circleRadius);assert.equal(C.spitTell,R.T.circleTelegraph);assert.equal(C.exhaleRadius,C.breathRadius*2);assert.equal(C.breathRadius,50);assert.equal(T.telegraph,1.5);assert.equal(T.firstTell,2.4);assert.equal(D.config().width,35.5);
+assert.equal(R.T.circleRadius,R.T.echoesRadius*1.25);assert.equal(C.spitTell,R.T.circleTelegraph);assert.equal(C.exhaleRadius,C.breathRadius*2);assert.equal(C.breathRadius,50);assert.equal(T.telegraph,1.5);assert.equal(T.firstTell,1.95);assert.equal(D.config().width,35.5);
 // All nine rays retain Storm Rush width; spacing is bounded by the assumed red edge at target range.
 for(const layout of ['compact','standard'])for(let seed=1;seed<=128;seed++){
  const r=D.makeRun({party:4,layout},rng(seed));assert.deepEqual(r.hazards.map(h=>h.phase),[90,90,90,75,75,75,60,60,60]);

@@ -118,8 +118,40 @@ function setSkin(id){selectedSkin=arcanaSprites[id]?id:null;}
 function actorArcana(index,override){const self=arcanaSprites[override]?override:selectedArcana;return index===0?self:Object.keys(arcanaSprites).filter(k=>k!==self)[(index-1)%9];}
 function actorImage(key,frame){if(typeof Image==='undefined')return null;const path=`assets/vertrag-players/${arcanaSprites[key]}-${frame}.png`;if(!actorImages.has(path)){const im=new Image();im.decoding='async';im.src=path;actorImages.set(path,im);}return actorImages.get(path);}
 function warmActors(count,override){for(let i=0;i<count;i++)for(let f=0;f<7;f++){const im=actorImage(i===0&&selectedSkin?selectedSkin:actorArcana(i,override),f);if(im?.decode)im.decode().catch(()=>{});}}
+// A single connected emerald crystal formation, with a broad translucent core and
+// smaller faceted growths fused into its shared base. Geometry is normalized to the actor.
+function paintCrystallization(ctx,w,h,z,opacity){
+ ctx.save();ctx.globalAlpha=opacity;
+ const groundY=y=>y+.10*Math.max(0,Math.min(1,(y+.22)/.26));
+ const face=(points,color,edge=null)=>{ctx.beginPath();for(const [i,q] of points.entries()){if(i===0)ctx.moveTo(q[0]*w,groundY(q[1])*h);else ctx.lineTo(q[0]*w,groundY(q[1])*h);}ctx.closePath();ctx.fillStyle=color;ctx.fill();if(edge){ctx.strokeStyle=edge;ctx.lineWidth=Math.max(.55,z*.27);ctx.stroke();}};
+ // Footprint and connected silhouette keep every facet joined at the feet.
+ ctx.beginPath();ctx.ellipse(0,h*.10,w*.49,h*.065,0,0,Math.PI*2);ctx.fillStyle='rgba(8,40,18,.53)';ctx.fill();
+ const shell=[[-.49,-.035],[-.43,-.18],[-.47,-.49],[-.34,-.57],[-.22,-.48],[-.21,-.67],[-.045,-.85],[.18,-.69],[.21,-.38],[.32,-.46],[.47,-.51],[.45,-.23],[.34,-.09],[.46,-.04],[.30,.025],[-.20,.04]];
+ face(shell,'rgba(29,117,44,.48)','rgba(17,95,44,.82)');
+ // Left crystal: wide crown, shaded outer plane, and a luminous inner plane.
+ face([[-.47,-.49],[-.34,-.57],[-.27,-.47],[-.32,-.32]],'rgba(118,223,99,.82)');
+ face([[-.47,-.49],[-.32,-.32],[-.22,-.02],[-.39,-.08]],'rgba(42,158,70,.82)');
+ face([[-.34,-.57],[-.27,-.47],[-.15,-.055],[-.22,-.02],[-.32,-.32]],'rgba(102,214,88,.72)');
+ // Right crystal, fused with the same root; broad facets rather than outlines.
+ face([[.32,-.46],[.47,-.51],[.45,-.23],[.26,-.015],[.20,-.10]],'rgba(24,122,52,.80)');
+ face([[.32,-.46],[.47,-.51],[.32,-.28],[.19,-.05],[.12,-.10]],'rgba(109,218,86,.78)');
+ face([[.32,-.28],[.45,-.23],[.26,-.015],[.19,-.05]],'rgba(52,171,61,.83)');
+ // Broad central crystal: one connected tapered prism, transparent enough to see the trapped actor.
+ face([[-.045,-.85],[-.21,-.67],[-.11,-.54],[.055,-.60]],'rgba(138,231,116,.67)');
+ face([[-.045,-.85],[.18,-.69],[.055,-.60]],'rgba(76,190,77,.78)');
+ face([[-.21,-.67],[-.11,-.54],[-.06,.002],[-.21,-.07]],'rgba(45,168,67,.64)');
+ face([[-.11,-.54],[.055,-.60],[.10,.015],[-.06,.002]],'rgba(102,215,82,.60)');
+ face([[.055,-.60],[.18,-.69],[.21,-.07],[.10,.015]],'rgba(32,143,52,.67)');
+ // Fused foreground foot facets bridge the core and side growths; no isolated shards.
+ face([[-.49,-.035],[-.40,-.16],[-.26,-.12],[-.20,.04],[-.37,.02]],'rgba(23,107,43,.92)');
+ face([[-.40,-.16],[-.26,-.12],[-.31,-.045],[-.37,.02],[-.49,-.035]],'rgba(63,185,76,.84)');
+ face([[-.26,-.12],[-.15,-.07],[-.06,.002],[.10,.015],[.16,-.09],[.30,.025],[-.20,.04]],'rgba(69,181,68,.88)');
+ face([[.16,-.09],[.33,-.14],[.46,-.04],[.30,.025],[.10,.015]],'rgba(24,113,43,.92)');
+ face([[.16,-.09],[.33,-.14],[.29,-.045],[.10,.015]],'rgba(93,204,76,.83)');
+ ctx.restore();
+}
 function paintActor(ctx,p,project,z,t,index,override,stagger=false,crystal=false,opacity=1,role,label){const s=project(p),key=index===0&&selectedSkin?selectedSkin:arcanaSprites[role]?role:actorArcana(index,override);let m=actorMotion.get(p);if(!m)m={x:p.x,y:p.y,t,moveUntil:-1,flip:false};if(t>m.t){if(Math.hypot(p.x-m.x,p.y-m.y)>.08){m.moveUntil=t+.12;const old=project(m);if(Math.abs(s.x-old.x)>.15)m.flip=s.x<old.x;}m.x=p.x;m.y=p.y;m.t=t;}actorMotion.set(p,m);const frame=stagger?6:crystal?0:t<m.moveUntil?2+Math.floor(t*10)%3:Math.floor(t*2)%2,im=actorImage(key,frame),w=33*z,h=41*z;
- ctx.save();ctx.globalAlpha=opacity;ctx.translate(s.x,s.y);ctx.fillStyle=index===0?'#4addd370':'#0006';ctx.beginPath();ctx.ellipse(0,0,6*z,3*z,0,0,Math.PI*2);ctx.fill();ctx.save();if(m.flip)ctx.scale(-1,1);if(im?.complete&&im.naturalWidth)ctx.drawImage(im,-w/2,-h*.81,w,h);else{ctx.fillStyle=index===0?'#b4e8f3':'#d6b45d';ctx.fillRect(-3*z,-20*z,6*z,12*z);ctx.fillRect(-4*z,-8*z,3*z,8*z);ctx.fillRect(z,-8*z,3*z,8*z);ctx.beginPath();ctx.arc(0,-24*z,3.5*z,0,Math.PI*2);ctx.fill();}ctx.restore();if(crystal){ctx.strokeStyle='#73e9df';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,-h*.4,w*.35,h*.4,0,0,Math.PI*2);ctx.stroke();}ctx.textAlign='center';ctx.font=`bold ${Math.max(10,Math.min(14,9*z))}px sans-serif`;ctx.fillStyle=index===0?'#e8f7ff':'#f6e6b5';ctx.shadowColor='#05090c';ctx.shadowBlur=4;ctx.fillText(label||(index===0?(g.MIDIR_I18N?.t?.('You')||'You'):key.toUpperCase()),0,Math.max(12,7*z));ctx.restore();}
+ ctx.save();ctx.globalAlpha=opacity;ctx.translate(s.x,s.y);ctx.fillStyle=index===0?'#4addd370':'#0006';ctx.beginPath();ctx.ellipse(0,0,6*z,3*z,0,0,Math.PI*2);ctx.fill();ctx.save();if(m.flip)ctx.scale(-1,1);if(im?.complete&&im.naturalWidth)ctx.drawImage(im,-w/2,-h*.81,w,h);else{ctx.fillStyle=index===0?'#b4e8f3':'#d6b45d';ctx.fillRect(-3*z,-20*z,6*z,12*z);ctx.fillRect(-4*z,-8*z,3*z,8*z);ctx.fillRect(z,-8*z,3*z,8*z);ctx.beginPath();ctx.arc(0,-24*z,3.5*z,0,Math.PI*2);ctx.fill();}ctx.restore();if(crystal)paintCrystallization(ctx,w,h,z,opacity);ctx.textAlign='center';ctx.font=`bold ${Math.max(10,Math.min(14,9*z))}px sans-serif`;ctx.fillStyle=index===0?'#e8f7ff':'#f6e6b5';ctx.shadowColor='#05090c';ctx.shadowBlur=4;ctx.fillText(label||(index===0?(g.MIDIR_I18N?.t?.('You')||'You'):key.toUpperCase()),0,Math.max(12,7*z));ctx.restore();}
 
 g.MIDIR_CONTENT_MOVEMENT=Object.freeze({CAST_DELAY,gearLevel,gearBonus,trainingGear,trainingConfig,timedBuff,selfPending,GATE2_MARCH,BRI_WALK_SCALE,marchConfig,marchMultiplier,briWalk,SELF_SKILLS,SELF_KEYS,selfActive,skillLocked,cancelable,statusMarkup,statusUpdate,ageSkills,selfCast,selfSpeed,paintTrustGround,selfTeleport,selfState,setupWizard,setupAction,setupReset,setArcana,setSkin,actorArcana,warmActors,paintActor,gate1Angle,gate1Rotate,gate1Vector,gate1MinZoom,gate1Project,gate1Unproject,gate1Transform,gate1CameraSelect,cameraAxes,cameraMarkup,bindCameraStick,skillButton,skillState,paintStart,keyLabel,keyConflict,validBinding,bindHotkeys,RESERVED_MOVEMENT_KEYS,paintAnchorLoaded,paintDefenseLoaded,anchorCursor,walkingLocked,bindCameraDrag,frameDelta,ANCHOR,create,active,toggle,landing,begin,advance,marchSpeed});
 })(typeof window==='undefined'?globalThis:window);
@@ -154,7 +186,7 @@ const modalStages=new Set(['intro','handoff','offer','retry','complete','demoErr
 const blocked=r=>!!r?.guide&&modalStages.has(r.guide.stage);
 const watching=r=>r?.guide?.stage==='demo';
 const ownsInput=r=>!blocked(r)&&!watching(r);
-const rate=(r,combat=true)=>!r?.guide?1:blocked(r)?0:combat?(watching(r)?.7:r.guide.stage==='slow'?.5:1):1;
+const rate=(r,combat=true)=>!r?.guide?1:blocked(r)?0:combat?(r.guide.stage==='slow'?.5:1):1;
 const names={intro:'Watch the mechanic',demo:'Instructor demonstration',handoff:'Your turn',slow:'Slow-motion practice',offer:'Tutorial complete!',full:'Full-speed guided practice',retry:'Try again',complete:'Full-speed clear!',demoError:'Demonstration interrupted'};
 function markup(mode){return '<aside id="'+mode+'-guide" class="bri-guide" hidden></aside>';}
 function sync(host,mode,r,copy){
@@ -164,7 +196,7 @@ function sync(host,mode,r,copy){
  el.className='bri-guide '+(modal?'bri-guide-dialog':'bri-guide-live');el.setAttribute('role',modal?'dialog':'status');if(modal){el.setAttribute('aria-label',names[stage]);el.setAttribute('aria-modal','false');}else{el.removeAttribute('aria-label');el.removeAttribute('aria-modal');}
  const button=(id,label,primary=false)=>'<button type="button" '+(primary?'class="primary" ':'')+'data-'+mode+'="guide:'+id+'">'+escape(label)+'</button>';
  const controls=stage==='intro'?button('watch','Watch demonstration',true)+button('slow','Skip to practice'):stage==='handoff'?button('slow','Begin slow practice',true)+button('watch','Watch again'):stage==='offer'?button('full','Try at full speed',true)+button('slow','Repeat slow practice')+button('exit','Return to setup'):stage==='retry'?button(r.guide.retry||'slow','Try again',true)+button('watch','Watch demonstration')+button('exit','Return to setup'):stage==='complete'?button('full','Play again',true)+button('exit','Return to setup'):stage==='demoError'?button('watch','Watch again',true)+button('slow','Begin practice')+button('exit','Return to setup'):watching(r)?button('slow','Skip'):''; 
- const label=stage==='demo'?' · 0.7× during mechanics':stage==='slow'?' · 0.5× during mechanics':stage==='full'?' · 1×':'';
+ const label=stage==='demo'?' · 1× during mechanics':stage==='slow'?' · 0.5× during mechanics':stage==='full'?' · 1×':'';
  el.innerHTML='<div class="bri-guide-title">'+escape(names[stage]||'Guided practice')+'<small>'+escape(label)+'</small></div><p>'+escape(text)+'</p>'+(controls?'<div class="bri-guide-buttons">'+controls+'</div>':'');
 }
 function arrow(ctx,project,a,b,label='',color='#81d9ff'){

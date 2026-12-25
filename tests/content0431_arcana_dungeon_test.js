@@ -1,6 +1,6 @@
 'use strict';
 const A=require('node:assert/strict');require('../Companion Files/content-bastion.js');const C=global.MIDIR_BASTION_CORE;
-const at=(s,id,aim)=>{let skill=C.skillsFor(s).find(k=>k.id===id);A(skill,id);A(C.castArc(s,id,aim),id);s.t+=skill.wind+.01;C.combatTick(s,skill.wind+.01);return s};
+const at=(s,id,aim)=>{let skill=C.skillsFor(s).find(k=>k.id===id);A(skill,id);A(C.castArc(s,id,aim),id);if(skill.confirm)A(C.commitLoaded(s,aim),id+' confirm');s.t+=skill.wind+.01;C.combatTick(s,skill.wind+.01);return s};
 const room=(arc)=>{let s=C.makeRun(1,arc);C.entered(s,s.f.rooms[0]);let e=s.enemies.find(x=>x.room===1);e.hp=e.max=1000;e.x=s.player.x+14;e.y=s.player.y;return [s,e]};
 let [s,e]=room('as');let hp=e.hp;at(s,'arrow',e);A(e.hp<hp);A(!C.castArc(s,'arrow',e));at(s,'ember',e);A.equal(s.r.fire,1);s.t+=.8;C.combatTick(s,.8);A(e.hp<hp-17);A(!C.castArc(s,'triple',e));at(s,'refill');A.equal(s.r.fire,3);at(s,'triple',e);A.equal(s.r.fire,0);A.equal(s.r.water,0);A.equal(s.r.events.length,2);at(s,'cycle');A.equal(s.r.element,2);
 [s,e]=room('as');A(C.castArc(s,'tide',e));s.t+=.45;A(C.castArc(s,'tide',e));A.equal(s.r.cast,null);A.equal(s.r.water,1);
