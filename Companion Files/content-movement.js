@@ -68,7 +68,7 @@ function paintAnchorLoaded(ctx,s,x,y,z=1){return paintLoadedBadge(ctx,'anchor',s
 function paintDefenseLoaded(ctx,loaded,x,y,z=1){return paintLoadedBadge(ctx,'defense',loaded,x,y,z);}
 // Only skill modes that lock other actions receive a cancellable overhead badge; Iron Will is a technique.
 function statusMarkup(mode){return `<button type="button" data-${mode}="cancel-active" id="${mode}-active-skill" class="content-active-skill" hidden><img alt=""></button><button type="button" data-${mode}="resume-overlay" id="${mode}-paused" class="content-paused" hidden>${htmlEsc(g.MIDIR_I18N?.t?.('Paused')||'Paused')} · ${htmlEsc(g.MIDIR_I18N?.t?.('Resume')||'Resume')}</button>`;}
-function statusUpdate(mode,run,point,zoom){const pause=document.getElementById(mode+'-paused'),badge=document.getElementById(mode+'-active-skill');if(pause)pause.hidden=!run.paused||run.done;if(!badge)return;const id=['final','dance'].find(id=>cancelable(run.buffs,id,run.elapsed));badge.hidden=!id||run.done||run.paused;if(!id)return;const attr='data-active-skill';if(badge.getAttribute(attr)!==id){badge.setAttribute(attr,id);const name=SKILLS[id][0],label='Cancel '+(g.MIDIR_I18N?.t?.(name)||name);badge.title=label;badge.setAttribute('aria-label',label);badge.querySelector('img').src=g.MIDIR_ICON_URL?.(SKILLS[id][1])||SKILLS[id][1];}badge.style.left=Math.max(3,Math.min(97,point.x/850*100))+'%';badge.style.top=Math.max(5,Math.min(95,(point.y-52*zoom)/540*100))+'%';}
+function statusUpdate(mode,run,point,zoom){const pause=document.getElementById(mode+'-paused'),badge=document.getElementById(mode+'-active-skill');if(pause)pause.hidden=!run.paused||run.done||!!(run.guide&&!g.MIDIR_BRI_GUIDE?.blocked(run));if(!badge)return;const id=['final','dance'].find(id=>cancelable(run.buffs,id,run.elapsed));badge.hidden=!id||run.done||run.paused;if(!id)return;const attr='data-active-skill';if(badge.getAttribute(attr)!==id){badge.setAttribute(attr,id);const name=SKILLS[id][0],label='Cancel '+(g.MIDIR_I18N?.t?.(name)||name);badge.title=label;badge.setAttribute('aria-label',label);badge.querySelector('img').src=g.MIDIR_ICON_URL?.(SKILLS[id][1])||SKILLS[id][1];}badge.style.left=Math.max(3,Math.min(97,point.x/850*100))+'%';badge.style.top=Math.max(5,Math.min(95,(point.y-52*zoom)/540*100))+'%';}
 function ageSkills(run,seconds,exclude=[]){if(!(seconds>0))return;for(const k of Object.keys(run.buffs||{}))if(k.endsWith('Until')||k.endsWith('From'))run.buffs[k]=Math.max(0,run.buffs[k]-seconds);for(const k of Object.keys(run.cooldowns||{}))if(!exclude.includes(k))run.cooldowns[k]=Math.max(0,run.cooldowns[k]-seconds);}
 function paintStart(ctx,project,point,radius,width,height,time=0){
  const q=project(point);ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.beginPath();
@@ -211,18 +211,53 @@ const ownsInput=r=>!blocked(r)&&!watching(r);
 const rate=(r,combat=true)=>!r?.guide?1:blocked(r)?0:combat?(r.guide.stage==='slow'?.5:1):1;
 const names={intro:'Watch the mechanic',demo:'Instructor demonstration',handoff:'Your turn',slow:'Slow-motion practice',offer:'Tutorial complete!',full:'Full-speed guided practice',retry:'Try again',complete:'Full-speed clear!',demoError:'Demonstration interrupted'};
 function markup(mode){return '<aside id="'+mode+'-guide" class="bri-guide" hidden></aside>';}
+// Each run owns a private review cursor and frozen first-appearance scenes.
+const tipSessions=new WeakMap();
+function cloneScene(value,seen=new WeakMap()){
+ if(!value||typeof value!=='object')return value;if(seen.has(value))return seen.get(value);
+ const out=Array.isArray(value)?[]:value instanceof Set?new Set():value instanceof Map?new Map():{};seen.set(value,out);
+ if(value instanceof Set){for(const v of value)out.add(cloneScene(v,seen));}else if(value instanceof Map){for(const [k,v] of value)out.set(cloneScene(k,seen),cloneScene(v,seen));}else for(const k of Object.keys(value))out[k]=cloneScene(value[k],seen);
+ return out;
+}
+function tipSession(r,rows){let t=tipSessions.get(r);if(!t){t={index:0,selected:null,scenes:{},confirmed:new Set(),rows};tipSessions.set(r,t);}return t;}
+function tips(r,rows,eligible,active){
+ const t=tipSession(r,rows);
+ if(!r.paused){const id=rows[t.index].id;if(!t.scenes[id]||eligible.includes(id)&&!t.confirmed.has(id)){t.scenes[id]=cloneScene(r);if(eligible.includes(id))t.confirmed.add(id);}
+  const next=rows.findIndex((row,i)=>i>t.index&&eligible.includes(row.id));if(next>=0&&(next===t.index+1||!watching(r)&&rows[next].id==='protected')){t.index=next;t.scenes[rows[t.index].id]=cloneScene(r);t.confirmed.add(rows[t.index].id);}
+ }
+ const index=r.paused&&t.selected!==null?t.selected:t.index;
+ return {rows,active,tip:rows[index],tipIndex:index};
+}
+function captureTip(r,id){const t=tipSessions.get(r);if(t&&!t.confirmed.has(id)){t.scenes[id]=cloneScene(r);t.confirmed.add(id);}}
+function tipScenes(r){return tipSessions.get(r)?.scenes||{};}
+function navigateTip(r,tree,delta,build){
+ if(!tree)return;const t=tipSession(r,tree.rows);if(t.selected===null)t.selected=t.index;
+ t.selected=(t.selected+delta+t.rows.length)%t.rows.length;r.paused=true;
+ const id=t.rows[t.selected].id;if(!t.scenes[id]&&!t.built){t.built=true;Object.assign(t.scenes,{...build(),...t.scenes});}
+}
+function resumeTip(r){const t=tipSessions.get(r);if(t)t.selected=null;r.paused=false;}
+function reviewScene(r){const t=tipSessions.get(r);return r.paused&&t?.selected!==null&&t?.selected!==undefined?t.scenes[t.rows[t.selected].id]||r:r;}
+function reviewTip(r){const t=tipSessions.get(r);return r.paused&&t?t.rows[t.selected??t.index].id:null;}
+function glowPath(ctx,project,points,color='#fff1a4',closed=true){
+ if(!points?.length)return;ctx.save();ctx.shadowColor=color;ctx.shadowBlur=14;ctx.strokeStyle=color;ctx.lineWidth=3;ctx.beginPath();points.map(project).forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));if(closed)ctx.closePath();ctx.stroke();ctx.restore();
+}
+function glowRing(ctx,project,p,r,color){glowPath(ctx,project,Array.from({length:48},(_,i)=>({x:p.x+r*Math.cos(i*Math.PI/24),y:p.y+r*Math.sin(i*Math.PI/24)})),color);}
+function glowActor(ctx,project,p,zoom=1,color='#fff1a4'){const q=project(p);ctx.save();ctx.shadowColor=color;ctx.shadowBlur=16;ctx.strokeStyle=color;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(q.x,q.y-23*zoom,13*zoom,25*zoom,0,0,Math.PI*2);ctx.stroke();ctx.restore();}
 function sync(host,mode,r,copy,overview=null){
  const el=host?.querySelector('#'+mode+'-guide');if(!el)return;
  if(!r?.guide){el.hidden=true;return;}
- const stage=r.guide.stage,modal=blocked(r),text=String(copy||''),tree=!modal&&overview?.rows?.length?overview:null,signature=[stage,text,r.paused,tree?JSON.stringify(tree.rows):''].join('|');el.hidden=false;
- if(tree){if(el.dataset.guideActive!==tree.active)el.dataset.guideActive=tree.active;}else if(el.dataset.guideActive!==undefined)delete el.dataset.guideActive;
+ const stage=r.guide.stage,modal=blocked(r),text=String(copy||''),tree=!modal&&overview?.rows?.length?overview:null,signature=[stage,text,r.paused,tree?JSON.stringify([tree.tip||tree.rows,tree.tipIndex,!!tree.pause]):''].join('|');el.hidden=false;
+ if(tree){const active=tree.tip?.id||tree.active;if(el.dataset.guideActive!==active)el.dataset.guideActive=active;}else if(el.dataset.guideActive!==undefined)delete el.dataset.guideActive;
  if(el.dataset.signature===signature)return;el.dataset.signature=signature;
  el.className='bri-guide '+(modal?'bri-guide-dialog':'bri-guide-live');el.setAttribute('role',modal?'dialog':'status');if(modal){el.setAttribute('aria-label',names[stage]);el.setAttribute('aria-modal','false');}else{el.removeAttribute('aria-label');el.removeAttribute('aria-modal');}
  const button=(id,label,primary=false)=>'<button type="button" '+(primary?'class="primary" ':'')+'data-'+mode+'="guide:'+id+'">'+escape(label)+'</button>';
- const controls=stage==='intro'?button('watch','Watch demonstration',true)+button('slow','Skip to practice'):stage==='handoff'?button('slow','Begin slow practice',true)+button('watch','Watch again'):stage==='offer'?button('full','Try at full speed',true)+button('slow','Repeat slow practice')+button('exit','Return to setup'):stage==='retry'?button(r.guide.retry||'slow','Try again',true)+button('watch','Watch demonstration')+button('exit','Return to setup'):stage==='complete'?button('full','Play again',true)+button('exit','Return to setup'):stage==='demoError'?button('watch','Watch again',true)+button('slow','Begin practice')+button('exit','Return to setup'):watching(r)?button('slow','Skip'):''; 
+ let controls=stage==='intro'?button('watch','Watch demonstration',true)+button('slow','Skip to practice'):stage==='handoff'?button('slow','Begin slow practice',true)+button('watch','Watch again'):stage==='offer'?button('full','Try at full speed',true)+button('slow','Repeat slow practice')+button('exit','Return to setup'):stage==='retry'?button(r.guide.retry||'slow','Try again',true)+button('watch','Watch demonstration')+button('exit','Return to setup'):stage==='complete'?button('full','Play again',true)+button('exit','Return to setup'):stage==='demoError'?button('watch','Watch again',true)+button('slow','Begin practice')+button('exit','Return to setup'):watching(r)?button('slow','Skip'):''; 
+ if(tree?.tip){const nav=(id,label,word)=>'<button type="button" data-'+mode+'="guide:'+id+'" aria-label="'+word+'" title="'+word+'">'+label+'</button>';controls='<div class="bri-tip-nav">'+nav('tip-back','◀','Previous tip')+(r.paused?nav('tip-resume','▶ Resume','Resume demonstration'):'')+nav('tip-next','▶','Next tip')+'</div>'+controls;}
+ else if(tree?.pause)controls='<button type="button" data-'+mode+'="pause" aria-pressed="'+String(!!r.paused)+'">'+escape(r.paused?'Resume':'Pause to read')+'</button>'+controls;
  const label=stage==='demo'?' · 1× during mechanics':stage==='slow'?' · 0.5× during mechanics':stage==='full'?' · 1×':'';
- const body=tree?'<div class="bri-guide-tree">'+tree.rows.map(row=>'<div class="bri-guide-step" data-guide-step="'+escape(row.id)+'">'+escape(row.text)+'</div>').join('')+'</div>':'<p>'+escape(text)+'</p>';
- el.innerHTML='<div class="bri-guide-title">'+escape(names[stage]||'Guided practice')+'<small>'+escape(label)+'</small></div>'+body+(controls?'<div class="bri-guide-buttons">'+controls+'</div>':'');
+ const body=tree?.tip?'<div class="bri-guide-tip" data-guide-step="'+escape(tree.tip.id)+'">'+escape(tree.tip.text)+'</div>':tree?'<div class="bri-guide-tree">'+tree.rows.map(row=>'<div class="bri-guide-step" data-guide-step="'+escape(row.id)+'">'+escape(row.text)+'</div>').join('')+'</div>':'<p>'+escape(text)+'</p>';
+ const title='<div class="bri-guide-title">'+escape(names[stage]||'Guided practice')+'<small>'+escape(label)+'</small></div>',buttons=controls?'<div class="bri-guide-buttons">'+controls+'</div>':'';
+ el.innerHTML=tree?.tip||tree?.pause?'<div class="bri-guide-toolbar">'+title+buttons+'</div>'+body:title+body+buttons;
 }
 function arrow(ctx,project,a,b,label='',color='#81d9ff'){
  const p=project(a),q=project(b),dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);if(d<5)return;const ux=dx/d,uy=dy/d,tip={x:q.x,y:q.y},tail={x:p.x+ux*Math.min(14,d*.22),y:p.y+uy*Math.min(14,d*.22)};
@@ -230,5 +265,5 @@ function arrow(ctx,project,a,b,label='',color='#81d9ff'){
 }
 function tag(ctx,x,y,text){ctx.save();ctx.font='bold 14px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';const w=ctx.measureText(String(text)).width+16;ctx.fillStyle='rgba(5,17,29,.92)';ctx.fillRect(x-w/2,y-11,w,22);ctx.strokeStyle='#6abce8';ctx.lineWidth=1;ctx.strokeRect(x-w/2,y-11,w,22);ctx.fillStyle='#e6f7ff';ctx.fillText(String(text),x,y);ctx.restore();}
 function seed(n){let x=n>>>0;return ()=>((x=(Math.imul(x,1664525)+1013904223)>>>0)/4294967296);}
-g.MIDIR_BRI_GUIDE=Object.freeze({blocked,watching,ownsInput,rate,markup,sync,arrow,tag,seed});
+g.MIDIR_BRI_GUIDE=Object.freeze({blocked,watching,ownsInput,rate,markup,sync,arrow,tag,seed,tips,captureTip,tipScenes,navigateTip,resumeTip,reviewScene,reviewTip,glowPath,glowRing,glowActor});
 })(typeof window==='undefined'?globalThis:window);

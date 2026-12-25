@@ -41,7 +41,7 @@ let runs=0,returns=0,closer=0;
 for(const party of [4,5,6,7,8])for(const layout of ['clear','standard','compact'])for(const primary of [0,1,2,3])for(const seed of [1,3,8,12]){
  const r=D.guidedRun({party,layout,primary},seed,'demo'),home=cell(r,r.guide.start);let last=null;
  const el={hidden:true,dataset:{},setAttribute(){},removeAttribute(){},set innerHTML(x){this.html=x;this.writes=(this.writes||0)+1;}},host={querySelector(){return el;}};
- const initial=D.guideOverview(r).rows,branches=new Set();
+ const initial=D.guideOverview(r).rows,branches=new Set(),shown=new Set();assert(!initial.some(row=>/If equal|either/i.test(row.text)));
  for(let i=0;i<1500&&!r.done;i++){
   const available=D.guideOptions(r);D.guidePilot(r);const t=r.guide.trace;
   if(t&&t!==last){
@@ -55,10 +55,16 @@ for(const party of [4,5,6,7,8])for(const layout of ['clear','standard','compact'
    }else assert(!t.towardHome&&!t.returnHome);
   }
   const tree=D.guideOverview(r);assert.deepEqual(tree.rows,initial);branches.add(tree.active);
-  G.sync(host,'ddr',r,D.guideCopy(r),tree);assert.equal(el.dataset.guideActive,tree.active);assert.equal(el.writes,1,'never replace the live instruction dialogue');
+  G.sync(host,'ddr',r,D.guideCopy(r),tree);shown.add(tree.tip.id);assert.equal(el.dataset.guideActive,tree.tip.id);assert.equal((el.html.match(/data-guide-step=/g)||[]).length,1);
   D.step(r);
  }
  assert.equal(r.result,'cleared');assert.deepEqual(cell(r,last.to),home,'default example demonstrates a return to the starting square');
- assert(last.returnHome);assert.equal(r.guide.dodges,4);assert.deepEqual(branches,new Set(['wait','dodge','choice','protected']));runs++;
+ assert(last.returnHome);assert.equal(r.guide.dodges,4);assert.deepEqual([...shown],['wait','dodge','choice','protected']);assert.equal(el.writes,4);assert.deepEqual(branches,new Set(['wait','dodge','choice','protected']));runs++;
 }
-console.log('PASS 2x2 closer-to-home choice only when two safe adjacent directions, '+runs+' complete instructor paths, '+closer+' moves toward start, '+returns+' direct returns and persistent highlighted decision tree');
+const review=D.guidedRun({party:4,layout:'clear'},7,'demo'),initial=D.guideOverview(review);
+G.navigateTip(review,initial,1,()=>D.buildTipScenes(review));assert(review.paused);assert.equal(G.reviewTip(review),'dodge');assert(G.reviewScene(review).lines.length);
+const elapsed=review.elapsed;D.step(review);assert.equal(review.elapsed,elapsed);
+G.navigateTip(review,D.guideOverview(review),1,()=>{throw Error('cached')});assert.equal(G.reviewTip(review),'choice');
+G.navigateTip(review,D.guideOverview(review),1,()=>{throw Error('cached')});assert.equal(G.reviewTip(review),'protected');assert(D.protectedAt(G.reviewScene(review),G.reviewScene(review).player));
+G.navigateTip(review,D.guideOverview(review),-1,()=>{});assert.equal(G.reviewTip(review),'choice');G.resumeTip(review);assert.equal(G.reviewScene(review),review);assert(!review.paused);
+console.log('PASS 2x2 closer-to-home choice only when two safe adjacent directions, '+runs+' complete instructor paths, '+closer+' moves toward start, '+returns+' direct returns and ordered single-tip decision tree and paused review checkpoints');

@@ -254,3 +254,21 @@
 .bri-guide[data-guide-active="choice"] [data-guide-step="choice"],
 .bri-guide[data-guide-active="protected"] [data-guide-step="protected"]{border-color:#81d9ff;background:#28516980;color:#e8fbff}
 .bri-guide[data-guide-active="protected"] [data-guide-step="protected"]{border-color:#7ae8b0;background:#24574280}
+
+/* Rush's persistent teaching panel sits above, rather than covering, the arena. */
+:is(.rush-shell,.ddr-shell) .bri-game-frame{position:relative}
+:is(#rush-guide,#ddr-guide).bri-guide-live{position:relative;top:auto;left:auto;transform:none;width:100%;border:0;border-bottom:1px solid #50667b;border-radius:0;box-shadow:none;padding:7px 10px;pointer-events:auto}
+:is(#rush-guide,#ddr-guide) .bri-guide-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 10px}
+:is(#rush-guide,#ddr-guide).bri-guide-live .bri-guide-buttons{position:static;margin:0;gap:4px}
+:is(#rush-guide,#ddr-guide).bri-guide-live .bri-guide-buttons button{min-height:28px;padding:3px 7px}
+#rush-guide .bri-guide-tree{gap:0;margin-top:4px}
+#rush-guide .bri-guide-step{padding:2px 5px}
+#rush-guide[data-guide-active="position"] [data-guide-step="position"],
+#rush-guide[data-guide-active="rush"] [data-guide-step="rush"],
+#rush-guide[data-guide-active="protection"] [data-guide-step="protection"],
+#rush-guide[data-guide-active="green"] [data-guide-step="green"],
+#rush-guide[data-guide-active="breath"] [data-guide-step="breath"]{border-color:#81d9ff;background:#28516980;color:#e8fbff}
+
+.bri-guide-tip{min-height:2.6em;padding:4px 6px;line-height:1.35;color:#e8f8ff;border-left:2px solid #81d9ff}
+.bri-tip-nav{display:flex;align-items:center;gap:4px}
+.bri-tip-nav button{min-width:32px}
