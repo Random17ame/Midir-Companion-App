@@ -70,16 +70,19 @@ function hit(line,p){return Math.abs(p[line.axis]-line.coord)<=line.width/2+T.bo
 // Timing from the first five visible warnings: subsequent timing is provisional.
 function rushTiming(id){const n=Math.max(0,id-5),tell=Math.max(T.minimumTelegraph,T.telegraph-n*T.telegraphDecrease),flash=Math.max(T.minimumFlash,T.flash-n*T.flashDecrease),interval=T.openingIntervals[id-1]??Math.max(T.finalInterval,T.lateInterval-n*T.intervalDecrease);return {tell,flash,interval};}
 function scriptedRush(r){
- if(!G.watching(r)||r.config.party===1)return {};
- const p=r.player,axis=p.assigned%2===0?'x':'y',alive=r.people.filter(q=>q.alive);
- // Odd attacks threaten the instructor's sanctuary pair; even attacks target another lane.
- if(r.serial%2===0){
-  const pair=alive.filter(q=>q.assigned%2===p.assigned%2),target=pair[Math.floor(r.rng()*pair.length)]||p;
-  return {target,axis};
+ if(!G.watching(r))return {};
+ const p=r.player,native=p.assigned%2===0?'x':'y',other=native==='x'?'y':'x',alive=r.people.filter(q=>q.alive);
+ // Alternate the two movement axes in the opening demonstration. Two targeted
+ // warnings, then two party warnings: ~half of all multiplayer rushes.
+ const targetInstructor=r.config.party===1||r.serial%4<2;
+ if(targetInstructor){
+  const axis=r.serial%2===0?native:other;
+  return {target:p,axis};
  }
- const others=alive.filter(q=>q.id!==p.id),different=others.filter(q=>q.assigned%2!==p.assigned%2),pool=different.length?different:others,target=pool[Math.floor(r.rng()*pool.length)]||p;
- // Across-axis target on a different rock, even in a two-player opposite pair.
- return {target,axis:axis==='x'?'y':'x'};
+ const choices=alive.filter(q=>q!==p).flatMap(target=>[native,other].map(axis=>({target,axis,coord:laneCoord(r,effective(target),axis),width:2*T.rockRadius*r.config.width/100})));
+ const safe=choices.filter(l=>!hit(l,effective(p))&&(!p.goal||!hit(l,p.goal)));
+ const pool=safe.length?safe:choices;
+ return pool[Math.floor(r.rng()*pool.length)]||{target:p,axis:native};
 }
 function cadence(r){return rushTiming(Math.max(1,r.serial)).interval;}
 function laneCoord(r,pos,axis){const k=circleOf(r,pos);if(!k)return pos[axis];const delta=pos[axis]-k[axis],R=T.rockRadius,third=delta<-R/3?-1:delta>R/3?1:0;return k[axis]+third*2*R/3;}
@@ -102,33 +105,42 @@ function ready(r){if(r.awaitingStart)return false;if(fullPrep(r)){if(!ordinary(r
 function step(r,dt=T.step){if(r.done||r.paused)return;if(r.awaitingStart){const p=r.player;if(p.goal){const d=dist(p,p.goal),m=Math.min(d,M.briWalk(T.speed,r.config)*dt);if(d>EPS)Object.assign(p,safeLimit({x:p.x+(p.goal.x-p.x)*m/d,y:p.y+(p.goal.y-p.y)*m/d}));if(d<=m+EPS)p.goal=null;}if(dist(p,r.startZone)<=r.startZone.radius){r.awaitingStart=false;p.goal=null;r.weekly=g.ARCANA_WEEKLY_TRACK?.begin('ddr',{...r.config,layout:layoutOf(r.config)});say(r,'Training started.');}return;} r.elapsed+=dt;reviveRun(r);if(r.done)return;r.spits=r.spits.filter(f=>r.elapsed<f.expires);if(ordinary(r)){const hs=r.people.find(p=>p!==r.player&&M.healerAvailable(p)),target=hs&&(r.player.hs?(r.player.crystalAt!==null?r.player:null):rescueTarget(r,hs));if(target)hands(r,hs,target);if(fullPrep(r))for(const p of r.people)if((p.id===0?stageNear(p):dist(p,stagePoint(p.assigned))<=C.stagingTolerance&&p.crystalAt===null&&!p.anchor.flight))p.staged=true;deployment(r);bossTick(r,dt);ordinaryEchoes(r);}const before={x:r.player.x,y:r.player.y};for(const p of r.people.slice(1))ai(r,p);for(const p of r.people)move(r,p,dt);if(r.stage==='active'&&(dist(before,r.player)>1e-7||r.player.anchor.flight))B.metrics(r).lastAction=r.phaseTime+dt;if(r.done)return;if(r.people.filter(p=>p.alive).length<Math.min(4,r.config.party)&&!M.revivePossible(r,r.people)){r.done=true;r.stage='result';r.result='Not enough living players to occupy all sanctuaries.';return;}if(r.stage==='ready'){if(!fullPrep(r))r.hp=Math.max(53,r.hp-T.prepRate*dt);return;}if(r.stage==='prep'){if(fullPrep(r)){if(!r.push||!teamReady(r))return;const dps=r.people.filter(p=>p.alive&&!p.hs&&p.crystalAt===null);r.pusher=dps.sort((a,b)=>dist(a,r.boss)-dist(b,r.boss)||a.id-b.id)[0]?.id??null;}r.hp=Math.max(50,r.hp-T.prepRate*dt);if(r.hp<=50+EPS)spawn(r);return;}if(r.stage==='drain'){const before=r.hp;r.hp=Math.max(40,r.hp-5*dt);M.ageSkills(r,Math.max(0,(before-r.hp)*5-dt));if(r.hp<=40+EPS){r.done=true;r.result='cleared';r.stage='result';}return;}r.phaseTime+=dt;updateOccupancy(r);while(r.phaseTime+EPS>=r.nextTell&&r.nextTell+rushTiming(r.serial+1).tell<=T.phaseLength+EPS){const l=newLine(r,{spawn:r.nextTell,...scriptedRush(r)});if(!l)break;r.nextTell=l.spawn+cadence(r);}const impacting=r.lines.filter(l=>!l.hit&&r.phaseTime+EPS>=l.impact);if(impacting.length)resolve(r,impacting);r.lines=r.lines.filter(l=>r.phaseTime+EPS<(l.end??l.impact+T.flash));if(r.done)return;if(r.phaseTime>=T.phaseLength){if(!protectedAt(r,r.player)){r.done=true;r.stage='result';r.result='Sanctuary was not fully occupied at the end.';}else{B.metrics(r).clearRock=r.player.occupied;r.stage='drain';r.lines=[];r.notice='';}}}
 const partyChoices=(min,max)=>Array.from({length:max-min+1},(_,i)=>{const n=i+min;return [n,n===1?'Solo':`${n} players`,n===1?'Practice on your own.':`${n-1} simulated teammates.`]});function wizardSteps(c){c=config(c);const dirs=DIR.map((n,i)=>[i,n,`Prioritize the ${n.toLowerCase()} sanctuary.`]);return [{key:'party',title:'Party size',description:'Small parties discover random rocks; four or more players ready up at fixed rocks.',options:partyChoices(1,8)},{key:'primary',title:'Primary sanctuary',description:'Choose your preferred starting rock.',options:dirs},...(c.party<4?[{key:'fallback',title:'Fallback sanctuary',description:'Choose where to go if your primary rock is unavailable.',options:dirs.filter(o=>o[0]!==c.primary)},{key:'strategy',title:'Movement Strategy',description:'Choose how to dodge inside your sanctuary.',options:[['rotation','Anchor Method','Jump between three established positions.'],['reactive','Whatever Works Method','Walk or jump as needed to avoid incoming lanes.']]},...(c.strategy==='rotation'?[{key:'pattern',title:'Anchor pattern and order',description:'Choose your three-position sequence, facing outward.',options:['6/11/3','6/3/11','6/9/1','6/1/9'].map(v=>[v,v,'Repeat this sequence while avoiding incoming lasers.'])}]:[])]:[{key:'strategy',title:'Movement Strategy',description:'Four or more players always use the 2x2 method.',options:[['controlled','2x2','Move to nearby safe positions, one square at a time; reserve distant positions for emergencies.']]}]),{key:'layout',title:'Previous Rush layout',description:'Choose the corruption left by the preceding Rush phases.',options:[['auto','Automatic','Compact for small parties; distributed for larger parties.'],['compact','Compact','Nine tightly grouped Rush strips between West and North.'],['standard','Split','Six northwest Rush strips and three northeast, with placement variation.'],['clear','No gunk','Focus only on sanctuary movement.']]},{key:'guided',title:'Practice assistance',description:'Select how much information is shown during DDR.',options:[[false,'Standard Practice','No visible training grid or protection timer.'],[true,'Guided Practice','Display the grid, safe positions and timer.']]},{key:'audio',advanced:true,title:'Directional audio',description:'Hear the rock positions when they spawn.',options:[[true,'On','Play directional rock cues.'],[false,'Off','Use visual cues only.']]}];}
 const G=g.MIDIR_BRI_GUIDE;
+// Use the middle of each third, with the corners moved inward to account
+// for the curved sanctuary boundary. World-axis centers are camera-independent.
+function sectionCenters(k){
+ const R=T.rockRadius,side=2*R/3,corner=R*.60,out=[];
+ for(const x of [-1,0,1])for(const y of [-1,0,1]){
+  const d=x&&y?corner:side;out.push({x:k.x+x*d,y:k.y+y*d});
+ }
+ return out;
+}
 function guideOptions(r,p=r.player){
  if(r.stage!=='active'||!p.alive||p.crystalAt!==null||protectedAt(r,p)||p.anchor.flight)return [];
- const k=circleOf(r,p),first=r.lines.find(l=>!l.hit&&l.impact>=r.phaseTime-EPS);if(!k||!first||!hit(first,p))return [];
- const pending=r.lines.filter(l=>!l.hit&&l.impact<=first.impact+.25+EPS),time=Math.max(0,first.impact-r.phaseTime),speed=T.speed*M.BRI_WALK_SCALE*M.selfSpeed(r.buffs,r.elapsed,r.config);
- const rot=rotationPoints(k,r.config),nearest=rot.reduce((a,q,i)=>dist(q,p)<dist(rot[a],p)?i:a,0),next=rot[(nearest+1)%3];
- const safe=q=>!inGunk(r,q)&&dist(k,q)<=T.rockRadius-T.body+EPS&&!pending.some(l=>hit(l,q))&&dist(q,p)>5;
- const opts=[...rot,...candidates(k)].filter(safe).map(q=>({p:q,jump:r.strategy==='rotation'||!pathClear(r,p,q)||dist(p,q)>speed*time}));
- const valid=opts.filter(q=>q.jump?time>.04&&dist(p,q.p)<=M.ANCHOR.maxMeters*T.unitsPerMeter&&!M.skillLocked(r.buffs,r.elapsed):dist(p,q.p)<=time*speed+EPS);
- valid.sort((a,b)=>r.strategy==='rotation'?dist(a.p,next)-dist(b.p,next)||dist(a.p,p)-dist(b.p,p):r.strategy==='controlled'?Number(!adjacent(k,p,a.p))-Number(!adjacent(k,p,b.p))||Number(a.jump)-Number(b.jump)||dist(a.p,p)-dist(b.p,p):Number(a.jump)-Number(b.jump)||dist(a.p,p)-dist(b.p,p));
- const result=[];for(const option of valid){const sign=Math.sign(option.p[first.axis]-p[first.axis]);if(result.some(o=>o.side===sign))continue;result.push({...option,side:sign,line:first.id});if(result.length===2||r.strategy==='rotation')break;}return result;
+ const k=circleOf(r,p),upcoming=r.lines.filter(l=>!l.hit&&l.impact>=r.phaseTime-EPS),first=upcoming.find(l=>hit(l,p));if(!k||!first)return [];
+ const pending=upcoming.filter(l=>l.impact<=first.impact+.25+EPS),time=Math.max(0,first.impact-r.phaseTime),speed=T.speed*M.BRI_WALK_SCALE*(p.id===0?M.selfSpeed(r.buffs,r.elapsed,r.config):M.marchMultiplier(r.config));
+ const rot=rotationPoints(k,r.config),nearest=rot.reduce((a,q,i)=>dist(q,p)<dist(rot[a],p)?i:a,0),next=rot[(nearest+1)%3],cross=first.axis==='x'?'y':'x';
+ const centers=sectionCenters(k),safe=q=>!inGunk(r,q)&&dist(k,q)<=T.rockRadius-T.body+EPS&&!pending.some(l=>hit(l,q))&&dist(q,p)>5;
+ const opts=[...centers,...rot,...candidates(k)].filter(safe).map(q=>({p:q,center:centers.includes(q),jump:r.strategy==='rotation'||!pathClear(r,p,q)||dist(p,q)>speed*time}));
+ const valid=opts.filter(q=>q.jump?time>.04&&dist(p,q.p)<=M.ANCHOR.maxMeters*T.unitsPerMeter&&!M.active(p.anchor,r.elapsed)&&!(p.id===0&&M.skillLocked(r.buffs,r.elapsed)):dist(p,q.p)<=time*speed+EPS);
+ valid.sort((a,b)=>Number(!a.center)-Number(!b.center)||(r.strategy==='rotation'?dist(a.p,next)-dist(b.p,next):Number(!adjacent(k,p,a.p))-Number(!adjacent(k,p,b.p))||Number(a.jump)-Number(b.jump)||Math.abs(a.p[cross]-p[cross])-Math.abs(b.p[cross]-p[cross]))||dist(a.p,p)-dist(b.p,p));
+ const result=[];for(const option of valid){const sign=Math.sign(option.p[first.axis]-p[first.axis]);if(result.some(o=>o.side===sign))continue;result.push({...option,side:sign,line:first.id,axis:first.axis});if(result.length===2||r.strategy==='rotation')break;}return result;
 }
 function guidedRun(c,seed,stage){
  // Demonstrate from the same assigned rock and corruption layout as the player's phase checkpoint.
  const r=makeRun({...c,guided:true,...(stage==='demo'||stage==='intro'?{delay:0,teammateError:0}:{})},G.seed(seed));spawn(r);
- for(const p of r.people){const k=rock(p.assigned),q=[p.home,...candidates(k)].find(q=>!inGunk(r,q)&&dist(k,q)<=T.rockRadius-T.body+EPS);if(q)Object.assign(p,q);p.goal=null;p.entered=null;p.occupied=null;}
+ for(const p of r.people){const k=rock(p.assigned),centers=sectionCenters(k).sort((a,b)=>dist(a,p.home)-dist(b,p.home)),q=[...(p.id===0?centers:[]),p.home,...candidates(k)].find(q=>!inGunk(r,q)&&dist(k,q)<=T.rockRadius-T.body+EPS);if(q)Object.assign(p,q);p.goal=null;p.entered=null;p.occupied=null;}
  updateOccupancy(r);r.guide={seed,stage,selectedConfig:{...c}};return r;
 }
 function guidePilot(r){
- if(r.stage!=='active'||r.player.anchor.flight||protectedAt(r,r.player))return;
- const l=r.lines.find(l=>!l.hit&&l.impact>=r.phaseTime-EPS);if(!l||r.phaseTime<l.spawn+.17||r.guide.last===l.id)return;
+ if(r.stage!=='active'||r.player.anchor.flight||r.player.goal||protectedAt(r,r.player))return;
  const p=r.player,k=circleOf(r,p);if(!k){approach(r,p,rock(p.assigned));return;}
- r.guide.last=l.id;const ch=guideOptions(r,p)[0]||chooseDodge(r,p,k);if(!ch)return;
- r.guide.dodges=(r.guide.dodges||0)+1;r.guide.trace={from:{x:p.x,y:p.y},to:{...ch.p},jump:ch.jump,until:l.impact+.08};
- if(ch.jump)startAnchor(r,p,ch.p);else p.goal=ch.p;
+ const l=r.lines.find(l=>!l.hit&&l.impact>=r.phaseTime-EPS&&hit(l,p));if(!l||r.phaseTime<l.spawn+.17||r.guide.last===l.id)return;
+ const ch=guideOptions(r,p)[0]||chooseDodge(r,p,k);if(!ch)return;
+ if(ch.jump){if(!startAnchor(r,p,ch.p))return;}else p.goal=ch.p;
+ r.guide.last=l.id;r.guide.dodges=(r.guide.dodges||0)+1;r.guide.trace={from:{x:p.x,y:p.y},to:{...ch.p},jump:ch.jump,axis:l.axis,line:l.id,until:l.impact+.08};
 }
 function guideCopy(r){
- const s=r.guide.stage,k=DIR[r.player.assigned],method=r.strategy==='rotation'?'Anchor Method: follow your chosen '+r.config.pattern+' sequence, facing outward.':r.strategy==='controlled'?'2x2 Method: dodge one square at a time when possible.':'Whatever Works Method: walk or Anchor Rush to a safe third.';
+ const s=r.guide.stage,k=DIR[r.player.assigned],method=r.strategy==='rotation'?'Anchor Method: follow your chosen '+r.config.pattern+' sequence, facing outward.':r.strategy==='controlled'?'2x2 Method: dodge to the middle of a neighboring square when possible.':'Whatever Works Method: walk or Anchor Rush to the middle of a safe section.';
  if(s==='intro')return 'At 50%, each spawned sanctuary must remain occupied until protection activates. This example starts on your assigned '+k+' rock. '+method+' Watch the instructor at full speed, dodging Rushes that threaten your sanctuary pair without leaving the circle.';
  if(s==='handoff')return 'The instructor cleared the phase. Your turn: the same sanctuary setup is reset with your selected protection timing and random Rush targets. Follow the arrows, stay inside the circle and survive until protection takes effect.';
  if(s==='offer')return 'You cleared the slow-motion tutorial! Try the same phase at normal speed. The directional arrows and sanctuary grid stay visible.';
@@ -137,16 +149,17 @@ function guideCopy(r){
  if(s==='demoError')return 'The instructor was interrupted. Replay or try the phase yourself.';
  if(r.stage==='drain'||protectedAt(r,r.player))return 'Sanctuary protection is active. Stay inside your rock and keep all sanctuaries occupied until the rushes finish.';
  const opts=guideOptions(r),trace=r.guide.trace;
- if(opts.length)return opts[0].jump?'The next lane covers your position. Load Anchor Rush and land at the blue arrow inside the sanctuary.':'The next lane covers your position. Step toward a blue arrow before impact.';
- if(trace&&r.phaseTime<trace.until&&G.watching(r))return trace.jump?'Watch the instructor use Anchor Rush to land inside the next safe third.':'Watch the instructor step into the next safe third.';
+ const direction=axis=>axis==='x'?'Vertical Rush — dodge across the lane.':'Horizontal Rush — dodge above or below the lane.';
+ if(trace&&r.phaseTime<trace.until&&G.watching(r))return direction(trace.axis)+' Watch the instructor '+(trace.jump?'use Anchor Rush':'step')+' toward the blue arrow and land in the middle of the safe section.';
+ if(opts.length)return direction(opts[0].axis)+(opts[0].jump?' Load Anchor Rush and land at the blue arrow inside the sanctuary.':' Step toward a blue arrow before impact.');
  return 'Stay inside the '+k+' sanctuary. '+method;
 }
 function paintGuide(ctx,r,projector){
- if(!r.guide||G.blocked(r))return;
+ if(!r.guide||G.blocked(r)||protectedAt(r,r.player))return;
  const trace=r.guide.trace;if(G.watching(r)&&trace&&r.phaseTime<trace.until)G.arrow(ctx,projector,trace.from,trace.to,trace.jump?'Anchor Rush':'Step');
  else for(const q of guideOptions(r))G.arrow(ctx,projector,r.player,q.p,q.jump?'Anchor Rush':'Step');
 }
-const engine={hands,echoes,reviveRun,T,C,DIR,protectionDisplay,guideOptions,guidedRun,guidePilot,guideCopy,fullPrep,stagePoint,stageNear,assignedClear,holdAggro,spit,rescue,crystal,ordinaryEchoes,prepAI,teamReady,readyCount,MSG,cadence,rushTiming,laneCoord,wizardSteps,useSkill,teleport,config,makeRun,rock,local,relative,rotationPoints,chooseRocks,assign,spawn,step,ready,readyHint,updateOccupancy,protectedAt,requirement,hit,newLine,resolve,die,startAnchor,chooseDodge,circleOf,inGunk,effective,adjacent,approach,pathClear};g.MIDIR_CONTENT_DDR=Object.freeze(engine);
+const engine={hands,echoes,reviveRun,T,C,DIR,protectionDisplay,sectionCenters,paintGuide,guideOptions,guidedRun,guidePilot,guideCopy,fullPrep,stagePoint,stageNear,assignedClear,holdAggro,spit,rescue,crystal,ordinaryEchoes,prepAI,teamReady,readyCount,MSG,cadence,rushTiming,laneCoord,wizardSteps,useSkill,teleport,config,makeRun,rock,local,relative,rotationPoints,chooseRocks,assign,spawn,step,ready,readyHint,updateOccupancy,protectedAt,requirement,hit,newLine,resolve,die,startAnchor,chooseDodge,circleOf,inGunk,effective,adjacent,approach,pathClear};g.MIDIR_CONTENT_DDR=Object.freeze(engine);
 if(typeof document==='undefined')return;
 // UI: canvas world projection uses same coordinates for rendering and inverse targeting.
 const KEY='midir-content-ddr-v1', $=id=>document.getElementById(id), root=()=>$('ddr-root'), tr=s=>g.MIDIR_I18N?.t(s)||s, esc=s=>String(s).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x])), tx=s=>esc(tr(s));

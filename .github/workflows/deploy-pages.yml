@@ -90,6 +90,7 @@ jobs:
           node tests/content0447_resource_huds_test.js
           node tests/content0448_expedition_upgrades_test.js
           node tests/content0449_fa_mp_bb_test.js
+          node tests/content0450_ddr_centers_test.js
           node tests/content046c_brontanas_render_test.js
           node tests/performance041e_warmup_test.js
           node tests/performance041f_craft_test.js
