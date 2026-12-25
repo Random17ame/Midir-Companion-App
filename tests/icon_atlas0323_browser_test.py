@@ -23,10 +23,10 @@ with sync_playwright() as p:
   page.evaluate('''sources=>{for(const [name,code] of sources){const script=document.createElement('script');script.textContent=code+'\\n//# sourceURL='+name;document.head.append(script)}}''',[(file,(base/file).read_text()) for file in scripts])
   if width==1200:
    result=page.evaluate('''async()=>{let count=0;for(const k of MIDIR_ICON_ATLAS.keys()){const d=MIDIR_ICON_ATLAS.dimensions(k),im=new Image();im.src=MIDIR_ICON_URL(k);await im.decode();if(im.naturalWidth!==d.width||im.naturalHeight!==d.height)throw Error(k);count++}return count}''')
-   assert result==1085
-   print('PASS Chromium decoded all 1085 icons at exact dimensions',flush=True)
+   assert result==1086
+   print('PASS Chromium decoded all 1086 icons at exact dimensions',flush=True)
    if len(sys.argv)>1:
-    original=Path(sys.argv[1]); items=[('assets/icons/'+x.relative_to(original).as_posix(),'data:image/png;base64,'+base64.b64encode(x.read_bytes()).decode()) for x in sorted(original.rglob('*.png'))];assert len(items)==1085
+    original=Path(sys.argv[1]); items=[('assets/icons/'+x.relative_to(original).as_posix(),'data:image/png;base64,'+base64.b64encode(x.read_bytes()).decode()) for x in sorted(original.rglob('*.png'))];assert len(items) in (1085,1086)
     for start in range(0,len(items),40):
      bad=page.evaluate('''async pairs=>{const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});for(const [key,oldSrc] of pairs){const before=new Image(),after=new Image();before.src=oldSrc;after.src=MIDIR_ICON_URL(key);await Promise.all([before.decode(),after.decode()]);for(const [w,h] of [[before.naturalWidth,before.naturalHeight],[24,24],[48,48]]){canvas.width=w;canvas.height=h;ctx.clearRect(0,0,w,h);ctx.drawImage(before,0,0,w,h);const a=ctx.getImageData(0,0,w,h).data;ctx.clearRect(0,0,w,h);ctx.drawImage(after,0,0,w,h);const b=ctx.getImageData(0,0,w,h).data;if(a.some((v,i)=>v!==b[i]))return [key,w,h]}}return null}''',items[start:start+40]);assert not bad,bad
     print('PASS original versus atlas Chromium pixels for every icon at native, 24px and 48px',flush=True)

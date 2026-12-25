@@ -2,7 +2,7 @@
 // Exercise the shipped service worker with storage/network doubles; not a native PWA test.
 const fs=require('fs'),path=require('path'),vm=require('vm'),assert=require('assert/strict');
 const root=path.resolve(__dirname,'..'),src=fs.readFileSync(path.join(root,'service-worker.js'),'utf8'),scope='https://example.invalid/companion/';
-const listeners={},stores=new Map();let online=true,quota=false,claimed=false,skipped=false,clients=[],published='0.4.47';
+const listeners={},stores=new Map();let online=true,quota=false,claimed=false,skipped=false,clients=[],published='0.4.49a';
 const key=req=>new URL(typeof req==='string'?req:req.url,scope).href;
 const response=(text,status=200)=>new Response(text,{status});
 const caches={async open(name){if(!stores.has(name)){const rows=new Map();stores.set(name,{rows,async match(req){return rows.get(key(req))?.clone()},async put(req,res){if(quota)throw Error('quota');rows.set(key(req),res.clone())},async addAll(paths){for(const p of paths){assert(fs.existsSync(path.join(root,typeof p==='string'?p:decodeURIComponent(new URL(p.url).pathname.slice(new URL(scope).pathname.length)))),String(p));rows.set(key(p),response('cached:'+key(p)))}}});}return stores.get(name)},async keys(){return [...stores.keys()]},async delete(name){return stores.delete(name)}};
@@ -12,17 +12,17 @@ async function lifecycle(name){let wait;listeners[name]({waitUntil:p=>wait=p});a
 function fetchEvent(relative,method='GET'){let reply;listeners.fetch({request:{url:new URL(relative,scope).href,method},respondWith:p=>reply=p});return reply;}
 (async()=>{const shell=src.match(/const SHELL='([^']+)'/)[1],art=src.match(/ART='([^']+)'/)[1],core=JSON.parse(src.match(/const CORE=(\[.*?\]);/s)[1]);
  const html=fs.readFileSync(path.join(root,'Midir Companion.html'),'utf8');for(const m of html.matchAll(/<script[^>]*src="([^"]+)"/g))assert(core.includes('./Companion Files/'+m[1]),'missing shell script '+m[1]);
- await caches.open('midir-shell-previous');await caches.open('midir-art-previous');await caches.open('unrelated-app');published='0.4.99';await assert.rejects(lifecycle('install'),/Published release changed/);published='0.4.47';await lifecycle('install');assert(!skipped,'updates must wait for old clients to close');await lifecycle('activate');assert(claimed);assert.deepEqual(new Set(await caches.keys()),new Set([shell,art,'unrelated-app']));
+ await caches.open('midir-shell-previous');await caches.open('midir-art-previous');await caches.open('unrelated-app');published='0.4.99';await assert.rejects(lifecycle('install'),/Published release changed/);published='0.4.49a';await lifecycle('install');assert(!skipped,'updates must wait for old clients to close');await lifecycle('activate');assert(claimed);assert.deepEqual(new Set(await caches.keys()),new Set([shell,art,'unrelated-app']));
  const status=async()=>{let wait,result;listeners.message({data:{type:'arcana-offline-status'},ports:[{postMessage:r=>result=r}],waitUntil:p=>wait=p});await wait;return result;};assert.equal((await status()).ready,true);const allArt=fs.readdirSync(path.join(root,'Companion Files/assets'),{recursive:true}).filter(p=>/\.(png|jpe?g|gif|webp|svg)$/i.test(p));for(const p of allArt)assert(core.includes('./Companion Files/assets/'+p.replaceAll('\\','/')),p);const artwork=stores.get(art).rows,k=key('./Companion Files/assets/'+allArt[0].replaceAll('\\','/')),saved=artwork.get(k);artwork.delete(k);assert.equal((await status()).missing,1);artwork.set(k,saved);assert.equal((await status()).ready,true);
  online=false;for(const relative of ['','index','Arcana Companion','index.html','Midir Companion.html','Companion Files/app.js','Companion Files/combat-worker.js','Companion Files/assets/herbs/base.png']){const res=await fetchEvent(relative);assert(res.ok);assert((await res.text()).startsWith('cached:'));}
  await assert.rejects(fetchEvent('Companion Files/not-cached.js'),/Offline asset unavailable/);online=true;quota=true;
  assert((await (await fetchEvent('Companion Files/app.js')).text()).startsWith('cached:'),'active shell must stay version-consistent online');assert((await (await fetchEvent('Companion Files/new.js')).text()).startsWith('network:'),'non-core online fallback');
  for(const relative of ['arcana-release.json?check=1','/api/events/v1/current','/api/events/v1/participation?username=Tester','private.html','user-backup.zip','Companion Files/report.json','https://other.invalid/app.js','../other/app.js'])assert.equal(fetchEvent(relative),undefined);assert.equal(fetchEvent('index.html','POST'),undefined);
- const activate=async(version='0.4.47',id='a')=>{let wait,result;listeners.message({data:{type:'arcana-apply-update',version},source:{id},ports:[{postMessage:r=>result=r}],waitUntil:p=>wait=p});await wait;return result;};
+ const activate=async(version='0.4.49a',id='a')=>{let wait,result;listeners.message({data:{type:'arcana-apply-update',version},source:{id},ports:[{postMessage:r=>result=r}],waitUntil:p=>wait=p});await wait;return result;};
  const a={id:'a',url:scope+'index.html'},b={id:'b',url:scope+'Arcana%20Companion.html'};
  clients=[a,b];assert.equal((await activate()).reason,'other-windows');assert(!skipped);
  clients=[a,{id:'unrelated',url:'https://example.invalid/another-app/'}];assert.equal((await activate('0.4.99')).reason,'invalid-release');assert(!skipped);
  artwork.delete(k);assert.equal((await activate()).reason,'incomplete');assert(!skipped);artwork.set(k,saved);
- assert.equal((await status()).version,'0.4.47');assert.equal((await activate()).ok,true);assert(skipped);
+ assert.equal((await status()).version,'0.4.49a');assert.equal((await activate()).ok,true);assert(skipped);
  console.log(`PASS ${core.length} core paths, HTML script coverage, install/activate and cache isolation, offline core reads, cache-first online shell, online cache quota failure, report and backup request exclusion (service-worker doubles)`);
 })().catch(e=>{console.error(e);process.exitCode=1});

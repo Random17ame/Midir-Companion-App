@@ -130,3 +130,73 @@ Initial values are playtest assumptions, not verified live-game coefficients: SG
 
 ## Scope of the next review
 Weapon-specific loadouts, full equipment and resource systems, exact damage coefficients, duration/range tuning and party-dependent skills remain outside this prototype. Hymn of Resurrection is not given a fictitious self-revive effect in solo play. The Hermetic Harmony button is a secondary-element selector, not a new damage skill.
+
+## 0.4.48 expedition and upgrade update
+
+This section supersedes the previous skillbar ordering, resource recovery, and affected timings above.
+- Descending retains current HP, potions, resource counters, active personal effects, remaining timer durations, and cooldowns. Retry restores the floor's entrance snapshot; reopening the checkpoint resumes its saved entry state. Target-specific animations, enemies and placed fields remain floor-local. Potions start at two, heal up to 45 HP with the prior 10-second recovery, and are consumed on use; Heart of Stone grants +15 maximum HP and +1 potion, no instant healing.
+- World overhead health bars carry the Bash counter, overshield and Virtue shield, with an Oath marker. Voice recovery text appears near the overhead bar. Enemy status icons use the actual effect timers.
+- SG key order: 1 Zealous Conviction, 2 Deliver Judgment, 3 Rend Armor, 4 Pledge of Penance, 5 Provoke, 6 Divine Retribution, 7 Ardent Advance, Q Bash, 9 Virtuous Oath, - Rage Impact. Provoke has a 28-unit aimed circle and six-second taunt; taunted ranged/support enemies advance toward the player. Pledge extends three seconds per successful SG-specific skill, limited to its initial duration. Fateweaver and Golden Magic Wool each have a 7% chance per secret cache to appear, once acquired they add two defense to active Oath and are not offered again. They no longer occupy hotkeys.
+- EV Lance Charge has a 300-unit visible target range, uses accelerating movement (initially slow, average 80 units/s), and hits each enemy along the traveled path once. Destination is the position selected at cast time. Drill Charge is limited to one-quarter of local room width; both charges deal damage during movement.
+- AG key order: 1 Bullet Barrage, 2 Fatal Scope, 3 Calamity Cannon, 4 Heavy Artillery, 5 Detonation Field, 6 Tracer Pod, 7 Flash Launcher, Q Grapple Shot, 9 Bullet Slide, - Bullet Storm, 0 Shooting Rush, = Gunner's Crest, R Reload, T Way of the Gun. Heavy Artillery radius 36; field duration 30 seconds, maximum four; the oldest field is replaced on a fifth deployment.
+- Clicking any advanced skill icon loads rather than executes it. Confirm via a world click (for mouse-operated Bullet Barrage, hold on the world and release to end). Keyboard skill bindings preserve existing behavior.
+- Each secret offers exactly three choices (eligible rare relics, then a general reward and skill rewards whenever available). The selection must be confirmed. Skill rewards apply only to their named ability, stack between floors, and may add +4% damage, +2 percentage points critical chance (1.5x critical multiplier, 40% cap), +5% area radius/width, 3% shorter recovery, +5% effect or duration; some specific attacks can add 1% lifesteal, burning, or brief slow. Only implemented traits enter the pool. The global recovery relic remains until the kit-development pass is finished.
+
+## 0.4.49 — Forbidden Alchemist, Melodic Puppeteer, Blazing Brawler
+
+These are playable **first-pass dungeon implementations**, not a live-game damage or cooldown calculator. They use existing targeting, skill-icon loading, movement, statuses, relic confirmation and floor checkpoints. The Arcana Awakening ultimates and rune-specific variants are outside this pass (as with the preceding kits).
+
+### Forbidden Alchemist
+
+| Key | Skill | Dungeon behavior |
+|---|---|---|
+| 1 / click | Water Cannon | Default water projectile; generates Water. |
+| 2 | Fangs of Stone | Ground aim, pulls and holds enemies; 3-use continuously regenerating pool (one per 3s), .28s cast; generates all four elements. Depletion locks until one whole use recharges. |
+| 3 | Heat Buster | Targeted compact explosive hit, empowered by Wave or Amplification. |
+| 4 / 5 | Chemical Carnival / Serpentcall | Enemy-targeted small splash and follow-up explosions / larger ground eruption; require a full orb, scale with count of full orbs and consume all shared stock. |
+| 6 | Flame Burst | Five 0.6s-spaced pulses (same cadence as Melci); cone direction locks toward selected enemy; every pulse stuns hit enemies; the final pulse repels surviving ordinary enemies. Boss knockback immunity retained. Moving or dodging interrupts remaining pulses. |
+| 7 | Elemental Amplification | Temporarily boosts all-element attacks. |
+| Q | Wind Blast | Cone repulsion and compatible mechanism utility. |
+| 9 / - | Sand Burst / Hydra Transmutation | Targeted blind / ground poison-like weakening field. Both build Earth. |
+| 0 / = / R / T | Elemental Wave / Compound Catalyst / Elemental Compounding / Shock | Heat Buster enhancement, elemental self-buff, formula selection, short electrical aura. |
+
+Fire, Water, Wind and Earth displayed with the same four liquid-orb widgets as Sharpshooter; gains, partial Fangs charge and compatible self buffs carry between floors. Orb fullness and coefficients are provisional. The elemental formula is simplified to one selected element instead of full crystal/herb allocation. Firebolt is not in this kit.
+
+### Melodic Puppeteer
+
+Wireless Connection is built in. The three puppet slots are allocated automatically with no Control Marionette, manual summons or wire-attachment prerequisite. Active puppets render at their designated action locations; subsequent skills can command another free puppet. Puppet jobs are local to each floor.
+
+| Key | Skill | Dungeon behavior |
+|---|---|---|
+| 1 / click | Downbeat Drop | Puppet rectangular attack at enemy position. |
+| 2 | Act 7: Climactic Crash | Charge, aim at ground and crash into target zone. |
+| 3 | Cutting Chorus | Extra area damage around every currently attacking puppet without occupying another slot. |
+| 4 | Live Wire | Aimed rectangular hit; enemies marked for extra puppet damage. |
+| 5 | Relentless Tempo | Seven successive hits by one puppet. |
+| 6 / 7 | Act 2: Threshold Cutter / Act 4: Rising Action | Line and circular attacks using free puppets. |
+| Q | Moving Performance | Relocate to the active visible puppet nearest cursor and withdraw it; not during Showstopper. |
+| 9 | Act 6: Crisis | Ground summon and inward pull. |
+| - | Showstopper | Cancels old puppet actions, deploys all three for separate finale hits, resets seven ordinary puppet attack cooldowns. |
+| 0 / = / R | Act 1: Inciting Incident / Wire Pull / Death Mark | Quick puppet strike / positioning and remote puzzle utility / enemy vulnerability. |
+
+Moving Performance uses the user-supplied 42 × 42 icon as of 0.4.49a; it is appended to the original skill atlas without relocating any other icon. Showstopper's Echo is the third puppet contribution, not a separate cast. Music remains handled by dungeon relics rather than separate music buttons.
+
+### Blazing Brawler
+
+| Button | Stage 1 | Stage 2 | Stage 3 |
+|---|---|---|---|
+| 1 | Ignite: Flurry of Fists | Ignite: Cyclone Drive | Ignite: Hammerblow |
+| 2 | Charging Strike | Spinning Uppercut | Pummel |
+| 3 | Focused Fist | Somersault Kick | Drop Kick |
+
+All three buttons change together according to the shared combo stage. Any ready route can be chosen at any stage; the final stage returns to stage 1. The window is 8s between actions, with independent cooldowns per individual skill. Click on an enemy selects the first ready route; the icon buttons load the selected skill. Focused Fist supports charging, Pummel and Somersault Kick have three separate hit checks. Fury generation (Fire Within) is passive, with up to three stored Fury shown beneath the player. Piercing Gale (4) and Earthshaker (5) spend one Fury; Radiant Storm (6) spends two. Spenders activate 10s Absolute Fury (+15% damage, non-stacking with Rage Impact). Berserker's Fury (7) spends one Fury per level up to two; Tumble (Q), Counter Punch (9) and Rage Impact (-) do not consume the shared stage.
+
+Critical hit behavior is intentionally split:
+- Provisional base 30% critical hit chance for Brawler skills, with skill-specific crit upgrades.
+- The reference Link 5-style rule removes 20% of each currently cooling Ignite or combo skill's configured full recovery **per Ignite critical hit**. Any Ignite/Combo critical hit refreshes Tumble.
+- The dungeon-only Fighter critical-reset relic starts at 30% **conditional on a qualifying combo critical hit**, upgrades to 50%, then increases one percentage point per rank to 100%. It refreshes Fighter combo skills, Counter Punch and Tumble, but does not reset Ignite. First two ranks have early-cache chances and are guaranteed to be offered in the first available cache at or after floors 5 and 9 respectively, until selected. Later ranks have a 20% cache-offer chance. This is an offer guarantee, not forced acquisition.
+- Fury, combo stage/window, individual recovery, timed Berserker/Absolute Fury and relic ranks carry through floor descent and retry snapshots.
+
+### Reference and uncertainty
+
+The internal Rotation Crafter skill notes and user-specified route layout/cadence govern the training implementation. Official references consulted: [Surefire Solutions](https://www.nexon.com/mabinogi/news/33752/arcana-surefire-solutions-update), [Martial Hearts publisher announcements](https://store.steampowered.com/news/posts/?appids=212200&enddate=1785974435&feed=steam_community_announcements), [later balance adjustments](https://www.nexon.com/mabinogi/news/44409/steam-referral), [New Awakening Part 2](https://www.nexon.com/mabinogi/news/49179/arcana-new-awakening-part-2-update). Damage, range, timings, formula mechanics, cooldown compression, critical chance and relic offer balancing remain provisional.

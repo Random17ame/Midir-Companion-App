@@ -13,3 +13,6 @@ Object.assign(window.MIDIR_ROTATION_ICONS,{
 });
 
 window.MIDIR_ROTATION_ICONS["Golden Magic Wool"]="assets/golden-magic-wool-user.png";
+
+// User-supplied Moving Performance icon, preserved at native 42 × 42 pixels.
+window.MIDIR_ROTATION_ICONS["Moving Performance"]=(window.MIDIR_ICON_URL?.("assets/icons/skills/moving-performance-user.png")||"assets/icons/skills/moving-performance-user.png");

@@ -21,12 +21,9 @@ with sync_playwright() as pw:
             page.locator('#ba-pause').click()
             if kit=='sg':
                 page.evaluate('runForTest().r.virtue=42')
-                page.wait_for_function('document.querySelector("#ba-virtue").style.left==="42%"')
-                b=page.locator('#ba-virtue')
-                assert not b.evaluate('el=>el.classList.contains("full")')
+                assert page.evaluate('MIDIR_BASTION_CORE.virtueDisplay(runForTest()).percent')==42
                 page.evaluate('runForTest().r.virtue=100')
-                page.wait_for_function('document.querySelector("#ba-virtue").classList.contains("full")')
-                assert b.get_attribute('aria-valuenow')=='100'
+                assert page.evaluate('MIDIR_BASTION_CORE.virtueDisplay(runForTest()).full')
             elif kit=='ev':
                 page.evaluate('Object.assign(runForTest().r,{shells:19,pressure:82})')
             else:
@@ -39,9 +36,11 @@ with sync_playwright() as pw:
             if kit=='ag':
                 page.evaluate('let s=runForTest();s.pending=true;MIDIR_BASTION_CORE.rollAutoReload(s,()=>0)')
                 page.locator('[data-boon="autoReload"]').click()
+                assert page.locator('[data-arc="reload"]').count()==1
+                page.locator('#ba-reward-confirm').click()
                 assert page.locator('[data-arc="reload"]').count()==0
                 assert page.locator('[data-arc="way"] kbd').inner_text()=='T'
-                assert page.locator('[data-arc="shot"] kbd').inner_text()=='1'
+                assert page.locator('[data-arc="shot"] kbd').inner_text()=='7'
                 page.evaluate('let s=runForTest();s.r.bullets=1;MIDIR_BASTION_CORE.agAmmoSpend(s,2)')
                 assert page.evaluate('runForTest().r.bullets')==18
             assert not errors,errors

@@ -40,3 +40,9 @@ The keyboard-binding editor is independent of skill placement and sequence prese
 
 1. Crafter and Arcana routing: [`app.js`](../../Companion%20Files/app.js), [`rotation-reference.js`](../../Companion%20Files/rotation-reference.js), [`rotation-skill-icons.js`](../../Companion%20Files/rotation-skill-icons.js).
 2. Local artwork registry: [`icons.js`](../../Companion%20Files/icons.js).
+
+## Blazing Brawler combo and critical-reset reference (0.4.49)
+
+The Crafter already models three Fighter/Ignite choices at the next combo stage: Charging Strike → Spinning Uppercut → Pummel; Focused Fist → Somersault Kick → Drop Kick; Ignite: Flurry of Fists → Ignite: Cyclone Drive → Ignite: Hammerblow. Its optional equipment critical reset is 50% per qualifying critical hit and resets Fighter skills only, not Arcana Ignite skills. Link 5 Ignite critical hits independently reduce currently cooling Ignite and Combo skills by 20% of configured full cooldown per hit. Both Ignite and Combo critical hits refresh Tumble. Pummel and Somersault Kick always use three hit checks. Pummel's rapid-input exercise is separate from the hit checks. See `craftFire`, `BB_CHAIN`, `craftGearControls` and the in-app rotation reference in `rotation-reference.js`.
+
+The Forgotten Bastion has its own progressive dungeon-only relic (30% → 50% → +1 percentage point per rank up to 100%) applied conditionally to combo critical hits. It does not alter the Crafter's equipment settings or recorded skill evidence; see [Dungeon skills](../ARCANA-DUNGEON-SKILLS.md#0449--forbidden-alchemist-melodic-puppeteer-blazing-brawler).
