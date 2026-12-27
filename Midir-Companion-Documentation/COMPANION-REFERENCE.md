@@ -1,6 +1,6 @@
-# Architecture, import and persistence reference — 0.4.7
+# Architecture, import and persistence reference — 0.4.63
 
-The accompanying **0.4.7** cumulative source is authoritative for this reference. Historical implementation changes are documented in [CHANGELOG.md](CHANGELOG.md).
+The accompanying **0.4.63** cumulative source is authoritative for this reference. Historical implementation changes are documented in [CHANGELOG.md](CHANGELOG.md).
 
 
 Hosted indexed Vault preparation now caches compact character-scoped facts, streams all historical award candidates and reads individual detailed records on demand. Import commits and protected archive preparation use sequential reads; destructive compaction, manual archive changes and scope recovery retain the existing full-library fallback. Comparisons remain separately cached under the existing count limit. Cold preparation may require multiple passes; no constant-RAM guarantee.
@@ -82,7 +82,7 @@ The reader validates classic ZIP directory/local headers through file slices and
 
 ## Static icon atlas
 
-1,085 original static skill and condition PNGs are retained in six canonical RGBA atlas pages with four-pixel transparent gutters. `icon-atlas-data.js` retains exact rectangles and source hashes; the historical `icon-atlas.js` and licensed pako codec remain build/verification resources, not launch dependencies. `tools/build_icon_pack.py` extracts the exact rectangles offline, verifies each RGBA hash and writes `icon-packed-data.js`. `icon-packed.js` returns independently pre-encoded PNG data URLs synchronously. No runtime atlas inflation or PNG re-encoding occurs; existing UI and canvas scaling remain unchanged. The shipped pack is included in the shell cache; the canonical atlas is not precached.
+1,086 original static skill and condition PNGs are retained in six canonical RGBA atlas pages with four-pixel transparent gutters. `icon-atlas-data.js` retains exact rectangles and source hashes; the retired browser atlas decoder and its codec were removed in 0.4.63. The canonical RGBA pages remain build/verification inputs, not launch dependencies. `tools/build_icon_pack.py` extracts the exact rectangles offline, verifies each RGBA hash and writes `icon-packed-data.js`. `icon-packed.js` returns independently pre-encoded PNG data URLs synchronously. No runtime atlas inflation or PNG re-encoding occurs; existing UI and canvas scaling remain unchanged. The shipped pack is included in the shell cache; the canonical atlas is not precached.
 
 The logical `assets/icons/...` IDs in the registry are retained for source identity; the old directory is deliberately absent. For new icons, unpack outside the shipped tree using `python tools/build_icon_atlas.py --unpack "Companion Files/icon-atlas-data.js" /tmp/midir-icons`, add/replace original-size images in the appropriate `skills` or `conditions` subdirectory, then `python tools/build_icon_atlas.py /tmp/midir-icons` from the repository root. This recreates exact RGBA pixels, not original PNG file bytes. Run `python tools/build_icon_pack.py` after rebuilding, then re-run `node tests/icon_atlas0323_test.js` (update expected counts deliberately for catalog additions), and the browser test. Never place the unpacked sources back into the distributed app. Keep the original root `icons/` PWA assets, plus all existing game animation sheets, untouched.
 
@@ -94,7 +94,7 @@ The logical `assets/icons/...` IDs in the registry are retained for source ident
 4. [Theta](../Companion%20Files/theta-rhythm.js), [Vertrag](../Companion%20Files/vertrag-survival.js), [Invaders](../Companion%20Files/as-chicken-invaders.js)
 5. [Rotation Highlights cooldown floors and skill-shape rule inventory](ROTATION-SKILL-RULES-INVENTORY.md)
 6. [Session bundle reader](../Companion%20Files/session-bundle.js), [profile backup](../Companion%20Files/profile-backup.js), [burst comparison](../Companion%20Files/burst-comparison.js).
-7. [Ogham](../Companion%20Files/ogham-runes.js), [Litany](../Companion%20Files/hs-litany-lab.js), [atlas resolver](../Companion%20Files/icon-atlas.js), [atlas builder](../tools/build_icon_atlas.py).
+7. [Ogham](../Companion%20Files/ogham-runes.js), [Litany](../Companion%20Files/hs-litany-lab.js), [packed icon resolver](../Companion%20Files/icon-packed.js), [atlas builder](../tools/build_icon_atlas.py).
 
 ## Persistent distinction projections
 
@@ -106,3 +106,7 @@ The installed shell is cache-first and updates wait for previous clients to clos
 
 
 **Idle feature preparation:** After a quiet period on the Arcana menu, supported browsers may initialize one visible feature's missing scripts using hover/focus intent, current-session route history or existing saved visit history. The quiet period is 2.5 seconds for fine pointers and 4.5 seconds for coarse pointers; require an idle callback with at least 8 ms available. At most eight modules start per menu visit, one at a time, at low request priority; foreground requests share/promote the in-flight script. No eager sweep on startup, no prediction without a visited or intended destination, no new report reads or calculations requested by the warmer, and no full-profile write for prediction. Speculatively ready providers do not by themselves trigger the Vault's saved-progress preflight. Hidden tabs, save-data, known memory of 2 GiB or less, 2G connections and unsupported idle APIs skip warming; busy operations and dialogs defer it. Leaving the menu cancels queued work. An already-started script may finish; a failed speculative request stops warming for that visit, with normal foreground retry retained.
+
+## Dungeon persistence
+
+The Bastion provider is loaded for the dungeon route and when a saved dungeon profile is present during achievement evaluation. Portable training extras include the existing checkpoint, skill bindings, selected Arcana, expedition carry, first-time secrets, Exchange wallet and achievement counters. Exchange rewards use existing providers; no external simulator economy is read during dungeon play.

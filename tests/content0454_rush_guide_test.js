@@ -38,6 +38,6 @@ for(const difficulty of ['normal','veteran','hs']){
  slow.guide.stage='handoff';assert.equal(R.guideOverview(slow),null);G.sync(host,'rush',slow,R.guideCopy(slow),R.guideOverview(slow));assert(!el.html.includes('guide:tip-next'));assert(el.html.includes('Begin slow practice'));
 }
 const src=fs.readFileSync(__dirname+'/../Companion Files/content-rush.js','utf8');
-assert(src.includes("${G.markup('rush')}<div class=\"pizza-arena\">"));
+assert(src.includes("${G.markup('rush')}<div class=\"bri-arena-slot\"><div class=\"pizza-arena\">"));
 assert(src.includes("querySelector('.pizza-actionbar [data-rush=\"pause\"]')"));
 console.log('PASS '+demos+' Rush demonstrations: ordered one-tip dialogue, frozen checkpoint navigation, crystallization/death highlights, unchanged cadence and practice speeds');

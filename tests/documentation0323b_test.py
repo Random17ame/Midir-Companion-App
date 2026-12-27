@@ -9,7 +9,7 @@ doc = root / 'Midir-Companion-Documentation'
 read = lambda p: p.read_text(encoding='utf-8')
 version = re.match(r'# Arcana Companion (\d+\.\d+\.\d+[a-z]?)\n', read(root/'README.md'))[1]
 guides = sorted((doc/'features').glob('*.md'))
-assert [int(p.name[:2]) for p in guides] == list(range(1,24))
+assert [int(p.name[:2]) for p in guides] == list(range(1,25))
 for p in guides:
     s = read(p)
     assert len(re.findall(r'^# ', s, re.M)) == 1, p
@@ -26,7 +26,7 @@ for p in guides:
     assert not re.search(r'\n[^\n]+\n#{1,3} ', s), p  # heading separated from preceding prose
 feature_map = read(doc/'CURRENT-FEATURES.md')
 rows = re.findall(r'^\|.*\|$', feature_map, re.M)
-assert len(rows) == 25
+assert len(rows) == 26
 assert '\n'.join(rows) in feature_map, 'feature map must be one uninterrupted table'
 assert [re.search(r'\(features/([^)]*)\)', row)[1] for row in rows[2:]] == [p.name for p in guides]
 index = read(doc/'README.md')

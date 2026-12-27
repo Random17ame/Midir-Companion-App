@@ -1,12 +1,12 @@
-# Arcana Companion — Application Files (0.4.6k)
+# Arcana Companion — Application Files (0.4.63)
 
 This directory contains the scripts, CSS, icons, sprites, and other assets used by Arcana Companion. The app is launched through `../index.html` for HTTPS hosting or `../Arcana Companion.html` for new local desktop use. Keep the legacy `../Midir Companion.html` launcher for existing file-origin profiles. Keep its directory name and asset structure unchanged.
 
-**Application version:** 0.4.6k. New features increment the numeric patch version and reset the letter (0.4.0b → 0.4.1); minor adjustments, fixes and visual changes increment the letter (0.4.2 → 0.4.2a). Historical release and test identifiers remain stable.
+**Application version:** 0.4.63. New features increment the numeric patch version and reset the letter (0.4.0b → 0.4.1); minor adjustments, fixes and visual changes increment the letter (0.4.2 → 0.4.2a). Historical release and test identifiers remain stable.
 
 ## Packed static icons
 
-`icon-atlas-data.js` retains the six canonical RGBA pages, exact rectangle map and source hashes. `tools/build_icon_pack.py` generates `icon-packed-data.js` with independently encoded native PNGs; `icon-packed.js` resolves the logical IDs without runtime compression/decompression. The historical atlas resolver and MIT-licensed codec remain available for validation. The runtime precaches the packed PNG script, not the canonical atlas. Do not reintroduce the retired loose directory. All animation sheets remain unchanged. See the [architecture reference](../Midir-Companion-Documentation/COMPANION-REFERENCE.md) for regeneration.
+`icon-atlas-data.js` retains the six canonical RGBA pages, exact rectangle map and source hashes. `tools/build_icon_pack.py` generates `icon-packed-data.js` with independently encoded native PNGs; `icon-packed.js` resolves the logical IDs without runtime compression/decompression. The old runtime decoder and its codec have been retired; the canonical pages and registry remain for regeneration and pixel validation. The runtime precaches the packed PNG script, not the canonical atlas. Do not reintroduce the retired loose directory. All animation sheets remain unchanged. See the [architecture reference](../Midir-Companion-Documentation/COMPANION-REFERENCE.md) for regeneration.
 
 ## Background rotation scorer
 

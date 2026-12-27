@@ -1,0 +1,19 @@
+'use strict';
+const A=require('node:assert/strict'),fs=require('node:fs');require('../Companion Files/content-bastion.js');const C=global.MIDIR_BASTION_CORE;
+function setup(arc){const s=C.makeRun(1,arc),[a,b]=s.enemies.filter(e=>e.room===1);Object.assign(s.player,{x:0,y:150});Object.assign(a,{x:12,y:150,hp:10000,max:10000});Object.assign(b,{x:0,y:175,hp:10000,max:10000});for(const e of s.enemies){e.attack=999;e.next=999;}return [s,a,b]}
+function tick(s,seconds,x=0,y=0){for(let n=Math.round(seconds/.02);n--;){C.tick(s,.02,{x,y,analog:true,aim:{x,y,mobile:true}})}}
+let [s,a,b]=setup('ag');A(C.smartCast(s,'barrage'));const first=b.hp;tick(s,.4,0,1);A(b.hp<first,'steer damage to second enemy');A.equal(s.player.x,0);A.equal(s.player.y,150);const aim={...s.r.aim};tick(s,.2);A.deepEqual(s.r.aim,aim,'neutral stick retains direction');C.endBarrage(s);tick(s,.1,0,1);A(s.player.y>150,'movement restored after channel');
+[s,a,b]=setup('mp');A(C.mobileAimStart(s,'actseven'));A.equal(s.r.cast.c.q.x,a.x);A(!C.mpActive(s).length);tick(s,.4,0,-1);A.equal(s.r.cast.c.v.y,-1);A.equal(s.r.cast.c.q.x,a.x);A.equal(s.player.y,150);tick(s,1,1,0);A(s.r.cast,'max charge waits for release');A.equal(s.r.cast.c.v.x,1);const center={...s.r.cast.c.q};A(C.mobileAimEnd(s,true));const charge=C.mpActive(s)[0].chargeRun;A.deepEqual(charge.center,center);A.equal(charge.damage,40);A.equal(charge.v.x,1);A(!s.r.mobileAim);
+[s,a,b]=setup('mp');A(C.mobileAimStart(s,'actseven'));A(C.mobileAimEnd(s,true));A.equal(C.mpActive(s)[0].chargeRun.damage,14);
+for(const [arc,id] of [['hs','echo'],['mp','livewire'],['dd','vortex'],['ag','artillery']]){
+ [s,a,b]=setup(arc);A(C.mobileAimStart(s,id));const start={...s.r.aim};tick(s,.2,0,1);A(s.r.aim.y>start.y);A.equal(s.player.y,150);const q={...s.r.aim};tick(s,.2);A.deepEqual(s.r.aim,q);A(C.mobileAimEnd(s,true));if(s.r.cast)A.deepEqual(s.r.cast.c.q,q);else A(s.r.cd[id]>s.t);A(!s.r.mobileAim);A(!s.r.loaded);
+}
+[s,a,b]=setup('hs');A(C.mobileAimStart(s,'echo'));tick(s,.3,0,1);C.mobileAimEnd(s,false);A(!s.r.cast&&!s.r.loaded&&!s.r.mobileAim);A(!s.r.cd.echo);tick(s,.1,0,1);A(s.player.y>150);
+[s,a,b]=setup('mp');A(C.mobileAimStart(s,'actseven'));C.applyPlayerStatus(s,'stun',1);A(!s.r.cast&&!s.r.mobileAim);A(!C.mobileAimEnd(s,true));A(!C.mpActive(s).length);
+[s,a,b]=setup('hs');A(C.mobileAimStart(s,'echo'));const k=s.r.mobileAim.k;for(let i=0;i<300;i++)C.mobileAimAdvance(s,.02,{x:1,y:0});A(Math.hypot(s.r.aim.x-s.player.x,s.r.aim.y-s.player.y)<=k.range+1e-6);A(C.walkable(s,s.r.aim,0));
+const src=fs.readFileSync(__dirname+'/../Companion Files/content-bastion.js','utf8');A(src.includes('b.setPointerCapture?.(e.pointerId)'));A(src.includes("on(b,'lostpointercapture',e=>finish(e,false))"));A(src.includes('aim:mobile?stickHeading():undefined'));A(src.includes('id="ba-smart-aim"'));
+console.log('PASS mobile barrage steering/immobility, Act 7 hold/rotate/release, ground placement and range, cancellation and input bindings');
+[s,a,b]=setup('mp');const anchor={x:12,y:150};A(C.startActSeven(s,anchor));A.deepEqual(s.r.cast.c.q,anchor);A(C.steerActSeven(s,{x:12,y:130}));A.equal(s.r.cast.c.v.y,-1);tick(s,1.5);A(s.r.cast?.keyHold);A(!C.mpActive(s).length);A(C.steerActSeven(s,{x:32,y:150}));A.deepEqual(s.r.cast.c.q,anchor);A(C.releaseActSeven(s));A.equal(C.mpActive(s)[0].chargeRun.damage,40);A.equal(C.mpActive(s)[0].chargeRun.v.x,1);
+[s,a,b]=setup('mp');A(C.startActSeven(s,anchor));tick(s,.2);A(C.releaseActSeven(s));A(C.mpActive(s)[0].chargeRun.damage<40);
+A(src.includes("slotSkill(s,i)?.id==='actseven'") || fs.readFileSync(__dirname+'/../Companion Files/content-bastion.js','utf8').includes("slotSkill(s,i)?.id==='actseven'"));
+console.log('PASS desktop hotkey starts charge, cursor rotates fixed center, full charge waits, release commits partial or full damage');

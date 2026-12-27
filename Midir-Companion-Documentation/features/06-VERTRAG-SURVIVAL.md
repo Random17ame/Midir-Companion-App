@@ -1,6 +1,6 @@
 # Vertrag — Giant Phase Survival Grounds
 
-**Applies to:** Arcana Companion 0.4.7.
+**Applies to:** Arcana Companion 0.4.63.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
@@ -20,6 +20,8 @@
 - The proximity-based quiet zone and its ground ring are **20% larger** than the original two-stomp-radius rule: `2 × stompRadius × 1.2`. Configured occupied giants also do not stomp.
 
 ## Training Points and supply shop
+
+The Bastion Exchange can award Training Points into this existing wallet. Shop achievements recognize cumulative spending, appearance collection and owned upgrades.
 
 A shop is accessible from the initial challenge screen and after an attempt. Training Points are earned from avoided stomps and bonuses for clearing challenges; voluntarily ending a run awards no points. Purchases are deposited in the **shared** Special Upgrade or Reforge Simulator inventory: upgrade stones (standard, protective and Ladeca/Eweca), Erg Unlock Assist Potions and Dazzling Reforging Tools. Costs are Companion economy parameters, not live-game prices. The separate currency and points balance are included with Vertrag in ordinary profile backups.
 
@@ -108,22 +110,6 @@ The floor is a perspective-corrected composite of north/east/west reference scre
 
 Storm Rush checks all four future sanctuary circles against actual center-to-edge strip geometry before 50%; any intersection is flagged as compromised, and sampled covered area is stored per phase. This is deliberately conservative rather than declaring every partial overlap fatal. Guided practice shows the circle footprints. Compact and distributed placements are orientation-flexible; no mandatory starting sector. After 60% the recorded footprint status is frozen. Each Rush independently selects a living player/NPC at telegraph start, locks the radial angle through impact, and leaves corruption only on that half of the arena. DDR lasers alone cross the full arena. Both Gate 2 drills default to fixed north-facing camera at 2.2 zoom; Z/X, right mouse drag or on-screen buttons rotate independently of movement. Optional automatic camera modes remain available. DDR uses the same circle geometry and retains its separate illustrative gunk layouts.
 
-## Source references
-
-1. Arena, controls and mechanics: [`vertrag-survival.js`](../../Companion%20Files/vertrag-survival.js), [`vertrag-survival.css`](../../Companion%20Files/vertrag-survival.css).
-2. 0.3.11e regression: [`vertrag0311e_trial_bars_test.py`](../../tests/vertrag0311e_trial_bars_test.py) checks timer removal, in-frame bars, clipping, draining and successful-clear records.
-3. Shared inventory reward APIs: [`Companion Files/special-upgrade.js`](../../Companion%20Files/special-upgrade.js), [`Companion Files/reforge-simulator.js`](../../Companion%20Files/reforge-simulator.js); regression [`tests/vertrag_theta_session0311f_test.py`](../../tests/vertrag_theta_session0311f_test.py).
-4. Shared backup: [`app.js`](../../Companion%20Files/app.js).
-
-5. Shared movement: [`content-movement.js`](../../Companion%20Files/content-movement.js), [`content043_anchor_test.js`](../../tests/content043_anchor_test.js), [`content043_browser_test.py`](../../tests/content043_browser_test.py). Range and title sources: [Japanese Mabinogi Wiki — Anchor Rush](https://wikiwiki.jp/mabinogi/%E3%82%B9%E3%82%AD%E3%83%AB/%E3%83%81%E3%82%A7%E3%83%BC%E3%83%B3%E3%82%B9%E3%83%A9%E3%83%83%E3%82%B7%E3%83%A5/%E3%82%A2%E3%83%B3%E3%82%AB%E3%83%BC%E3%83%A9%E3%83%83%E3%82%B7%E3%83%A5), [Chain Slash master titles](https://wikiwiki.jp/mabinogi/%E3%82%BF%E3%82%A4%E3%83%88%E3%83%AB/%E3%83%81%E3%82%A7%E3%83%BC%E3%83%B3%E3%82%B9%E3%83%A9%E3%83%83%E3%82%B7%E3%83%A5).
-
-6. Pizza controller and UI: [`content-pizza.js`](../../Companion%20Files/content-pizza.js), [`content044_pizza_test.js`](../../tests/content044_pizza_test.js), [`content044_pizza_browser_test.py`](../../tests/content044_pizza_browser_test.py).
-7. Gate 2 Storm Rush controller and UI: [`content-rush.js`](../../Companion%20Files/content-rush.js).
-8. Horse DDR: [`content-ddr.js`](../../Companion%20Files/content-ddr.js), [`content046_ddr_test.js`](../../tests/content046_ddr_test.js), [`content046_ddr_browser_test.py`](../../tests/content046_ddr_browser_test.py).
-
-9. Shared Gate 2 art: [`content-brontanas.js`](../../Companion%20Files/content-brontanas.js), [`content046c_brontanas_test.py`](../../tests/content046c_brontanas_test.py), [`content046c_brontanas_render_test.js`](../../tests/content046c_brontanas_render_test.js).
-10. Shared Gate 2 floor and geometry: [`content-gate2-arena.js`](../../Companion%20Files/content-gate2-arena.js), [`content046f_arena_test.js`](../../tests/content046f_arena_test.js).
-
 ### Shared practice controls
 
 Pizza, Giant Survival, Storm Rush and Horse DDR use the same icon skill palette, with loaded/ready state and available cooldowns. Desktop places a compact single row above the arena; the key is shown on each icon. Right-click a skill (including unavailable skills) to assign a new key. The capture dialog pauses the run temporarily, rejects reserved or already assigned keys, and restores the prior pause state on close. On touch landscape the skills sit to the left of the arena and the movement stick/D-pad to the right; in portrait they occupy separate columns below the arena. Camera and pause/exit controls are separate. Existing default keyboard bindings are retained. Controls accept numbers and Tab, reject duplicates, and save per-mode bindings; Pizza/Rush/DDR Advanced and Giant Survival Controls expose them. Pizza opens a pre-run rally flag confirmation showing the current binding.
@@ -199,3 +185,16 @@ The shared actor renderer draws the approved connected green faceted crystal for
 
 ### Party rescue (0.4.44)
 One Hymn resurrection per actor per attempt; player rescue requires choosing Wait for Rescue. A living NPC HS casts in range; no guaranteed automatic restoration. Solo has no NPC HS. Provisional simulator parameters: 1-second cast, 4-second cooldown, 50% restored HP, 10-second rescue window, Hands of Restoration restores 35% HP with a 2-second cooldown. Assisted training points are halved without a standard clear bonus. Gate 2 green corruption immediately reapplies on revival; successful HS healing releases it with the existing grace interval. Instructor HS actors cannot crystallize. Rush lane targets use radial offsets and varied clipping tolerances.
+
+## Source references
+
+1. Arena, controls and mechanics: [`vertrag-survival.js`](../../Companion%20Files/vertrag-survival.js), [`vertrag-survival.css`](../../Companion%20Files/vertrag-survival.css).
+2. 0.3.11e regression: [`vertrag0311e_trial_bars_test.py`](../../tests/vertrag0311e_trial_bars_test.py) checks timer removal, in-frame bars, clipping, draining and successful-clear records.
+3. Shared inventory reward APIs: [`Companion Files/special-upgrade.js`](../../Companion%20Files/special-upgrade.js), [`Companion Files/reforge-simulator.js`](../../Companion%20Files/reforge-simulator.js); regression [`tests/vertrag_theta_session0311f_test.py`](../../tests/vertrag_theta_session0311f_test.py).
+4. Shared backup: [`app.js`](../../Companion%20Files/app.js).
+5. Shared movement: [`content-movement.js`](../../Companion%20Files/content-movement.js), [`content043_anchor_test.js`](../../tests/content043_anchor_test.js), [`content043_browser_test.py`](../../tests/content043_browser_test.py). Range and title sources: [Japanese Mabinogi Wiki — Anchor Rush](https://wikiwiki.jp/mabinogi/%E3%82%B9%E3%82%AD%E3%83%AB/%E3%83%81%E3%82%A7%E3%83%BC%E3%83%B3%E3%82%B9%E3%83%A9%E3%83%83%E3%82%B7%E3%83%A5/%E3%82%A2%E3%83%B3%E3%82%AB%E3%83%BC%E3%83%A9%E3%83%83%E3%82%B7%E3%83%A5), [Chain Slash master titles](https://wikiwiki.jp/mabinogi/%E3%82%BF%E3%82%A4%E3%83%88%E3%83%AB/%E3%83%81%E3%82%A7%E3%83%BC%E3%83%B3%E3%82%B9%E3%83%A9%E3%83%83%E3%82%B7%E3%83%A5).
+6. Pizza controller and UI: [`content-pizza.js`](../../Companion%20Files/content-pizza.js), [`content044_pizza_test.js`](../../tests/content044_pizza_test.js), [`content044_pizza_browser_test.py`](../../tests/content044_pizza_browser_test.py).
+7. Gate 2 Storm Rush controller and UI: [`content-rush.js`](../../Companion%20Files/content-rush.js).
+8. Horse DDR: [`content-ddr.js`](../../Companion%20Files/content-ddr.js), [`content046_ddr_test.js`](../../tests/content046_ddr_test.js), [`content046_ddr_browser_test.py`](../../tests/content046_ddr_browser_test.py).
+9. Shared Gate 2 art: [`content-brontanas.js`](../../Companion%20Files/content-brontanas.js), [`content046c_brontanas_test.py`](../../tests/content046c_brontanas_test.py), [`content046c_brontanas_render_test.js`](../../tests/content046c_brontanas_render_test.js).
+10. Shared Gate 2 floor and geometry: [`content-gate2-arena.js`](../../Companion%20Files/content-gate2-arena.js), [`content046f_arena_test.js`](../../tests/content046f_arena_test.js).

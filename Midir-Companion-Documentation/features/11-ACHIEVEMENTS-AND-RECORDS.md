@@ -1,6 +1,6 @@
 # Achievement Book and personal records
 
-**Applies to:** Arcana Companion 0.4.6k.
+**Applies to:** Arcana Companion 0.4.63.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
@@ -9,6 +9,10 @@
 - The Achievement Book is always accessible, with visible milestones even when advanced report tools are disabled. The Book of Heroics opens on a closed leather-style cover. Illustrated bookmarks preview the category name on mouse hover or keyboard focus without navigating. Click or keyboard activation opens the section index; on touch, tap once for the tooltip and again on the same bookmark to open. Previous, Next, Cover and Chapter index controls remain reachable. The page-stack thickness represents reading position, not award completion; earlier bookmarks move left and the current/later bookmarks stay right.
 - The Bookshelf button reveals searchable illustrated volumes by game, feature or Arcana, arranged on wood shelf ledges with varied spine widths, heights and lean. Search matches the displayed or original volume name; selecting a spine opens a filtered chronicle with the same prestige chapters, page edges and bookmarks. Full book restores the complete catalog. Explicit multi-feature tags allow shared milestones to appear in every related volume without duplicating earned state or full-book totals. Undiscovered hidden entries and gated combat entries are excluded before volume construction. Only nonempty volumes are shown. Arcana volumes include associated training activities and independently awarded Arcana distinctions.
 - Includes local minigame accomplishments, equipment milestones and import-backed achievements/collectibles, including gate-oriented records when the required evidence exists.
+
+## Dungeon and shop milestones
+
+The Forgotten Bastion volume records dungeon completion and build milestones plus external Exchange spending; Brí Leith shop awards track spending, owned appearances and gear upgrades. Planned 100-floor entries are shown as Coming soon and excluded from current completion totals. See [Dungeon guide](24-ARCANA-DUNGEON.md).
 
 ## Responsive book
 
@@ -198,7 +202,7 @@ DPS thresholds in **each** of Recorded Peak and Cooldown Aware: 30k, 42k, 60k, 6
 - Negative-condition achievements require explicit `companion.players[].conditionCoverage` rows `{start,end,complete:true}` in session-relative seconds, with an observed clear, boss participation and bounded HP phase windows where applicable. This is a proposed producer contract, not an existing confirmed exporter field. Missing/partial coverage and unknown condition rows cannot establish absence. G1 70/25%, G2 50%, G3 80/40% reuse the existing HP phase definitions. Multi-gate achievements require one report; dual phase awards require the same gate attempt.
 - Pig Pursuit now tracks lifetime completed runs, obstacle dodges, loot bags and best Hard survival independently of its 12 recent-run display. Legacy records establish only retained lower bounds. Carrot is a steering control, not a collectible. Survival descriptions say **at least**.
 - Cutting Chorus achievements count naturally completed 60s sessions, not early Stop or navigation. AS and AG frame statistics are separate; strikes, spares and consecutive clears are recorded when advancing the frame, and the AG chain requires a propagated field connection. Vertrag records untouched four-giant trial clears separately. New counters travel with compatible profile backups.
-- Cross-game mastery uses concrete recorded milestones in ten challenges (Theta, Crom Invaders, Tower Range, Pig, Bandit, Herbs, Cutting Chorus, Vertrag, AS frames, AG frames), not page visits. Completionist uses only non-meta local entries; collection awards exclude meta awards from their own counts and stop at 425 (537 non-meta definitions across both modes, including discovered-only entries; 316 ordinary non-meta local definitions are used for local completion percentages). All local achievements are accessible without Secret Sauce.
+- Cross-game mastery uses concrete recorded milestones in ten challenges (Theta, Crom Invaders, Tower Range, Pig, Bandit, Herbs, Cutting Chorus, Vertrag, AS frames, AG frames), not page visits. Completionist uses only non-meta local entries; collection awards exclude meta awards from their own counts and stop at 425 (693 non-meta definitions across both modes, including discovered-only entries; 454 ordinary non-meta local definitions are used for local completion percentages). All local achievements are accessible without Secret Sauce.
 
 ### Achievement catalog — mastery and coordination group (126)
 
@@ -331,7 +335,7 @@ DPS thresholds in **each** of Recorded Peak and Cooldown Aware: 30k, 42k, 60k, 6
 
 ## Secrets and mastery
 
-Developer catalog (spoilers): 557 definitions, of which 352 are local and 205 require advanced mode. A fresh ordinary-mode profile displays 331 entries; this is not a fixed lifetime total. The 16 hidden local definitions appear only after earning them. The four discovery stages require 1/4/12/16 hidden awards; later stages appear after the preceding stage is banked. Chapter pages contain up to 12 entries, with direct chapter/part selection. Secret Sauce off removes report-dependent entries, their chapter navigation, recent awards and qualifying counts without deleting earned records. Local chapter completion and 50%/75% completion exclude hidden, planned and meta definitions even after discovery. Collection-count awards exclude meta awards but can count banked hidden entries; ordinary-mode thresholds that exceed the available eligible pool are hidden. These are different denominators, not interchangeable totals.
+Developer catalog (spoilers): 828 definitions in the static catalog, of which 623 are local and 205 require advanced mode. A fresh ordinary-mode profile displays 581 entries, including 25 planned Bastion achievements; this is not a fixed lifetime total. The 39 hidden local definitions appear only after earning them. The four discovery stages require 1/4/12/16 hidden awards; later stages appear after the preceding stage is banked. Chapter pages contain up to 12 entries, with direct chapter/part selection. Secret Sauce off removes report-dependent entries, their chapter navigation, recent awards and qualifying counts without deleting earned records. Local chapter completion and 50%/75% completion exclude hidden, planned and meta definitions even after discovery. Collection-count awards exclude meta awards but can count banked hidden entries; ordinary-mode thresholds that exceed the available eligible pool are hidden. These are different denominators, not interchangeable totals.
 
 - Tower minimalist: clear wave 10 with at most three concurrent towers throughout the wave; single-tower and all-map milestones require actual wave clears. Crom Magnum Opus checks damage to the boss's HP; required Glas elemental mechanic targets do not invalidate the attempt. Budget and untouched-cycle awards require a full 50-wave cycle.
 - Sandbox practice: Rotation Crafter and Rate Isn't a Lie no longer force a session duration; Begin/Finish remain inside the activity. Crafter tracks accepted skill actions and completed nonempty practice sessions, not accuracy or a win/fail state. Active practice counts inter-action gaps of 15 seconds or less.
@@ -454,7 +458,7 @@ The hosted award worker requests detailed records on demand, retaining compact w
 
 ## Achievement delivery
 
-Award records are saved before presentation. The compact local notification queue orders Achievement/Noble (Frontline/Wartorn), Heroic (Conqueror), then Legendary/Immortal, Mythic and Secret. Active games receive non-interactive timed top notices; Vault and Settings batch lower grades by viewport capacity and display Heroic individually. High grades defer until a known game pause/end or a safe route, and require confirmation for each repeat, with increasing multipliers. Repeated lower grades consolidate within the pending batch. Settings can disable each non-Secret grade and the restore parade independently; the first saved grade disable unlocks a hidden Secret achievement. Secret has no individual opt-out. Explicit restore replays earned visible awards by default, honoring the receiving device’s preferences. Combat awards and labels remain gated. Queue data is presentation-only, separate from backups and original evidence; storage failure cannot invalidate earned progress.
+Award records are saved before presentation. The compact local notification queue orders Achievement/Noble (Frontline/Wartorn), Heroic (Conqueror), then Legendary/Immortal, Mythic and Secret. Active games receive non-interactive timed top notices; Vault and Settings batch lower grades by viewport capacity. Heroic notifications display up to three at a time. On safe routes, click or tap a timed achievement or use Skip achievements to dismiss the current batch and continue immediately; the book and remaining queue are unaffected. High grades defer until a known game pause/end or a safe route, and require confirmation for each repeat, with increasing multipliers. Repeated lower grades consolidate within the pending batch. Settings can disable each non-Secret grade and the restore parade independently; the first saved grade disable unlocks a hidden Secret achievement. Secret has no individual opt-out. Explicit restore replays earned visible awards by default, honoring the receiving device’s preferences. Combat awards and labels remain gated. Queue data is presentation-only, separate from backups and original evidence; storage failure cannot invalidate earned progress.
 
 Music and Rotation Crafter expose their actual Begin/Finish session state to the celebration queue; a finished practice does not need to be left before a queued high-grade celebration can display.
 
@@ -468,6 +472,15 @@ Actual DPS and historical award passes reuse recently read evidence when it fits
 
 Seven public Vertrag Party Challenge awards recognize standardized Veteran four-giant survival and clear proficiency. Challenge bests are saved with the training profile and are not inferred from historical custom-tuned results.
 
+## Weekly Quests
+
+The Weekly bookcase volume has 16 repeatable awards: 13 activity awards, one universal award, one full-set award, and one maximum-tier award. The displayed stack is the synchronized count; each full set of all 13 activities adds one collection stack. Weekly awards do not change ordinary collection milestones. Open Weekly Quest in the Vault to view the current challenge, navigate to its game, and claim a reward when online participation is available. Username disclosure occurs before participation. Ordinary offline play remains independent; the last saved weekly counts remain available in the matching profile, including backups. Online participation is currently supported on the configured hosted HTTPS application; portable play remains offline-capable.
+
+
+### Gate 3 survival and weekly expansion (0.4.23)
+
+Gate 3 has 36 local achievements, retaining all 22 existing IDs. Four Gate 3 weekly entries (repeatable participation, three completions, five completions, Maximum clear) expand the Weekly catalog to 90 definitions. The original 13-game collection is frozen. Existing 172-preset services synchronize as before; the 14 new presets are not publishable until the service and event producer are updated.
+
 ## Source references
 
 1. Achievements, Vault and book UI: [`app.js`](../../Companion%20Files/app.js).
@@ -478,12 +491,3 @@ Seven public Vertrag Party Challenge awards recognize standardized Veteran four-
 6. [Imported projection cache regression](../../tests/achievement0325_projection_test.js).
 7. [Persistent projection regression](../../tests/achievement0326_persistence_test.js) and [scoped Book browser regression](../../tests/book0326_scoped_browser_test.py).
 8. [Prestige and section catalog regression](../../tests/book0336b_catalog_test.js).
-
-## Weekly Quests
-
-The Weekly bookcase volume has 16 repeatable awards: 13 activity awards, one universal award, one full-set award, and one maximum-tier award. The displayed stack is the synchronized count; each full set of all 13 activities adds one collection stack. Weekly awards do not change ordinary collection milestones. Open Weekly Quest in the Vault to view the current challenge, navigate to its game, and claim a reward when online participation is available. Username disclosure occurs before participation. Ordinary offline play remains independent; the last saved weekly counts remain available in the matching profile, including backups. Online participation is currently supported on the configured hosted HTTPS application; portable play remains offline-capable.
-
-
-### Gate 3 survival and weekly expansion (0.4.23)
-
-Gate 3 has 36 local achievements, retaining all 22 existing IDs. Four Gate 3 weekly entries (repeatable participation, three completions, five completions, Maximum clear) expand the Weekly catalog to 90 definitions. The original 13-game collection is frozen. Existing 172-preset services synchronize as before; the 14 new presets are not publishable until the service and event producer are updated.

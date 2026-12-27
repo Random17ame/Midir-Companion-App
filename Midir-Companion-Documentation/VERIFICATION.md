@@ -1,3 +1,31 @@
+# Verification ledger
+
+## 0.4.63 — Bastion Exchange and achievements
+
+- PASS: final production Pages staging (533 public files; 118,652,165 bytes) and all 83 deployment commands, including validated floor and secret credit, shop grant/rollback, old-profile migration, backup integration, live/planned achievement rules, 24 living guides, 188 release records, 892 local documentation links, and exact pixel/hash verification for all 1,086 packed icons.
+- The retired page renderers and historical browser atlas decoder were removed. Legacy route aliases, launchers, canonical icon build input and all active artwork are preserved. Native browser and device playtesting were not executed; no production deployment was performed.
+
+## 0.4.62 — Mobile performance and viewport refinements
+
+- PASS: production Pages staging (534 public files) and all 78 deployment test commands. Focused regression covers adaptive render pacing and pixel density, idle rendering, unchanged desktop cadence, 130,096 exact collision equivalence checks, visible and off-screen effects, and arena-slot markup and CSS. Existing guide-structure assertion updated for the new arena wrapper; its dialogue and simulation checks remain unchanged.
+- Local JavaScript benchmark: median of five 200,000 collision-query runs was 165.72 ms in 0.4.61 and 67.27 ms in 0.4.62, with identical 118,360 walkable queries. This is a collision microbenchmark, not mobile FPS.
+- Live-device FPS and visual viewport checks remain outstanding: the local Chromium executable is unavailable. No production deployment performed.
+
+## 0.4.61 — Mobile and desktop skill aiming
+
+- PASS: production Pages staging (534 public files) and all 77 deployment test commands, including new checks for mobile Bullet Barrage steering and movement lock, Act 7 center and rotation, full-charge hold and release, ground targeting and cast range, interruption and desktop charge behavior.
+- Native touchscreen and browser playtesting remain outstanding; automated checks exercise the simulation and input bindings. No production deployment performed.
+
+## 0.4.57 — Forbidden Alchemist refinement
+
+- PASS: production Pages staging (534 public files), all 73 deployment commands, including refreshed first-pass FA tests and new 0.4.57 tests. Exact percentage energy, five-charge Fangs, formula scaling, linked reward offers and real damage, recoil, traveling gust collision, directional channel and extra ticks, full-orb spending/head count, Shock targeting/cadence/carry, Sand Burst five-second Blind and pursuit recovery, old-save migration, no-CD migration, and AS isolation verified.
+- PASS: canvas test doubles exercise all new spell visual branches and formula-book markup. Native browser and human playtesting remain outstanding: the Chromium executable is not installed in this environment. The reported misspellings are not present in the packaged English source; dungeon selection labels now explicitly guard their correct names against browser translation. No production deployment performed.
+
+## 0.4.56 — Achievement notification controls
+
+- PASS: production Pages staging (534 public files) and all 72 deployment test commands. New presentation-queue regression covers restore, three-card Heroic batches, card/button dismissal, passive active-game notices, natural expiry, tier order, repeated occurrences, settings, stale click isolation, and persisted queue state; earned records remain unchanged.
+- Browser layout and real mouse/touch verification were not executed: the local Chromium launcher cannot find its browser executable. No production deployment performed. Dungeon gameplay is unchanged.
+
 ## 0.4.27 Gate 3 mastery
 
 - PASS: 51 deployment regression commands; focused mastery test covers actual cooldown, cadence, contribution credit, orb finishing, linked-circle triggers, cooperative Defense, preserved IDs and revised awards.
@@ -6,7 +34,7 @@
 
 # Verification ledger
 
-**Current release:** 0.4.24. Historical entries record the checks performed for their own release, not new execution.
+**Current release:** 0.4.62. Historical entries record the checks performed for their own release, not new execution.
 
 ## 0.4.24 — Gate 3 arena survey and laser presentation
 
@@ -1037,3 +1065,11 @@ The dedicated Blue Echostone browser test verifies the ninth equipment cell, sin
 ### Gate 2 directional Rush and camera verification
 
 `content046i_rush_camera_test.js` and `content046f_arena_test.js` cover half-map collision, corruption and sanctuary geometry, independently selected living targets, locked impact angle, fixed starting camera and inverse projection. All deployment validation commands passed locally; `content046e_mobile_test.py` passed portrait and landscape route, camera rotation and right-drag checks in Chromium emulation. All 353 artwork integrity checks and 50 seeded DDR clears pass. Native-device playtesting and actual deployment remain outstanding.
+
+## 0.4.58 — Puppet combat and universal skills
+
+All 74 deployment test commands passed (the full command list was covered across a rerun and continuation after adapting the deterministic rare-reward fixture; the final targeted test also verifies loaded-icon rendering). Public Pages staging validated. New tests cover all ten kits' legendary unlock eligibility, independent probability, expedition carry, skill-slot swaps and saved profile reload, Act 7 optional release and full-length carry, exact Act 4/6 timing, Act 2 pulses, Act 1 immediate hit, Relentless tracking after target death, concurrent Chorus and Live Wire field membership. Existing canvas and UI doubles pass. Live browser and physical-device gameplay were not run; the local Chromium executable is unavailable. Floor 80 odds are analytical, not an end-to-end floor 80 playtest; floors 11–100 are not yet built. Gate 2's Shield of Trust timing and speed are implemented, but dungeon enemies currently have no player knockback attack to test its protection.
+
+## 0.4.59 — Blazing Brawler refinement
+
+All 75 deployment test commands passed; public Pages staging validated. The targeted Brawler regression test checks continuous Tumble and charging attacks (intermediate positions and delayed impact), collision, critical reset and one-use recast, Focused Fist charge travel and damage, widened hit areas, Drop Kick's rear cone and excluded targets, exact base level duration, incoming/outgoing modifiers, stun and knockback immunity, legacy timer and custom slot compatibility, and visible levels/three Fury diamonds (canvas double). The current encounter roster has no dedicated stun/knockback enemy attacks; immunity was exercised via the shared control-effect path. Live browser/device gameplay and subjective animation feel remain to be playtested.

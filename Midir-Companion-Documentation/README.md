@@ -1,10 +1,10 @@
-# Arcana Companion 0.4.24 — Documentation
+# Arcana Companion 0.4.63 — Documentation
 
 This is the authoritative current-state documentation. Feature guides describe implemented behavior; release notes and the changelog retain history. Some developer references contain achievement spoilers and optional-feature details.
 
 ## Start here
 
-- [Current feature map — all 23 guides](CURRENT-FEATURES.md)
+- [Current feature map — all 24 guides](CURRENT-FEATURES.md)
 - [Feature guide index and maintenance contract](FEATURE-LOG-INDEX.md)
 - [Architecture, import and persistence reference](COMPANION-REFERENCE.md)
 - [Design and verification principles](DESIGN-AND-TESTING-PRINCIPLES.md)
@@ -13,6 +13,24 @@ This is the authoritative current-state documentation. Feature guides describe i
 - [Launch, installation and data safety](../README.md)
 
 ## Current release
+
+[0.4.63 — Bastion Exchange and achievements](RELEASE-0.4.63.md).
+
+[0.4.62 — Mobile performance and viewport refinements](RELEASE-0.4.62.md).
+
+[0.4.61 — Mobile skill steering](RELEASE-0.4.61.md).
+
+[0.4.60 — Mobile dungeon and Bri controls](RELEASE-0.4.60.md).
+
+[0.4.59 — Blazing Brawler refinement](RELEASE-0.4.59.md).
+
+[0.4.58 — Melodic Puppeteer and dungeon controls](RELEASE-0.4.58.md).
+
+[0.4.57 — Forbidden Alchemist refinement](RELEASE-0.4.57.md).
+
+[0.4.56 — Achievement notification controls and Heroic batching](RELEASE-0.4.56.md).
+
+[0.4.55 — Brí Leith guided practice](RELEASE-0.4.55.md).
 
 [0.4.24 — Gate 3 arena survey and laser presentation](RELEASE-0.4.24.md).
 
@@ -157,4 +175,87 @@ Earlier changes without standalone release records are retained in the changelog
 
 ## Research planning
 
-The [historical Rotation Highlights handoff](ROTATION-HIGHLIGHTS-NEXT-CHAT-HANDOFF.md) is retained for its evidence-collection plan only. Its 0.3.11i source instructions are superseded; use the current guide and skill-rule inventory before changing rules.
+The superseded Rotation Highlights chat handoff was removed; the current guide and skill-rule inventory retain the applicable evidence rules.
+
+## Additional historical release records
+
+- [RELEASE-0.4.10](RELEASE-0.4.10.md)
+- [RELEASE-0.4.11](RELEASE-0.4.11.md)
+- [RELEASE-0.4.12](RELEASE-0.4.12.md)
+- [RELEASE-0.4.12a](RELEASE-0.4.12a.md)
+- [RELEASE-0.4.12b](RELEASE-0.4.12b.md)
+- [RELEASE-0.4.13](RELEASE-0.4.13.md)
+- [RELEASE-0.4.13a](RELEASE-0.4.13a.md)
+- [RELEASE-0.4.14](RELEASE-0.4.14.md)
+- [RELEASE-0.4.14a](RELEASE-0.4.14a.md)
+- [RELEASE-0.4.15](RELEASE-0.4.15.md)
+- [RELEASE-0.4.16](RELEASE-0.4.16.md)
+- [RELEASE-0.4.17](RELEASE-0.4.17.md)
+- [RELEASE-0.4.17a](RELEASE-0.4.17a.md)
+- [RELEASE-0.4.17b](RELEASE-0.4.17b.md)
+- [RELEASE-0.4.18](RELEASE-0.4.18.md)
+- [RELEASE-0.4.19](RELEASE-0.4.19.md)
+- [RELEASE-0.4.19a](RELEASE-0.4.19a.md)
+- [RELEASE-0.4.20](RELEASE-0.4.20.md)
+- [RELEASE-0.4.21](RELEASE-0.4.21.md)
+- [RELEASE-0.4.22](RELEASE-0.4.22.md)
+- [RELEASE-0.4.23](RELEASE-0.4.23.md)
+- [RELEASE-0.4.25](RELEASE-0.4.25.md)
+- [RELEASE-0.4.26](RELEASE-0.4.26.md)
+- [RELEASE-0.4.27](RELEASE-0.4.27.md)
+- [RELEASE-0.4.27a](RELEASE-0.4.27a.md)
+- [RELEASE-0.4.27b](RELEASE-0.4.27b.md)
+- [RELEASE-0.4.28](RELEASE-0.4.28.md)
+- [RELEASE-0.4.28a](RELEASE-0.4.28a.md)
+- [RELEASE-0.4.28b](RELEASE-0.4.28b.md)
+- [RELEASE-0.4.28c](RELEASE-0.4.28c.md)
+- [RELEASE-0.4.28d](RELEASE-0.4.28d.md)
+- [RELEASE-0.4.28e](RELEASE-0.4.28e.md)
+- [RELEASE-0.4.28f](RELEASE-0.4.28f.md)
+- [RELEASE-0.4.28g](RELEASE-0.4.28g.md)
+- [RELEASE-0.4.28h](RELEASE-0.4.28h.md)
+- [RELEASE-0.4.28i](RELEASE-0.4.28i.md)
+- [RELEASE-0.4.28j](RELEASE-0.4.28j.md)
+- [RELEASE-0.4.28k](RELEASE-0.4.28k.md)
+- [RELEASE-0.4.29](RELEASE-0.4.29.md)
+- [RELEASE-0.4.30](RELEASE-0.4.30.md)
+- [RELEASE-0.4.31](RELEASE-0.4.31.md)
+- [RELEASE-0.4.32](RELEASE-0.4.32.md)
+- [RELEASE-0.4.33](RELEASE-0.4.33.md)
+- [RELEASE-0.4.34](RELEASE-0.4.34.md)
+- [RELEASE-0.4.35](RELEASE-0.4.35.md)
+- [RELEASE-0.4.36](RELEASE-0.4.36.md)
+- [RELEASE-0.4.37](RELEASE-0.4.37.md)
+- [RELEASE-0.4.38](RELEASE-0.4.38.md)
+- [RELEASE-0.4.39](RELEASE-0.4.39.md)
+- [RELEASE-0.4.40](RELEASE-0.4.40.md)
+- [RELEASE-0.4.41](RELEASE-0.4.41.md)
+- [RELEASE-0.4.42](RELEASE-0.4.42.md)
+- [RELEASE-0.4.43](RELEASE-0.4.43.md)
+- [RELEASE-0.4.44](RELEASE-0.4.44.md)
+- [RELEASE-0.4.45](RELEASE-0.4.45.md)
+- [RELEASE-0.4.46](RELEASE-0.4.46.md)
+- [RELEASE-0.4.47](RELEASE-0.4.47.md)
+- [RELEASE-0.4.48](RELEASE-0.4.48.md)
+- [RELEASE-0.4.49](RELEASE-0.4.49.md)
+- [RELEASE-0.4.49a](RELEASE-0.4.49a.md)
+- [RELEASE-0.4.50](RELEASE-0.4.50.md)
+- [RELEASE-0.4.51](RELEASE-0.4.51.md)
+- [RELEASE-0.4.52](RELEASE-0.4.52.md)
+- [RELEASE-0.4.53](RELEASE-0.4.53.md)
+- [RELEASE-0.4.54](RELEASE-0.4.54.md)
+- [RELEASE-0.4.6F](RELEASE-0.4.6F.md)
+- [RELEASE-0.4.6G](RELEASE-0.4.6G.md)
+- [RELEASE-0.4.6H](RELEASE-0.4.6H.md)
+- [RELEASE-0.4.6I](RELEASE-0.4.6I.md)
+- [RELEASE-0.4.6J](RELEASE-0.4.6J.md)
+- [RELEASE-0.4.6K](RELEASE-0.4.6K.md)
+- [RELEASE-0.4.6L](RELEASE-0.4.6L.md)
+- [RELEASE-0.4.6M](RELEASE-0.4.6M.md)
+- [RELEASE-0.4.6N](RELEASE-0.4.6N.md)
+- [RELEASE-0.4.6O](RELEASE-0.4.6O.md)
+- [RELEASE-0.4.6P](RELEASE-0.4.6P.md)
+- [RELEASE-0.4.6S](RELEASE-0.4.6S.md)
+- [RELEASE-0.4.8](RELEASE-0.4.8.md)
+- [RELEASE-0.4.8a](RELEASE-0.4.8a.md)
+- [RELEASE-0.4.9](RELEASE-0.4.9.md)

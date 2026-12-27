@@ -1,6 +1,6 @@
-# Feature guide index — 0.4.6k
+# Feature guide index — 0.4.63
 
-Use [CURRENT-FEATURES.md](CURRENT-FEATURES.md) for the complete index of all 23 numbered current-state guides. These are not per-feature development logs.
+Use [CURRENT-FEATURES.md](CURRENT-FEATURES.md) for the complete index of all 24 numbered current-state guides. These are not per-feature development logs.
 
 - Each guide has one H1, the current **Applies to** version, a scope statement, topic-based sections and a final source reference section. Source names and historical test identifiers remain stable; historical compatibility behavior is described where it still affects current users.
 - When changing a feature, update its guide and affected architecture/evidence references, verification notes and concise numbered-source changelog. Release-specific history belongs in `RELEASE-<version>.md` and [CHANGELOG.md](CHANGELOG.md), inside this directory, not in the root or application README.

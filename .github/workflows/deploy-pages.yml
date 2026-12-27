@@ -35,6 +35,8 @@ jobs:
           python3 tools/build-pages.py "$RUNNER_TEMP/arcana-pages" --host "$PAGES_HOST" --release "$RELEASE_TAG"
           test -f "$RUNNER_TEMP/arcana-pages/service-worker.js"
           python3 tests/performance041b_asset_test.py
+          node tests/icon_atlas0323_test.js
+          python3 tests/icon_pack0324_test.py
           node tests/quality0336g_offline_test.js
           node tests/pwa0436_update_test.js
           node tests/rotation042a_icons_test.js
@@ -78,6 +80,9 @@ jobs:
           node tests/content046o_gate2_practice_test.js
           node tests/content046p_trust_navigation_test.js
           node tests/content0429_bri_hub_test.js
+          node tests/content0463_exchange_test.js
+          python3 tests/documentation0323b_test.py
+          node tests/documentation0323c_contract_test.js
           node tests/content0430_bastion_test.js
           node tests/content0431_arcana_dungeon_test.js
           node tests/content0438_training_controls_test.js
@@ -90,6 +95,12 @@ jobs:
           node tests/content0447_resource_huds_test.js
           node tests/content0448_expedition_upgrades_test.js
           node tests/content0449_fa_mp_bb_test.js
+          node tests/content0457_forbidden_alchemist_test.js
+          node tests/content0458_puppeteer_universal_test.js
+          node tests/content0459_brawler_test.js
+          node tests/content0460_mobile_console_test.js
+          node tests/content0461_mobile_steering_test.js
+          node tests/content0462_mobile_performance_test.js
           node tests/content0450_ddr_centers_test.js
           node tests/content0451_ddr_decisions_test.js
           node tests/content0454_rush_guide_test.js
@@ -99,6 +110,7 @@ jobs:
           node tests/pig041h_balance_test.js
           node tests/arcana040_archive_test.js
           node tests/localization0310_vm_test.js
+          node tests/delivery0456_skip_test.js
           node tests/weekly0418_test.js
           node tests/weekly0428_banner_test.js
           node tests/weekly0419_attempts_test.js

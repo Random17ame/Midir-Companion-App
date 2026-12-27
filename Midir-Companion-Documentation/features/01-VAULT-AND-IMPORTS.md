@@ -1,6 +1,6 @@
 # Vault and report imports
 
-**Applies to:** Arcana Companion 0.4.6k.
+**Applies to:** Arcana Companion 0.4.63.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
@@ -54,13 +54,13 @@ The ZIP reader uses file slices for its directory, local headers and individual 
 
 The Vault initializes only saved or already loaded progression providers. The Book remains available while recorded results are pending. Indexed milestone input/checksum stamps avoid redundant detailed evaluation; changed evidence invalidates the stamp. Report selection updates in place.
 
+### Storage diagnostics
+
+If an import is blocked by local storage, Companion now reports the storage stage, native browser error name and suggested recovery steps. Settings → Storage & Performance → Test local storage checks read/write access using temporary values. A blocked existing index requires recovery or reload; do not clear browser data without a backup. A successful small probe does not guarantee enough space for large files. Imports stop before parsing if the required storage is unavailable, or after the first confirmed storage write failure. Previous committed reports are retained.
+
 ## Source references
 
 1. Import, parser, Vault and viewer: [`app.js`](../../Companion%20Files/app.js), [`session-import.js`](../../Companion%20Files/session-import.js), [parser worker](../../Companion%20Files/import-worker.js), [parser parity](../../tests/import0335_worker_test.js).
 2. ZIP transport and metadata: [`session-bundle.js`](../../Companion%20Files/session-bundle.js).
 3. Evidence rules: [`analysis.js`](../../Companion%20Files/analysis.js), [`skill-evidence.js`](../../Companion%20Files/skill-evidence.js), [`skill-use-rules.js`](../../Companion%20Files/skill-use-rules.js).
 4. [Lightweight recording browser tests](../../tests/storage0330_library_test.js), [responsive fixture](../../tests/recording0330_library_browser_test.py).
-
-### Storage diagnostics
-
-If an import is blocked by local storage, Companion now reports the storage stage, native browser error name and suggested recovery steps. Settings → Storage & Performance → Test local storage checks read/write access using temporary values. A blocked existing index requires recovery or reload; do not clear browser data without a backup. A successful small probe does not guarantee enough space for large files. Imports stop before parsing if the required storage is unavailable, or after the first confirmed storage write failure. Previous committed reports are retained.

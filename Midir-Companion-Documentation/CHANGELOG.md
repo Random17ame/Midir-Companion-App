@@ -1,5 +1,153 @@
 # Historical changelog
 
+## 0.4.63 — Bastion Exchange and achievements
+
+- Added cross-simulator Bastion Marks and Exchange rewards, dedicated dungeon achievements, and Brí Leith shop milestones. Reserved 100-floor achievement definitions without awarding unreleased content.
+- Consolidated retired page renderers, removed the superseded browser atlas decoder while preserving canonical icon sources, and refreshed documentation. See [1] for current behavior and [2] for verification.
+
+1. [Arcana Dungeon guide](features/24-ARCANA-DUNGEON.md).
+2. [Verification ledger](VERIFICATION.md).
+
+## 0.4.62 — Release record
+
+See [the release record](RELEASE-0.4.62.md) for the changes in this cumulative version.
+
+## 0.4.61 — Release record
+
+See [the release record](RELEASE-0.4.61.md) for the changes in this cumulative version.
+
+## 0.4.60 — Release record
+
+See [the release record](RELEASE-0.4.60.md) for the changes in this cumulative version.
+
+## 0.4.59 — Release record
+
+See [the release record](RELEASE-0.4.59.md) for the changes in this cumulative version.
+
+## 0.4.58 — Release record
+
+See [the release record](RELEASE-0.4.58.md) for the changes in this cumulative version.
+
+## 0.4.57 — Release record
+
+See [the release record](RELEASE-0.4.57.md) for the changes in this cumulative version.
+
+## 0.4.56 — Release record
+
+See [the release record](RELEASE-0.4.56.md) for the changes in this cumulative version.
+
+## 0.4.55 — Release record
+
+See [the release record](RELEASE-0.4.55.md) for the changes in this cumulative version.
+
+## 0.4.54 — Release record
+
+See [the release record](RELEASE-0.4.54.md) for the changes in this cumulative version.
+
+## 0.4.53 — Release record
+
+See [the release record](RELEASE-0.4.53.md) for the changes in this cumulative version.
+
+## 0.4.52 — Release record
+
+See [the release record](RELEASE-0.4.52.md) for the changes in this cumulative version.
+
+## 0.4.51 — Release record
+
+See [the release record](RELEASE-0.4.51.md) for the changes in this cumulative version.
+
+## 0.4.50 — Release record
+
+See [the release record](RELEASE-0.4.50.md) for the changes in this cumulative version.
+
+## 0.4.49a — Release record
+
+See [the release record](RELEASE-0.4.49a.md) for the changes in this cumulative version.
+
+## 0.4.49 — Release record
+
+See [the release record](RELEASE-0.4.49.md) for the changes in this cumulative version.
+
+## 0.4.48 — Release record
+
+See [the release record](RELEASE-0.4.48.md) for the changes in this cumulative version.
+
+## 0.4.47 — Release record
+
+See [the release record](RELEASE-0.4.47.md) for the changes in this cumulative version.
+
+## 0.4.46 — Release record
+
+See [the release record](RELEASE-0.4.46.md) for the changes in this cumulative version.
+
+## 0.4.45 — Release record
+
+See [the release record](RELEASE-0.4.45.md) for the changes in this cumulative version.
+
+## 0.4.44 — Release record
+
+See [the release record](RELEASE-0.4.44.md) for the changes in this cumulative version.
+
+## 0.4.43 — Release record
+
+See [the release record](RELEASE-0.4.43.md) for the changes in this cumulative version.
+
+## 0.4.42 — Release record
+
+See [the release record](RELEASE-0.4.42.md) for the changes in this cumulative version.
+
+## 0.4.41 — Release record
+
+See [the release record](RELEASE-0.4.41.md) for the changes in this cumulative version.
+
+## 0.4.40 — Release record
+
+See [the release record](RELEASE-0.4.40.md) for the changes in this cumulative version.
+
+## 0.4.39 — Release record
+
+See [the release record](RELEASE-0.4.39.md) for the changes in this cumulative version.
+
+## 0.4.38 — Release record
+
+See [the release record](RELEASE-0.4.38.md) for the changes in this cumulative version.
+
+## 0.4.37 — Release record
+
+See [the release record](RELEASE-0.4.37.md) for the changes in this cumulative version.
+
+## 0.4.36 — Release record
+
+See [the release record](RELEASE-0.4.36.md) for the changes in this cumulative version.
+
+## 0.4.35 — Release record
+
+See [the release record](RELEASE-0.4.35.md) for the changes in this cumulative version.
+
+## 0.4.34 — Release record
+
+See [the release record](RELEASE-0.4.34.md) for the changes in this cumulative version.
+
+## 0.4.33 — Release record
+
+See [the release record](RELEASE-0.4.33.md) for the changes in this cumulative version.
+
+## 0.4.32 — Release record
+
+See [the release record](RELEASE-0.4.32.md) for the changes in this cumulative version.
+
+## 0.4.31 — Release record
+
+See [the release record](RELEASE-0.4.31.md) for the changes in this cumulative version.
+
+## 0.4.30 — Release record
+
+See [the release record](RELEASE-0.4.30.md) for the changes in this cumulative version.
+
+## 0.4.29 — Release record
+
+See [the release record](RELEASE-0.4.29.md) for the changes in this cumulative version.
+
 ## 0.4.28k — Weekly Quests on both web editions
 
 - Connected the GitHub Pages edition to the same Cloudflare weekly quest service, including participation and rewards.

@@ -20,8 +20,6 @@ if release != {'schema':1,'version':version}:raise SystemExit('Release probe doe
 paths.add(Path('arcana-release.json'))
 # Include all runtime artwork, including assets cached only after first visit.
 paths.update(p.relative_to(root) for p in (root/'Companion Files/assets').rglob('*') if p.is_file() and p.suffix.lower() in {'.png','.jpg','.jpeg','.gif','.webp','.svg'})
-# Preserve the upstream codec notice even though the retired atlas is not used by the live app.
-paths.add(Path('Companion Files/icon-atlas-zlib-LICENSE.txt'))
 for rel in sorted(paths):
  src=root/rel
  if not src.is_file() or src.is_symlink() or not src.resolve().is_relative_to(root):raise SystemExit('Missing or invalid runtime asset: '+str(rel))

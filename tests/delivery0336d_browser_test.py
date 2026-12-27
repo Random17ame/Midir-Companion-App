@@ -4,7 +4,7 @@ from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1]; base=root/'Companion Files'; app=(base/'app.js').read_text()
 cat=app[app.index('const achievementKinds='):app.index('\n];',app.index('const achievementKinds='))+3]
 book=app[app.index('const ACH_BOOK_GROUPS='):app.index('let achievementBookModel')]
-core=app[app.index('// Achievement delivery is presentation-only.'):app.index('companionApplyAppearance();\nrender();\n\n})();',app.index('// Achievement delivery is presentation-only.'))]
+core=app[app.index('// Achievement delivery is presentation-only.'):app.index('window.MIDIR_ACHIEVEMENT_DELIVERY=')]
 setup='''let advanced=false,fail=false,playing=false,backupBusy=false,bundleImportBusy=false,bundleSelectionBusy=false,archiveBusy=false,reportStorageBlocked=false,rotationView='home';
 const state={page:'vault',settings:{},metricMilestones:[],archiveLedger:{awards:{},sources:{}},minigameUnlocked:[]};const store=new Map();Object.defineProperty(window,'localStorage',{configurable:true,value:{getItem:k=>store.get(k)||null,setItem:(k,v)=>{store.set(k,String(v))},removeItem:k=>store.delete(k)}});const companionPrefs=()=>({secretSauce:advanced}),esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');function save(){return !fail}function minigameAwards(){}function render(){};
 '''
@@ -22,10 +22,16 @@ with sync_playwright() as p:
   # Commit failure does not award; successful disabling once creates mandatory secret even with obsolete grade-5=false.
   ev('api.fail(true)');assert not ev('api.grade(0,false)');assert ev('api.state.minigameUnlocked.length')==0;ev('api.fail(false)');ev('api.state.settings.achievementPopups=[true,true,true,true,true,false]');assert ev('api.grade(0,false)');wait('.delivery-celebration-5');assert page.locator('.delivery-card strong').inner_text()=='Kono Achievement Da!';assert ev('api.state.minigameUnlocked.length')==1;page.locator('.delivery-confirm').click();page.locator('.delivery-celebration').wait_for(state='detached');ev('api.grade(1,false)');assert ev('api.state.minigameUnlocked.length')==1;ev('api.grade(0,true);api.grade(1,true)');
   # Award groups, grid batching, multipliers and repeat confirmations.
-  page.evaluate('ids=>{api.add(ids[4],3);api.add(ids[2]);api.add(ids[0],3);api.add(ids[1],2)}',ids);wait('.delivery-grid');assert page.locator('.delivery-card').count()==2;assert page.locator('.delivery-multiplier').all_inner_texts()==['×3','×2'];finish();wait('.delivery-center');assert page.locator('.delivery-card').count()==1;finish();wait('.delivery-celebration-4');assert page.locator('.delivery-multiplier').count()==0
+  page.evaluate('ids=>{api.add(ids[4],3);api.add(ids[2]);api.add(ids[0],3);api.add(ids[1],2)}',ids);wait('.delivery-grid');assert page.locator('.delivery-card').count()==2;assert page.locator('.delivery-multiplier').all_inner_texts()==['×3','×2'];page.locator('.delivery-card').first.click();wait('.delivery-center');assert page.locator('.delivery-card').count()==1;page.locator('.delivery-skip').click();wait('.delivery-celebration-4');assert page.locator('.delivery-multiplier').count()==0
   for n in [2,3]:
    page.locator('.delivery-confirm').click();wait('.delivery-celebration-4');assert page.locator('.delivery-multiplier').inner_text()==f'×{n}'
   page.locator('.delivery-confirm').click();page.locator('.achievement-delivery').wait_for(state='detached');assert not ev('api.pending().length')
+  # Blue batches show exactly three, then the remaining two, before higher tiers.
+  blues=ev('api.defs().filter(k=>k.g===2&&!k.combat&&!k.planned&&api.allow(k.id)).slice(0,5).map(k=>k.id)');assert len(blues)==5
+  page.evaluate('ids=>ids.forEach(id=>api.add(id))',blues);wait('.delivery-center');assert page.locator('.delivery-card').count()==3
+  assert page.locator('.delivery-cards').evaluate('e=>e.scrollWidth<=e.clientWidth+1')
+  page.locator('.delivery-skip').click();wait('.delivery-center');assert page.locator('.delivery-card').count()==2
+  page.locator('.delivery-card').first.click();page.locator('.achievement-delivery').wait_for(state='detached');assert not ev('api.pending().length')
   # Real pause state, toast remains noninteractive; major award is held until game pauses.
   ev('api.page("rotation");api.play(true)');page.evaluate('ids=>{api.add(ids[3]);api.add(ids[2]);api.add(ids[0])}',ids);wait('.delivery-toast');assert page.locator('.delivery-toast').evaluate('el=>getComputedStyle(el).pointerEvents')=='none';finish();wait('.delivery-prominent');finish();page.wait_for_timeout(450);assert page.locator('.delivery-celebration').count()==0;ev('api.play(false)');wait('.delivery-celebration-3');page.keyboard.press('Escape');assert page.locator('.delivery-celebration').is_visible();page.locator('.delivery-confirm').click();ev('api.page("vault");api.play(null)')
   # Restore parade opt-out mutes prior awards, opt-in repeats them, independent of filters.

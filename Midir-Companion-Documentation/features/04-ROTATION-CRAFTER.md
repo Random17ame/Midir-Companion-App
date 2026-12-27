@@ -1,6 +1,6 @@
 # Rotation Crafter and Arcana practice
 
-**Applies to:** Arcana Companion 0.4.6k.
+**Applies to:** Arcana Companion 0.4.63.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
@@ -36,13 +36,13 @@ The live next-action display and damage estimate reuse unchanged results across 
 
 The keyboard-binding editor is independent of skill placement and sequence presets. First-row defaults are 1–=; the upper twelve stable slots are unbound until configured. Old F-key assignments remain in their original slots, including saved rotation steps. Letters and punctuation are supported; duplicate keys are disallowed and unbound slots remain usable by touch. The first three bindings are used for Brawler combo shortcuts. Edit bindings before starting practice.
 
-## Source references
-
-1. Crafter and Arcana routing: [`app.js`](../../Companion%20Files/app.js), [`rotation-reference.js`](../../Companion%20Files/rotation-reference.js), [`rotation-skill-icons.js`](../../Companion%20Files/rotation-skill-icons.js).
-2. Local artwork registry: [`icons.js`](../../Companion%20Files/icons.js).
-
 ## Blazing Brawler combo and critical-reset reference (0.4.49)
 
 The Crafter already models three Fighter/Ignite choices at the next combo stage: Charging Strike → Spinning Uppercut → Pummel; Focused Fist → Somersault Kick → Drop Kick; Ignite: Flurry of Fists → Ignite: Cyclone Drive → Ignite: Hammerblow. Its optional equipment critical reset is 50% per qualifying critical hit and resets Fighter skills only, not Arcana Ignite skills. Link 5 Ignite critical hits independently reduce currently cooling Ignite and Combo skills by 20% of configured full cooldown per hit. Both Ignite and Combo critical hits refresh Tumble. Pummel and Somersault Kick always use three hit checks. Pummel's rapid-input exercise is separate from the hit checks. See `craftFire`, `BB_CHAIN`, `craftGearControls` and the in-app rotation reference in `rotation-reference.js`.
 
 The Forgotten Bastion has its own progressive dungeon-only relic (30% → 50% → +1 percentage point per rank up to 100%) applied conditionally to combo critical hits. It does not alter the Crafter's equipment settings or recorded skill evidence; see [Dungeon skills](../ARCANA-DUNGEON-SKILLS.md#0449--forbidden-alchemist-melodic-puppeteer-blazing-brawler).
+
+## Source references
+
+1. Crafter and Arcana routing: [`app.js`](../../Companion%20Files/app.js), [`rotation-reference.js`](../../Companion%20Files/rotation-reference.js), [`rotation-skill-icons.js`](../../Companion%20Files/rotation-skill-icons.js).
+2. Local artwork registry: [`icons.js`](../../Companion%20Files/icons.js).

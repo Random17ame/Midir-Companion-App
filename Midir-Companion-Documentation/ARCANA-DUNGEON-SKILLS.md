@@ -1,11 +1,15 @@
-# Arcana Dungeon — expanded kits (0.4.42)
+# Arcana Dungeon — skill and control reference
 
-The Forgotten Bastion is an original dungeon. Its seven expanded Arcana kits use familiar skill names and effects, with dungeon-specific numbers, puzzle interactions and solo adjustments. This is not a live-game combat calculator. Sacred Guardian and Explosive Vanguard are explicitly first-pass kits; other kits remain simplified.
+**Applies to:** Arcana Companion 0.4.63.
+
+**Scope:** Dungeon-specific kit implementation and provisional tuning; see [current dungeon guide](features/24-ARCANA-DUNGEON.md) for progression and Exchange.
+
+The Forgotten Bastion is an original dungeon. Its ten expanded Arcana kits use familiar skill names and effects, with dungeon-specific numbers, puzzle interactions and solo adjustments. This is not a live-game combat calculator. Sacred Guardian and Explosive Vanguard are explicitly first-pass kits; other kits remain simplified.
 
 ## Controls
 - Click open ground or use WASD / arrows to move; [ / ] and right-drag rotate the camera; scroll zooms. Aim with the cursor or touch.
 - Use 1–7, Q (utility), 9, -, 0, =, R and T (additional skills where present), or the skill buttons. H uses a potion. Existing custom bindings can be changed in Controls.
-- Charged abilities release at full charge or when pressed again; holding and releasing the key also works. Space dodges and cancels a pending cast.
+- Charged abilities use the skill-specific charge and release rules; Act 7 stays at full charge until released. Space dodges and cancels a pending cast.
 - E interacts with mechanisms; compatible skills can affect unlocked puzzles directly.
 - Damage, ranges, cooldowns, shield values and the simplified resources are provisional.
 
@@ -131,7 +135,7 @@ Initial values are playtest assumptions, not verified live-game coefficients: SG
 ## Scope of the next review
 Weapon-specific loadouts, full equipment and resource systems, exact damage coefficients, duration/range tuning and party-dependent skills remain outside this prototype. Hymn of Resurrection is not given a fictitious self-revive effect in solo play. The Hermetic Harmony button is a secondary-element selector, not a new damage skill.
 
-## 0.4.48 expedition and upgrade update
+## Expedition progression and skill upgrades
 
 This section supersedes the previous skillbar ordering, resource recovery, and affected timings above.
 - Descending retains current HP, potions, resource counters, active personal effects, remaining timer durations, and cooldowns. Retry restores the floor's entrance snapshot; reopening the checkpoint resumes its saved entry state. Target-specific animations, enemies and placed fields remain floor-local. Potions start at two, heal up to 45 HP with the prior 10-second recovery, and are consumed on use; Heart of Stone grants +15 maximum HP and +1 potion, no instant healing.
@@ -142,45 +146,36 @@ This section supersedes the previous skillbar ordering, resource recovery, and a
 - Clicking any advanced skill icon loads rather than executes it. Confirm via a world click (for mouse-operated Bullet Barrage, hold on the world and release to end). Keyboard skill bindings preserve existing behavior.
 - Each secret offers exactly three choices (eligible rare relics, then a general reward and skill rewards whenever available). The selection must be confirmed. Skill rewards apply only to their named ability, stack between floors, and may add +4% damage, +2 percentage points critical chance (1.5x critical multiplier, 40% cap), +5% area radius/width, 3% shorter recovery, +5% effect or duration; some specific attacks can add 1% lifesteal, burning, or brief slow. Only implemented traits enter the pool. The global recovery relic remains until the kit-development pass is finished.
 
-## 0.4.49 — Forbidden Alchemist, Melodic Puppeteer, Blazing Brawler
+## Forbidden Alchemist, Melodic Puppeteer and Blazing Brawler
 
 These are playable **first-pass dungeon implementations**, not a live-game damage or cooldown calculator. They use existing targeting, skill-icon loading, movement, statuses, relic confirmation and floor checkpoints. The Arcana Awakening ultimates and rune-specific variants are outside this pass (as with the preceding kits).
 
-### Forbidden Alchemist
-
-| Key | Skill | Dungeon behavior |
-|---|---|---|
-| 1 / click | Water Cannon | Default water projectile; generates Water. |
-| 2 | Fangs of Stone | Ground aim, pulls and holds enemies; 3-use continuously regenerating pool (one per 3s), .28s cast; generates all four elements. Depletion locks until one whole use recharges. |
-| 3 | Heat Buster | Targeted compact explosive hit, empowered by Wave or Amplification. |
-| 4 / 5 | Chemical Carnival / Serpentcall | Enemy-targeted small splash and follow-up explosions / larger ground eruption; require a full orb, scale with count of full orbs and consume all shared stock. |
-| 6 | Flame Burst | Five 0.6s-spaced pulses (same cadence as Melci); cone direction locks toward selected enemy; every pulse stuns hit enemies; the final pulse repels surviving ordinary enemies. Boss knockback immunity retained. Moving or dodging interrupts remaining pulses. |
-| 7 | Elemental Amplification | Temporarily boosts all-element attacks. |
-| Q | Wind Blast | Cone repulsion and compatible mechanism utility. |
-| 9 / - | Sand Burst / Hydra Transmutation | Targeted blind / ground poison-like weakening field. Both build Earth. |
-| 0 / = / R / T | Elemental Wave / Compound Catalyst / Elemental Compounding / Shock | Heat Buster enhancement, elemental self-buff, formula selection, short electrical aura. |
-
-Fire, Water, Wind and Earth displayed with the same four liquid-orb widgets as Sharpshooter; gains, partial Fangs charge and compatible self buffs carry between floors. Orb fullness and coefficients are provisional. The elemental formula is simplified to one selected element instead of full crystal/herb allocation. Firebolt is not in this kit.
-
 ### Melodic Puppeteer
-
-Wireless Connection is built in. The three puppet slots are allocated automatically with no Control Marionette, manual summons or wire-attachment prerequisite. Active puppets render at their designated action locations; subsequent skills can command another free puppet. Puppet jobs are local to each floor.
-
+ 
+Wireless Connection is built in. Three independent attacking puppets automatically appear at their attack location and withdraw when their jobs finish. Cursor-centered targeting is the default. All ground attacks require a visible location in range; bosses resist forced displacement.
+ 
 | Key | Skill | Dungeon behavior |
 |---|---|---|
-| 1 / click | Downbeat Drop | Puppet rectangular attack at enemy position. |
-| 2 | Act 7: Climactic Crash | Charge, aim at ground and crash into target zone. |
-| 3 | Cutting Chorus | Extra area damage around every currently attacking puppet without occupying another slot. |
-| 4 | Live Wire | Aimed rectangular hit; enemies marked for extra puppet damage. |
-| 5 | Relentless Tempo | Seven successive hits by one puppet. |
-| 6 / 7 | Act 2: Threshold Cutter / Act 4: Rising Action | Line and circular attacks using free puppets. |
-| Q | Moving Performance | Relocate to the active visible puppet nearest cursor and withdraw it; not during Showstopper. |
-| 9 | Act 6: Crisis | Ground summon and inward pull. |
-| - | Showstopper | Cancels old puppet actions, deploys all three for separate finale hits, resets seven ordinary puppet attack cooldowns. |
-| 0 / = / R | Act 1: Inciting Incident / Wire Pull / Death Mark | Quick puppet strike / positioning and remote puzzle utility / enemy vulnerability. |
-
-Moving Performance uses the user-supplied 42 × 42 icon as of 0.4.49a; it is appended to the original skill atlas without relocating any other icon. Showstopper's Echo is the third puppet contribution, not a separate cast. Music remains handled by dungeon relics rather than separate music buttons.
-
+| 1 | Act 7: Climactic Crash | Press and hold the skill key to begin charging and rotate the attack with the cursor; release for optional charge damage; full rectangular area at all charge levels. Two-second puppet advance carrying ordinary enemies. |
+| 2 / default enemy click | Downbeat Drop | Cursor-centered rectangular primary attack. |
+| 3 | Relentless Tempo | Seven hits; follows target and continues in its death location. |
+| 4 | Act 4: Rising Action | Circular push after 0.5s; 1.5s animation. |
+| 5 | Act 6: Crisis | Larger circular pull after 0.5s; 2s animation. |
+| 6 | Act 2: Threshold Cutter | Square, one hit per second for 3s. |
+| 7 | Act 1: Inciting Incident | Instant small area attack; puppet appears for 0.5s. |
+| Q | Cutting Chorus | Hits centered on every active puppet; no slot occupied. |
+| 9 | Moving Performance | Relocate to the visible puppet nearest cursor, withdrawing it. |
+| - | Live Wire | Large 15s zone, light damage, 50% slow and 15% amplification of other attacks inside. |
+| 0 | Showstopper | Boss-oriented ultimate; overrides puppet jobs, three finale attacks, resets seven normal puppet attack cooldowns. |
+ 
+Wire Pull and Death Mark were removed from the available kit. Numeric damage, relative sizes, and existing cooldowns remain provisional until playtesting.
+ 
+### Universal legendary skills (0.4.58)
+ 
+Hidden relic caches independently roll each unowned skill at probability 1 − 0.5^(1/160) (about 0.4323%), targeting 50% probability of an offer by 160 caches, or the end of floor 80 with two caches per floor. Unlocks last for the expedition and follow ordinary floor checkpoint/retry behavior. The three extra default hotkeys are U, I, O, with conflicts migrated safely. Gate 2 base timings apply: Anchor Rush 0.4s, 15.4m (77 dungeon units), no cooldown; Shadow Cloak 10s/50s cooldown and doubles movement speed instead of March Song; Shield of Trust 0.3s cast, 4.6s movement buff +38% base speed and 18s cooldown. The existing dungeon does not implement enemy knockback, so its knockback protection is not exercised yet. 
+   
+Right-click an Arcana skill icon to swap positions with another equipped skill; right-click its key label to rebind. Layouts persist separately per Arcana.
+ 
 ### Blazing Brawler
 
 | Button | Stage 1 | Stage 2 | Stage 3 |
@@ -189,14 +184,60 @@ Moving Performance uses the user-supplied 42 × 42 icon as of 0.4.49a; it is app
 | 2 | Charging Strike | Spinning Uppercut | Pummel |
 | 3 | Focused Fist | Somersault Kick | Drop Kick |
 
-All three buttons change together according to the shared combo stage. Any ready route can be chosen at any stage; the final stage returns to stage 1. The window is 8s between actions, with independent cooldowns per individual skill. Click on an enemy selects the first ready route; the icon buttons load the selected skill. Focused Fist supports charging, Pummel and Somersault Kick have three separate hit checks. Fury generation (Fire Within) is passive, with up to three stored Fury shown beneath the player. Piercing Gale (4) and Earthshaker (5) spend one Fury; Radiant Storm (6) spends two. Spenders activate 10s Absolute Fury (+15% damage, non-stacking with Rage Impact). Berserker's Fury (7) spends one Fury per level up to two; Tumble (Q), Counter Punch (9) and Rage Impact (-) do not consume the shared stage.
+All three buttons change together according to the shared combo stage. Any ready route can be chosen at any stage; the final stage returns to stage 1. The window is 8s between actions, with independent cooldowns per individual skill. Click on an enemy selects the first ready route; the icon buttons load the selected skill. Focused Fist charges its movement from 18 to 58 units and damage from 12 to 24 (0.6s max); Charging Strike and Focused Fist move over time and land damage on arrival, Pummel and Somersault Kick have three separate hit checks. Fury generation (Fire Within) is passive, with up to three stored Fury shown as diamonds beneath the player. Piercing Gale (4) and Earthshaker (5) spend one Fury; Radiant Storm (6) spends two. Spenders activate 10s Absolute Fury (+15% damage). Berserker's Fury (7) spends one Fury per use to increase/refresh a level for 30 base seconds. Lv1: 10% incoming reduction, 5% outgoing increase; Lv2: 30% incoming reduction, 10% outgoing increase and stun/knockback immunity. Existing duration upgrades remain. Movement bonuses are removed. Tumble (Q) travels up to 60 units away from the cursor with a three-bounce motion, then can recast once during cooldown to travel toward the visible enemy nearest the cursor within 120 units. A reset cancels the return. Counter Punch and Rage Impact are removed. Piercing Gale has a 14-unit half-width; Earthshaker radius 28 and Radiant Storm radius 18. These damaging footprints render while preparing and at impact. Drop Kick knocks ordinary enemies behind the struck target in a 26-unit, 90-degree cone; the extra enemies take no additional damage. Distances and speeds are provisional dungeon tuning.
 
 Critical hit behavior is intentionally split:
 - Provisional base 30% critical hit chance for Brawler skills, with skill-specific crit upgrades.
 - The reference Link 5-style rule removes 20% of each currently cooling Ignite or combo skill's configured full recovery **per Ignite critical hit**. Any Ignite/Combo critical hit refreshes Tumble.
-- The dungeon-only Fighter critical-reset relic starts at 30% **conditional on a qualifying combo critical hit**, upgrades to 50%, then increases one percentage point per rank to 100%. It refreshes Fighter combo skills, Counter Punch and Tumble, but does not reset Ignite. First two ranks have early-cache chances and are guaranteed to be offered in the first available cache at or after floors 5 and 9 respectively, until selected. Later ranks have a 20% cache-offer chance. This is an offer guarantee, not forced acquisition.
+- The dungeon-only Fighter critical-reset relic starts at 30% **conditional on a qualifying combo critical hit**, upgrades to 50%, then increases one percentage point per rank to 100%. It refreshes Fighter combo skills and Tumble, but does not reset Ignite. First two ranks have early-cache chances and are guaranteed to be offered in the first available cache at or after floors 5 and 9 respectively, until selected. Later ranks have a 20% cache-offer chance. This is an offer guarantee, not forced acquisition.
 - Fury, combo stage/window, individual recovery, timed Berserker/Absolute Fury and relic ranks carry through floor descent and retry snapshots.
 
 ### Reference and uncertainty
 
 The internal Rotation Crafter skill notes and user-specified route layout/cadence govern the training implementation. Official references consulted: [Surefire Solutions](https://www.nexon.com/mabinogi/news/33752/arcana-surefire-solutions-update), [Martial Hearts publisher announcements](https://store.steampowered.com/news/posts/?appids=212200&enddate=1785974435&feed=steam_community_announcements), [later balance adjustments](https://www.nexon.com/mabinogi/news/44409/steam-referral), [New Awakening Part 2](https://www.nexon.com/mabinogi/news/49179/arcana-new-awakening-part-2-update). Damage, range, timings, formula mechanics, cooldown compression, critical chance and relic offer balancing remain provisional.
+
+
+## Forbidden Alchemist
+
+Confirmed dungeon rules: Water Cannon, Heat Buster, Flame Burst and Sand Burst have zero cooldown (their casts still take time). Fangs holds five charges, regenerating one per three seconds before recovery upgrades. Elemental Amplification, Elemental Wave and Compound Catalyst are always active; their hotkeys are free. Elemental Compounding (existing R binding) is a paused book with four shared slots. Select four elements and apply the formula; all Wind entries grant +5% radius each to Fangs, Carnival and Serpentcall. Water, Fire and Earth grant +5% damage per respective slot for Fangs, Carnival and Serpentcall. Formula damage/radius multiply other modifiers. Default new formula is one of each. Fangs generates 30% Water plus 5% per selected slot. Other energy gains:
+
+| Skill | Fire | Water | Wind | Earth |
+|---|---:|---:|---:|---:|
+| Water Cannon | 0 | 30 | 10 | 0 |
+| Heat Buster | 60 | 0 | 0 | 30 |
+| Shock | 10 | 0 | 30 | 0 |
+| Wind Blast | 0 | 0 | 60 | 0 |
+| Sand Burst | 0 | 0 | 10 | 30 |
+| Flame Burst | 60 | 0 | 0 | 0 |
+| Hydra | 15 | 0 | 0 | 25 |
+
+Energy caps at 100% per element. Carnival and Serpentcall retain at-least-one-full-orb requirement and consume all stock. Serpentcall renders one large colored head per full orb at cast, while Hydra always has four smaller elemental heads. Breath attacks affect nearby visible enemies. Fangs creates an inward-spiked ring; Carnival splashes and bubbles; Heat Buster has three successive explosions and caster recoil; Wind Blast is a swept moving disc; Flame Burst locks direction and pulses five times, with final ordinary-enemy knockback. Shock attaches to the caster or a clicked visible enemy: seven pulses starting immediately after casting, 1.5s cadence, 10.5s duration, 0.5s stun. Sand Burst is minimal damage, five-second Blind with no pursuit or attack, and cancels enemy windups.
+
+Rewards: existing +4% damage and +5% area modifiers are inherited independently from Water Cannon damage by Fangs, Heat Buster damage/area by Carnival, and Flame Burst damage/area by Serpentcall. Flame Burst duration upgrades provide one more pulse and one extra Serpentcall breath pulse per rank. Hydra and Shock have duration/area upgrades, and Wind Blast has area upgrades. Obsolete buff-duration rewards no longer appear because the buffs are permanent; their old ranks remain stored. Previously earned recovery ranks for the newly zero-cooldown skills are retained in the save but redundant. Fangs recovery remains upgradeable. A legacy 0–3 orb checkpoint converts proportionally to percentages, and the two additional Fangs slots begin available without changing prior spent-charge count. Existing user bindings are not shifted. The formula is saved, and self Shock carries as a personal status; enemy cloaks, snakes and gusts do not cross a floor.
+
+**Provisional dungeon tuning for playtesting:** always-on amplification ×1.10 and Catalyst ×1.12 use the prior buff magnitudes; Heat Buster retains 31 total base damage split across three explosions, 12-unit recoil and 5-unit enemy displacement per hit. Wind Blast radius 14, range 53, speed 110 (world units); all targets are hit once per traveling gust. Carnival bubbles at 0.45s intervals; Serpentcall breath interval 0.6s, base three pulses; Hydra base six seconds with one-second pulses. Shock radius 13 and target range 58; Shock and Sand Burst each use 1 base damage. Other prior combat values remain provisional. Sand Burst's confirmed five-second Blind applies to all hit enemies, including guardians, pending balance feedback. Ground effect and enemy pursuit checks retain wall collision and visibility requirements.
+
+## Mobile console and Smart Aim
+
+Portrait gameplay uses the full-width arena above a compact skill grid on the left and analog movement and camera sticks on the right. Landscape uses a left skill rail and right stick rail around the arena. Touch releases target the world; horizontal drag rotates without creating a click or cast. The dedicated camera stick rotates and zooms. Mouse and keyboard behavior is retained.
+
+The Dungeon Controls menu contains the saved **Smart Aim (mobile)** checkbox (enabled by default). With Smart Aim, tapping an equipped skill selects the nearest visible enemy in range for targeted and ground attacks; directional attacks use the active joystick heading, otherwise the nearest enemy or the character's facing. Ally-targeted heals prefer the lowest relative HP eligible ally. If no enemy is available, ground/directional abilities use the facing where sensible, while targeted attacks require a valid target or compatible mechanism. Manual mode retains the load/aim/confirm flow. Holding the skill button determines early-release charge for offensive charge skills; Fatal Scope and Dauntless Defense retain their timed animations. Manually tapping the arena is still available. 
+   
+Mobile rendering adapts between 60 and 30 frames per second and up to 1.25x device pixel ratio, with simplified batched floor lines, reduced HUD update frequency, and same-room enemy separation lookup. Simulation time is stepped independently with bounded catch-up; these are workload reductions, not measured real-device FPS improvements.
+
+## Skill steering
+
+Bullet Barrage retains its tap-to-start/stop mobile interaction and three-second cap; the movement stick steers its fire instead of moving the player. The same steering operates when manually aiming on mobile. Act 7 with Smart Aim starts its charge on press, tracks the initial target while valid, and rotates around that center according to the camera-relative stick heading. Release confirms the charge; maximum charge stays ready until release. Other ground-target area skills use their existing automatic placement as the starting point, then move the indicator at up to 70 world units per second while holding the skill. Movement is temporarily reassigned to aim, and neutral input preserves the last selection. Placement obeys range, walkability and gate visibility. Anchor Rush and Moving Performance retain their existing traversal controls. Cancel, stun, pause and focus loss discard uncommitted aim.
+
+Desktop Act 7 starts charging immediately on hotkey press at the initial cursor placement. Moving the cursor away from that anchor rotates the attack rectangle. Releasing the key commits it; full charge remains held indefinitely. The click-to-load and hold-on-arena path also supports this rotation and release behavior.
+
+## Adaptive mobile rendering
+
+The Bastion viewport uses flexible arena tracks, safe-area-aware height and width, size-contained joystick/skill docks and separate landscape rails. A render-only budget starts at up to 60 FPS and 1.25x pixel density, lowers density to 1.0x then 0.8x under sustained load and can fall back to 30 FPS; sustained light work restores quality. Idle scenes draw at most eight times per second. Simulation steps remain independent. Static room and gate geometry is indexed in 64-unit cells for exact collision queries, and off-screen effect drawing uses conservative bounds. Input and targeting are unchanged.
+
+## Source references
+
+1. [Current dungeon source](../Companion%20Files/content-bastion.js).
+2. [Current dungeon guide](features/24-ARCANA-DUNGEON.md).
+3. [Rotation Crafter guide](features/04-ROTATION-CRAFTER.md).
+4. [Verification](VERIFICATION.md).

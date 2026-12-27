@@ -272,3 +272,124 @@
 .bri-guide-tip{min-height:2.6em;padding:4px 6px;line-height:1.35;color:#e8f8ff;border-left:2px solid #81d9ff}
 .bri-tip-nav{display:flex;align-items:center;gap:4px}
 .bri-tip-nav button{min-width:32px}
+
+/* 0.4.60: live Bri games use a self-contained mobile console, never a scrolling page.
+   Keep the arena's coordinate aspect ratio to preserve hit targeting. */
+@media (pointer:coarse), (max-width:600px){
+ .pizza-shell:has(.bri-game-frame),.vt-mobile-shell:has(.bri-game-frame){position:fixed;inset:0;z-index:500;width:100%;height:100dvh;max-width:none;box-sizing:border-box;margin:0;padding:max(3px,env(safe-area-inset-top)) max(3px,env(safe-area-inset-right)) max(3px,env(safe-area-inset-bottom)) max(3px,env(safe-area-inset-left));border:0;border-radius:0;background:#101b27;overflow:hidden;overscroll-behavior:none}
+ .pizza-shell:has(.bri-game-frame){display:grid;grid-template-columns:minmax(0,1fr) minmax(82px,28%);grid-template-rows:auto auto minmax(0,1fr) auto auto;gap:3px;align-items:center}
+ .pizza-shell:has(.bri-game-frame)>.bri-game-frame{display:contents}
+ .pizza-shell:has(.bri-game-frame)>.pizza-top{grid-column:1/-1;grid-row:1;margin:0;gap:3px 8px;font-size:11px;line-height:1.1;justify-content:flex-start;min-width:0}
+ .pizza-shell:has(.bri-game-frame)>.ddr-camera{grid-column:1/-1;grid-row:2;margin:0;gap:3px;justify-content:flex-end;font-size:10px;flex-wrap:nowrap}
+ .pizza-shell:has(.bri-game-frame)>.ddr-camera label{font-size:10px;gap:3px;flex-direction:row}
+ .pizza-shell:has(.bri-game-frame)>.ddr-camera select{font-size:10px;padding:3px;min-height:26px;max-width:120px}
+ .pizza-shell:has(.bri-game-frame)>.ddr-camera button{font-size:10px;padding:3px;min-height:26px}
+ .pizza-shell:has(.bri-game-frame) .pizza-arena{grid-column:1/-1;grid-row:3;width:100%;min-width:0;max-width:none;height:100%;min-height:0;display:flex;align-items:center;justify-content:center;margin:0;background:#0d1924}
+ .pizza-shell:has(.bri-game-frame) .pizza-arena canvas{display:block;max-width:100%;max-height:100%;width:auto;height:auto;aspect-ratio:850/540;object-fit:fill;touch-action:none}
+ .pizza-shell:has(.bri-game-frame) .content-skillbar{grid-column:1;grid-row:4;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;min-width:0;width:100%;padding:2px;overflow:visible;justify-self:stretch}
+ .pizza-shell:has(.bri-game-frame) .content-skillbar .content-skill{width:100%;min-width:0;min-height:38px;height:clamp(38px,7dvh,52px);padding:2px}
+ .pizza-shell:has(.bri-game-frame) .content-skillbar .content-skill img{width:25px;height:25px}
+ .pizza-shell:has(.bri-game-frame)>.pizza-touch{grid-column:2;grid-row:4;display:flex;flex-direction:column;align-self:center;margin:0;gap:3px}
+ .pizza-shell:has(.bri-game-frame) .pizza-actionbar{grid-column:1/-1;grid-row:5;margin:0;gap:3px;padding:2px;flex-wrap:nowrap}
+ .pizza-shell:has(.bri-game-frame) .pizza-actionbar button{min-height:29px;padding:3px 5px;font-size:10px;flex:1}
+ .pizza-shell:has(.bri-game-frame)>.pizza-status{position:absolute;top:72px;left:5px;right:5px;min-height:0;max-height:42px;overflow:hidden;pointer-events:none;background:#101b27c9;font-size:10px;margin:0;z-index:3;line-height:1.1}
+ .pizza-shell:has(.bri-game-frame)>.pizza-status:empty,.pizza-shell:has(.bri-game-frame)> .hint{display:none}
+ .pizza-shell:has(.bri-game-frame) .bri-guide-live{top:79px}.pizza-shell:has(.bri-game-frame) .bri-guide-dialog{max-height:76%}
+ :is(.pizza-shell,.vt-mobile-shell):has(.bri-game-frame) .midir-analog-pad,:is(.pizza-shell,.vt-mobile-shell):has(.bri-game-frame) .midir-dpad{width:clamp(64px,20vw,88px)}
+ :is(.pizza-shell,.vt-mobile-shell):has(.bri-game-frame) .content-camera-pad{width:clamp(40px,13vw,56px)}
+ :is(.pizza-shell,.vt-mobile-shell):has(.bri-game-frame) .midir-move-switch{min-height:21px!important;font-size:8px!important;padding:2px!important}
+ :is(.pizza-shell,.vt-mobile-shell):has(.bri-game-frame) .content-dual-stick small{font-size:8px;line-height:1}
+ .vt-mobile-shell:has(.bri-game-frame){display:flex;flex-direction:column;gap:3px}
+ .vt-mobile-shell:has(.bri-game-frame) .vt-hud{font-size:11px;line-height:1.15;margin:0;gap:3px}
+ .vt-mobile-shell:has(.bri-game-frame) .vt-game-frame{flex:1;min-height:0;max-width:none;display:flex;flex-direction:column;border:0}
+ .vt-mobile-shell:has(.bri-game-frame) .vt-arena-row{display:grid;flex:1;min-height:0;grid-template-columns:minmax(0,1fr) minmax(82px,28%);grid-template-rows:minmax(0,1fr) auto;gap:3px}
+ .vt-mobile-shell:has(.bri-game-frame) #vt-canvas{grid-column:1/-1;grid-row:1;max-width:100%;width:auto;max-height:100%;height:auto;align-self:center;justify-self:center;touch-action:none}
+ .vt-mobile-shell:has(.bri-game-frame) .vt-skillbar{grid-column:1;grid-row:2;display:flex;flex-wrap:wrap;padding:2px;justify-content:flex-start}
+ .vt-mobile-shell:has(.bri-game-frame) .vt-mobile-controls{grid-column:2;grid-row:2;display:block;margin:0}
+ .vt-mobile-shell:has(.bri-game-frame) .vt-touch-hint{display:none}
+ .vt-mobile-shell:has(.bri-game-frame) .bri-vt-actions{flex:0 0 auto;padding:2px;gap:3px}
+ .vt-mobile-shell:has(.bri-game-frame) .bri-vt-actions button{min-height:29px;font-size:10px;padding:3px 5px}
+ .vt-mobile-shell:has(.bri-game-frame) #vt-announcement{font-size:10px;line-height:1.1;max-height:26px;overflow:hidden;margin:0}
+ .vt-mobile-shell:has(.bri-game-frame) #vt-anchor-status,.vt-mobile-shell:has(.bri-game-frame) .vt-bars{margin:0;font-size:10px}
+}
+@media (pointer:coarse) and (orientation:landscape){
+ .pizza-shell:has(.bri-game-frame){grid-template-columns:clamp(90px,21vw,185px) minmax(0,1fr) clamp(80px,15vw,130px);grid-template-rows:auto auto minmax(0,1fr) auto}
+ .pizza-shell:has(.bri-game-frame) .pizza-arena{grid-column:2;grid-row:3}
+ .pizza-shell:has(.bri-game-frame) .content-skillbar{grid-column:1;grid-row:3;grid-template-columns:repeat(3,minmax(0,1fr));align-content:center}
+ .pizza-shell:has(.bri-game-frame)>.pizza-touch{grid-column:3;grid-row:3}
+ .pizza-shell:has(.bri-game-frame) .pizza-actionbar{grid-row:4}
+ .pizza-shell:has(.bri-game-frame)>.pizza-status{left:calc(clamp(90px,21vw,185px) + 5px);right:calc(clamp(80px,15vw,130px) + 5px)}
+ .vt-mobile-shell:has(.bri-game-frame) .vt-arena-row{grid-template-columns:clamp(72px,16vw,145px) minmax(0,1fr) clamp(80px,15vw,130px);grid-template-rows:minmax(0,1fr)}
+ .vt-mobile-shell:has(.bri-game-frame) #vt-canvas{grid-column:2;grid-row:1}
+ .vt-mobile-shell:has(.bri-game-frame) .vt-skillbar{grid-column:1;grid-row:1}
+ .vt-mobile-shell:has(.bri-game-frame) .vt-mobile-controls{grid-column:3;grid-row:1}
+ :is(.pizza-shell,.vt-mobile-shell):has(.bri-game-frame) .midir-analog-pad,:is(.pizza-shell,.vt-mobile-shell):has(.bri-game-frame) .midir-dpad{width:clamp(58px,20dvh,90px)}
+ :is(.pizza-shell,.vt-mobile-shell):has(.bri-game-frame) .content-camera-pad{width:clamp(40px,13dvh,58px)}
+}
+
+/* 0.4.62: fixed-ratio arena slots; the actual canvas (not a letterbox) owns pointers. */
+.bri-arena-slot{display:contents}
+@media(pointer:coarse),(max-width:700px){
+ .pizza-shell:has(.bri-game-frame),.vt-mobile-shell:has(.bri-game-frame){height:100vh;height:100dvh;max-height:100dvh;min-height:0;padding:max(2px,env(safe-area-inset-top)) env(safe-area-inset-right) max(2px,env(safe-area-inset-bottom)) env(safe-area-inset-left);gap:2px}
+ .pizza-shell:has(.bri-game-frame){--rail-left:clamp(110px,21vw,184px);--rail-right:clamp(87px,15vw,132px);grid-template-columns:minmax(0,1fr) clamp(92px,28%,128px);grid-template-rows:auto auto auto minmax(0,1fr) auto auto auto;align-items:stretch}
+ .pizza-shell:has(.bri-game-frame)>.bri-game-frame{display:contents}
+ .pizza-shell:has(.bri-game-frame)>.pizza-top{grid-column:1/-1;grid-row:1;padding:2px 4px;min-height:0;align-items:center}
+ .pizza-shell:has(.bri-game-frame)>.ddr-camera{grid-column:1/-1;grid-row:2;justify-content:center;min-width:0;max-width:100%;flex-wrap:wrap;gap:2px}
+ .pizza-shell:has(.bri-game-frame) .bri-guide-live{grid-column:1/-1;grid-row:3;position:relative;inset:auto;transform:none;max-height:22dvh;min-height:0;overflow:auto;width:100%;margin:0;font-size:10px}
+ .pizza-shell:has(.bri-game-frame) .bri-arena-slot{grid-column:1/-1;grid-row:4}
+ .bri-arena-slot{display:grid;place-items:center;container-type:size;min-width:0;min-height:0;width:100%;height:100%;overflow:hidden;background:#0d1924}
+ .pizza-shell:has(.bri-game-frame) .pizza-arena{display:block;position:relative;width:100%;width:min(100cqw,157.4074cqh);height:auto;aspect-ratio:85/54;max-width:100%;max-height:100%;align-self:center;justify-self:center;margin:0}
+ .pizza-shell:has(.bri-game-frame) .pizza-arena canvas{width:100%;height:auto;max-width:none;max-height:none;aspect-ratio:85/54}
+ .pizza-shell:has(.bri-game-frame) .content-skillbar{grid-column:1;grid-row:5;align-content:center;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:3px;min-height:0;margin:0;box-sizing:border-box}
+ .pizza-shell:has(.bri-game-frame) .content-skillbar .content-skill{height:clamp(40px,7.3dvh,56px);min-height:0;min-width:0;padding:2px;box-sizing:border-box}
+ .pizza-shell:has(.bri-game-frame)>.pizza-touch{grid-column:2;grid-row:5;align-self:stretch;justify-content:center;gap:2px;min-width:0;padding:2px;margin:0;background:#1c2c3b}
+ .pizza-shell:has(.bri-game-frame)>.pizza-status{position:static;grid-column:1/-1;grid-row:6;max-height:2.4em;min-height:0;margin:0;padding:1px 4px;overflow:hidden;font-size:10px;pointer-events:none}
+ .pizza-shell:has(.bri-game-frame) .pizza-actionbar{grid-column:1/-1;grid-row:7;flex-wrap:wrap;gap:2px;margin:0}
+ .pizza-shell:has(.bri-game-frame) .pizza-actionbar button{min-height:32px;flex:1 1 auto}
+ .pizza-shell:has(.bri-game-frame) .pizza-hp{bottom:2%;width:min(70%,460px);padding:2px 4px}
+ .pizza-shell:has(.bri-game-frame) .pizza-hp strong{font-size:12px}
+ .pizza-shell:has(.bri-game-frame) .pizza-hp-track{height:5px;margin-top:2px}
+ :is(.pizza-shell,.vt-mobile-shell):has(.bri-game-frame) .midir-analog-pad,:is(.pizza-shell,.vt-mobile-shell):has(.bri-game-frame) .midir-dpad{width:clamp(65px,23vw,98px);box-sizing:border-box}
+ :is(.pizza-shell,.vt-mobile-shell):has(.bri-game-frame) .content-camera-pad{width:clamp(44px,14vw,60px)}
+ .vt-mobile-shell:has(.bri-game-frame) .vt-hud{flex:0 0 auto;padding:2px 4px;gap:2px;min-width:0}
+ .vt-mobile-shell:has(.bri-game-frame) .vt-game-frame{flex:1 1 0;min-height:0;min-width:0;width:100%;margin:0;border-radius:0}
+ .vt-mobile-shell:has(.bri-game-frame) .vt-arena-row{flex:1 1 0;min-height:0;min-width:0;grid-template-columns:minmax(0,1fr) clamp(92px,28%,128px);grid-template-rows:minmax(0,1fr) auto;align-items:stretch}
+ .vt-mobile-shell:has(.bri-game-frame) .vt-arena-slot{grid-column:1/-1;grid-row:1}
+ .vt-mobile-shell:has(.bri-game-frame) #vt-canvas{width:100%;width:min(100cqw,157.4074cqh);height:auto;max-width:100%;max-height:100%;aspect-ratio:85/54;margin:0}
+ .vt-mobile-shell:has(.bri-game-frame) .vt-skillbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-content:center;align-self:stretch;min-width:0;min-height:0;gap:3px;box-sizing:border-box}
+ .vt-mobile-shell:has(.bri-game-frame) .vt-skillbar .content-skill{width:100%;height:clamp(40px,7.3dvh,56px);min-height:0;min-width:0;padding:2px;box-sizing:border-box}
+ .vt-mobile-shell:has(.bri-game-frame) .vt-mobile-controls{display:flex;align-items:center;justify-content:center;background:#1c2c3b;padding:2px;min-width:0}
+ .vt-mobile-shell:has(.bri-game-frame) #vt-anchor-status,.vt-mobile-shell:has(.bri-game-frame) #vt-announcement{flex:0 0 auto;max-height:2.4em;line-height:1.15;margin:0;overflow:hidden;padding:0 4px;font-size:10px}
+ .vt-mobile-shell:has(.bri-game-frame) .vt-bars{flex:0 0 auto;gap:3px;padding:0 4px}
+ .vt-mobile-shell:has(.bri-game-frame) .bri-vt-actions{flex-wrap:wrap}
+ .vt-mobile-shell:has(.bri-game-frame) .bri-vt-actions button{min-height:32px}
+}
+@media(pointer:coarse) and (orientation:landscape),(max-width:700px) and (orientation:landscape){
+ .pizza-shell:has(.bri-game-frame){grid-template-columns:var(--rail-left) minmax(0,1fr) var(--rail-right);grid-template-rows:auto auto minmax(0,1fr) auto auto}
+ .pizza-shell:has(.bri-game-frame)>.pizza-top{grid-column:1/3;grid-row:1}
+ .pizza-shell:has(.bri-game-frame)>.ddr-camera{grid-column:3;grid-row:1;flex-wrap:wrap}
+ .pizza-shell:has(.bri-game-frame) .bri-guide-live{grid-row:2;max-height:23dvh}
+ .pizza-shell:has(.bri-game-frame) .bri-arena-slot{grid-column:2;grid-row:3}
+ .pizza-shell:has(.bri-game-frame) .content-skillbar{grid-column:1;grid-row:3;grid-template-columns:repeat(3,minmax(0,1fr));align-content:center}
+ .pizza-shell:has(.bri-game-frame) .content-skillbar .content-skill{height:clamp(32px,11dvh,48px)}
+ .pizza-shell:has(.bri-game-frame)>.pizza-touch{grid-column:3;grid-row:3}
+ .pizza-shell:has(.bri-game-frame)>.pizza-status{grid-row:4}
+ .pizza-shell:has(.bri-game-frame) .pizza-actionbar{grid-row:5}
+ .vt-mobile-shell:has(.bri-game-frame) .vt-arena-row{grid-template-columns:clamp(90px,18vw,154px) minmax(0,1fr) clamp(87px,15vw,132px);grid-template-rows:minmax(0,1fr)}
+ .vt-mobile-shell:has(.bri-game-frame) .vt-arena-slot{grid-column:2;grid-row:1}
+ .vt-mobile-shell:has(.bri-game-frame) .vt-skillbar{grid-column:1;grid-row:1;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .vt-mobile-shell:has(.bri-game-frame) .vt-mobile-controls{grid-column:3;grid-row:1}
+ :is(.pizza-shell,.vt-mobile-shell):has(.bri-game-frame) .midir-analog-pad,:is(.pizza-shell,.vt-mobile-shell):has(.bri-game-frame) .midir-dpad{width:clamp(54px,22dvh,94px)}
+ :is(.pizza-shell,.vt-mobile-shell):has(.bri-game-frame) .content-camera-pad{width:clamp(38px,15dvh,58px)}
+ :is(.pizza-shell,.vt-mobile-shell):has(.bri-game-frame) .content-dual-stick{gap:2px}
+ :is(.pizza-shell,.vt-mobile-shell):has(.bri-game-frame) .midir-move-switch{min-height:20px!important}
+}
+@media(pointer:coarse) and (orientation:landscape) and (max-height:380px){
+ .pizza-shell:has(.bri-game-frame)>.ddr-camera{grid-column:2/-1;justify-content:flex-end}
+ .pizza-shell:has(.bri-game-frame)>.pizza-top{grid-column:1;max-height:48px;overflow:hidden}
+ .pizza-shell:has(.bri-game-frame) .content-skillbar .content-skill{height:clamp(29px,10dvh,40px)}
+ .pizza-shell:has(.bri-game-frame) .content-skillbar .content-skill img{width:20px;height:20px}
+ :is(.pizza-shell,.vt-mobile-shell):has(.bri-game-frame) .midir-analog-pad,:is(.pizza-shell,.vt-mobile-shell):has(.bri-game-frame) .midir-dpad{width:clamp(48px,19dvh,72px)}
+ :is(.pizza-shell,.vt-mobile-shell):has(.bri-game-frame) .content-camera-pad{width:clamp(35px,13dvh,48px)}
+ .vt-mobile-shell:has(.bri-game-frame) .vt-hud{font-size:10px}
+}

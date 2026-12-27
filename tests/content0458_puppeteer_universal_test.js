@@ -1,0 +1,25 @@
+'use strict';
+const A=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+require('../Companion Files/content-movement.js');require('../Companion Files/content-bastion.js');const C=global.MIDIR_BASTION_CORE,M=global.MIDIR_CONTENT_MOVEMENT;
+const original=Math.random;Math.random=()=>.99;
+function setup(arc='mp',boons){const s=C.makeRun(1,arc,boons);const [a,b]=s.enemies.filter(e=>e.room===1);Object.assign(a,{x:0,y:150,hp:10000,max:10000});Object.assign(b,{x:5,y:157,hp:10000,max:10000});return [s,a,b]}
+function step(s,n){while(n>1e-8){const d=Math.min(n,.02);s.t+=d;C.combatTick(s,d);n-=d}}
+function cast(s,id,q){A(C.castArc(s,id,q),id);if(s.r.loaded)A(C.commitLoaded(s,q),id+' confirm')}
+const q={x:0,y:150};let [s,a,b]=setup();A.deepEqual(C.skillsFor(s).map(k=>k.id),['actseven','downbeat','tempo','actfour','actsix','acttwo','actone','chorus','moving','livewire','showstopper']);A.equal(C.slotSkill(s,7).id,'chorus');
+cast(s,'actseven',q);A(C.castArc(s,'actseven',q));A.equal(C.mpActive(s).length,1);const fast=C.mpActive(s)[0].chargeRun.damage;step(s,1.25);A(a.hp<10000);A(b.hp<10000);step(s,.75);A.equal(C.mpActive(s).length,0);A(a.x>24&&b.x>24);A(Math.abs(b.y-157)<1);
+[s,a,b]=setup();cast(s,'actseven',q);step(s,1);A(C.mpActive(s)[0].chargeRun.damage>fast*2);
+[s,a,b]=setup();a.x=10;cast(s,'actsix',q);step(s,.49);A.equal(a.x,10);step(s,.02);A(a.x<4);step(s,1.49);A.equal(C.mpActive(s).length,0);
+[s,a,b]=setup();a.x=10;cast(s,'actfour',q);step(s,.49);A.equal(a.x,10);step(s,.02);A(a.x>20);step(s,.99);A.equal(C.mpActive(s).length,0);
+[s,a,b]=setup();cast(s,'acttwo',q);let hp=a.hp;step(s,.99);A.equal(a.hp,hp);step(s,.02);A(a.hp<hp);const after=a.hp;step(s,1);A(a.hp<after);step(s,.99);A.equal(C.mpActive(s).length,0);A(a.hp<hp-15);
+[s,a,b]=setup();cast(s,'actone',q);A(a.hp<10000);step(s,.5);A.equal(C.mpActive(s).length,0);
+[s,a,b]=setup();cast(s,'tempo',a);step(s,.18);a.x=14;step(s,.1);A.equal(C.mpActive(s)[0].x,14);a.hp=0;const spot=a.x;b.x=spot;let before=b.hp;step(s,.5);A(b.hp<before);A.equal(C.mpActive(s)[0].x,spot);
+[s,a,b]=setup();cast(s,'downbeat',q);cast(s,'actfour',q);const h=a.hp;cast(s,'chorus');A(a.hp<h);A.equal(C.mpActive(s).length,2);
+[s,a,b]=setup();cast(s,'livewire',q);A(s.r.fields[0].r>C.HS.echoRadius);A(a.liveWireUntil>s.t);a.x=45;step(s,.1);A(!(a.liveWireUntil>s.t));a.x=0;step(s,.1);A(a.liveWireUntil>s.t);
+const u=C.UNIVERSAL_IDS;A(Math.abs(1-(1-C.UNIVERSAL_CHANCE)**160-.5)<1e-12);
+for(const arc of ['as','ek','dd','hs','sg','ev','ag','fa','mp','bb']){[s]=setup(arc);A(!C.skillsFor(s).some(k=>u.includes(k.id)));s.pending=true;let i=0;A.deepEqual(C.rollUniversal(s,()=>[0,.9,0][i++]),[u[0],u[2]]);A(C.rewardOffers(s).some(b=>b.id===u[0]));A(C.applyBoon(s,u[0]));A(C.skillsFor(s).some(k=>k.id===u[0]));s.winner=true;const next=C.advanceExpedition(s,false);A(next.boons.universal.includes(u[0]));A(C.skillsFor(next).some(k=>k.id===u[0]));}
+[s]=setup('ek',{universal:u});cast(s,u[0],q);A(Math.abs(s.r.travel.end-s.t-M.ANCHOR.travelSeconds)<1e-8);step(s,.41);A(!s.r.travel);cast(s,u[1]);A.equal(s.r.universalShadowUntil-s.t,M.SELF_SKILLS.shadow.duration);cast(s,u[2]);step(s,.31);A(Math.abs(s.r.universalTrustUntil-s.t-M.SELF_SKILLS.trust.duration)<.02);A(s.r.cd[u[2]]>s.t);
+const storage={};const bctx={console,localStorage:{getItem:k=>storage[k],setItem:(k,v)=>storage[k]=v}};vm.createContext(bctx);const source=fs.readFileSync(__dirname+'/../Companion Files/content-bastion.js','utf8');vm.runInContext(source,bctx);let D=bctx.MIDIR_BASTION_CORE,r=D.makeRun(1,'mp');A(D.swapSkillSlots(r,'actseven','actone'));A.equal(D.slotSkill(r,0).id,'actone');vm.runInContext(source,bctx);D=bctx.MIDIR_BASTION_CORE;r=D.makeRun(1,'mp');A.equal(D.slotSkill(r,0).id,'actone');A.equal(D.slotSkill(D.makeRun(1,'ek'),0).id,'bash');A(!D.swapSkillSlots(r,'actseven','universalTrust'));A.equal(new Set(Object.values(D.readBindings({slot0:'f'}))).size,17+5);
+// Canvas double verifies the loaded icon is drawn and the rectangular charge preview is filled.
+const visual={console,Image:class{constructor(){this.complete=true;this.naturalWidth=42}},MIDIR_ROTATION_ICONS:{'Act 7: Climactic Crash':'test:icon'}};vm.createContext(visual);vm.runInContext(source.replace('g.MIDIR_BASTION={','g.drawTest=draw;g.MIDIR_BASTION={'),visual);
+const vr=visual.MIDIR_BASTION_CORE.makeRun(1,'mp'),calls=[],ctx=new Proxy({createRadialGradient:()=>({addColorStop(){}}),drawImage:(...args)=>calls.push(['image',...args]),fill:()=>calls.push(['fill'])},{get:(o,k)=>o[k]??(()=>{}),set:(o,k,v)=>(o[k]=v,true)}),canvas={width:0,height:0,getBoundingClientRect:()=>({width:800,height:600})};vr.r.aim=q;A(visual.MIDIR_BASTION_CORE.loadSkill(vr,'actseven'));visual.drawTest(ctx,canvas,vr);A(calls.some(v=>v[0]==='image'&&v[1].src==='test:icon'));A(visual.MIDIR_BASTION_CORE.commitLoaded(vr,q));vr.t=.5;visual.drawTest(ctx,canvas,vr);A(calls.filter(v=>v[0]==='fill').length>0);
+Math.random=original;console.log('PASS Puppeteer timings, cursor areas, charge and carry, tracking, Chorus, Live Wire, universal odds/unlocks/carry, persistent per-Arcana reorder');

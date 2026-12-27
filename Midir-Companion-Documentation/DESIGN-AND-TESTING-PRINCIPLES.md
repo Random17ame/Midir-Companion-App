@@ -1,4 +1,4 @@
-# Current design and verification principles — 0.4.6k
+# Current design and verification principles — 0.4.63
 
 ## Achievement date provenance and mobile storage
 
@@ -32,7 +32,7 @@ Keep active input targets mounted, update only changed HUD values, and coalesce 
 
 ## Documentation contract
 
-- Keep the root and application READMEs concise launch, data-safety and source-navigation entry points; do not duplicate release history there. The documentation home indexes all existing release records; the feature map links all 23 numbered guides in one uninterrupted table.
+- Keep the root and application READMEs concise launch, data-safety and source-navigation entry points; do not duplicate release history there. The documentation home indexes all existing release records; the feature map links all 24 numbered guides in one uninterrupted table.
 - Living guides use one H1, a single current Applies to line and scope statement, topic-based headings and a final numbered source reference section. Preserve stable links, historical schema/test names and evidence provenance. Keep developer catalog spoilers out of the public-facing README and public release summaries.
 - Keep the changelog concise, newest entries first, with numbered source references; never retroactively relabel past results. Verification distinguishes new execution, inherited results, limitations and failed or untested checks. Run the [documentation regression](../tests/documentation0323b_test.py) and [current-state contract checks](../tests/documentation0323c_contract_test.js) for every release. When changing evidence scope, duration, formulas, visibility or persistence, reconcile all affected guides and source-backed counts, not just version headers.
 
