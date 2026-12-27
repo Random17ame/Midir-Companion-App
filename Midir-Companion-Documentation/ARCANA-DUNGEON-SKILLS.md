@@ -1,6 +1,6 @@
 # Arcana Dungeon — skill and control reference
 
-**Applies to:** Arcana Companion 0.4.63a.
+**Applies to:** Arcana Companion 0.4.65.
 
 **Scope:** Dungeon-specific kit implementation and provisional tuning; see [current dungeon guide](features/24-ARCANA-DUNGEON.md) for progression and Exchange.
 
@@ -23,9 +23,11 @@ The Forgotten Bastion is an original dungeon. Its ten expanded Arcana kits use f
 | 5 | Ventus Howl | 7s | 0.25s | Vacuum tunnel draws enemies toward its centerline. Can move remote puzzle mechanisms. |
 | 6 | Terra Scourge | 9s | 0.6s | Earth damage follows the target, striking it and nearby enemies every three seconds. Can expose hidden panels. |
 | 7 | Tri-Assault | 19s | 0.6s | Consumes three charges of two different elements; three piercing volleys, final one strongest. |
-| 9 | Hermetic Harmony | 0s | 0s | Dungeon control: select the secondary element used by the Hermetic Harmony passive. |
-| 2 | Golden Time | 40s | 0s | Fully replenishes Alchemy Orbs. |
 | Q | Urgent Shot | 10s | 0s | Repels the target and grants 12% archery damage for 10 seconds. |
+| 9 | Golden Time | 40s | 0s | Utility: fully replenishes Alchemy Orbs. |
+| - | Hermetic Harmony | 0s | 0s | Dungeon control: select the secondary element used by the Hermetic Harmony passive. |
+
+Golden Time follows Urgent Shot in the default skill bar. The established attack keys remain unchanged; key 2 is unassigned for this kit by default. Custom skill orders and bindings remain intact.
 
 ## Elemental Knight
 

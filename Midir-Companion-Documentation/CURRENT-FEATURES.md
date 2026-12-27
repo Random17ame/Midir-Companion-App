@@ -1,6 +1,6 @@
 # Current feature map
 
-**Version:** 0.4.63a.
+**Version:** 0.4.65.
 
 The 24 numbered guides describe implemented behavior; the [historical changelog](CHANGELOG.md) records changes. See [verification](VERIFICATION.md) for evidence limits and [architecture](COMPANION-REFERENCE.md) for storage, import and asset contracts.
 
@@ -17,10 +17,10 @@ The 24 numbered guides describe implemented behavior; the [historical changelog]
 | Explosive Vanguard Tower Range Lab | Experimental route-and-tower defense game. | [Read](features/09-EXPLOSIVE-VANGUARD.md) |
 | Debuff Academy | Effect lessons, flash cards and recognition exercises. | [Read](features/10-DEBUFF-ACADEMY.md) |
 | Achievement Book and records | Local mastery, collection milestones, evidence-backed records, bookmark and prestige-chapter navigation, position-aware paper stacks, earned prestige effects, an optional Weekly Quests volume with repeatable online awards, and persistent progress; undiscovered or ineligible entries are excluded from displayed totals. | [Read](features/11-ACHIEVEMENTS-AND-RECORDS.md) |
-| Music and Melodic Puppeteer | Music calculator with 2026 Polyphony/Tempo values, BFO/Vivace-only instrument special upgrades and noncollapsing extra settings; rhythm/performance activities. | [Read](features/12-MUSIC-AND-PUPPETEER.md) |
+| Music and Melodic Puppeteer | Music calculator with 2026 Polyphony/Tempo values, BFO/Vivace attack-only instrument modifiers, Fairy Dragon selections, source help and noncollapsing extra settings; rhythm/performance activities. | [Read](features/12-MUSIC-AND-PUPPETEER.md) |
 | Positioning and chase activities | Targeting, Frame Bowling, pig pursuit and Bandit Hunt with in-memory active regional exploration and saved net hunt-loot/lifetime records. | [Read](features/13-POSITIONING-AND-CHASE.md) |
 | Herb Collection | Collection minigame and shared rewards. | [Read](features/14-HERB-COLLECTION.md) |
-| Equipment simulators and economy | Reforge, Erg, Special Upgrade, Echostones and chest inventory. | [Read](features/15-EQUIPMENT-AND-ECONOMY.md) |
+| Equipment simulators and economy | Reforge, Murias blessings and shop refinement/Memory Scrolls, Erg, Special Upgrade, Echostones and chest inventory. | [Read](features/15-EQUIPMENT-AND-ECONOMY.md) |
 | Settings and application shell | Contextual installation, portable desktop migration, device-local profile controls, navigation, languages and offline behavior. | [Read](features/16-SETTINGS-AND-APPLICATION.md) |
 | Arcana field guides | Ten Arcana landing pages with contextual practice and reference content. | [Read](features/17-ARCANA-FIELD-GUIDES.md) |
 | Mobile features and touch support | Install/offline behavior, touch controls, local storage and mobile verification limits. | [Read](features/18-MOBILE-FEATURES.md) |
@@ -29,4 +29,4 @@ The 24 numbered guides describe implemented behavior; the [historical changelog]
 | Personal Bests — boss burst comparisons | Legacy and scoringVersion 7 exports; independent 10/30/60s hits and use markers, personal top-five records, Time Shift evidence and auxiliary recording-wide Tuan metadata (not renewal proof); never a full session. | [Read](features/21-LEADERBOARD-BURST-COMPARISONS.md) |
 | Ogham Rune Inventory & EV Rerolls | Visual 26-stone picker (26 screenshot-derived icons), compact, bounded tracked + simulated rune collections; favorites, movable visual containers, optional per-rune Arcana tags, Arcana/effect search and sorting; horizontal/vertical artwork preference; 5-slot per-Arcana loadouts with Awakening Level 0–50 (slots still unlock at 1/5/10/15/20), equipped effect totals and Set A (equipped) vs Set B comparison; 30 recipes/grade points; EV Item Type Rune reroll practice (Gold-only with zero locks), live shared Storage Chest, random read-only effect lines, per-rune reroll/spending histories and confirmed Disassemble refunds. | [Read](features/22-OGHAM-RUNE-INVENTORY-AND-SIMULATOR.md) |
 | Ogham effect levels | 97 effect entries with published endpoints and explicitly provisional reconstructed intermediate levels. | [Read](features/23-OGHAM-EFFECT-LEVELS.md) |
-| Arcana Dungeon — The Forgotten Bastion | Ten playable floors, ten Arcana kits, run-specific relics and persistent cross-simulator exchange; future zone achievements reserved. | [Read](features/24-ARCANA-DUNGEON.md) |
+| Arcana Dungeon — The Forgotten Bastion | Ten playable floors, ten Arcana kits, cast-priority movement, run-specific relics and persistent cross-simulator exchange; future zone achievements reserved. | [Read](features/24-ARCANA-DUNGEON.md) |

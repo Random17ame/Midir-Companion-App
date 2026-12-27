@@ -1,6 +1,6 @@
 # Music Lab and Melodic Puppeteer
 
-**Applies to:** Arcana Companion 0.4.63a.
+**Applies to:** Arcana Companion 0.4.65.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
@@ -8,7 +8,9 @@
 
 **2026 instrument enchant values:** The instrument Prefix **Polyphony** offers **+6 to +9 Music Buff Effect** (formerly +4 to +7), and the Suffix **Tempo** offers **+4 to +5** (formerly +2 to +3). The instrument slot rolls are selectable from those updated ranges; existing gear-library instruments using these named enchants migrate their saved rolls **+2 once per physical item** as the live-game update applies to already-enchanted gear. Shared gear tabs remain shared; per-item and per-set manual enchant overrides are never rewritten. `Companion Files/app.js` (`MUSIC_ENCHANT_CATALOG`, `musicUpgradeInstrumentEnchantRolls`, `musicGearState`); Nexon *Renovation: Season 8 Update*, September 10, 2026, https://www.nexon.com/mabinogi/news/ (detailed notes mirrored at https://test.labanyu.com/global-official/notice/14279?page=1).
 
-**Instrument-exclusive Special Upgrades:** The existing Step 0–8 upgrade values are retained, but the upgrade multiplier applies **only** when calculating **Battlefield Overture** or **Vivace** effects. It must not change Enduring Melody Defense, Protection or recovery; March Song walking speed; Harvest Song gathering speed; or Lullaby damage. Quality, enchant, reforge, Song, title, Murias and other general buff sources retain their previous scopes and formula order. `Companion Files/app.js` (`musicCalcForKey`); Nexon *February Quality of Life Update*, February 12, 2026, https://steamdb.info/patchnotes/21820516/ (Instrument Exclusive Special Upgrade 1–8).
+**Source help and Fairy Dragons:** Hover bonus labels for a short source explanation and configured detailed tooltip, or tap the information label. Sonic Wave is +3 shared Music Buff Effect. Harmony is a separate +2 for the matching song: red Battlefield Overture, blue Vivace, green Harvest Song, with independent selections. The separate Harmony term adds 2% of the unmodified skill base (not two general buff points); see [Japanese player formula testing](https://aonasuzutsuki.hatenablog.jp/entry/2023/09/24/144405). Legacy Harmony-enabled profiles mark all three provisionally and request review because former saves did not identify the dragon color. Official [Fairy Dragon announcement](https://www.nexon.com/mabinogi/news/19960/sealed-dragon-pet-box).
+
+**Instrument grade and special upgrades:** Masterwork Soul Liberator Lyre retains the +7% maximum preset; Korean [New Rise update](https://mabinogi.nexon.com/page/news/notice_view.asp?id=4892875) documents +5.65–7% to BFO/Vivace attack. Instrument-exclusive special-upgrade stages retain their prior numerical values but are limited to attack effects, per [February Quality of Life Update](https://www.nexon.com/mabinogi/news/35462/february-quality-of-life-update). Critical chance, speed and other songs do not receive either attack multiplier.
 
 **Expanded panels remain open:** **Other buff sources & settings** and **Manage sets · compare bonuses** retain their open state when changing input values, while the application rerenders the calculator. Input values, player/gear profiles, original scroll context and individual instrument editor scroll remain intact. `Companion Files/app.js` (`musicBuffSections`, `musicGearPanel`, `musicGearRefresh`, `musicBuffBind`); `tests/music0312c_browser_test.py`, `tests/music0312c_upgrade_enchant_test.js`.
 

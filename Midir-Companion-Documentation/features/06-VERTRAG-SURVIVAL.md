@@ -1,6 +1,6 @@
 # Vertrag — Giant Phase Survival Grounds
 
-**Applies to:** Arcana Companion 0.4.63a.
+**Applies to:** Arcana Companion 0.4.65.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
@@ -185,6 +185,10 @@ The shared actor renderer draws the approved connected green faceted crystal for
 
 ### Party rescue (0.4.44)
 One Hymn resurrection per actor per attempt; player rescue requires choosing Wait for Rescue. A living NPC HS casts in range; no guaranteed automatic restoration. Solo has no NPC HS. Provisional simulator parameters: 1-second cast, 4-second cooldown, 50% restored HP, 10-second rescue window, Hands of Restoration restores 35% HP with a 2-second cooldown. Assisted training points are halved without a standard clear bonus. Gate 2 green corruption immediately reapplies on revival; successful HS healing releases it with the existing grace interval. Instructor HS actors cannot crystallize. Rush lane targets use radial offsets and varied clipping tolerances.
+
+## Brí Leith consumables
+
+Golden Water of Murias (150 Training Points) rerolls the amount of an existing blessing; Holy Water of Murias Memory Scroll (220 Training Points) provides one fresh roll and a choice of old or new blessing. Both appear in Supplies and the shared Storage Chest. Prices are simulator balance choices.
 
 ## Source references
 

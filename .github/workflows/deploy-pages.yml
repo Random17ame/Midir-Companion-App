@@ -98,6 +98,9 @@ jobs:
           node tests/content0457_forbidden_alchemist_test.js
           node tests/content0458_puppeteer_universal_test.js
           node tests/content0459_brawler_test.js
+          node tests/mobile0463b_vault_test.js
+          node tests/content0463b_mobile_stick_test.js
+          node tests/content0463c_as_utility_test.js
           node tests/content0460_mobile_console_test.js
           node tests/content0461_mobile_steering_test.js
           node tests/content0462_mobile_performance_test.js
@@ -117,6 +120,11 @@ jobs:
           node tests/weekly0419a_gateway_test.js
           node tests/storage0412a_diagnostic_test.js
           node tests/hs_litany_0413_breakpoints_test.js
+          node tests/music0312c_upgrade_enchant_test.js
+          node tests/music0464_sources_test.js
+          node tests/reforge0464_murias_test.js
+          node tests/reforge0465_golden_murias_test.js
+          node tests/content0464_movement_priority_test.js
       - name: Deploy production release
         shell: bash
         env:

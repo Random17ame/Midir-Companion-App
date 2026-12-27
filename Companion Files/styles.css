@@ -1114,9 +1114,9 @@ html[data-companion-reduce-motion="on"] *,html[data-companion-reduce-motion="on"
 @media(max-width:900px){.craft-healing-stage{flex-direction:row;justify-content:center}.craft-healing-stage .craft-saint-caster{height:220px;min-height:220px}.craft-healing-stage .craft-ally-card{width:155px;min-height:215px}.craft-healing-stage .craft-ally-card .ally-figure-svg{width:135px;height:162px}}
 
 /* Companion 279 — mobile styles are strictly opt-in by mobile device detection. */
-html[data-midir-mobile="true"] .mobile-companion-banner{margin:12px 0 24px;border:1px solid #4b857d;border-radius:14px;padding:16px;background:linear-gradient(145deg,#203a3a,#182c38)}
-html[data-midir-mobile="true"] .mobile-companion-banner h3{margin:0 0 6px;color:#a4e7d2}
-html[data-midir-mobile="true"] .mobile-companion-banner button{min-height:48px;padding:11px 18px;width:100%}
+
+
+
 html[data-midir-mobile="true"] .mobile-desktop-only{opacity:.48;cursor:not-allowed;filter:grayscale(.5)}
 html[data-midir-mobile="true"] .mobile-na{display:block;font-size:12px;color:#f7c994;margin-top:6px}
 @media(max-width:760px){
@@ -1162,8 +1162,8 @@ html[data-midir-mobile="true"] .herb-pick{touch-action:manipulation;min-width:50
 @media(orientation:portrait){.asci-mobile-layout .asci-mobile-hint{color:#f3d392;font-weight:700}.asci-mobile-layout .asci-touch-row{gap:3px}.asci-mobile-layout .asci-touch-actions{flex-basis:65px}.asci-mobile-layout .asci-touch-movement{flex-basis:78px}.asci-mobile-layout .asci-touch-skill{min-height:62px}.asci-mobile-layout .asci-touch-skill span{font-size:9px}.asci-mobile-layout .asci-touch-skill small{display:none}}
 
 /* 293: mobile-only navigation and calculator layout; desktop appearance unchanged. */
-html[data-midir-mobile="true"] .mobile-tools-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
-html[data-midir-mobile="true"] .mobile-tools-grid button{min-width:0;min-height:48px;width:100%;white-space:normal;line-height:1.25;padding:10px 8px}
+
+
 html[data-midir-mobile="true"] .music-mobile-calculator{width:100%;min-width:0;max-width:100%}
 html[data-midir-mobile="true"] .music-mobile-calculator .music-calculator-body{padding:0;grid-template-columns:minmax(0,1fr)}
 html[data-midir-mobile="true"] .music-mobile-calculator .music-calc-grid{grid-template-columns:minmax(0,1fr)}
@@ -1176,7 +1176,7 @@ html[data-midir-mobile="true"] .erg-panel{min-width:0;padding:12px}
 html[data-midir-mobile="true"] .erg-actions button,html[data-midir-mobile="true"] #erg-tap,html[data-midir-mobile="true"] .su-actions button{min-height:48px}
 html[data-midir-mobile="true"] .sg-wizard{padding:18px 12px;margin:12px auto}
 html[data-midir-mobile="true"] .sg-three-pages button{min-height:46px;flex:1 1 100px}
-@media(max-width:350px){html[data-midir-mobile="true"] .mobile-tools-grid{grid-template-columns:1fr}html[data-midir-mobile="true"] .music-mobile-calculator .music-result-strip{grid-template-columns:1fr}}
+@media(max-width:350px){html[data-midir-mobile="true"] .music-mobile-calculator .music-result-strip{grid-template-columns:1fr}}
 
 /* Companion 294: portrait achievement book keeps chapter navigation in reach. */
 @media(max-width:680px){
@@ -2193,12 +2193,12 @@ button.ogham-compare-edit{cursor:pointer}button.ogham-compare-edit:hover{border-
  #app .rotation-skill-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:8px}
  #app .rotation-skill-card{padding:10px;gap:8px}
  #app .rotation-skill-card p{margin:4px 0;font-size:.84rem}
- html[data-midir-mobile="true"] .mobile-companion-banner{margin:8px 0 16px;padding:11px;border-radius:10px}
- html[data-midir-mobile="true"] .mobile-tools-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0 0}
- html[data-midir-mobile="true"] .mobile-tools-grid button{padding:8px 5px;font-size:.83rem;min-height:44px}
- .mobile-companion-banner .mobile-report-notes{margin-top:9px;font-size:.8rem}
- .mobile-companion-banner .mobile-report-notes summary{cursor:pointer;min-height:30px;color:var(--muted)}
- .mobile-companion-banner .mobile-report-notes p{margin:4px 0}
+
+
+
+
+
+
  .overview-sidebar{padding:16px 12px;width:min(340px,94vw)}
  .overview-links button{white-space:normal;overflow-wrap:anywhere;min-height:44px;text-align:start}
  body>footer{display:none}
@@ -2732,9 +2732,11 @@ body>header:has(#weekly-header-banner:not([hidden]))>.header-right{justify-self:
  #bastion-root .bast-skillbar .bast-skill{height:clamp(36px,7.3dvh,50px);min-height:0;min-width:0;box-sizing:border-box;justify-content:center;box-shadow:none}
  #bastion-root .bast-skillbar img{width:clamp(19px,5.8vw,26px);height:clamp(19px,5.8vw,26px)}
  #bastion-root .bast-skillbar .bast-skill-name{font-size:8px}
- #bastion-root .bast-touch{position:static;inset:auto;align-self:stretch;width:auto;min-width:0;box-sizing:border-box;gap:2px}
- #bastion-root .bast-touch .midir-analog-pad{width:min(100%,clamp(68px,23vw,100px));box-sizing:border-box}
- #bastion-root .bast-touch .content-camera-pad{width:clamp(46px,14vw,63px)}
+ #bastion-root .bast-touch{--move-size:clamp(76px,26vw,112px);--camera-size:clamp(42px,14vw,62px);position:static;inset:auto;align-self:stretch;width:auto;min-width:0;box-sizing:border-box;gap:3px}
+ /* Give the wrappers definite inline sizes: percentage-based pads otherwise shrink to the label's intrinsic width. */
+ #bastion-root .bast-touch .midir-mobile-movement{width:min(100%,var(--move-size));min-width:0;flex:0 0 auto;gap:3px}
+ #bastion-root .bast-touch .content-camera-control{width:min(100%,var(--camera-size));min-width:0;flex:0 0 auto;gap:2px}
+ #bastion-root .bast-touch .midir-analog-pad,#bastion-root .bast-touch .content-camera-pad{width:100%;height:auto;aspect-ratio:1;flex:0 0 auto;box-sizing:border-box}
  #bastion-root .bast-hp{left:calc(var(--arena-left) + 4px);top:4px;z-index:2}
  #bastion-root #ba-orbs,#bastion-root #ba-dorcha{left:calc(var(--arena-left) + 4px);top:26px}
  #bastion-root #ba-resource{left:calc(var(--arena-left) + 4px);top:72px;max-width:calc(100% - var(--arena-left) - var(--arena-right) - 85px);font-size:10px;pointer-events:none}
@@ -2749,9 +2751,7 @@ body>header:has(#weekly-header-banner:not([hidden]))>.header-right{justify-self:
  #bastion-root #ba-canvas{grid-column:2;grid-row:1}
  #bastion-root .bast-skillbar{grid-column:1;grid-row:1;grid-template-columns:repeat(4,minmax(0,1fr));align-content:center}
  #bastion-root .bast-skillbar .bast-skill{height:clamp(32px,13dvh,48px)}
- #bastion-root .bast-touch{grid-column:3;grid-row:1}
- #bastion-root .bast-touch .midir-analog-pad{width:clamp(64px,25dvh,106px)}
- #bastion-root .bast-touch .content-camera-pad{width:clamp(42px,17dvh,65px)}
+ #bastion-root .bast-touch{grid-column:3;grid-row:1;--move-size:clamp(66px,25dvh,106px);--camera-size:clamp(38px,15dvh,60px)}
  #bastion-root #ba-resource{top:26px;max-width:calc(100% - var(--arena-left) - var(--arena-right) - 12px)}
  #bastion-root:has(#ba-orbs,#ba-dorcha) #ba-resource{top:70px}
  #bastion-root .bast-area{max-width:calc((100% - var(--arena-left) - var(--arena-right))*.36)}
@@ -2765,3 +2765,31 @@ body>header:has(#weekly-header-banner:not([hidden]))>.header-right{justify-self:
  html:has(#bastion-root .bast-stage,.pizza-shell .bri-game-frame,.vt-mobile-shell .bri-game-frame),
  body:has(#bastion-root .bast-stage,.pizza-shell .bri-game-frame,.vt-mobile-shell .bri-game-frame){overflow:hidden;overscroll-behavior:none}
 }
+
+/* Music source help and Murias blessings. */
+.music-tip-label{cursor:help;text-decoration:underline dotted;text-underline-offset:3px}
+.music-tip-marker{color:var(--muted,#a6c0ca);font-size:.85em}
+.music-harmony-colors{min-width:0;display:flex;flex-wrap:wrap;gap:6px 12px;border:1px solid var(--line,#425766);border-radius:8px;padding:8px}
+.music-harmony-colors label{display:flex;align-items:center;gap:4px;font-size:.88rem}
+.music-harmony-colors input{width:auto!important;min-width:0}
+.music-harmony-colors small{flex-basis:100%}
+.murias-panel{padding:12px;margin:12px 0;border:1px solid #4b7797;border-radius:10px;background:rgba(40,105,148,.09)}
+.murias-action{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.murias-action img{width:43px;height:56px;object-fit:contain}
+.murias-action div{flex:1;min-width:120px}
+.murias-action small,.murias-effect small,.murias-table td small{display:block;color:var(--muted,#adbfcc);font-size:.83rem}
+.murias-effect{padding:8px 0;color:#a8dcff;overflow-wrap:anywhere}
+.murias-table{margin-top:12px}
+.murias-table-scroll{max-height:420px;overflow:auto}
+.murias-table table{width:100%;border-collapse:collapse;font-size:.9rem}
+.murias-table th,.murias-table td{padding:6px;text-align:left;border-bottom:1px solid #425766}
+.murias-table td:last-child{white-space:nowrap}
+/* Golden Water of Murias: reuse the packed bottle silhouette, recolor its blue liquid. */
+.murias-golden-icon{width:43px;height:56px;object-fit:contain;filter:hue-rotate(180deg) saturate(1.25)}
+.murias-refinement{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0;padding:8px;border:1px solid #aa8044;border-radius:8px}
+.murias-refinement small{flex:1 1 140px;color:#f3d49a}
+.murias-refinement button{flex:0 1 auto}
+.vt-shop-item .murias-golden-icon{height:44px;width:36px}
+.murias-choice-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.murias-choice-options>div{border:1px solid #526979;border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:6px}
+.murias-choice-options button{margin-top:auto}

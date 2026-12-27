@@ -14,18 +14,21 @@ with sync_playwright() as p:
  page.add_style_tag(content=(root/'Companion Files/styles.css').read_text())
  for x in scripts:page.add_script_tag(content=(root/'Companion Files'/x).read_text())
  page.wait_for_timeout(300)
- assert page.locator('.mobile-companion-banner').count()==1
- selectors=['sg-full','sg-quick','music-calc','special','erg']
- for x in selectors: assert page.locator(f'[data-act="mobile-tool:{x}"]').count()==1,x
- page.locator('[data-act="mobile-tool:music-calc"]').click()
- assert page.locator('#music-calculator').count()==1 and page.locator('#music-begin').is_disabled()
+ assert page.locator('.mobile-companion-banner').count()==0
+ def open_tool(route):
+  page.locator('#overview-toggle').click()
+  page.locator(f'[data-overview-route="{route}"]').click()
+ open_tool('hs:music-lie')
+ assert page.locator('#music-calculator').count()==1 and page.locator('#music-begin').is_enabled()
  inp=page.locator('[data-music-input="musicNormalEffect"]')
  inp.fill('34.5');inp.dispatch_event('change')
  assert page.locator('[data-music-input="musicNormalEffect"]').input_value()=='34.5'
  assert page.locator('.music-result-strip').count()==1
  assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'), 'music page horizontal overflow'
  page.locator('nav [data-page="vault"]').click()
- page.locator('[data-act="mobile-tool:special"]').click()
+ page.locator('nav [data-page="rotation"]').click()
+ page.locator('#rotation-lab-arcana').select_option('ag')
+ page.locator('[data-act="hub:special"]').click()
  assert page.locator('#su-root').count()==1
  page.locator("details.su-add summary").click()
  page.locator('#su-create').click()
@@ -37,7 +40,7 @@ with sync_playwright() as p:
  assert 'R1' in page.locator('.su-forge-slot').first.inner_text()
  assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'), 'special upgrade horizontal overflow'
  page.locator('nav [data-page="vault"]').click()
- page.locator('[data-act="mobile-tool:erg"]').click()
+ open_tool('mp:erg')
  assert page.locator('#erg-sim-root').count()==1
  page.locator('#erg-weapon-type').select_option('Staff')
  page.locator('#erg-new').click()
@@ -48,7 +51,7 @@ with sync_playwright() as p:
  assert page.locator('.erg-stored').count()>=1
  assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'), 'erg horizontal overflow'
  page.locator('nav [data-page="vault"]').click()
- page.locator('[data-act="mobile-tool:sg-full"]').click()
+ open_tool('sg:oath')
  if page.locator('[data-act="sg-stats-begin"]').count():page.locator('[data-act="sg-stats-begin"]').click()
  for i,value in enumerate([10000,900,65,1100,99]):
   page.locator('#sg-stat-entry').fill(str(value))

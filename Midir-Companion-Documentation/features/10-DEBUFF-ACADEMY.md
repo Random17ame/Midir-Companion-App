@@ -1,6 +1,6 @@
 # Debuff Academy
 
-**Applies to:** Arcana Companion 0.4.63a.
+**Applies to:** Arcana Companion 0.4.65.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 

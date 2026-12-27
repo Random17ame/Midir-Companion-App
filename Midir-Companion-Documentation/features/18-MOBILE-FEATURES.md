@@ -1,13 +1,13 @@
 # Mobile Features and Touch Support
 
-**Applies to:** Arcana Companion 0.4.63a.
+**Applies to:** Arcana Companion 0.4.65.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
 ## Shared presentation
 
 - Opening the Achievement Book, choosing a bookmark or prestige chapter, turning pages and selecting details updates only the Book rather than rebuilding the Vault. Closed advanced history panels defer analysis and DOM construction until opened. This avoids repeated work on both desktop and mobile.
-- At narrow widths, use a compact header, wrapping navigation, two-column Arcana and mobile quick-tool cards, tighter spacing, and shorter return labels. Decorative header/footer copy is omitted on phones; existing version and language controls remain available in the ordinary header.
+- At narrow widths, use a compact header, wrapping navigation, two-column Arcana cards, tighter spacing, and shorter return labels. Decorative header/footer copy is omitted on phones; existing version and language controls remain available in the ordinary header.
 - Arcana strategy text follows the tool links in Skill Knowledge. Advanced Vault storage and memory guidance is available in a collapsed-by-default disclosure rather than an always-visible block.
 - Theta’s title and currency stack in portrait. Tables and other intentionally scrollable content keep their own scroll containers; no blanket horizontal page clipping is used to conceal overflow.
 - Verified default route and selected editor states in Chromium at 320/390/1200px, including actual mobile user agent, local image resources, selected Korean/Spanish larger-text views and advanced Vault. This is not exhaustive physical-device or populated-profile certification.
@@ -19,6 +19,9 @@
 - Lightweight rotation analysis reads one recording identity at a time and reuses compact persistent summaries after the first scan. Eligible hosted Vault views and indexed imports now use sequential recording reads. Cold preparation can require multiple passes; portable Vault, legacy recovery and destructive compaction can still hydrate full evidence. Importing large reports can exhaust mobile memory even below the 90 MiB per-file cap. Mobile keeps up to ten active detailed reports by default, with older reports archived. ZIP and identified HTML imports remain viewable when archived; a ZIP is limited to 128 MiB compressed and declared uncompressed total on mobile, and actual memory/quota may be lower. Use smaller bundles on constrained phones.
 
 ## Mobile interface and controls
+
+- The Vault no longer duplicates simulator shortcuts in a separate mobile panel. Open tools through Arcana Simulators or the existing menu.
+- The dungeon uses a larger movement joystick and smaller camera control, each sized independently within the mobile control dock in portrait and landscape.
 
 - Mobile navigation, preparation calculators, simulations and report viewer use narrower touch-oriented layouts. The report viewer supports full-screen reading and independent chart zoom/navigation.
 - Crom Bás Invaders: portrait positions the game above nine skill buttons (left) and joystick (right); landscape positions controls beside the game. Charge skills are hold/release, other unlocked skills are tap. Buttons display cooldowns, the joystick alternation resolves Irusan's power struggle, and compact colored elemental orbs sit by the top-right HUD.

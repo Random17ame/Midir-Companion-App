@@ -1,6 +1,6 @@
-# Architecture, import and persistence reference — 0.4.63a
+# Architecture, import and persistence reference — 0.4.65
 
-The accompanying **0.4.63a** cumulative source is authoritative for this reference. Historical implementation changes are documented in [CHANGELOG.md](CHANGELOG.md).
+The accompanying **0.4.65** cumulative source is authoritative for this reference. Historical implementation changes are documented in [CHANGELOG.md](CHANGELOG.md).
 
 
 Hosted indexed Vault preparation now caches compact character-scoped facts, streams all historical award candidates and reads individual detailed records on demand. Import commits and protected archive preparation use sequential reads; destructive compaction, manual archive changes and scope recovery retain the existing full-library fallback. Comparisons remain separately cached under the existing count limit. Cold preparation may require multiple passes; no constant-RAM guarantee.
@@ -82,7 +82,7 @@ The reader validates classic ZIP directory/local headers through file slices and
 
 ## Static icon atlas
 
-1,086 original static skill and condition PNGs are retained in six canonical RGBA atlas pages with four-pixel transparent gutters. `icon-atlas-data.js` retains exact rectangles and source hashes; the retired browser atlas decoder and its codec were removed in 0.4.63. The canonical RGBA pages remain build/verification inputs, not launch dependencies. `tools/build_icon_pack.py` extracts the exact rectangles offline, verifies each RGBA hash and writes `icon-packed-data.js`. `icon-packed.js` returns independently pre-encoded PNG data URLs synchronously. No runtime atlas inflation or PNG re-encoding occurs; existing UI and canvas scaling remain unchanged. The shipped pack is included in the shell cache; the canonical atlas is not precached.
+1,086 original static skill and condition PNGs plus the Murias Water bottle are retained in seven canonical RGBA atlas pages with four-pixel transparent gutters. `icon-atlas-data.js` retains exact rectangles and source hashes; the retired browser atlas decoder and its codec were removed in 0.4.63. The canonical RGBA pages remain build/verification inputs, not launch dependencies. `tools/build_icon_pack.py` extracts the exact rectangles offline, verifies each RGBA hash and writes `icon-packed-data.js`. `icon-packed.js` returns independently pre-encoded PNG data URLs synchronously. No runtime atlas inflation or PNG re-encoding occurs; existing UI and canvas scaling remain unchanged. The shipped pack is included in the shell cache; the canonical atlas is not precached.
 
 The logical `assets/icons/...` IDs in the registry are retained for source identity; the old directory is deliberately absent. For new icons, unpack outside the shipped tree using `python tools/build_icon_atlas.py --unpack "Companion Files/icon-atlas-data.js" /tmp/midir-icons`, add/replace original-size images in the appropriate `skills` or `conditions` subdirectory, then `python tools/build_icon_atlas.py /tmp/midir-icons` from the repository root. This recreates exact RGBA pixels, not original PNG file bytes. Run `python tools/build_icon_pack.py` after rebuilding, then re-run `node tests/icon_atlas0323_test.js` (update expected counts deliberately for catalog additions), and the browser test. Never place the unpacked sources back into the distributed app. Keep the original root `icons/` PWA assets, plus all existing game animation sheets, untouched.
 

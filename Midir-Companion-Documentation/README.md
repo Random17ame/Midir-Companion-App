@@ -1,4 +1,4 @@
-# Arcana Companion 0.4.63a — Documentation
+# Arcana Companion 0.4.65 — Documentation
 
 This is the authoritative current-state documentation. Feature guides describe implemented behavior; release notes and the changelog retain history. Some developer references contain achievement spoilers and optional-feature details.
 
@@ -13,6 +13,14 @@ This is the authoritative current-state documentation. Feature guides describe i
 - [Launch, installation and data safety](../README.md)
 
 ## Current release
+
+[0.4.65 — Murias refinement and Memory Scrolls](RELEASE-0.4.65.md).
+
+[0.4.64 — Music guidance, Murias blessings and dungeon movement](RELEASE-0.4.64.md).
+
+[0.4.63c — Sharpshooter utility layout](RELEASE-0.4.63C.md).
+
+[0.4.63b — Mobile layout cleanup](RELEASE-0.4.63B.md).
 
 [0.4.63a — Deployment validation hotfix](RELEASE-0.4.63A.md).
 

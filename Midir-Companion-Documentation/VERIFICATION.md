@@ -1,5 +1,21 @@
 # Verification ledger
 
+## 0.4.65 — Murias refinement and Memory Scrolls
+
+- PASS: production Pages staging (533 public files; 118,694,410 bytes) and all 91 deployment test commands with Python site-packages disabled. Verified Golden Water purchase, amount-only roll endpoints and unchanged-value outcomes, fixed-value and missing-stock guards, Memory Scroll purchase, original/new selection and unresolved-choice backup, rollback on blocked inventory writes, and blessed Reforge–Erg–Special Upgrade round trip with equipment metadata intact. Browser/device playtesting and production deployment were not performed.
+
+## 0.4.64 — Music guidance, Murias blessings and dungeon movement
+
+- PASS: production Pages staging (533 public files; 118,685,783 bytes) and all 90 deployment test commands with Python site-packages disabled. Verified 1,087 packed icon cells, all 3,557 individual Murias outcomes, blessing persistence/cleansing and trade restrictions, Fairy Dragon color selection and legacy migration, attack-only Lyre grade, skill-priority movement and existing mobile aim behavior. Browser/device playtesting could not be completed because the Chromium binary is unavailable; no production deployment was performed.
+
+## 0.4.63c — Sharpshooter utility layout
+
+- PASS: production Pages staging (533 public files; 118,650,228 bytes) and all 86 deployment test commands with Python site-packages disabled. Verified the default utility slot order, unchanged attack keys and Golden Time effect, saved custom orders and bindings, and cache version. Actual browser/device playtesting and hosted deployment were not performed.
+
+## 0.4.63b — Mobile layout cleanup
+
+- PASS: production Pages staging (533 public files; 118,650,223 bytes) and all 85 deployment test commands, with Python site-packages disabled. Vault panel removal and movement/camera sizing regression checks passed, including calculations at nine portrait and landscape viewport sizes. Native browser and physical-device testing were not available; the hosted deployment has not been performed.
+
 ## 0.4.63a — Deployment validation hotfix
 
 - PASS: production Pages staging (533 public files; 118,652,175 bytes) and all 83 deployment test commands, with every Python command run using `-S` to disable site-packages. Verified all 1,086 PNGs, including native format, dimensions, CRCs and exact RGBA hashes, without Pillow. No gameplay or save-format changes. The hosted GitHub runner has not been rerun here.

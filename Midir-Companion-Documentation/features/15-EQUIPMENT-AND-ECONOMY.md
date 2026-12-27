@@ -1,6 +1,6 @@
 # Equipment simulators, upgrades and economy
 
-**Applies to:** Arcana Companion 0.4.63a.
+**Applies to:** Arcana Companion 0.4.65.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
@@ -34,6 +34,13 @@ All eight herb resource slots reuse the gathering game’s canonical sprite and 
 Gold/Herb costs and Disassemble refunds are **Companion practice economics**, not a representation of real in-game material or refund recipes. Catalog-development JSON loading is no longer shown in the player-facing simulator.
 
 **Bandit Hunt (0.3.15):** rewards continue to credit the shared Ducat balance immediately. Failed encounters can remove only current-hunt net earnings, capped by the balance above the hunt's starting balance; no negative balance or debit of pre-hunt Ducats. Lost unclaimed map prizes never credit the chest. Finished-run records use net earnings.
+
+## Holy Water of Murias
+
+The Brí Leith Training Shop sells **Golden Water of Murias** for 150 Training Points and **Holy Water of Murias Memory Scrolls** for 220. Both use the shared inventory. Golden Water rolls only the existing effect's value uniformly across its original range (even if the value decreases or is unchanged); fixed-value blessings cannot consume a bottle. A Memory Scroll consumes one item to generate one fresh blessing from the normal distribution, then lets the player choose the original or the new result. A pending selection persists through reload and backup and prevents modifying or transferring the currently selected item until resolved. Only one line is retained. Both simulators display the preserved blessing when a weapon transfers through Erg or Special Upgrade and back to the Storage Chest. Prices are provisional simulator balance.
+
+
+Select equipment using the existing reforge item list (not Echostones), then **Bless**. A blessing is independent of reforge lines and other equipment upgrades; **Cleanse** removes it. Blessed equipment is untradeable and cannot be listed on the simulated Auction House. Storage Chest, ordinary local saves and progress backups retain the blessing. The 40 effects and inclusive integer ranges follow the provided official update table. The simulator chooses uniformly among all effect/value pairs, not among effect types; this is a user-approved simulation rule, not an official probability statement.
 
 ## Source references
 

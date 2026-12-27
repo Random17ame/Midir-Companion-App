@@ -59,7 +59,7 @@ def png_rgba(blob, w, h):
     return image
 
 a=payload('icon-atlas-data.js'); p=payload('icon-packed-data.js')
-assert set(a['entries'])==set(p) and len(p)==1086
+assert set(a['entries'])==set(p) and len(p)==1087
 for key,(w,h,data) in p.items():
     assert [w,h]==a['entries'][key][-2:],key
     rgba = png_rgba(base64.b64decode(data,validate=True), w, h)
@@ -70,4 +70,4 @@ for f in ['Midir Companion.html','service-worker.js']:
     s=(root/f).read_text()
     assert 'icon-packed-data.js' in s and 'icon-packed.js' in s
     assert 'icon-atlas-data.js' not in s and 'icon-atlas-zlib.js' not in s and 'icon-atlas.js' not in s
-print('PASS 1086 shipped PNGs: native dimensions, canonical RGBA SHA256, identical logical key set, runtime and cache wiring')
+print('PASS 1087 shipped PNGs: native dimensions, canonical RGBA SHA256, identical logical key set, runtime and cache wiring')

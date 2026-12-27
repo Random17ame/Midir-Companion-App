@@ -1,0 +1,17 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const source=fs.readFileSync('Companion Files/app.js','utf8'),css=fs.readFileSync('Companion Files/styles.css','utf8');
+assert(!source.includes('mobile-companion-banner'),'retired Vault panel must not be constructed');
+assert(!source.includes('mobile-tools-grid'),'retired shortcut grid must not be rendered');
+assert(!css.includes('.mobile-companion-banner')&&!css.includes('.mobile-tools-grid'),'no stale panel styling');
+const start=source.indexOf('const mobilePreviousRender=render;'),end=source.indexOf('// 0.3.12b:',start);
+assert(start>=0&&end>start);
+const state={page:'vault'},calls=[],ctx={state,render:()=>calls.push('ordinary-render'),companionMobileMode:()=>true,MIDIR_MOBILE_DESKTOP_ONLY:new Set(['drill']),document:{documentElement:{dataset:{}},querySelectorAll:()=>{throw Error('Vault should not be queried for extra controls')},createElement:()=>{throw Error('Vault should not create any extra panel')}}};
+vm.createContext(ctx);vm.runInContext(source.slice(start,end),ctx);
+ctx.render();assert.deepEqual(calls,['ordinary-render']);assert.equal(ctx.document.documentElement.dataset.midirMobile,'true');
+ctx.companionMobileMode=()=>false;ctx.render();assert.deepEqual(calls,['ordinary-render','ordinary-render']);
+const routes=source.slice(source.indexOf('const overviewLinks=['),source.indexOf('function sidebarContents()'));
+for(const [arc,route] of [['sg','oath'],['hs','music-lie'],['mp','erg']])assert(routes.includes("['"+arc+"','"+route+"'"),route+' remains in menu');
+assert(source.includes('data-act="hub:special"'),'Special Upgrade remains in Arsenal Gunner simulator hub');
+for(const page of ['full','quick','checklist'])assert(source.includes('data-act="sg-page:'+page+'"'),'Oath Workshop subpage remains available');
+console.log('PASS mobile Vault: no duplicate panel or CSS, ordinary desktop/mobile render, existing simulator routes and Oath subpages preserved');

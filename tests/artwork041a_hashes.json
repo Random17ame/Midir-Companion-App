@@ -460,7 +460,7 @@
   "Companion Files/assets/vertrag/windup1.png": "ff40056b00250757b2c99ad3990f674c8d780b6c0af7213c943db82535281dc1",
   "Companion Files/assets/vertrag/windup2.png": "85ceb38c41d3f01c68b5d087e64ffe04125b2fd62c12d73fe791cd34d88aecf8",
   "Companion Files/equipment-icons.js": "fd22c1753a2e8dc68f084786f86139ae1580b447f3ac155d390b0e94aaa58b01",
-  "Companion Files/icon-packed-data.js": "8aee9e5b128fcd50c1d534dd838d1b010c223efb80f15a5a1502e4af7716ba46",
+  "Companion Files/icon-packed-data.js": "3f159d0fce53d8c00fb41eb681082387402f6190d1185c7de11be3686c27445d",
   "Companion Files/icon-packed.js": "35070de036569bc4045cde340dea27eff6ac84a37467985170183eaf4c6c9c58",
   "Companion Files/icons.js": "c3ed99b2e517936cc9058d07cf8acaf476252b2877a331590152e8a53109cce7",
   "Companion Files/rotation-skill-icons.js": "f3fd546ad0876081f48b6da1172570cf81f517631f7aab71562699ec10358278",
@@ -472,5 +472,6 @@
   "Companion Files/assets/bri-hub/ddr.webp": "bcd9b8ae5e8c7ae29c63452d8cf7a9b9a6463c13cf29a96eaae0b123f96726c1",
   "Companion Files/assets/bri-hub/vertrag.webp": "a0af90fffb8cfb4602efe20d979873ec9a4fc6d0d7581b9e74c7a09ee23cf561",
   "Companion Files/assets/bri-hub/pizza.webp": "f57c8193c0dde99690c352fb148cd8cfdca119fce1ae2c7b5f9542647596524f",
-  "Companion Files/assets/bri-hub/rush.webp": "d55c894cecbbab28f8df5b3cc926e155bb01da328925433c210b2e51176e226c"
+  "Companion Files/assets/bri-hub/rush.webp": "d55c894cecbbab28f8df5b3cc926e155bb01da328925433c210b2e51176e226c",
+  "Companion Files/icon-atlas-data.js": "6b0aa6edec9afb45dabc0e9c0a3ae1f262995822842929110c8b3ad1fece30c6"
 }

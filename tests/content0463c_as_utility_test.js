@@ -1,0 +1,26 @@
+'use strict';
+const A=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const source=fs.readFileSync(__dirname+'/../Companion Files/content-bastion.js','utf8');
+const storage={},c={console,localStorage:{getItem:k=>storage[k],setItem:(k,v)=>storage[k]=v}};
+vm.createContext(c);vm.runInContext(source,c);
+let C=c.MIDIR_BASTION_CORE,s=C.makeRun(1,'as');
+const order=['arrow',null,'ember','tide','gale','earth','triple','urgent','refill','cycle'];
+A.deepEqual(Array.from(C.skillOrder(s)).slice(0,10),order);
+A.equal(C.DEFAULT_KEYS.slot7,'q');A.equal(C.DEFAULT_KEYS.slot8,'9');A.equal(C.DEFAULT_KEYS.slot9,'-');
+A.equal(C.slotSkill(s,1),undefined);
+A.equal(C.slotSkill(s,8).id,'refill');
+A(C.castArc(s,'refill'));
+for(const e of ['fire','water','wind','earth'])A.equal(s.r[e],3);
+A.equal(s.r.cd.refill,40);
+A(C.swapSkillSlots(s,'arrow','tide'));let saved=Array.from(C.skillOrder(s));
+vm.runInContext(source,c);C=c.MIDIR_BASTION_CORE;s=C.makeRun(1,'as');
+A.deepEqual(Array.from(C.skillOrder(s)),saved);
+// An explicitly customized layout from before this update retains its exact positions.
+const k='arcana-bastion-prototype-v1',p=JSON.parse(storage[k]);
+p.skillOrders.as=['arrow','refill','ember','tide','gale','earth','triple','cycle','urgent',null,null,null,null,null,...Array.from(C.UNIVERSAL_IDS)];
+p.bindings.slot0='f';storage[k]=JSON.stringify(p);
+vm.runInContext(source,c);C=c.MIDIR_BASTION_CORE;s=C.makeRun(1,'as');
+A.deepEqual(Array.from(C.skillOrder(s)),p.skillOrders.as);
+A.equal(C.readProfile().bindings.slot0,'f');
+A.equal(C.slotSkill(C.makeRun(1,'ek'),0).id,'bash');
+console.log('PASS AS utility default order, unchanged attack slots and Golden Time effect, persisted reorder and legacy custom layout/binding');

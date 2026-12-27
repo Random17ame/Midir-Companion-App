@@ -69,7 +69,8 @@ with sync_playwright() as p:
   assert pg.locator('.chronicle-body').evaluate("e=>e.style.getPropertyValue('--book-right')")=='0px'
   pg.locator('[data-act="achievement-book-close"]').click()
   # Unified rate page: both mobile calculator and simulator are active.
-  pg.locator('[data-act="mobile-tool:music-calc"]').click()
+  pg.locator('#overview-toggle').click()
+  pg.locator('[data-overview-route="hs:music-lie"]').click()
   assert pg.locator('#music-calculator').count()==1
   assert pg.locator('#music-calculator').get_attribute('open') is not None
   assert pg.locator('#music-begin').is_enabled()

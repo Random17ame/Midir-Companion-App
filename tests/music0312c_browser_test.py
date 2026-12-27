@@ -47,13 +47,13 @@ with sync_playwright() as pw:
   def result_for(key):
    page.locator('[data-music-input="musicSkillBaseEffectKey"]').select_option(key)
    return page.locator('.music-result-strip strong').nth(1).inner_text()
-  values={k:result_for(k) for k in ['bo_damage','vivace_speed','enduring_def','march_ally','harvest_solo','lullaby_damage']}
+  values={k:result_for(k) for k in ['bo_damage','vivace_damage','vivace_speed','enduring_def','march_ally','harvest_solo','lullaby_damage']}
   page.locator('[data-music-gear-action="edit"][data-music-gear-slot="Instrument"]').click()
   page.locator('[data-music-instrument-stat="musicSpecialUpgrades"]').select_option('0')
   page.locator('[data-music-gear-action="close"]').first.click() if page.locator('[data-music-gear-action="close"]').count() else page.locator('[data-music-gear-action="next"]').click()
   other={k:result_for(k) for k in values}
   assert values['bo_damage']!=other['bo_damage'],(w,values,other)
-  assert values['vivace_speed']!=other['vivace_speed'],(w,values,other)
+  assert values['vivace_damage']!=other['vivace_damage'] and values['vivace_speed']==other['vivace_speed'],(w,values,other)
   for k in ['enduring_def','march_ally','harvest_solo','lullaby_damage']:assert values[k]==other[k],(w,k,values[k],other[k])
   assert page.locator('.music-calc-extra').evaluate('(e)=>e.open'),f'{w}: panel not open after comparison'
   assert not errors,errors[:5]

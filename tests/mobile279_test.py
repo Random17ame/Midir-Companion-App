@@ -23,8 +23,11 @@ window.__mobile279={mode:()=>companionMobileMode(),cap:()=>companionActiveReport
   page.add_script_tag(content=content)
  assert page.evaluate('window.__mobile279.mode()') is True
  assert page.evaluate('window.__mobile279.cap()')==10
- assert page.locator('.mobile-companion-banner').count()==1
- page.locator('[data-act="mobile-sg-checklist"]').click()
+ assert page.locator('.mobile-companion-banner').count()==0
+ page.locator('#overview-toggle').click()
+ page.locator('[data-overview-route="sg:oath"]').click()
+ if page.locator('[data-act="sg-stats-later"]').count():page.locator('[data-act="sg-stats-later"]').click()
+ page.locator('[data-act="sg-page:checklist"]').click()
  assert page.locator('#sg-check-list').count()==1,'Checklist was blocked by stat wizard'
  assert page.locator('[data-sg-done]').count()>0
  cb=page.locator('[data-sg-done]').first
@@ -33,8 +36,8 @@ window.__mobile279={mode:()=>companionMobileMode(),cap:()=>companionActiveReport
  page.locator('[data-act="sg-check-mode:quick"]').click()
  assert page.locator('#sg-check-list').count()==1
  page.locator('[data-act="hub:home"]').click()
- assert page.locator('[data-act="hub:craft"]').first.is_disabled()
- assert 'N/A on mobile' in page.locator('[data-act="hub:craft"]').first.inner_text()
+ assert page.locator('[data-act="hub:craft"]').first.is_enabled()
+ assert 'N/A on mobile' not in page.locator('[data-act="hub:craft"]').first.inner_text()
  assert not errors,errors
  # Automatic active cap: no purges are run here; all reports must remain in profile array.
  result=page.evaluate('window.__mobile279.testCap()')

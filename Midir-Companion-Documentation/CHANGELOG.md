@@ -1,5 +1,25 @@
 # Historical changelog
 
+## 0.4.65 — Murias refinement and Memory Scrolls
+
+- Added Golden Water of Murias and Holy Water of Murias Memory Scrolls to the Brí Leith Training Shop. Golden Water preserves the effect and rolls its amount; the Memory Scroll offers a choice between old and new blessings.
+- Displayed blessings on transferred weapons at the Erg chest and Special Upgrade anvil.
+
+## 0.4.64 — Music guidance, Murias blessings and dungeon movement
+
+- Added Music Buff calculator source tooltips, individual Fairy Dragon Harmony color selections and attack-specific Lyre grade and special-upgrade calculations.
+- Added Holy Water of Murias blessings and cleansing to the Reforge Simulator, with separate saved equipment effects and untradeable status.
+- Prioritized dungeon casting over ordinary movement; puppet attacks can continue while moving.
+
+## 0.4.63c — Sharpshooter utility layout
+
+- Golden Time now follows Urgent Shot in the default dungeon skill bar. Existing attack keys, custom layouts and skill effects are preserved.
+
+## 0.4.63b — Mobile layout cleanup
+
+- Removed the duplicate Vault mobile shortcut panel and its layout styles, preserving standard simulator navigation.
+- Fixed the dungeon movement joystick shrinking to its label width; the movement control is now larger than the camera control in both orientations.
+
 ## 0.4.63a — Deployment validation hotfix
 
 - Packed icon validation now uses only Python standard-library modules, retaining exact pixel hashes and PNG format checks without relying on Pillow. No game or achievement changes.
