@@ -1,5 +1,9 @@
 # Verification ledger
 
+## 0.4.66 — Unified equipment rolls and Memory Jewels
+
+- PASS: production Pages staging (533 public files; 118,710,915 bytes) and all 92 deployment test commands with Python site-packages disabled. Verified conditional tool and memory controls, a single unified Save action, keep-old/new reforge comparisons, persistence and failed-write rollback, independent blessings, repeatable purchase and refund behavior in both minigame shops, and 1,089 packed icon cells. Native browser/device testing and hosted deployment were not performed because the local Chromium executable was unavailable.
+
 ## 0.4.65 — Murias refinement and Memory Scrolls
 
 - PASS: production Pages staging (533 public files; 118,694,410 bytes) and all 91 deployment test commands with Python site-packages disabled. Verified Golden Water purchase, amount-only roll endpoints and unchanged-value outcomes, fixed-value and missing-stock guards, Memory Scroll purchase, original/new selection and unresolved-choice backup, rollback on blocked inventory writes, and blessed Reforge–Erg–Special Upgrade round trip with equipment metadata intact. Browser/device playtesting and production deployment were not performed.
@@ -55,6 +59,10 @@
 - PASS: production staging, unchanged weekly catalog and unchanged existing art.
 
 # Verification ledger
+
+## 0.4.66 — Unified equipment rolls and Memory Jewels
+
+- PASS: production Pages staging (533 public files; 118,710,915 bytes) and all 92 deployment test commands with Python site-packages disabled. Verified conditional tool and memory controls, a single unified Save action, keep-old/new reforge comparisons, persistence and failed-write rollback, independent blessings, repeatable purchase and refund behavior in both minigame shops, and 1,089 packed icon cells. Native browser/device testing and hosted deployment were not performed because the local Chromium executable was unavailable.
 
 **Current release:** 0.4.62. Historical entries record the checks performed for their own release, not new execution.
 

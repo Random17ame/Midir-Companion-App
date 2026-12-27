@@ -12,7 +12,7 @@ V.shopView();V.mount();A(dom('vt-root').innerHTML.includes('Golden Water of Muri
 const max=R.muriasEffects.find(x=>x.name==='Max Damage'),fixed=R.muriasEffects.find(x=>x.name==='Music Buff Effect');
 A.equal(max.max,30);A(!R.refineMurias());
 R.importState({...R.exportState(),category:'Weapon',weapon:'Staff',results:[{name:'Magic Attack',value:12}],muriasWater:{id:max.id,value:12},muriasDirty:true});R.render();
-rng=0;click('reforge-sim-root','#murias-refine');A.equal(R.getState().muriasWater.id,max.id);A.equal(R.getState().muriasWater.value,1);A.equal(R.getGoldenMurias(),0);A.equal(R.getState().results[0].value,12);A(!R.refineMurias());
+rng=0;click('reforge-sim-root','#murias-switch-water');A(dom('reforge-sim-root').innerHTML.includes('id="murias-refine"'));click('reforge-sim-root','#murias-refine');A.equal(R.getState().muriasWater.id,max.id);A.equal(R.getState().muriasWater.value,1);A.equal(R.getGoldenMurias(),0);A.equal(R.getState().results[0].value,12);A(!R.refineMurias());
 A(R.addGoldenMurias(2));rng=.999999;A(R.refineMurias());A.equal(R.getState().muriasWater.value,30);A.equal(R.getGoldenMurias(),1);
 const backup=JSON.parse(JSON.stringify(R.exportState()));R.importState(backup);A.equal(R.getGoldenMurias(),1);A.equal(R.getState().muriasRefinements,2);
 blocked='midir-reforge-sandbox-v1';rng=.5;A(!R.refineMurias());A.equal(R.getGoldenMurias(),1);A.equal(R.getState().muriasWater.value,30);blocked=null;

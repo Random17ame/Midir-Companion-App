@@ -1,6 +1,6 @@
 # Equipment simulators, upgrades and economy
 
-**Applies to:** Arcana Companion 0.4.65.
+**Applies to:** Arcana Companion 0.4.66.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
@@ -41,6 +41,12 @@ The Brí Leith Training Shop sells **Golden Water of Murias** for 150 Training P
 
 
 Select equipment using the existing reforge item list (not Echostones), then **Bless**. A blessing is independent of reforge lines and other equipment upgrades; **Cleanse** removes it. Blessed equipment is untradeable and cannot be listed on the simulated Auction House. Storage Chest, ordinary local saves and progress backups retain the blessing. The 40 effects and inclusive integer ranges follow the provided official update table. The simulator chooses uniformly among all effect/value pairs, not among effect types; this is a user-approved simulation rule, not an official probability statement.
+
+## Unified equipment rolls and Memory Jewels
+
+- Equipment reforges and Murias blessings share one results panel and Save action. The Reforge and Bless action cards offer a switch only while an alternate tool or water is owned. Memory actions appear only when the respective consumable is owned.
+- A Memory Jewel consumes one jewel and rolls a new full reforge using the selected tool (including normal Dazzling tool consumption), then lets the player keep the entire original or new result. Murias blessings remain unchanged. Pending choices persist and prevent other equipment actions until resolved.
+- Memory Jewels cost 18 Chunks in Crom Bás Invaders or 450 Sigils in Theta Containment; these are provisional simulator prices. Brí Leith continues to offer Golden Water and Memory Scrolls, not Memory Jewels.
 
 ## Source references
 

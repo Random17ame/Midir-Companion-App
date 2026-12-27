@@ -2793,3 +2793,35 @@ body>header:has(#weekly-header-banner:not([hidden]))>.header-right{justify-self:
 .murias-choice-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
 .murias-choice-options>div{border:1px solid #526979;border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:6px}
 .murias-choice-options button{margin-top:auto}
+
+/* Unified equipment roll panel. Both action cards share one footprint. */
+.reforge-roll.reforge-unified{display:grid;grid-template-columns:160px minmax(0,1fr);grid-template-rows:repeat(2,minmax(170px,1fr));align-items:stretch;gap:10px 12px}
+.reforge-unified:has(.reforge-water-action) .reforge-combined{grid-column:2;grid-row:1/3}
+.reforge-unified:not(:has(.reforge-water-action)){grid-template-rows:auto}
+.reforge-unified .reforge-roll-action{grid-column:1;grid-row:1}
+.reforge-unified .reforge-water-action{grid-column:1;grid-row:2}
+.reforge-unified .reforge-current-item{width:100%;position:relative;min-width:0;box-sizing:border-box;display:grid;grid-template-columns:1fr;justify-items:center;align-content:center;text-align:center;gap:6px;padding:12px}
+.reforge-unified .reforge-current-item .equipment-icon-preview{grid-row:auto;min-height:60px}
+.reforge-unified .reforge-current-item .equipment-icon-preview img{width:64px;height:64px}
+.reforge-unified .reforge-current-item .reforge-current-name{text-align:center}
+.reforge-unified .reforge-current-item #reforge-roll,.reforge-unified .reforge-current-item #murias-bless,.reforge-unified .reforge-current-item #murias-refine{grid-column:1;width:100%;margin:0;min-height:42px}
+.reforge-switch{position:absolute;top:8px;right:8px;min-width:32px;min-height:32px;padding:3px;line-height:1}
+.reforge-unified .reforge-combined{min-width:0;display:flex;flex-direction:column;gap:10px}
+.reforge-lines,.reforge-blessing-lines{display:grid;gap:7px;align-content:start;min-width:0}
+.reforge-lines>strong,.reforge-blessing-lines>strong{color:var(--gold);font-size:1.08rem}
+.reforge-blessing-lines{border-top:1px solid var(--line);padding-top:12px;flex:1}
+.reforge-blessing-lines #murias-cleanse{justify-self:start}
+.reforge-save-row{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch;margin-top:auto}
+.reforge-save-row #reforge-save-item{flex:1 1 120px}
+.reforge-save-row button:not(#reforge-save-item){display:inline-flex;align-items:center;gap:4px;justify-content:center}
+.reforge-save-row img,.shop-memory-icon{height:24px;width:24px;object-fit:contain;vertical-align:middle}
+@media(max-width:540px){
+ .reforge-roll.reforge-unified{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto;gap:8px}
+ .reforge-unified .reforge-water-action{grid-column:2;grid-row:1}
+ .reforge-unified .reforge-combined,.reforge-unified:has(.reforge-water-action) .reforge-combined{grid-column:1/-1;grid-row:2}
+ .reforge-unified:not(:has(.reforge-water-action)) .reforge-roll-action{grid-column:1/-1}
+ .reforge-unified .reforge-current-item{padding:8px;gap:4px}
+ .reforge-unified .reforge-current-item .equipment-icon-preview img{width:52px;height:52px}
+ .reforge-unified .reforge-current-item .equipment-icon-preview{min-height:50px}
+ .reforge-save-row button:not(#reforge-save-item){flex:1 1 120px}
+}

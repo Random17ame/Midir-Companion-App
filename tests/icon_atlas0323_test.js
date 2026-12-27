@@ -8,7 +8,7 @@ const d=cx.window.MIDIR_ICON_ATLAS_DATA,api=cx.window.MIDIR_ICON_ATLAS;
 const decoded=d.pages.map(p=>zlib.inflateSync(Buffer.from(p.rgbaZlib,'base64')));
 const occupied=d.pages.map(p=>new Uint8Array(p.width*p.height));
 const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
-assert.equal(api.keys().length,1087);assert.equal(d.pages.length,7);
+assert.equal(api.keys().length,1089);assert.equal(d.pages.length,9);
 for(const key of api.keys()){
  const [i,x,y,w,h]=d.entries[key],p=d.pages[i],a=occupied[i],url=api.url(key),raw=Buffer.alloc(w*h*4);for(let row=0;row<h;row++){const o=((y+row)*p.width+x)*4;decoded[i].copy(raw,row*w*4,o,o+w*4)}assert.equal(sha(raw),d.rgbaSHA256[key]);
  for(let row=y-d.gutter;row<y+h+d.gutter;row++)for(let col=x-d.gutter;col<x+w+d.gutter;col++){assert(row>=0&&row<p.height&&col>=0&&col<p.width);const index=row*p.width+col;assert.equal(a[index],0,`Overlap: ${key}`);a[index]=(row>=y&&row<y+h&&col>=x&&col<x+w)?1:2;}
@@ -18,4 +18,4 @@ for(let i=0;i<d.pages.length;i++){const p=d.pages[i],raw=zlib.inflateSync(Buffer
 const registry=JSON.parse(fs.readFileSync(path.join(base,'icon-registry.json'),'utf8'));for(const group of ['skills','conditions'])for(const entry of Object.values(registry[group]))if(entry.icon)assert(d.entries[entry.icon],entry.icon);
 for(const f of fs.readdirSync(base).filter(f=>f.endsWith('.js')&&!f.startsWith('icon-atlas')&&f!=='icon-packed-data.js')){const s=fs.readFileSync(path.join(base,f),'utf8');for(const match of s.matchAll(/assets\/icons\/[^"'\s<>`]+?\.png/g))assert(d.entries[match[0]],f+': '+match[0]);}
 assert.equal(api.url('assets/herbs/base.png'),'assets/herbs/base.png');
-console.log('PASS all 1087 native-size PNGs, exact source RGBA hashes, seven padded sheets, disjoint cells, transparent gutters, and logical references');
+console.log('PASS all 1089 native-size PNGs, exact source RGBA hashes, nine padded sheets, disjoint cells, transparent gutters, and logical references');

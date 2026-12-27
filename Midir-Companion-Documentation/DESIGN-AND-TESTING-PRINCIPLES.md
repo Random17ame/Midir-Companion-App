@@ -1,4 +1,4 @@
-# Current design and verification principles — 0.4.65
+# Current design and verification principles — 0.4.66
 
 ## Achievement date provenance and mobile storage
 

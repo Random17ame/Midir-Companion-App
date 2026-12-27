@@ -1,5 +1,10 @@
 # Historical changelog
 
+## 0.4.66 — Unified equipment rolls and Memory Jewels
+
+- Combined reforge and blessing results, matched action cards and moved owned tool/water switches and Memory consumables into the equipment interface.
+- Added Memory Jewels to Crom Bás Invaders and Theta Containment exchanges; choose between the original and a new full reforge. Added supplied Memory Jewel and Memory Scroll artwork.
+
 ## 0.4.65 — Murias refinement and Memory Scrolls
 
 - Added Golden Water of Murias and Holy Water of Murias Memory Scrolls to the Brí Leith Training Shop. Golden Water preserves the effect and rolls its amount; the Memory Scroll offers a choice between old and new blessings.

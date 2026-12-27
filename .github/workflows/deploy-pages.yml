@@ -124,6 +124,7 @@ jobs:
           node tests/music0464_sources_test.js
           node tests/reforge0464_murias_test.js
           node tests/reforge0465_golden_murias_test.js
+          node tests/reforge0466_memory_jewel_test.js
           node tests/content0464_movement_priority_test.js
       - name: Deploy production release
         shell: bash

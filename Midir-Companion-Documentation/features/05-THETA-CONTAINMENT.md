@@ -1,6 +1,6 @@
 # Subject Theta: Containment
 
-**Applies to:** Arcana Companion 0.4.65.
+**Applies to:** Arcana Companion 0.4.66.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
@@ -36,6 +36,8 @@ A single track projection is shared by the canvas, tap selection and scoring. Th
 Artwork is initialized when the Theta view mounts or a run starts, not at application startup. The original images, render paths and timing rules are unchanged.
 
 Nearest and on-deck note selection avoids per-selection sorting, preserving first-match ties and the existing geometric judgment rules.
+
+Memory Jewels are repeatable purchases in the Dark Erg Exchange at 450 Sigils, delivered to equipment simulator storage. Prices are provisional simulator balancing.
 
 ## Source references
 
