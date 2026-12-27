@@ -1,5 +1,9 @@
 # Historical changelog
 
+## 0.4.63a — Deployment validation hotfix
+
+- Packed icon validation now uses only Python standard-library modules, retaining exact pixel hashes and PNG format checks without relying on Pillow. No game or achievement changes.
+
 ## 0.4.63 — Bastion Exchange and achievements
 
 - Added cross-simulator Bastion Marks and Exchange rewards, dedicated dungeon achievements, and Brí Leith shop milestones. Reserved 100-floor achievement definitions without awarding unreleased content.

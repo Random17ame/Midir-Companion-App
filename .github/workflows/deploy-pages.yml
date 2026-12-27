@@ -36,7 +36,7 @@ jobs:
           test -f "$RUNNER_TEMP/arcana-pages/service-worker.js"
           python3 tests/performance041b_asset_test.py
           node tests/icon_atlas0323_test.js
-          python3 tests/icon_pack0324_test.py
+          python3 -S tests/icon_pack0324_test.py
           node tests/quality0336g_offline_test.js
           node tests/pwa0436_update_test.js
           node tests/rotation042a_icons_test.js

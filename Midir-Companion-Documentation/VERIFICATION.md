@@ -1,6 +1,12 @@
 # Verification ledger
 
+## 0.4.63a — Deployment validation hotfix
+
+- PASS: production Pages staging (533 public files; 118,652,175 bytes) and all 83 deployment test commands, with every Python command run using `-S` to disable site-packages. Verified all 1,086 PNGs, including native format, dimensions, CRCs and exact RGBA hashes, without Pillow. No gameplay or save-format changes. The hosted GitHub runner has not been rerun here.
+
 ## 0.4.63 — Bastion Exchange and achievements
+
+- Subsequent hosted deployment failed because the runner lacked Pillow; corrected in 0.4.63a.
 
 - PASS: final production Pages staging (533 public files; 118,652,165 bytes) and all 83 deployment commands, including validated floor and secret credit, shop grant/rollback, old-profile migration, backup integration, live/planned achievement rules, 24 living guides, 188 release records, 892 local documentation links, and exact pixel/hash verification for all 1,086 packed icons.
 - The retired page renderers and historical browser atlas decoder were removed. Legacy route aliases, launchers, canonical icon build input and all active artwork are preserved. Native browser and device playtesting were not executed; no production deployment was performed.

@@ -1,6 +1,6 @@
 # Arcana Dungeon — The Forgotten Bastion
 
-**Applies to:** Arcana Companion 0.4.63.
+**Applies to:** Arcana Companion 0.4.63a.
 
 **Scope:** Original dungeon simulation. Ten playable floors in Zone 1; remaining 90 floors across nine zones are planned. Dungeon combat values are provisional, not asserted live-game values.
 

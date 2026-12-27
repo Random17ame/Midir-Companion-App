@@ -2358,7 +2358,7 @@ function achImportedDates(combat,extra){
 // Derived results only. This small, replaceable, release-scoped cache is NOT an earned
 // achievement ledger and is deliberately outside the profile and backup payload.
 let achImportedProjectionCache=null,achWorkerProjection=null;
-const ACH_PROJECTION_STORAGE='midir-companion-derived-awards-v1',ACH_PROJECTION_RULES='0.4.63',ACH_PROJECTION_MAX=32768;
+const ACH_PROJECTION_STORAGE='midir-companion-derived-awards-v1',ACH_PROJECTION_RULES='0.4.63a',ACH_PROJECTION_MAX=32768;
 let achPersistentTicket=null,achProjectionGeneration=0;
 function achProjectionInputs(){return JSON.stringify([String(state.characterName||''),Intl.DateTimeFormat().resolvedOptions().locale,state.achievementCombatFacts||{},window.MIDIR_SG_OATH?.exportState?.()?.checklist?.order]);}
 function achPersistentAvailable(){try{return typeof localStorage!=='undefined'&&typeof archiveDigest==='function'&&typeof achCombatSnapshot==='function'&&typeof reportDetailsDeferred!=='undefined'&&reportDbReady&&!reportDetailsDeferred&&!reportStorageBlocked;}catch{return false;}}

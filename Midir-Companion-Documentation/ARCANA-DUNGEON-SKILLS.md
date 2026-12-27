@@ -1,6 +1,6 @@
 # Arcana Dungeon — skill and control reference
 
-**Applies to:** Arcana Companion 0.4.63.
+**Applies to:** Arcana Companion 0.4.63a.
 
 **Scope:** Dungeon-specific kit implementation and provisional tuning; see [current dungeon guide](features/24-ARCANA-DUNGEON.md) for progression and Exchange.
 

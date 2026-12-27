@@ -1,6 +1,6 @@
 # Archives, profiles and backup
 
-**Applies to:** Arcana Companion 0.4.63.
+**Applies to:** Arcana Companion 0.4.63a.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
