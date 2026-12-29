@@ -21,7 +21,7 @@ for(const f of C.FLOORS){
 }
 A.equal(total,1050);A.equal(physical,788);A.equal(doubles,262);A(traps>0);A.equal(C.SECRET_TOTAL,100);
 // Zone 2 spawns occupied rooms only when entered, keeping large maps economical.
-let s=C.makeRun(20,'as');A(s.enemies.every(e=>e.room===1));
+let s=C.makeRun(20,'as');A.equal(s.enemies.length,0);
 const r=s.f.rooms.find(r=>r.roomUnits===2&&r.enemies===2*r.baseEnemies&&r.style==='occupied');A(r);
 Object.assign(s.player,{x:r.x,y:r.y});C.entered(s,r);const enc=s.enc[r.id];A.equal(enc.spawned,r.baseEnemies);A.equal(enc.remaining,r.enemies);
 for(const e of s.enemies.filter(e=>e.room===r.id))C.damage(s,e,99999);

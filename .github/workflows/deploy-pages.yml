@@ -146,6 +146,9 @@ jobs:
           node tests/replay0481_gate3_test.js
           node tests/content0483_archive_test.js
           node tests/content0484_double_rooms_test.js
+          node tests/content0486_exploration_test.js
+          node tests/content0487_bastion_art_test.js
+          node tests/content0488_guardians_test.js
       - name: Deploy production release
         shell: bash
         env:

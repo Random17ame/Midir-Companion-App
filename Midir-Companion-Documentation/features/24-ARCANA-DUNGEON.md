@@ -1,6 +1,6 @@
 # Arcana Dungeon — The Forgotten Bastion
 
-**Applies to:** Arcana Companion 0.4.85.
+**Applies to:** Arcana Companion 0.4.88.
 
 **Scope:** Original dungeon simulation. Twenty playable floors across Zones 1 and 2; the remaining 80 floors across eight zones are planned. Dungeon combat values are provisional, not asserted live-game values.
 
@@ -10,9 +10,24 @@ Choose one of ten Arcana kits, explore connected rooms, solve mechanisms, discov
 
 The Alchemic Sharpshooter default bar places Golden Time after Urgent Shot (Q, then 9), before the infusion selector. Existing attack keys and saved custom layouts are preserved.
 
+## Zone artwork
+
+Floors 1–10 feature the Iron Citadel; floors 11–20 feature the Shattered Archives. Each zone has four ordinary room designs, two double-room designs, two guardian arenas, a corridor tile, four ordinary enemy designs, and two guardians. Enemy animation follows existing windup, strike, recovery, movement, damage and defeat timing. Guardian arenas have three times the standard room footprint without changing room counts or route topology. The entrance staircase is aligned to the artwork. All three guardian attack pose sequences now match the new mechanics. See the [atlas standard](../reference/BASTION-ATLAS-STANDARD.md) for future zones.
+
+## Guardians and phases
+
+Guardians on floors 5, 10, 15 and 20 enter phase II at 70% HP and phase III at 35% HP. They begin with two thematic minions and add one at each threshold, for a maximum of four minions per encounter. Guard and support behavior remains available to the adds; support adds cannot heal their guardian. Phases progress monotonically; large hits are not blocked by invulnerability thresholds. The arena seals after entry and opens when all enemies are defeated. The guardian bar shows HP, phase and the current attack. Attacks share their hit geometry with the displayed warning and respect existing player mitigation and travel immunity. Crowd control can interrupt an attack before its impact; an already launched pattern can finish. Damage, timings and reinforcement balance remain provisional.
+
+| Guardian | Three attack patterns | Minions |
+|---|---|---|
+| Bastion Sentinel (5) | Seismic Hammer — straight shockwave; Iron Charge — directional rush; Piston Overload — staggered circles | Ironbound Infantry, Bastion Arbalest |
+| Iron Castellan (10) | Executioner’s Sweep — two axe sweeps; Forge Eruption — vent lanes; Royal Decree — bombardment and guard charge (guardian charges if no guard is available) | Bulwark Guard, Chainkeeper |
+| Index Warden (15) | Forbidden Citation — successive sweeping beams; Closing Chapters — inward walls with a gap; Redacted Passage — delayed target circles | Inkbound Scribe, Astral Archivist |
+| Glass Archivist (20) | Prism Lance — split beams; Fracture Lattice — geometric beams; Shattered Reflections — temporary crystal projections with telegraphed rays | Shard Guardian, Ink Wraith |
+
 ## The Shattered Archives and hidden mechanisms
 
-Floors 11–20 introduce the second zone, with extended routes, mixed enemy encounters and guardians on floors 15 and 20. Existing guardian AI and provisional combat tuning are reused; unique boss mechanics remain planned. The floor-10 exit continues into floor 11, and a prior completed first-zone save unlocks checkpoint 11 without deleting its records.
+Floors 11–20 introduce the second zone, with extended routes, mixed enemy encounters and guardians on floors 15 and 20. The guardians have unique mechanics and provisional combat tuning. The floor-10 exit continues into floor 11, and a prior completed first-zone save unlocks checkpoint 11 without deleting its records.
 
 All 100 hidden caches (two per floor in Zone 1, six to ten per floor in Zone 2) now require two individually targeted skill actions. Every Arcana has its own valid recipe, using ordinary kit skills; recipes vary by floor and branch. The active rune identifies its required skill and placement. Aim at the rune, stand on the plate for self-centered skills, or cross the rune during the indicated travel skill. Charge-required attacks must meet their charge threshold. Smart Aim targets the active rune. Ordinary interaction, damage from unrelated skills, and failed/cancelled casts do not substitute for the recipe. Mechanisms are optional, and reward rolls prioritize upgrades to the skills used to unlock them. Rare unlocks remain eligible.
 
@@ -66,6 +81,15 @@ The dungeon movement joystick is larger than the camera stick in both mobile ori
 ## Movement and skill priority
 
 Ordinary joystick, keyboard and click-path movement yields to preparation and casting, then resumes when the skill releases its movement lock. Melodic Puppeteer can continue moving while puppets perform attacks. Ground-target placement and held directional charge aiming still consume the mobile movement stick for steering, and Bullet Barrage and travel skills retain their intentional movement restrictions. Independent touch capture allows skill taps while the movement joystick is held.
+
+## 0.4.86 — Expedition exploration and enemy variety
+
+- Safe entrance on all 20 floors; existing progression mechanisms still function. Staircase saves retain the current build and carry state; returning or restoring an entrance starts the chosen floor anew without decreasing the highest checkpoint.
+- Provisional tuning: merchant on 65% of floors, one rank trade per visit, 25% chance that one of the three offered upgrades has two ranks; ordinary repeatable upgrades are eligible, not rare unlocks. Earn 1/2/3/4/5 Marks at successive five-kill milestones without HP loss, capped at 5 per milestone; streak resets on floor entry or HP loss.
+- On guardian floors, an 80% chance of one early encounter in an eligible main-route chamber; the guardian escapes at 55% HP or after 22 seconds. No additional encounter-clear credit.
+- Crimson Heart may appear in a cache (2.5% roll); restores 3% of actual damage dealt. Old saved leech ranks retain their effect, but are no longer offered. Intentional healing and potions are unchanged.
+- Non-melee contact requires at least eight units of visible approach and 0.45 seconds of spawn grace, with a shared 0.8-second contact interval. Ranged attacks are directional projectiles; guards dash; support enemies heal or pull with projectiles.
+- All encounter and reward values are subject to playtesting.
 
 ## Source references
 

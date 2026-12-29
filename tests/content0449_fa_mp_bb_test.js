@@ -3,7 +3,7 @@ const A=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'
 require('../Companion Files/content-bastion.js');
 const C=global.MIDIR_BASTION_CORE,oldRandom=Math.random;
 Math.random=()=>.99;
-const setup=kit=>{const s=C.makeRun(1,kit);const [e,e2]=s.enemies.filter(e=>e.room===1);Object.assign(e,{x:8,y:150,hp:10000,max:10000});Object.assign(e2,{x:-20,y:180,hp:10000,max:10000});return [s,e,e2]};
+const setup=kit=>{const s=C.makeRun(1,kit);const [e,e2]=require("./bastion-combat-fixture")(C,s);Object.assign(e,{x:8,y:150,hp:10000,max:10000});Object.assign(e2,{x:-20,y:180,hp:10000,max:10000});return [s,e,e2]};
 function step(s,d){while(d>1e-8){const dt=Math.min(d,.05);s.t+=dt;C.combatTick(s,dt);d-=dt;}}
 function cast(s,id,a){const k=C.allSkills(s).find(k=>k.id===id);A(k,id);A(C.castArc(s,id,a),id+' cast');if(k.confirm)A(C.commitLoaded(s,a),id+' confirm');step(s,k.wind+.001);}
 let [s,e,e2]=setup('fa');A.equal(C.slotSkill(s,0).id,'watercannon');A(!C.skillsFor(s).some(k=>/fire.?bolt/i.test(k.name)));

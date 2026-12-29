@@ -2,7 +2,7 @@
 const A=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 require('../Companion Files/content-movement.js');require('../Companion Files/content-bastion.js');const C=global.MIDIR_BASTION_CORE,M=global.MIDIR_CONTENT_MOVEMENT;
 const original=Math.random;Math.random=()=>.99;
-function setup(arc='mp',boons){const s=C.makeRun(1,arc,boons);const [a,b]=s.enemies.filter(e=>e.room===1);Object.assign(a,{x:0,y:150,hp:10000,max:10000});Object.assign(b,{x:5,y:157,hp:10000,max:10000});return [s,a,b]}
+function setup(arc='mp',boons){const s=C.makeRun(1,arc,boons);const [a,b]=require("./bastion-combat-fixture")(C,s);Object.assign(a,{x:0,y:150,hp:10000,max:10000});Object.assign(b,{x:5,y:157,hp:10000,max:10000});return [s,a,b]}
 function step(s,n){while(n>1e-8){const d=Math.min(n,.02);s.t+=d;C.combatTick(s,d);n-=d}}
 function cast(s,id,q){A(C.castArc(s,id,q),id);if(s.r.loaded)A(C.commitLoaded(s,q),id+' confirm')}
 const q={x:0,y:150};let [s,a,b]=setup();A.deepEqual(C.skillsFor(s).map(k=>k.id),['actseven','downbeat','tempo','actfour','actsix','acttwo','actone','chorus','moving','livewire','showstopper']);A.equal(C.slotSkill(s,7).id,'chorus');

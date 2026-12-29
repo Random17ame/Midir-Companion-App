@@ -1,7 +1,7 @@
 'use strict';
 const A=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 require('../Companion Files/content-bastion.js');const C=global.MIDIR_BASTION_CORE, G=C.AG;
-const setup=(kit='ag',boons)=>{let s=C.makeRun(1,kit,boons),[e,e2]=s.enemies.filter(e=>e.room===1);Object.assign(e,{x:10,y:150,hp:1000,max:1000});Object.assign(e2,{x:-45,y:150,hp:1000,max:1000});return [s,e,e2]};
+const setup=(kit='ag',boons)=>{let s=C.makeRun(1,kit,boons),[e,e2]=require("./bastion-combat-fixture")(C,s);Object.assign(e,{x:10,y:150,hp:1000,max:1000});Object.assign(e2,{x:-45,y:150,hp:1000,max:1000});return [s,e,e2]};
 const step=(s,n)=>{s.t+=n;C.combatTick(s,n)};
 const cast=(s,id,a)=>{const k=C.skillsFor(s).find(k=>k.id===id);A(k,id);A(C.castArc(s,id,a),id);if(k.confirm)A(C.commitLoaded(s,a),id+' confirmation');step(s,k.wind+.001)};
 let [s,e,e2]=setup();A.equal(s.r.bullets,G.bulletMax);A.equal(G.bulletMax,20);A.equal(C.ammoDisplay(s).filled.length,20);A(C.ammoDisplay(s).filled.every(Boolean));A(!C.ammoDisplay(s).low);
@@ -18,7 +18,7 @@ console.log('PASS ordinary ammunition: 20 segments, low warning, all Dual Gun co
 A.equal(C.AUTO_RELOAD_CHANCE,.07);A(!C.rollAutoReload(s,()=>.07));A(C.rollAutoReload(s,()=>.069));A(C.boonOptions(s).some(k=>k.id==='autoReload'));A(!C.applyBoon(s,'autoReload'));s.pending=true;A(C.applyBoon(s,'autoReload'));A.equal(s.boons.autoReload,true);A(!C.skillsFor(s).some(k=>k.id==='reload'));A(!C.castArc(s,'reload'));for(const k of C.skillsFor(s))A.equal(C.skillSlot(s,k),slots.find(x=>x[0]===k.id)[1]);A(!C.rollAutoReload(s,()=>0));A(!C.boonOptions(s).some(k=>k.id==='autoReload'));
 s.r.bullets=1;s.r.energy=100;cast(s,'shot',e);A.equal(s.r.bullets,18);A.equal(s.r.energy,100);s.r.bullets=2;step(s,1);cast(s,'shot',e);A.equal(s.r.bullets,20);s.r.bullets=6;cast(s,'storm');A.equal(s.r.bullets,12);cast(s,'way');step(s,G.wayDuration+1);A.equal(s.r.bullets,20);
 let next=C.makeRun(2,'ag',s.boons);A(next.boons.autoReload);A(!C.skillsFor(next).some(k=>k.id==='reload'));A.equal(next.r.bullets,20);A(!C.makeRun(1,'sg',s.boons).boons.autoReload);A(!C.rollAutoReload(C.makeRun(1,'sg'),()=>0));
-[s,e,e2]=setup();let secret=s.f.rooms.find(r=>r.puzzle?.kind==='secret');const old=Math.random;let roll=0;Math.random=()=>[0,.5,.5,.5,0,0][roll++]??0;try{C.finishPuzzle(s,secret)}finally{Math.random=old}A(s.pending);A(C.boonOptions(s).some(b=>b.id==='autoReload'));A(C.applyBoon(s,'power'));A(!s.boons.autoReload);A(!s.relicAutoOffered);A(!C.boonOptions(s).some(b=>b.id==='autoReload'));
+[s,e,e2]=setup();let secret=s.f.rooms.find(r=>r.puzzle?.kind==='secret');const old=Math.random;let roll=0;Math.random=()=>[0,.5,.5,.5,.5,0,0][roll++]??0;try{C.finishPuzzle(s,secret)}finally{Math.random=old}A(s.pending);A(C.boonOptions(s).some(b=>b.id==='autoReload'));A(C.applyBoon(s,'power'));A(!s.boons.autoReload);A(!s.relicAutoOffered);A(!C.boonOptions(s).some(b=>b.id==='autoReload'));
 console.log('PASS rare one-time upgrade: actual secret roll, non-repeatable, no levels, rollover, instant pre/post-exhaustion refill, unchanged skill slots');
 [s]=setup('sg');A.deepEqual(C.virtueDisplay(s),{percent:0,full:false});s.r.virtue=49.5;A.deepEqual(C.virtueDisplay(s),{percent:49.5,full:false});s.r.virtue=100;A.deepEqual(C.virtueDisplay(s),{percent:100,full:true});
 [s]=setup('ev');A.deepEqual(C.vanguardDisplay(s),{shells:15,pressure:0,shellFill:.5,pressureFill:0});s.r.shells=3;s.r.pressure=82;A.deepEqual(C.vanguardDisplay(s),{shells:3,pressure:82,shellFill:.1,pressureFill:.82});

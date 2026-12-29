@@ -21,7 +21,7 @@ for(const f of C.FLOORS){
 }
 let s=C.makeRun(1,'ek'),r=s.f.rooms[0];C.entered(s,r);assert.equal(s.enemies.filter(e=>e.room===1).length,r.enemies);for(let e of s.enemies.filter(e=>e.room===1))C.damage(s,e,1000);assert.equal(s.enc[1].remaining,0);
 assert(!C.open(s,s.geo.halls[0]));Object.assign(s.player,C.puzzleSpot(r));assert(C.attemptPuzzle(s,r,'skill'));assert(C.open(s,s.geo.halls[0]));
-s=C.makeRun(1,'as');C.tick(s,.1);assert(s.visited.has(1));let e=s.enemies.find(e=>e.room===1);Object.assign(e,{x:s.player.x+6,y:s.player.y,next:0});C.tick(s,.1);assert(e.wind);let hp=s.player.hp;s.jumpUntil=s.t+3;C.tick(s,2);assert.equal(s.player.hp,hp);
+s=C.makeRun(1,'as');C.tick(s,.1);assert(s.visited.has(1));let e=require("./bastion-combat-fixture")(C,s)[0];Object.assign(e,{x:s.player.x+6,y:s.player.y,next:0,visibleTravel:10});C.tick(s,.1);assert(e.wind);let hp=s.player.hp;s.jumpUntil=s.t+3;C.tick(s,2);assert.equal(s.player.hp,hp);
 s=C.makeRun(10,'dd');assert(!C.allRequired(s));for(const r of s.f.rooms)if(r.puzzle?.kind!=='secret'&&r.puzzle)s.solved.add(r.id);assert(!C.allRequired(s));s.enc[s.f.boss].remaining=0;assert(C.allRequired(s));
 for(const file of ['index.html','Arcana Companion.html','Midir Companion.html'])assert(fs.readFileSync(require('path').join(__dirname,'..',file),'utf8').includes('data-page="bastion"'));
 console.log('PASS 1050 room units, 788 physical rooms, 160 puzzles, all physical passage crossings and closed-gate collision, reachability, combat, utility, dodge, boss requirement and tab launchers');

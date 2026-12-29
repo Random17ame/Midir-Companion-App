@@ -79,7 +79,11 @@ function playerHealth(r,p,a){
  const hp=timeline(modern?p.health.hp:target?.hp,h=>h.source==='disappear'?{value:null,maxHp:null}:finite(h.currentHp)&&finite(h.maxHp)&&Number(h.maxHp)>0?{value:100*Number(h.currentHp)/Number(h.maxHp),maxHp:Number(h.maxHp)}:null,!modern);
  const overshield=timeline(p.health?.overshield,h=>h.source==='disappear'||h.active===null?{active:null,capacity:null}:typeof h.active==='boolean'?{active:h.active,capacity:h.active&&finite(h.capacity)?Math.max(0,Number(h.capacity)):h.active?null:0}:null);
  const conditions=(p.conditions||[]).filter(c=>[1,5].includes(Number(c.conditionId))&&finite(c.start)&&finite(c.end)&&c.end>=start&&c.start<=a.end).map(c=>({status:Number(c.conditionId),t:Number(c.start)-start,end:Number(c.end)-start}));
- return {hp,overshield,conditions};
+ // A new encounter starts alive, including automatic revives between attempts.
+ const previousLife=[...(p.deathTimes||[]).filter(t=>finite(t)&&Number(t)<start).map(t=>({t:Number(t),dead:true})),...(p.reviveTimes||[]).filter(t=>finite(t)&&Number(t)<start).map(t=>({t:Number(t),dead:false}))].sort((a,b)=>a.t-b.t||Number(b.dead)-Number(a.dead)).at(-1);
+ const initial=hp[upper(hp,0)-1],reset=initial?.value!==null&&initial?.value<=0||previousLife?.dead&&(!initial||initial.value===null||initial.t+start<previousLife.t);
+ if(reset){while(hp.length&&hp[0].t<=0)hp.shift();hp.unshift({t:0,value:100,maxHp:initial?.maxHp??null});}
+ return {hp,overshield:reset?overshield.filter(q=>q.t>=0):overshield,conditions:reset?conditions.filter(q=>q.t>=0):conditions};
 }
 function healthAt(p,t,death){
  const sample=p.hp?.[upper(p.hp||[],t)-1],valid=sample&&sample.value!==null&&(!death||death.dead||sample.t>=death.t),shield=p.overshield?.[upper(p.overshield||[],t)-1],shieldValid=shield&&(!death||shield.t>=death.t)&&!death?.dead;
@@ -221,18 +225,22 @@ function g2Player(model,p,i,t,arena){
 }
 // Gate 3: the five Shard of Solace race slots are reused outside the halo
 // mechanics. Restrict recognition to the boss HP gate and actual wave visits.
-const G3_ARENA=Object.freeze({x:0,y:0,radius:226}),G3_SCALE=.25,G3_WALL_RADIUS=94,G3_ORBIT=65,G3_ROTATION=.085,G3_CIRCLE=27;
+const G3_ARENA=Object.freeze({x:0,y:0,radius:226}),G3_SCALE=.25,G3_WALL_RADIUS=94,G3_ORBIT=65,G3_ROTATION=.085,G3_CIRCLE=20;
 const G3_ATTACKS={52401:'laser',52402:'circle',52403:'storm',52400:'shot',52406:'wings'};
 function g3Phases(r,a){
  const start=a.start,duration=a.end-start,boss=(r.targets||[]).find(q=>Number(q.raceId)===7603&&a.targetIds.map(id).includes(id(q.entityId)));
  if(!boss)return [];
  const hp=(boss.hp||[]).filter(h=>finite(h.time)&&finite(h.currentHp)&&Number(h.maxHp)>0&&h.time<=a.end).map(h=>({t:Number(h.time)-start,value:clamp(h.currentHp/h.maxHp,0,1)})).sort((a,b)=>a.t-b.t);
- const hits=new Map();for(const h of r.damageHitEvents||[]){const t=Number(h.relativeMs)/1000-start;if(t<0||t>duration||!Number.isFinite(t)||Number(h.damage)<=0)continue;const list=hits.get(id(h.targetId))||[];list.push(t);hits.set(id(h.targetId),list);}
+ const hits=new Map();for(const h of r.damageHitEvents||[]){const t=Number(h.relativeMs)/1000-start;if(t<0||t>duration||!Number.isFinite(t)||Number(h.damage)<=0)continue;const list=hits.get(id(h.targetId))||[];list.push({t,damage:Number(h.damage)});hits.set(id(h.targetId),list);}
  const shards=(r.targets||[]).filter(q=>Number(q.raceId)>=7604&&Number(q.raceId)<=7608&&finite(q.firstSeen)&&q.firstSeen<=a.end&&Number(q.lastSeen??q.firstSeen)>=start).map(q=>{
-  const samples=(q.hp||[]).filter(h=>finite(h.time)&&finite(h.currentHp)&&Number(h.maxHp)>0&&h.time<=a.end).map(h=>({t:Number(h.time)-start,value:clamp(h.currentHp/h.maxHp,0,1)})).sort((a,b)=>a.t-b.t);
-  const t=Math.max(0,Math.min(Number(q.firstSeen)-start,samples[0]?.t??Infinity)),hit=(hits.get(id(q.entityId))||[]).sort((a,b)=>a-b),zero=samples.find(h=>h.t>=t&&h.value===0)?.t??null;
-  const death=zero===null?null:Math.max(zero,...hit.filter(v=>v>=zero&&v<zero+1));
-  return {id:id(q.entityId),index:Number(q.raceId)-7604,t,hp:samples,death,first:hit[0]??Infinity,last:hit.at(-1)??null,seenEnd:clamp(Number(q.lastSeen??a.end)-start,t,duration)};
+  const samples=(q.hp||[]).filter(h=>finite(h.time)&&finite(h.currentHp)&&Number(h.maxHp)>0&&h.time<=a.end).map(h=>({t:Number(h.time)-start,value:clamp(h.currentHp/h.maxHp,0,1),currentHp:Number(h.currentHp)})).sort((a,b)=>a.t-b.t);
+  const t=Math.max(0,Math.min(Number(q.firstSeen)-start,samples[0]?.t??Infinity)),hit=(hits.get(id(q.entityId))||[]).sort((a,b)=>a.t-b.t),times=hit.map(h=>h.t),zero=samples.find(h=>h.t>=t&&h.value===0)?.t??null;
+  const death=zero===null?null:Math.max(zero,...times.filter(v=>v>=zero&&v<zero+1));
+  // Around the detonation deadline, zero HP alone is not a kill. Compare
+  // the damage in the final sampled HP interval with its remaining HP.
+  const positive=zero===null?null:samples.findLast(h=>h.t<=zero&&h.value>0);
+  const finishing=!!positive&&hit.some(h=>h.t>=zero-1.5&&h.t<zero+1)&&hit.filter(h=>h.t>=positive.t&&h.t<zero+1).reduce((n,h)=>n+h.damage,0)>=positive.currentHp;
+  return {id:id(q.entityId),index:Number(q.raceId)-7604,t,hp:samples,death,finishing,first:times[0]??Infinity,last:times.at(-1)??null,seenEnd:clamp(Number(q.lastSeen??a.end)-start,t,duration)};
  }).sort((a,b)=>a.t-b.t||a.index-b.index);
  const phases=[];
  for(const threshold of [80,60,40]){
@@ -245,26 +253,48 @@ function g3Phases(r,a){
   const waves=[],count=threshold===40?5:3,phase={threshold,kind:threshold===60?'walls':'tethers',t:pool[0].t,end:exit,waves,deaths:[]};
   for(const q of pool){
    let wave=waves.at(-1);
-   if(!wave||q.t-wave.t>5||wave.halos.some(h=>h.index===q.index)){
+   if(!wave||q.t-wave.t>5||(threshold===60&&wave.halos.some(h=>h.index===q.index))){
     if(threshold===60&&waves.length)break;
     wave={t:q.t,halos:[],index:waves.length};waves.push(wave);
    }
    wave.halos.push({...q});
   }
-  const defeated=new Set();
+  let remaining=count;
   for(const [i,w] of waves.entries()){
+   if(remaining===0){waves.length=i;break;}
    // Slots not present in an export have no fabricated HP or damage. A
    // missing initial halo is still drawn because the phase count is known.
-   const known=new Set(w.halos.map(q=>q.index)),limit=threshold===60?exit:Math.min(exit,w.t+25,waves[i+1]?.t??Infinity);
-   for(let j=0;j<count;j++)if(!known.has(j)&&!defeated.has(j))w.halos.push({id:'halo-slot:'+threshold+':'+i+':'+j,index:j,t:w.t,hp:[],death:null,first:Infinity,last:null,seenEnd:limit,placeholder:true});
+   const limit=threshold===60?exit:Math.min(exit,w.t+25,waves[i+1]?.t??Infinity),
+    max=threshold===60?exit:Math.min(exit,w.t+27,waves[i+1]?.t??Infinity);
+   // Race IDs are reallocated each cycle. Count actual defeated entities,
+   // not distinct races across the phase. Never exceed the remaining budget.
+   const unique=new Map();for(const q of w.halos)if(!unique.has(q.id))unique.set(q.id,q);
+   w.halos=[...unique.values()];
+   for(const q of w.halos){
+    const zero=q.death;
+    if(zero!==null&&(zero>max||threshold!==60&&zero>=w.t+23.5&&!q.finishing)){
+     q.death=null;
+     if(threshold!==60&&zero<=max)q.explosion=zero;
+    }
+   }
+   if(threshold!==60&&w.halos.length>remaining){
+    w.halos.sort((a,b)=>Number(b.death!==null)-Number(a.death!==null)||a.t-b.t||a.first-b.first);
+    w.halos=w.halos.slice(0,remaining);
+   }
+   const known=new Set();
+   for(const q of w.halos){
+    if(known.has(q.index))q.index=Array.from({length:count},(_,j)=>j).find(j=>!known.has(j));
+    known.add(q.index);
+   }
+   for(let j=0;j<count&&w.halos.length<remaining;j++)if(!known.has(j)){
+    known.add(j);w.halos.push({id:'halo-slot:'+threshold+':'+i+':'+j,index:j,t:w.t,hp:[],death:null,first:Infinity,last:null,seenEnd:limit,placeholder:true});
+   }
    const rand=seeded(a.targetIds.join(':')+':'+threshold+':'+i),offset=rand()*TAU;
-   const positions=Array.from({length:count},(_,j)=>polar(offset+j*TAU/count+(rand()-.5)*.26,108+rand()*45));
+   const positions=Array.from({length:count},(_,j)=>polar(offset+j*TAU/count+(rand()-.5)*.26,78+rand()*28));
    for(const q of w.halos){
     q.pos=positions[q.index];
-    const max=threshold===60?exit:Math.min(exit,w.t+27,waves[i+1]?.t??Infinity);
-    if(q.death!==null&&q.death>max)q.death=null; // later ordinary combat does not extend a wave
-    q.end=q.death??limit;
-    if(q.death!==null)defeated.add(q.index);
+    q.end=q.death??q.explosion??limit;
+    if(q.death!==null)remaining--;
    }
    w.halos.sort((a,b)=>a.index-b.index);w.activate=threshold===60?w.t:w.t+5;
    w.end=Math.min(exit,Math.max(w.t,...w.halos.map(q=>q.end)));
@@ -326,7 +356,7 @@ function g3Prepare(phases,people,ids){
     // Prefer an unresolved halo near the scheduled detonation. Only recorded
     // deaths change the replay's choreography; no geometry can create deaths.
     const candidates=w.halos.filter(q=>q.death===null&&q.t<=e.t&&e.t<=q.end+1&&Math.abs(e.t-(w.t+25))<=8);
-    if(candidates.length){const q=candidates.find(q=>q.id===first?.targetId)||candidates[0];q.end=e.t;q.explosion=e.t;phase.deaths.push({player:p.id,t:e.t,kind:'tether',halo:q.id});}
+    if(candidates.length){const q=candidates.find(q=>q.id===first?.targetId)||candidates.find(q=>q.explosion!==undefined&&Math.abs(q.explosion-e.t)<=1)||candidates[0];if(q.explosion===undefined){q.end=e.t;q.explosion=e.t;}phase.deaths.push({player:p.id,t:e.t,kind:'tether',halo:q.id});}
     else {const near=w.halos.filter(q=>q.t<=e.t&&q.end>=e.t&&q.end-e.t<=2);if(near.length){const q=near.find(q=>q.id===first?.targetId)||near[0];phase.deaths.push({player:p.id,t:e.t,kind:'tether',halo:q.id});}}
    }
   }
@@ -336,7 +366,9 @@ function g3Prepare(phases,people,ids){
     const ids=new Set(w.halos.map(q=>q.id)),events=p.hitTrack.filter(h=>ids.has(h.targetId)&&h.t>=w.t&&h.t<=w.end+.55),route=[];
     // Simultaneous splash is represented as damage, but movement uses
     // one dominant target per simultaneous impact timestamp.
-    for(const h of events){const last=route.at(-1);if(last&&Math.abs(h.t-last.t)<1e-5){if(h.damage>last.damage)Object.assign(last,{id:h.targetId,damage:h.damage});}else route.push({id:h.targetId,t:h.t,damage:h.damage});}
+    for(const h of events){const last=route.at(-1),ranged=phase.kind==='tethers'&&['as','dd','ag','fa','hs'].includes(p.arc);
+     if(ranged&&last&&h.targetId!==last.id&&h.t-last.t<=1.35)continue;
+     if(last&&Math.abs(h.t-last.t)<1e-5){if(h.damage>last.damage)Object.assign(last,{id:h.targetId,damage:h.damage});}else route.push({id:h.targetId,t:h.t,damage:h.damage});}
     w.routes[p.id]=route;
     if(phase.kind==='tethers'){
      const death=phase.deaths.find(e=>e.player===p.id&&e.kind==='tether'&&e.t>=w.t&&e.t<=w.end+.55);
@@ -406,7 +438,7 @@ function build(r,a,{arcana=()=>null,icon=()=>null,me=null,debuffAnalysis=null}={
  const incoming=(r.damageTakenEvents||[]).filter(h=>within(h)&&(Number(h.damage)>0||Number(h.manaDamage)>0));
  const explicit=(r.skillUseEvents||[]).filter(h=>within(h)&&(!h.targetId||combatTargets.has(id(h.targetId))));
  const people=(r.players||[]).filter(p=>p.entityId&&p.name&&!/^\d+$/.test(p.name)).map(p=>{
-  const pid=id(p.entityId),life=[...(p.deathTimes||[]).filter(finite).map(t=>({t:Number(t)-start,dead:true})),...(p.reviveTimes||[]).filter(finite).map(t=>({t:Number(t)-start,dead:false}))].filter(e=>e.t<=duration).sort((a,b)=>a.t-b.t||Number(b.dead)-Number(a.dead));
+  const pid=id(p.entityId),life=[...(p.deathTimes||[]).filter(finite).map(t=>({t:Number(t)-start,dead:true})),...(p.reviveTimes||[]).filter(finite).map(t=>({t:Number(t)-start,dead:false}))].filter(e=>e.t>=0&&e.t<=duration).sort((a,b)=>a.t-b.t||Number(b.dead)-Number(a.dead));
   const hits=rawHits.filter(h=>id(h.playerId)===pid),uses=explicit.filter(h=>id(h.playerId)===pid);
   const reduced={...r,players:[{...p,skills:[...(p.skills||[]),...hits.filter(h=>h.skillName).map(h=>({skillId:h.skillId,name:h.skillName}))]}],damageHitEvents:hits,skillUseEvents:uses,skillObservations:[],targets:[]};
   const rules=g.MIDIR_SKILL_USES,recognized=rules.recognize(reduced,pid,{start,end:a.end,targetIds:[...combatTargets],rules:Object.fromEntries([...new Set([...hits,...uses].map(h=>id(h.skillId)))].map(id=>[id,{cooldown:0}])),resetTimes:[...(p.deathTimes||[]),...(Array.isArray(r.timeShift)?r.timeShift:[]).filter(e=>id(e.playerId)===pid).flatMap(e=>(e.usesAtMs||[]).map(ms=>Number(ms)/1000-Number(r.sessionStart))).filter(Number.isFinite)]});
@@ -632,6 +664,13 @@ function frame(scene,w,h,arena,reserve=66){
  const zoom=Math.min(3.0,w/Math.max(94,maxX-minX),(h-reserve)/Math.max(100,maxY-minY));
  return {zoom,x:(minX+maxX)/2,y:(minY+maxY)/2,screenY:(h-reserve)/2};
 }
+function replayReachShape(scene,shape,p,b){
+ if(!shape||scene.gate!==3||scene.g3?.kind!=='tethers'||!['as','dd','ag','fa','hs'].includes(p.arc)||!(scene.halos||[]).some(q=>q.id===b.id))return shape;
+ const d=Math.hypot(b.x-p.x,b.y-p.y)+5;
+ if(shape.kind==='cone'||shape.kind==='circle'&&shape.center!=='target')return {...shape,radius:Math.max(shape.radius,d/2)};
+ if(shape.kind==='rect'&&shape.center!=='target')return {...shape,length:Math.max(shape.length,d)};
+ return shape;
+}
 function hitShape(ctx,shape,p,b){
  if(!shape)return;
  const v=Math.atan2(b.y-p.y,b.x-p.x),s=shape,scale=2;let origin=s.center==='self'?p:s.center==='target'?b:p;
@@ -827,7 +866,7 @@ function draw(ctx,scene,w,h,A,B,reserve=66){
  const arena=scene.gate===3?G3_ARENA:scene.gate===2?G2_ARENA:A.ARENA,cam=frame(scene,w,h,arena,reserve);ctx.clearRect(0,0,w,h);if(scene.gate===2)g2World(ctx,scene,w,h,cam);else if(scene.gate===3)g3World(ctx,scene,w,h,cam);ctx.save();ctx.translate(w/2,cam.screenY);ctx.scale(cam.zoom,cam.zoom);ctx.translate(-cam.x,-cam.y);if(scene.gate===3)g3Floor(ctx,scene);else if(scene.gate!==2){A.paintArenaFloor(ctx);pizzaFloor(ctx,scene,A.ARENA);}
  const living=scene.people.filter(p=>!p.dead);
  for(const e of effectsAt(scene,B))paintEffect(ctx,e);
- for(const p of living)for(const e of p.impacts.slice(-5)){const target=targetFor(scene,e),shape=B?.replayHitbox(p.arc,e.name);if(target&&!shape?.duration&&!shape?.bursts)hitShape(ctx,shape,g3ImpactOrigin(scene,p,e),target);}
+ for(const p of living)for(const e of p.impacts.slice(-5)){const target=targetFor(scene,e),shape=B?.replayHitbox(p.arc,e.name);if(target&&!shape?.duration&&!shape?.bursts)hitShape(ctx,replayReachShape(scene,shape,p,target),g3ImpactOrigin(scene,p,e),target);}
  const giants=(scene.giants||[]).filter(q=>q.alive||q.death!==null&&scene.t>=q.death&&scene.t<q.death+.5);
  const objects=(scene.objects||[]).filter(q=>q.kind==='minerals');
  
@@ -868,7 +907,7 @@ function draw(ctx,scene,w,h,A,B,reserve=66){
  ctx.restore();
 }
 function mount(host,model,{tr=s=>s,valid=()=>true}={}){
- const A=g.MIDIR_VERTRAG_ARENA,B=g.MIDIR_BASTION_CORE,canvas=host.querySelector('canvas'),ctx=canvas.getContext('2d'),slider=host.querySelector('input[type=range]'),play=host.querySelector('[data-replay-play]'),speed=host.querySelector('select'),stamp=host.querySelector('[data-replay-time]'),hp=host.querySelector('[data-replay-hp]'),status=host.querySelector('[data-replay-status]'),bar=host.querySelector('[data-replay-hp-bar]'),formLabel=host.querySelector('[data-replay-form]'),giantHud=host.querySelector('[data-replay-giants]'),debuffHud=host.querySelector('[data-replay-debuffs]'),overlay=host.querySelector('.combat-replay-overlay');
+ const A=g.MIDIR_VERTRAG_ARENA,B=g.MIDIR_BASTION_CORE,canvas=host.querySelector('canvas'),ctx=canvas.getContext('2d'),slider=host.querySelector('input[type=range]'),play=host.querySelector('[data-replay-play]'),speed=host.querySelector('select'),stamp=host.querySelector('[data-replay-time]'),hp=host.querySelector('[data-replay-hp]'),status=host.querySelector('[data-replay-status]'),bar=host.querySelector('[data-replay-hp-bar]'),formLabel=host.querySelector('[data-replay-form]'),debuffHud=host.querySelector('[data-replay-debuffs]'),overlay=host.querySelector('.combat-replay-overlay');
  let t=0,playing=false,last=0,raf=0,disposed=false,paintAt=0,debuffKey='';
  const maxDebuffs=Math.max(0,...Object.entries(model.debuffs?.tracks||{}).flatMap(([target,track])=>track.map(c=>debuffsAt(model,target,c.t).length)));
  if(model.gate===2){g.MIDIR_GATE2_ARENA?.preload();g.MIDIR_BRONTANAS_ART?.preload();g.MIDIR_BRONTANAS_VFX?.prewarm();}
@@ -878,13 +917,13 @@ function mount(host,model,{tr=s=>s,valid=()=>true}={}){
  const cssWidth=Math.max(1,canvas.clientWidth),iconSize=cssWidth<480?19:23,perRow=Math.max(1,Math.floor((Math.min(cssWidth*.82,560)-20+3)/(iconSize+3))),maxRows=Math.ceil(maxDebuffs/perRow),stableHeight=50+(maxRows?maxRows*(iconSize+3)+3:0);
  const reserve=Math.min(canvas.height*.45,Math.max(66,(Math.max(overlay?.offsetHeight||0,stableHeight)+6)*canvas.width/cssWidth));
  draw(ctx,s,canvas.width,canvas.height,A,B,reserve);slider.value=t;stamp.textContent=clock(t)+' / '+clock(model.duration);formLabel.textContent=['brontanas','midir'].includes(s.form)?'':s.form==='axe'?tr('Axe'):tr('Knuckles');const percent=s.hp===null?'—':(s.hp*100).toFixed(1)+'%';hp.textContent=percent;bar.style.width=(s.hp===null?0:s.hp*100)+'%';bar.parentElement.setAttribute('aria-valuetext',percent);if(s.hp===null)bar.parentElement.removeAttribute('aria-valuenow');else bar.parentElement.setAttribute('aria-valuenow',(s.hp*100).toFixed(1));
- status.textContent=s.g3?s.g3.threshold+'% · '+tr(s.g3.kind==='walls'?'Rotating halos':'Halo tethers')+(s.wave&&s.g3.kind==='tethers'?' · '+tr('Wave')+' '+(s.wave.index+1):''):s.g2&&t>=s.g2.t&&t<=s.g2.end?s.g2.threshold+'% · '+tr(s.g2.kind==='vortex'?'Vortex':s.g2.breath?'Rush + Breath':'Storm Rush'):s.g2&&s.g2.kind==='vortex'&&t<s.g2.t?tr('Approaching sanctuaries'):s.phase?tr('Ancient Giants'):s.mechanic?.kind==='minerals'?tr('Elevated Ground'):s.pizza?tr('Pizza')+' · '+s.pizza.wave+'/10'+(s.people.find(p=>p.lead)?' · '+tr('Pizza lead')+': '+s.people.find(p=>p.lead).name:''):s.attack&&t>=s.attack.t?s.attack.name:'';
- giantHud.hidden=!s.phase;for(const tile of giantHud.querySelectorAll('[data-giant-index]')){const q=s.giants.find(g=>g.index===Number(tile.dataset.giantIndex)),value=tile.querySelector('strong'),fill=tile.querySelector('i');tile.hidden=!q;if(q){value.textContent=q.hp===null?'—':Math.round(q.hp*100)+'%';fill.style.width=(q.hp===null?0:q.hp*100)+'%';tile.classList.toggle('defeated',q.death!==null&&s.t>=q.death);}}};
+ if(status)status.textContent=s.g3?s.g3.threshold+'% · '+tr(s.g3.kind==='walls'?'Rotating halos':'Halo tethers')+(s.wave&&s.g3.kind==='tethers'?' · '+tr('Wave')+' '+(s.wave.index+1):''):s.g2&&t>=s.g2.t&&t<=s.g2.end?s.g2.threshold+'% · '+tr(s.g2.kind==='vortex'?'Vortex':s.g2.breath?'Rush + Breath':'Storm Rush'):s.g2&&s.g2.kind==='vortex'&&t<s.g2.t?tr('Approaching sanctuaries'):s.phase?tr('Ancient Giants'):s.mechanic?.kind==='minerals'?tr('Elevated Ground'):s.pizza?tr('Pizza')+' · '+s.pizza.wave+'/10'+(s.people.find(p=>p.lead)?' · '+tr('Pizza lead')+': '+s.people.find(p=>p.lead).name:''):'';
+};
  const pause=()=>{playing=false;last=0;play.textContent=tr('Play');};
  const loop=now=>{if(disposed||!host.isConnected||!valid()){dispose();return;}if(document.hidden)pause();if(playing){if(last)t=clamp(t+Math.min(.1,(now-last)/1000)*Number(speed.value),0,model.duration);last=now;if(t>=model.duration)pause();}if(!document.hidden&&now-paintAt>=1000/(playing?30:4)){repaint();paintAt=now;}raf=requestAnimationFrame(loop);};
  const dispose=()=>{disposed=true;cancelAnimationFrame(raf);pause();document.removeEventListener('visibilitychange',visibility);};
  const visibility=()=>{if(document.hidden)pause();};
  slider.max=model.duration;slider.value=0;slider.oninput=()=>{t=Number(slider.value);last=0;repaint()};play.onclick=()=>{if(playing)pause();else{if(t>=model.duration)t=0;playing=true;last=0;play.textContent=tr('Pause');}};document.addEventListener('visibilitychange',visibility);repaint();raf=requestAnimationFrame(loop);return dispose;
 }
-g.MIDIR_COMBAT_REPLAY=Object.freeze({build,layout,frame,range,attacks,GIANT_INDEX,mount,draw,effectsAt,pizzaAt,buildDebuffs,debuffsAt,G2_ARENA,G3_ARENA,g2Contains,g2Hazards,g2BreathPoints,g3Phases,g3Geometry,wallAngle,wallMembership,wallSafePoint,healthAt});
+g.MIDIR_COMBAT_REPLAY=Object.freeze({build,layout,frame,range,attacks,GIANT_INDEX,mount,draw,effectsAt,pizzaAt,buildDebuffs,debuffsAt,G2_ARENA,G3_ARENA,g2Contains,g2Hazards,g2BreathPoints,g3Phases,g3Geometry,wallAngle,wallMembership,wallSafePoint,healthAt,replayReachShape});
 })(window);

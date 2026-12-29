@@ -1,5 +1,21 @@
 # Verification ledger
 
+## 0.4.88 — Guardians of the Forgotten Bastion
+
+- PASS: production Pages staging (540 public files; 122,186,859 bytes), all 117 deployment commands (115 tests plus staging and file check). Guardian validation: twelve attack plans, phase thresholds, minion lifecycle, encounter locks, damage and telegraph geometry, interrupt behavior, 120 attack/Arcana safe-position cases, twelve representative normal-movement escapes, and 36 canvas render paths. Manual device playthrough and hosted deployment not performed. Combat tuning remains provisional.
+
+## 0.4.87 — Bastion Artwork
+
+- PASS: production Pages staging (540 public files; 122,174,699 bytes), all 116 deployment commands (114 test commands plus staging and file check). Atlas validation: two 2048 × 2048 WebP images, 132 nonoverlapping animation cells, twenty floors with valid room and enemy variants, three-times-area guardian arenas and unchanged room topology. Native canvas previews exercised both themes. Chromium/device playthrough and hosted deployment were not performed.
+
+## 0.4.86a — Maintenance release
+
+- PASS: production Pages staging (538 public files; 120,507,935 bytes), all 113 deployment test commands, and additional regression checks across 17,040 replay frames from four completed encounters. No manual browser playthrough or hosted deployment performed.
+
+## 0.4.86 — Bastion Exploration
+
+- PASS: production Pages staging (538 public files; 120,506,530 bytes), all 113 deployment test commands, safe entrances on 20 floors, no room-clear healing, streak Mark awards, relic trading, staircase build/resource retention, guardian retreat, contact grace and directional attacks. Rechecked affected dungeon tests after final tuning. No manual desktop/mobile playthrough or hosted deployment was performed; combat and reward balance remain provisional.
+
 ## 0.4.85 — Hidden Room Expansion
 
 - PASS: production Pages staging (538 public files; 120,491,748 bytes), all 112 deployment test commands, 1,050 weighted room units, 788 connected and nonoverlapping physical chambers, 262 double rooms, all original room positions, 60 prior cache IDs and passage topology retained, 40 added concealed branches, exact rounded 1:10 density beyond floor 10, all 1,000 cache/Arcana combinations, 50- and 100-cache achievement thresholds, and preserved per-floor universal legendary odds. No manual desktop/mobile playthrough or hosted deployment was performed; reward and encounter pacing remain provisional.

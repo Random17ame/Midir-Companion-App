@@ -1,7 +1,7 @@
 'use strict';
 const A=require('node:assert/strict');require('../Companion Files/content-bastion.js');const C=global.MIDIR_BASTION_CORE;
 const near=(a,b)=>A(Math.abs(a-b)<1e-6,`${a} != ${b}`);
-const setup=(kit='ag')=>{let s=C.makeRun(1,kit),[e,e2]=s.enemies.filter(e=>e.room===1);Object.assign(e,{x:15,y:150,hp:1000,max:1000});Object.assign(e2,{x:-45,y:150,hp:1000,max:1000});return [s,e,e2]};
+const setup=(kit='ag')=>{let s=C.makeRun(1,kit),[e,e2]=require("./bastion-combat-fixture")(C,s);Object.assign(e,{x:15,y:150,hp:1000,max:1000});Object.assign(e2,{x:-45,y:150,hp:1000,max:1000});return [s,e,e2]};
 const step=(s,n)=>{s.t+=n;C.combatTick(s,n)};
 const cast=(s,id,a)=>{let k=C.skillsFor(s).find(k=>k.id===id);A(k,id);A(C.castArc(s,id,a),id);if(k.confirm)A(C.commitLoaded(s,a),id+' confirm');step(s,k.wind+.001)};
 let [s,e,e2]=setup();A(C.castArc(s,'barrage',e));A(e.hp<1000);A.equal(e2.hp,1000);s.r.aim=e2;step(s,.6);A(e2.hp<1000);A(C.endBarrage(s));near(s.r.energy,60);let short=s.r.cd.barrage-s.t;A(short<9&&short>=1);

@@ -1,7 +1,7 @@
 'use strict';
 const A=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');require('../Companion Files/content-bastion.js');const C=global.MIDIR_BASTION_CORE;
 const near=(a,b)=>A(Math.abs(a-b)<1e-6,`${a} != ${b}`);
-const setup=(kit='ag',boons)=>{let s=C.makeRun(1,kit,boons),[e,e2]=s.enemies.filter(e=>e.room===1);Object.assign(e,{x:10,y:150,hp:1000,max:1000});Object.assign(e2,{x:-45,y:150,hp:1000,max:1000});return [s,e,e2]};
+const setup=(kit='ag',boons)=>{let s=C.makeRun(1,kit,boons),[e,e2]=require("./bastion-combat-fixture")(C,s);Object.assign(e,{x:10,y:150,hp:1000,max:1000});Object.assign(e2,{x:-45,y:150,hp:1000,max:1000});return [s,e,e2]};
 const step=(s,n)=>{s.t+=n;C.combatTick(s,n)};
 const cast=(s,id,a)=>{const k=C.skillsFor(s).find(k=>k.id===id);A(k,id);A(C.castArc(s,id,a),id);if(k.confirm)A(C.commitLoaded(s,a),id+' confirmation');step(s,k.wind+.001)};
 let [s,e,e2]=setup('ek');s.t=10;s.player.hp=40;s.r.stacks=4;s.r.stackExpiry=23;s.r.enchant=false;s.r.cd.smash=13;s.r.ward=22;s.r.wardUntil=15;s.potions=1;s.cd[3]=16;C.applyPlayerStatus(s,'test',5,{damage:2});s.winner=true;let n=C.advanceExpedition(s);A.equal(n.f.floor,2);A.equal(n.player.hp,40);A.equal(n.r.stacks,4);A.equal(n.r.stackExpiry,13);A.equal(n.r.enchant,false);A.equal(n.r.cd.smash,3);A.equal(n.r.ward,22);A.equal(n.r.wardUntil,5);A.equal(n.potions,1);A.equal(n.cd[3],6);A.equal(n.player.statusEffects.test.until,5);A.equal(n.t,0);A.equal(n.enemies.length,0);C.activateFloor(n);step(n,5.1);A.equal(n.r.ward,0);

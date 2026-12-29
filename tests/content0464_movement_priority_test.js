@@ -1,6 +1,6 @@
 'use strict';
 const A=require('node:assert/strict'),fs=require('node:fs');require('../Companion Files/content-bastion.js');const C=global.MIDIR_BASTION_CORE;
-function setup(arc){const s=C.makeRun(1,arc);Object.assign(s.player,{x:0,y:150});for(const e of s.enemies){e.hp=10000;e.next=999;e.attack=999;}return s;}
+function setup(arc){const s=C.makeRun(1,arc);require("./bastion-combat-fixture")(C,s);Object.assign(s.player,{x:0,y:150});for(const e of s.enemies){e.hp=10000;e.next=999;e.attack=999;}return s;}
 function tick(s,t,x=0,y=0){for(let i=0;i<Math.round(t/.02);i++)C.tick(s,.02,{x,y,analog:true,aim:{x,y,mobile:true}})}
 let s=setup('ek');C.worldClick(s,{x:0,y:178});tick(s,.1);let pre=s.player.y;A(C.loadSkill(s,'smash'));tick(s,.1);A.equal(s.player.y,pre);A(s.r.goal);A(C.commitLoaded(s,{x:5,y:150}));tick(s,.2);A.equal(s.player.y,pre);tick(s,.6);A(s.player.y>pre,'click path resumes');
 s=setup('fa');tick(s,.1,0,1);pre=s.player.y;A(C.smartCast(s,'watercannon',{x:1,y:0}));tick(s,.08,0,1);A.equal(s.player.y,pre);tick(s,.3,0,1);A(s.player.y>pre,'held joystick resumes');

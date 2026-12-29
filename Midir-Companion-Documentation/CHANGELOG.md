@@ -1,5 +1,26 @@
 # Historical changelog
 
+## 0.4.88 — Guardians of the Forgotten Bastion
+
+- Four guardian encounters with three attacks each, escalating phases, themed minions, in-arena health and attack information, and distinct visuals for the first two zones. Includes all 0.4.87 artwork changes.
+
+## 0.4.87 — Bastion Artwork
+
+- Distinct illustrated environments and animated enemies across the first twenty floors, including larger guardian arenas.
+
+## 0.4.86a — Maintenance release
+
+- No changes to public-facing features.
+
+## 0.4.86 — Bastion Exploration
+
+- Discover wandering guardians and relic traders as you explore the Forgotten Bastion. Exchange one acquired upgrade rank for one of three different upgrades, with a chance of a stronger reward.
+- Earn additional Bastion Marks for consecutive enemy defeats without losing health.
+- Encounter new enemy techniques: ranged projectiles, charging guards, and pulling attacks. Melee enemies threaten non-melee Arcana on contact after a visible approach.
+- Health does not automatically recover when clearing rooms; a rare Crimson Heart relic grants lifelink.
+- Review your current relics whenever you pause.
+- Every floor starts with a safe entrance staircase. Save and leave, or return to the preceding floor while retaining your build, health, potions, resources and highest checkpoint.
+
 ## 0.4.85 — Hidden Room Expansion
 
 - Increased the number of hidden rooms on floors 11–20 to one per ten room units, rounded up, with six to ten caches per floor.

@@ -7,7 +7,7 @@ send('pointerdown',20,50);send('pointermove',23,50);send('pointerup',23,50);A.eq
 send('pointerdown',20,50);send('pointermove',45,50);send('pointerup',45,50);A.equal(taps.length,1);A(rotations[0]>0);
 send('pointerdown',20,50);send('pointerdown',40,50,2);send('pointermove',50,50);send('pointerup',50,50);send('pointerup',40,50,2);A.equal(taps.length,1);A.equal(rotations.length,1);
 send('pointerdown',10,50);send('pointercancel',10,50);send('pointerup',10,50);A.equal(taps.length,1);send('pointerdown',10,50,1,'mouse');send('pointerup',10,50,1,'mouse');A.equal(taps.length,1);
-function setup(arc){let s=C.makeRun(1,arc),[a,b]=s.enemies.filter(e=>e.room===1);Object.assign(s.player,{x:0,y:150});Object.assign(a,{x:12,y:150,hp:10000,max:10000});Object.assign(b,{x:30,y:150,hp:10000,max:10000});return [s,a,b]}
+function setup(arc){let s=C.makeRun(1,arc),[a,b]=require("./bastion-combat-fixture")(C,s);Object.assign(s.player,{x:0,y:150});Object.assign(a,{x:12,y:150,hp:10000,max:10000});Object.assign(b,{x:30,y:150,hp:10000,max:10000});return [s,a,b]}
 let [s,a,b]=setup('fa');A.equal(C.smartAimPoint(s,C.skillsFor(s).find(k=>k.id==='watercannon')).x,12);A(C.smartCast(s,'watercannon'));s.t+=.25;C.combatTick(s,.25);A(a.hp<10000);
 [s,a,b]=setup('mp');A(C.smartCast(s,'actseven',null,1));A(C.mpActive(s)[0].chargeRun.damage>=40);A(!s.r.loaded);
 [s,a,b]=setup('bb');A(C.smartCast(s,'routefocus',{x:1,y:0},.6));A(s.r.travel);A(s.player.x===0);

@@ -2,7 +2,7 @@
 const A=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 require('../Companion Files/content-bastion.js');const C=global.MIDIR_BASTION_CORE,oldRandom=Math.random;Math.random=()=>.99;
 const near=(a,b)=>A(Math.abs(a-b)<1e-6,a+' ≠ '+b);
-function setup(){const s=C.makeRun(1,'fa');const [e,b]=s.enemies.filter(e=>e.room===1);Object.assign(e,{x:8,y:150,hp:10000,max:10000,role:'melee',next:100});Object.assign(b,{x:-20,y:180,hp:10000,max:10000,role:'melee',next:100});return [s,e,b]}
+function setup(){const s=C.makeRun(1,'fa');const [e,b]=require("./bastion-combat-fixture")(C,s);Object.assign(e,{x:8,y:150,hp:10000,max:10000,role:'melee',next:100});Object.assign(b,{x:-20,y:180,hp:10000,max:10000,role:'melee',next:100});return [s,e,b]}
 function step(s,d,world=false){while(d>1e-8){let dt=Math.min(d,.025);if(world)C.tick(s,dt);else{s.t+=dt;C.combatTick(s,dt)}d-=dt}}
 function cast(s,id,a){const k=C.skillsFor(s).find(k=>k.id===id);A(k,id);A(C.castArc(s,id,a),id+' cast');if(k.confirm)A(C.commitLoaded(s,a),id+' confirm');step(s,k.wind+.03)}
 const energy=s=>Object.fromEntries(['fire','water','wind','earth'].map(e=>[e,s.r[e]]));
@@ -46,7 +46,7 @@ A.equal(C.KITS.mp[0],'Melodic Puppeteer');A.equal(C.KITS.bb[0],'Blazing Brawler'
 console.log('PASS old save migration, old cooldown removal, round-trip and AS isolation, canonical kit names');
 
 // Exercise all new visual branches through a projected canvas double, with real combat-created states.
-const source=fs.readFileSync(path.join(__dirname,'../Companion Files/content-bastion.js'),'utf8');const sb={console};vm.createContext(sb);vm.runInContext(source.replace('g.MIDIR_BASTION={','g.inspectDraw=draw;g.MIDIR_BASTION={'),sb);const cc=sb.MIDIR_BASTION_CORE;const r=cc.makeRun(1,'fa');const target=r.enemies.find(e=>e.room===1);Object.assign(target,{x:8,y:150,hp:1e5,max:1e5});const drawCalls=[];const ctx=new Proxy({createRadialGradient:()=>({addColorStop(){}}),arc(){drawCalls.push('arc')},ellipse(){drawCalls.push('ellipse')},lineTo(){drawCalls.push('line')}},{get:(o,k)=>o[k]??(()=>{}),set:(o,k,v)=>(o[k]=v,true)}),canvas={width:0,height:0,getBoundingClientRect:()=>({width:390,height:600})};
+const source=fs.readFileSync(path.join(__dirname,'../Companion Files/content-bastion.js'),'utf8');const sb={console};vm.createContext(sb);vm.runInContext(source.replace('g.MIDIR_BASTION={','g.inspectDraw=draw;g.MIDIR_BASTION={'),sb);const cc=sb.MIDIR_BASTION_CORE;const r=cc.makeRun(1,'fa');const target=require("./bastion-combat-fixture")(cc,r)[0];Object.assign(target,{x:8,y:150,hp:1e5,max:1e5});const drawCalls=[];const ctx=new Proxy({createRadialGradient:()=>({addColorStop(){}}),arc(){drawCalls.push('arc')},ellipse(){drawCalls.push('ellipse')},lineTo(){drawCalls.push('line')}},{get:(o,k)=>o[k]??(()=>{}),set:(o,k,v)=>(o[k]=v,true)}),canvas={width:0,height:0,getBoundingClientRect:()=>({width:390,height:600})};
 function ccstep(d){while(d>1e-8){let dt=Math.min(d,.025);r.t+=dt;cc.combatTick(r,dt);d-=dt}}
 function cccast(id,a){const k=cc.skillsFor(r).find(k=>k.id===id);A(cc.castArc(r,id,a));if(k.confirm)A(cc.commitLoaded(r,a));ccstep(k.wind+.03);sb.inspectDraw(ctx,canvas,r)}
 cccast('fangs',{x:8,y:150});r.r.fire=100;cccast('carnival',target);r.r.water=100;r.r.wind=100;cccast('serpent',{x:8,y:150});cccast('hydra',{x:8,y:150});cccast('shock',target);cccast('windblast',target);cccast('sandburst',target);cccast('heatbuster',target);ccstep(.2);sb.inspectDraw(ctx,canvas,r);A(drawCalls.includes('arc')&&drawCalls.includes('ellipse')&&drawCalls.includes('line'));

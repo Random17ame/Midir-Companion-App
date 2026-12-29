@@ -22,6 +22,35 @@ const [eighty,wall,forty]=m.g3Phases;assert.equal(eighty.waves.length,2);assert.
 assert.equal(eighty.waves[0].activate,16);near(at(13.5).halos[0].progress,.5);near(at(26).halos.find(q=>q.id==='b').progress,.5);
 assert(eighty.deaths.some(e=>e.kind==='tether'&&e.player==='as'&&e.t===36));assert(!at(35.9).people.find(p=>p.id==='as').dead);assert(at(36).people.find(p=>p.id==='as').dead);
 assert.equal(at(24.1).halos.find(q=>q.id==='a').alive,false);assert.equal(at(24.1).halos.find(q=>q.id==='c').alive,true);
+assert.deepEqual(Array.from(eighty.waves[0].routes.as,x=>x.id),['a']);
+assert(m.people.find(p=>p.id==='as').hitTrack.some(h=>h.targetId==='b'));
+const expanded=R.replayReachShape(at(18),{kind:'cone',radius:8,arc:.3},{arc:'as',x:0,y:0},{...at(18).halos.find(q=>q.id==='b'),x:100,y:0});
+assert(expanded.radius>=52.5);
+// Races are reused/reassigned in subsequent cycles; the count is a budget
+// of player-destroyed entities. A zero at expiry with insufficient damage
+// is a detonation, not a permanent defeat. Later unrelated shards cannot
+// reopen a completed phase, even if the boss HP sample is delayed.
+const countdownBoss={...boss,hp:[hp(100,100),hp(110,40),hp(220,39),hp(245,0)]};
+const countdownShards=[
+ Q('c0',0,111,124),Q('c1',1,111,130),Q('boom',2,111,136),Q('c3',3,111,null,136),Q('c4',4,111,null,136),
+ Q('r0',0,142,154),Q('r1',0,142,161),Q('r2',2,142,null,167),
+ Q('last',0,173,185),Q('late',0,199,208)
+];
+// The expiring halo retains substantial HP: its final small hit cannot kill.
+const countdownHits=[hit('as','c0',124),hit('as','c1',130),hit('as','boom',136,1),hit('as','c3',120),hit('as','c4',120),hit('as','r0',154),hit('as','r1',161),hit('as','r2',155),hit('as','last',185),hit('as','late',208)];
+const countdown=R.g3Phases({targets:[countdownBoss,...countdownShards],damageHitEvents:countdownHits},a).find(q=>q.threshold===40);
+assert.deepEqual(Array.from(countdown.waves,w=>w.halos.length),[5,3,1]);
+assert.equal(countdown.waves[0].halos.find(h=>h.id==='boom').death,null);
+assert.equal(countdown.waves[0].halos.find(h=>h.id==='boom').explosion,36);
+assert.equal(new Set(countdown.waves[1].halos.map(h=>h.index)).size,3);
+assert.equal(countdown.waves[1].halos.filter(h=>h.death!==null).length,2);
+assert.equal(countdown.end,85);
+assert(!countdown.waves.some(w=>w.halos.some(h=>h.id==='late')));
+// A sufficiently damaging late hit is still a player defeat.
+const atDeadline=R.g3Phases({targets:[countdownBoss,...countdownShards],damageHitEvents:countdownHits.map(h=>h.targetId==='boom'?{...h,damage:100}:h)},a).find(q=>q.threshold===40);
+assert.deepEqual(Array.from(atDeadline.waves,w=>w.halos.length),[5,2]);
+assert.equal(atDeadline.waves[0].halos.find(h=>h.id==='boom').death,36);
+assert.equal(atDeadline.end,61);
 const w=wall.waves[0];assert.equal(w.halos.length,3);assert.equal(wall.firstHalo.mp,'w0');
 const pos=(t,id)=>at(t).halos.find(q=>q.id===id);
 const pre=R.wallAngle(w,65.9)-R.wallAngle(w,65),post=R.wallAngle(w,67)-R.wallAngle(w,66.1);assert(pre*post<0);
@@ -43,6 +72,7 @@ console.log('PASS Gate 3 halo cycles, 5+20s timing, defeat/removal and tether de
 const worker=fs.readFileSync(path.join(root,'Companion Files/import-worker.js'),'utf8'),parser=vm.createContext({safeNum:n=>Number.isFinite(Number(n))?Number(n):null,atob});vm.runInContext(worker.slice(worker.indexOf('function decodeObservationFieldTypes('),worker.indexOf('// Worker protocol'))+'\nthis.parse=parseReport;',parser);
 for(const file of process.argv.slice(2)){const r=parser.parse(fs.readFileSync(file,'utf8'),file);for(const a of cx.window.MIDIR_ANALYSIS.encounters(r).filter(a=>a.group==='bri-g3')){
  const M=R.build(r,a,{arcana:(_,p)=>p.arcana==='Melodic Puppeteer'?'mp':'as'});assert.deepEqual(Array.from(M.g3Phases,p=>p.threshold),[80,60,40]);let frames=0;
+ for(const phase of M.g3Phases.filter(q=>q.kind==='tethers')){let remaining=phase.threshold===40?5:3;for(const w of phase.waves){assert.equal(w.halos.length,remaining);remaining-=w.halos.filter(h=>h.death!==null).length;}assert(remaining>=0);if(!remaining)assert.equal(phase.end,Math.max(...phase.waves.at(-1).halos.map(h=>h.death)));}
  for(let t=0;t<M.duration;t+=.25){const s=R.layout(M,t,A),cam=R.frame(s,900,500,A,80);for(const p of s.people){assert(Number.isFinite(p.x)&&Number.isFinite(p.y));assert(Math.abs((p.x-cam.x)*cam.zoom)<=450.01);assert((p.y-cam.y)*cam.zoom+cam.screenY<=420.01);if(s.g3?.kind==='walls'&&!p.dead)assert(R.wallMembership(p,s.halos).length<=1);}frames++;}
  console.log(path.basename(file),a.start,'waves',M.g3Phases.map(p=>p.waves.length).join('/'),'frames',frames);
 }}

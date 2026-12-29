@@ -1,6 +1,6 @@
 # Rotation Highlights
 
-**Applies to:** Arcana Companion 0.4.85.
+**Applies to:** Arcana Companion 0.4.88.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 

@@ -1,7 +1,7 @@
 'use strict';
 const A=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');require('../Companion Files/content-bastion.js');const C=global.MIDIR_BASTION_CORE,B=C.BB,old=Math.random;Math.random=()=>.99;
 const near=(a,b)=>A(Math.abs(a-b)<.001,`${a} != ${b}`);
-function setup(){const s=C.makeRun(1,'bb');const [a,b]=s.enemies.filter(e=>e.room===1);Object.assign(s.player,{x:0,y:150});Object.assign(a,{x:35,y:150,hp:10000,max:10000,role:'melee'});Object.assign(b,{x:35,y:170,hp:10000,max:10000,role:'melee'});return [s,a,b]}
+function setup(){const s=C.makeRun(1,'bb');const [a,b]=require("./bastion-combat-fixture")(C,s);Object.assign(s.player,{x:0,y:150});Object.assign(a,{x:35,y:150,hp:10000,max:10000,role:'melee'});Object.assign(b,{x:35,y:170,hp:10000,max:10000,role:'melee'});return [s,a,b]}
 function step(s,n){while(n>1e-8){const d=Math.min(n,.01);s.t+=d;C.combatTick(s,d);n-=d}}
 function cast(s,id,q){A(C.castArc(s,id,q));if(s.r.loaded)A(C.commitLoaded(s,q))}
 let [s,a,b]=setup();A.deepEqual(C.skillsFor(s).map(k=>k.id),['routeignite','routecharge','routefocus','piercing','earthshaker','radiant','berserk','tumble']);A(!C.skillUpgradePool(s).some(k=>/counterpunch|skill:impact:/.test(k.id)));

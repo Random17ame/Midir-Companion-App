@@ -26,7 +26,7 @@ assert.notEqual(at(2).people[0].x,at(4).people[0].x,'small stance changes');asse
 for(let t=0;t<60;t+=.1){const s=at(t),f=R.frame(s,900,500,arena);for(const p of [...s.people,s.boss]){assert(Math.abs((p.x-f.x)*f.zoom)<=450);assert(Math.abs((p.y-f.y)*f.zoom)<=250);}}
 assert.equal(JSON.stringify(at(16)),JSON.stringify(at(16)));
 const app=fs.readFileSync(path.join(root,'Companion Files/app.js'),'utf8');
-assert(app.includes('data-replay-hp-bar')&&app.includes('data-replay-giants'));
+assert(app.includes('data-replay-hp-bar')&&!app.includes('data-replay-giants'));
 console.log('PASS two giant phases, confirmed clockwise identities, spawn/defeat times, synchronized stomps, target-specific hits, skipping and returning to giants, splash movement filtering, HP carryover, stance/recoil and deterministic framing');
 // Exercise the actual scene renderer and mounted HUD without a browser.
 const vc={window:{addEventListener(){}},document:{getElementById:()=>null,querySelector:()=>null,addEventListener(){}},localStorage:{getItem:()=>null,setItem(){}},performance:{now:()=>0},navigator:{maxTouchPoints:0},matchMedia:()=>({matches:false}),requestAnimationFrame:()=>1,cancelAnimationFrame(){},Image:function(){this.complete=true;this.naturalWidth=100;this.naturalHeight=100;},console};
@@ -42,5 +42,5 @@ const tiles=Array.from({length:4},(_,i)=>{const value={},fill={style:{}};return 
 const giantHUD={querySelectorAll(){return tiles}};
 const elements={'canvas':{width:900,height:500,clientWidth:900,getContext:()=>ctx},'input[type=range]':slider,'[data-replay-play]':play,select:speed,'[data-replay-time]':stamp,'[data-replay-hp]':bossHP,'[data-replay-status]':phaseLabel,'[data-replay-hp-bar]':bar,'[data-replay-form]':formLabel,'[data-replay-giants]':giantHUD};
 const stop=R.mount({isConnected:true,querySelector:s=>elements[s]},m);
-assert.equal(bossHP.textContent,'100.0%');slider.value=16;slider.oninput();assert.equal(bossHP.textContent,'70.0%');assert.equal(phaseLabel.textContent,'Ancient Giants');assert.equal(giantHUD.hidden,false);assert.equal(tiles[0].value.textContent,'100%');slider.value=20;slider.oninput();assert.equal(tiles[0].value.textContent,'0%');slider.value=30;slider.oninput();assert(giantHUD.hidden);assert.equal(bossHP.textContent,'50.0%');stop();
-console.log('PASS actual giant sprite/impact draw path, mounted boss health bar and individual giant HUD updates');
+assert.equal(bossHP.textContent,'100.0%');slider.value=16;slider.oninput();assert.equal(bossHP.textContent,'70.0%');assert.equal(phaseLabel.textContent,'Ancient Giants');slider.value=20;slider.oninput();slider.value=30;slider.oninput();assert.equal(bossHP.textContent,'50.0%');stop();
+console.log('PASS actual giant sprite/impact draw path, mounted boss health bar and in-arena giant labels; no external health panels');

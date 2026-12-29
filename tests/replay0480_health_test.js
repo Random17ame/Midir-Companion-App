@@ -15,6 +15,10 @@ const r=parser.parse(JSON.stringify(payload),'test.json');assert.equal(r.playerH
 r.damageHitEvents=[{playerId:'p',relativeMs:101000,skillId:21001,targetId:'b',damage:1}];r.damageHitSchemaVersion=1;
 const m=R.build(r,a,{arcana:()=> 'as'});const at=t=>R.layout(m,t,R.G2_ARENA).people[0];
 assert.equal(at(0).hp,90);assert.equal(at(0).overshield,60);assert.equal(at(4).shieldActive,false);assert.equal(at(5).hp,40);assert.equal(at(8).hp,null);assert.equal(at(10).hp,40);assert.equal(at(10).maxHp,200);assert.equal(at(10).overshield,300);assert.equal(at(15).hp,-6);assert(at(15).deadly);assert.equal(at(18).shieldActive,false);assert.equal(at(20).hp,0);assert.equal(at(25).hp,null);assert.equal(at(26).hp,50);assert.equal(at(26).overshield,150);
+// New encounter: stale death and zero HP must not survive automatic resurrection.
+const next={...r,players:[{...r.players[0],deathTimes:[90,120],reviveTimes:[125],health:{hp:[h(90,0),h(105,80)],overshield:[]}}]};
+const nextM=R.build(next,a,{arcana:()=> 'as'}),nextAt=t=>R.layout(nextM,t,R.G2_ARENA).people[0];
+assert.equal(nextAt(0).dead,false);assert.equal(nextAt(0).hp,100);assert.equal(nextAt(5).hp,80);assert.equal(nextAt(20).dead,true);
 delete payload.playerHealthSchemaVersion;const legacy=parser.parse(JSON.stringify(payload),'legacy.json');assert.equal(legacy.players[0].health,undefined);legacy.damageHitEvents=r.damageHitEvents;legacy.damageHitSchemaVersion=1;assert.equal(R.layout(R.build(legacy,a,{arcana:()=> 'as'}),0,R.G2_ARENA).people[0].hp,99);
 const upgrade=vm.runInNewContext(app.slice(app.indexOf('function healthEvidenceUpgrade('),app.indexOf('\n}',app.indexOf('function healthEvidenceUpgrade('))+2)+';healthEvidenceUpgrade');
 assert(upgrade(legacy,r));assert(!upgrade(r,r));assert(!upgrade(r,legacy));assert(!upgrade({...legacy,archiveCompact:true},r));

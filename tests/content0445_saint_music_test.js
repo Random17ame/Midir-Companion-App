@@ -1,6 +1,6 @@
 'use strict';
 const A=require('node:assert/strict');require('../Companion Files/content-bastion.js');const C=global.MIDIR_BASTION_CORE,H=C.HS;
-const setup=(kit='hs')=>{let s=C.makeRun(1,kit);let e=s.enemies.filter(e=>e.room===1);Object.assign(e[0],{x:-8,y:150,hp:1000,max:1000});Object.assign(e[1],{x:28,y:150,hp:1000,max:1000});return [s,...e];};
+const setup=(kit='hs')=>{let s=C.makeRun(1,kit);let e=require("./bastion-combat-fixture")(C,s);Object.assign(e[0],{x:-8,y:150,hp:1000,max:1000});Object.assign(e[1],{x:28,y:150,hp:1000,max:1000});return [s,...e];};
 const step=(s,n)=>{s.t+=n;C.combatTick(s,n);};
 const cast=(s,id,a)=>{let k=C.skillsFor(s).find(k=>k.id===id);A(C.castArc(s,id,a));if(k.confirm)A(C.commitLoaded(s,a));step(s,k.wind+.001);};
 const near=(x,y)=>A(Math.abs(x-y)<1e-7,x+' != '+y);
