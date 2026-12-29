@@ -78,7 +78,7 @@ Golden Time follows Urgent Shot in the default skill bar. The established attack
 
 A 20-round ordinary magazine and five gold Energy Bullets are separate resources. The ordinary segment bar is blue until five or fewer rounds remain, then red. Gunner starts each floor with a full magazine. Manual reload is blocked when the magazine is full; an insufficient magazine prevents casting ordinary Dual Gun attacks. Arcana-only energy skills remain independent of ordinary ammunition.
 
-Automatic Reload is an Arsenal Gunner-only, one-time secret-room boon, with a 7% chance per eligible cache. It immediately refills a magazine that is empty or insufficient for a skill, including after the last round is spent, and removes manual Reload for the remainder of the expedition. It cannot be found after acquisition. It is carried between floors along with other expedition boons. The current zone contains ten floors; the same probability is intended to work with future floors. Bullet capacity, costs, warning threshold, Way of the Gun duration and reload time are provisional; sources used are the existing Companion rotation reference, [Nexon Dual Guns Renovation](https://www.nexon.com/mabinogi/news/19902/renovation-season-3-dual-guns-ninja-and-puppetry-talent-changes), [Arsenal Gunner update](https://www.nexon.com/mabinogi/news/33752/arcana-surefire-solutions-update), and a historical [Gunslinger guide](https://forums.mabinogi.nexon.net/discussion/639/gunslinger-guide-wip).
+Automatic Reload is an Arsenal Gunner-only, one-time secret-room boon, with a 7% chance per eligible cache. It immediately refills a magazine that is empty or insufficient for a skill, including after the last round is spent, and removes manual Reload for the remainder of the expedition. It cannot be found after acquisition. It is carried between floors along with other expedition boons. The first two zones contain twenty floors; the same probability is intended to work with future floors. Bullet capacity, costs, warning threshold, Way of the Gun duration and reload time are provisional; sources used are the existing Companion rotation reference, [Nexon Dual Guns Renovation](https://www.nexon.com/mabinogi/news/19902/renovation-season-3-dual-guns-ninja-and-puppetry-talent-changes), [Arsenal Gunner update](https://www.nexon.com/mabinogi/news/33752/arcana-surefire-solutions-update), and a historical [Gunslinger guide](https://forums.mabinogi.nexon.net/discussion/639/gunslinger-guide-wip).
 
 ## Harmonic Saint
 
@@ -174,7 +174,7 @@ Wire Pull and Death Mark were removed from the available kit. Numeric damage, re
  
 ### Universal legendary skills (0.4.58)
  
-Hidden relic caches independently roll each unowned skill at probability 1 − 0.5^(1/160) (about 0.4323%), targeting 50% probability of an offer by 160 caches, or the end of floor 80 with two caches per floor. Unlocks last for the expedition and follow ordinary floor checkpoint/retry behavior. The three extra default hotkeys are U, I, O, with conflicts migrated safely. Gate 2 base timings apply: Anchor Rush 0.4s, 15.4m (77 dungeon units), no cooldown; Shadow Cloak 10s/50s cooldown and doubles movement speed instead of March Song; Shield of Trust 0.3s cast, 4.6s movement buff +38% base speed and 18s cooldown. The existing dungeon does not implement enemy knockback, so its knockback protection is not exercised yet. 
+Hidden relic caches independently roll each unowned skill at probability 1 − 0.5^(1/(80 × planned caches per floor)): about 0.4323% in Zone 1, 0.1443% on floor 11, and 0.0866% on floor 20. This preserves each skill’s 50% chance of an offer by the end of floor 80 when all 1,630 caches on that route are opened. Unlocks last for the expedition and follow ordinary floor checkpoint/retry behavior. The three extra default hotkeys are U, I, O, with conflicts migrated safely. Gate 2 base timings apply: Anchor Rush 0.4s, 15.4m (77 dungeon units), no cooldown; Shadow Cloak 10s/50s cooldown and doubles movement speed instead of March Song; Shield of Trust 0.3s cast, 4.6s movement buff +38% base speed and 18s cooldown. The existing dungeon does not implement enemy knockback, so its knockback protection is not exercised yet. 
    
 Right-click an Arcana skill icon to swap positions with another equipped skill; right-click its key label to rebind. Layouts persist separately per Arcana.
  
@@ -243,3 +243,7 @@ The Bastion viewport uses flexible arena tracks, safe-area-aware height and widt
 2. [Current dungeon guide](features/24-ARCANA-DUNGEON.md).
 3. [Rotation Crafter guide](features/04-ROTATION-CRAFTER.md).
 4. [Verification](VERIFICATION.md).
+
+## Hidden mechanisms
+
+See [the Dungeon guide](features/24-ARCANA-DUNGEON.md#the-shattered-archives-and-hidden-mechanisms) for skill-specific cache recipes across floors 1–20. These are original Dungeon puzzle mechanics, not live Mabinogi effects.

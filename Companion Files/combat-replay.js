@@ -63,21 +63,28 @@ function debuffsAt(model,target,t){
   if(!prev||c.status===1166||prev.status!==1166&&c.t>=prev.t)active.set(c.slot,c);}
  return [...active.values()].map(c=>({...c,highlight:track.some(x=>x.slot===c.slot&&!x.carry&&x.t<=t&&t-x.t<1.15)||marks.some(x=>x.slot===c.slot&&x.t<=t&&t-x.t<1.15)})).sort((x,y)=>DEBUFFS.findIndex(d=>d[1]===x.slot)-DEBUFFS.findIndex(d=>d[1]===y.slot));
 }
-const G2_ARENA=Object.freeze({x:0,y:0,radius:226}),G2_SCALE=.25,G2_ANGLES=[-Math.PI/2,0,Math.PI/2,Math.PI];
+const G2_ARENA=Object.freeze({x:0,y:0,radius:226}),G2_SCALE=.25,G2_WIDTH=120*G2_SCALE,G2_STEP=.125,G2_BREATH_SPREAD=68*Math.PI/180,G2_BREATH_TELL=74*Math.PI/180,G2_ANGLES=[-Math.PI/2,0,Math.PI/2,Math.PI];
 const G2_ATTACKS={52351:'stomp',52352:'charge',52353:'charge',52354:'circle',52355:'circle',52356:'spit',52357:'spit',52358:'charge',52359:'jump',52360:'charge',52361:'charge',52362:'vortex'};
 const polar=(a,r)=>({x:Math.cos(a)*r,y:Math.sin(a)*r});
 const seeded=text=>{let n=2166136261;for(const c of String(text))n=Math.imul(n^c.charCodeAt(0),16777619);return ()=>((n=Math.imul(n,1664525)+1013904223|0)>>>0)/4294967296;};
 function playerHealth(r,p,a){
- const target=(r.targets||[]).find(q=>id(q.entityId)===id(p.entityId)),byTime=new Map(),start=a.start;
- for(const h of target?.hp||[]){if(!finite(h.time)||!finite(h.currentHp)||!finite(h.maxHp)||Number(h.maxHp)<=0||h.time<start-10||h.time>a.end)continue;byTime.set(Number(h.time)-start,{t:Number(h.time)-start,value:100*Number(h.currentHp)/Number(h.maxHp)});}
- const hp=[...byTime.values()].sort((a,b)=>a.t-b.t);
- const conditions=(p.conditions||[]).filter(c=>[1,5].includes(Number(c.conditionId))&&finite(c.start)&&finite(c.end)&&c.end>=start&&c.start<=a.end).map(c=>({status:Number(c.conditionId),t: Number(c.start)-start,end:Number(c.end)-start}));
- return {hp,conditions};
+ const target=(r.targets||[]).find(q=>id(q.entityId)===id(p.entityId)),start=a.start;
+ // Midir 64.p's player-native timelines are authoritative. Preserve the last
+ // pre-attempt sample and disappearance gaps; older targets remain supported.
+ const modern=Array.isArray(p.health?.hp)&&p.health.hp.length>0;
+ const timeline=(rows,convert,legacy=false)=>{
+  const byTime=new Map();for(const h of rows||[]){if(!finite(h.time)||h.time>a.end||legacy&&h.time<start-10)continue;const sample=convert(h);if(sample)byTime.set(Number(h.time)-start,{t:Number(h.time)-start,...sample});}
+  const ordered=[...byTime.values()].sort((a,b)=>a.t-b.t),first=upper(ordered,0)-1;return ordered.slice(Math.max(0,first));
+ };
+ const hp=timeline(modern?p.health.hp:target?.hp,h=>h.source==='disappear'?{value:null,maxHp:null}:finite(h.currentHp)&&finite(h.maxHp)&&Number(h.maxHp)>0?{value:100*Number(h.currentHp)/Number(h.maxHp),maxHp:Number(h.maxHp)}:null,!modern);
+ const overshield=timeline(p.health?.overshield,h=>h.source==='disappear'||h.active===null?{active:null,capacity:null}:typeof h.active==='boolean'?{active:h.active,capacity:h.active&&finite(h.capacity)?Math.max(0,Number(h.capacity)):h.active?null:0}:null);
+ const conditions=(p.conditions||[]).filter(c=>[1,5].includes(Number(c.conditionId))&&finite(c.start)&&finite(c.end)&&c.end>=start&&c.start<=a.end).map(c=>({status:Number(c.conditionId),t:Number(c.start)-start,end:Number(c.end)-start}));
+ return {hp,overshield,conditions};
 }
 function healthAt(p,t,death){
- const sample=p.hp?.[upper(p.hp,t)-1],valid=sample&&(!death||death.dead||sample.t>=death.t);
+ const sample=p.hp?.[upper(p.hp||[],t)-1],valid=sample&&sample.value!==null&&(!death||death.dead||sample.t>=death.t),shield=p.overshield?.[upper(p.overshield||[],t)-1],shieldValid=shield&&(!death||shield.t>=death.t)&&!death?.dead;
  const deadly=!death?.dead&&(p.conditions?.some(c=>c.status===1&&c.t<=t&&t<c.end)||valid&&sample.value<0);
- return {hp:death?.dead?0:valid?sample.value:null,deadly:!!deadly,crystal:!death?.dead&&p.conditions?.some(c=>c.status===5&&c.t<=t&&t<c.end)};
+ return {hp:death?.dead?0:valid?sample.value:null,overshield:shieldValid&&shield.active?shield.capacity:null,shieldActive:!!(shieldValid&&shield.active),maxHp:valid?sample.maxHp:null,deadly:!!deadly,crystal:!death?.dead&&p.conditions?.some(c=>c.status===5&&c.t<=t&&t<c.end)};
 }
 function gate2Phases(r,a,people,groups,forms){
  const boss=(r.targets||[]).find(q=>a.targetIds.map(id).includes(id(q.entityId))),hp=forms[0]?.hp||[],start=a.start,duration=a.end-start;
@@ -95,7 +102,7 @@ function gate2Phases(r,a,people,groups,forms){
   const t=Math.max(0,inv?.t??Math.max(near-5,hBefore?.t??near-3)),last=cl?.end??t+(threshold===50?20:17);
   const resume=hp.find(h=>h.t>=last&&h.value*100<threshold-.03),end=Math.min(duration,Math.max(last,Math.min(last+(threshold<=40?18:11),resume?.t??last+4)));
   if(end<=t)continue;
-  const phase={kind:threshold===50?'vortex':'rush',threshold,t,end,parts:cl?.parts||[],assign:Object.fromEntries(people.map((p,i)=>[p.id,order[i%4]])),angle:-163*Math.PI/180+([90,75,60,40,20].indexOf(threshold)%3)*3*.125,breath:threshold<=40};
+  const phase={kind:threshold===50?'vortex':'rush',threshold,t,end,parts:cl?.parts||[],assign:Object.fromEntries(people.map((p,i)=>[p.id,order[i%4]])),angle:threshold===40?-Math.PI/2:threshold===20?-23*Math.PI/180:-163*Math.PI/180+[90,75,60].indexOf(threshold)*3*G2_STEP,breath:threshold<=40};
   if(threshold===50){
    const prep=hp.find(h=>h.t<t&&h.value<=.52&&h.value>=.5);
    phase.prep=Math.max(phases.at(-1)?.end??0,prep?.t??t-8);
@@ -106,7 +113,11 @@ function gate2Phases(r,a,people,groups,forms){
   }else{
    phase.prep=Math.max(phases.at(-1)?.end??0,t-5);
    const times=(cl?.parts||[]).slice(-3).map(c=>c.end-.12);
-   phase.rushes=Array.from({length:3},(_,i)=>({t:times[i]??t+(end-t)*(.24+i*.21),angle:phase.angle+i*.125}));
+   phase.rushes=Array.from({length:3},(_,i)=>({t:times[i]??t+(end-t)*(.24+i*.21),angle:phase.angle+i*G2_STEP,kind:'rush',width:G2_WIDTH,phase:threshold,end})).sort((a,b)=>a.t-b.t);
+   if(phase.breath){
+    const last=phase.rushes.at(-1),impact=Math.min(end-.02,last.t+3.7),tell=Math.max(last.t+.25,impact-2.8);
+    phase.breathHazard={kind:'breath',phase:threshold,angle:threshold===40?-65*Math.PI/180:last.angle+.19,origin:{x:0,y:0},half:46*G2_SCALE,spread:G2_BREATH_SPREAD,tellSpread:G2_BREATH_TELL,tell,t:impact,end};
+   }
   }
   // Deaths are report events, never simulation results. Align a visual impact
   // with each actual death; survivors are not assigned invented damage.
@@ -123,52 +134,251 @@ function g2Sanctuary(phase,p,i,stage=false){
  const card=phase.assign[p.id]??0;if(stage)return g2Stage(phase,p,i);
  const a=G2_ANGLES[card],center=polar(a,226*.82),offset=(Math.floor(i/4)*8-3);return {x:center.x-Math.cos(a)*20-Math.sin(a)*offset,y:center.y-Math.sin(a)*20+Math.cos(a)*offset};
 }
+// All geometry is in replay world units (one quarter of the training arena).
+// Rendering, dodge clearance and persistent corruption share the same footprint.
+function g2Hazards(model,t,tells=false){
+ return (model.gate2Phases||[]).flatMap(q=>q.kind==='rush'?[...q.rushes,...(q.breathHazard?[q.breathHazard]:[])]:[]).filter(h=>t>=(tells?(h.tell??h.t-1):h.t));
+}
+function g2BreathPoints(h,spread=h.spread){const r=452,w=h.half+Math.tan(spread/2)*r,c=Math.cos(h.angle),s=Math.sin(h.angle),o=h.origin;return [{x:o.x-s*h.half,y:o.y+c*h.half},{x:o.x+c*r-s*w,y:o.y+s*r+c*w},{x:o.x+c*r+s*w,y:o.y+s*r-c*w},{x:o.x+s*h.half,y:o.y-c*h.half}];}
+function g2Contains(h,p,margin=0,warning=false){
+ const x=p.x-(h.origin?.x||0),y=p.y-(h.origin?.y||0),c=Math.cos(h.angle),s=Math.sin(h.angle),f=x*c+y*s,l=-x*s+y*c;
+ return f>=-margin&&f<=(h.kind==='breath'?452:226)+margin&&Math.abs(l)<=(h.kind==='breath'?h.half+Math.tan((warning?h.tellSpread:h.spread)/2)*Math.max(0,f):h.width/2)+margin;
+}
+function g2Limit(p){const d=Math.hypot(p.x,p.y),r=G2_ARENA.radius-5;return d<=r?p:{x:p.x*r/d,y:p.y*r/d};}
+function g2Clear(p,hazards,margin=4){return !hazards.some(h=>g2Contains(h,p,margin));}
+function g2Safe(p,hazards,margin=4){
+ p=g2Limit(p);if(g2Clear(p,hazards,margin))return p;
+ for(let r=5;r<=390;r+=5){let best=null,dist=Infinity;for(let i=0;i<32;i++){const q=g2Limit({x:p.x+Math.cos(i*TAU/32)*r,y:p.y+Math.sin(i*TAU/32)*r});if(!g2Clear(q,hazards,margin))continue;const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<dist){best=q;dist=d;}}if(best)return best;}
+ return p;
+}
+function g2Rest(phase){
+ if(!phase)return polar(-163*Math.PI/180,190);
+ if(phase.threshold===60)return {x:690*G2_SCALE,y:-490*G2_SCALE};
+ if(phase.threshold===50)return {x:0,y:-185};
+ if(phase.breathHazard){const b=phase.breathHazard,r=195;return polar(b.angle+b.spread/2+Math.asin((b.half+10)/r),r);}
+ return polar(phase.rushes.at(-1).angle+.16,190);
+}
+function g2Previous(model,phase){return (model.gate2Phases||[]).filter(q=>q!==phase&&q.end<=phase.t).at(-1);}
+function g2Normal(model,t){const prev=(model.gate2Phases||[]).filter(q=>q.end<=t).at(-1),base=g2Rest(prev),motion=normalBossAt(model,t,G2_ARENA);return g2Safe({x:base.x+motion.x*.055,y:base.y+motion.y*.055},g2Hazards(model,t),7);}
 function g2Boss(model,t,arena){
- const phase=g2Phase(model,t,true),normal=normalBossAt(model,t,arena),next=(model.gate2Phases||[]).find(q=>q.t>t&&q.kind==='rush'),base=polar(next?.angle??-163*Math.PI/180,arena.radius*.58);
- // Fight near the compact staging side, not across the map.
- const standard={x:base.x+normal.x*.35,y:base.y+normal.y*.35};
- if(!phase)return standard;
- const center={x:0,y:0};if(t<phase.t)return mix(standard,phase.kind==='rush'?polar(phase.angle,arena.radius*.70):standard,smooth((t-phase.prep)/Math.max(1,phase.t-phase.prep)));
- if(t>phase.end)return mix(center,standard,smooth((t-phase.end)/2.4));
+ const phase=g2Phase(model,t,true),standard=g2Normal(model,t),center={x:0,y:0};
+ if(!phase||t<phase.t)return standard;
+ if(t>phase.end){const from=phase.kind==='vortex'?center:phase.breathHazard?center:polar(phase.rushes.at(-1).angle,arena.radius*.92);return mix(from,standard,smooth((t-phase.end)/2.4));}
  if(phase.kind==='vortex')return center;
- const dash=phase.rushes.find(q=>Math.abs(t-q.t)<.35);if(dash)return polar(dash.angle,arena.radius*smooth((t-dash.t+.35)/.7));
- return mix(standard,center,smooth((t-phase.t)/1.2));
+ const dash=phase.rushes.find(q=>t>=q.t-.25&&t<=q.t+.42);if(dash)return polar(dash.angle,arena.radius*smooth((t-dash.t+.25)/.67));
+ const last=phase.rushes.filter(q=>q.t<t).at(-1);
+ if(last&&t<last.t+1.2)return polar(last.angle,arena.radius*(1-smooth((t-last.t-.42)/.78)));
+ return mix(g2Rest(g2Previous(model,phase)),center,smooth((t-phase.t)/1.2));
+}
+function g2Formation(center,i,n,spacing=10){const a=Math.atan2(center.y,center.x),l=(i-(n-1)/2)*spacing;return {x:center.x-Math.sin(a)*l,y:center.y+Math.cos(a)*l};}
+const g2Routes=new WeakMap();
+function g2Route(model,key,from,to,hazards,u){
+ // Try a direct route, then the two directions around the rim. This avoids
+ // interpolating straight through the compact lanes during Vortex deployment.
+ let routes=g2Routes.get(model);if(!routes){routes=new Map();g2Routes.set(model,routes);}
+ let path=routes.get(key);if(!path){
+  const a=Math.atan2(from.y,from.x),b=Math.atan2(to.y,to.x),d=((b-a)%TAU+TAU)%TAU,clear=(x,y)=>Array.from({length:Math.max(1,Math.ceil(Math.hypot(x.x-y.x,x.y-y.y)/3))},(_,i)=>mix(x,y,(i+1)/Math.max(1,Math.ceil(Math.hypot(x.x-y.x,x.y-y.y)/3)))).every(q=>g2Clear(q,hazards,2));
+  const choices=[[from,to],...[d,d-TAU].map(delta=>[from,...Array.from({length:Math.max(2,Math.ceil(Math.abs(delta)/.06)+1)},(_,i)=>polar(a+delta*i/Math.max(1,Math.ceil(Math.abs(delta)/.06)),215)),to])];
+  path=choices.find(q=>q.every((v,i)=>!i||clear(q[i-1],v)))||[from,to];routes.set(key,path);
+ }
+ const lengths=path.slice(1).map((q,i)=>Math.hypot(q.x-path[i].x,q.y-path[i].y)),total=lengths.reduce((a,b)=>a+b,0);let travel=clamp(u,0,1)*total;
+ for(let i=0;i<lengths.length;i++){if(travel<=lengths[i]||i===lengths.length-1)return mix(path[i],path[i+1],lengths[i]?clamp(travel/lengths[i],0,1):1);travel-=lengths[i];}return to;
+}
+function g2RushPosition(phase,i,n,t){
+ const r=195+(i%3-1)*5,spread=(i-(n-1)/2)*.011;
+ let angle=phase.angle+spread;
+ for(const ray of phase.rushes){const dest=ray.angle+Math.asin((G2_WIDTH/2+6)/r)+Math.max(-.013,Math.min(.025,spread));angle+=(dest-angle)*smooth((t-ray.t+1)/.82);}
+ if(phase.breathHazard){const b=phase.breathHazard,goal=b.angle+b.tellSpread/2+Math.asin((b.half+8)/r)+Math.max(0,spread);angle+=(goal-angle)*smooth((t-b.tell)/Math.max(.1,b.t-b.tell-.15));}
+ return polar(angle,r);
 }
 function g2Player(model,p,i,t,arena){
- const phase=g2Phase(model,t,true),boss=g2Boss(model,t,arena),n=model.people.length,slot=-Math.PI/2+i*TAU/Math.max(1,n);
- const base={x:boss.x+Math.cos(slot)*28,y:boss.y+Math.sin(slot)*28};
- let point={...base},moving=false,crystal=false;
+ const phase=g2Phase(model,t,true),boss=g2Boss(model,t,arena),n=model.people.length,slot=-Math.PI/2+i*TAU/Math.max(1,n),hazards=g2Hazards(model,t),base=phase?boss:g2Safe({x:boss.x+Math.cos(slot)*12,y:boss.y+Math.sin(slot)*12},hazards,4);
+ let point=base,moving=false,crystal=false,miss=null;
  if(phase){
-  const active=clamp(t,phase.t,phase.end),f=smooth((t-phase.prep)/Math.max(.1,phase.t-phase.prep)),after=smooth((t-phase.end)/2.4);
+  const prev=g2Previous(model,phase),from=t<phase.t?g2Safe(g2Formation(g2Rest(prev),i,n,8),g2Hazards(model,phase.prep),4):null,f=smooth((t-phase.prep)/Math.max(.1,phase.t-phase.prep)),after=smooth((t-phase.end)/2.4),old=g2Hazards(model,phase.prep);
   if(phase.kind==='vortex'){
-   const staging=g2Stage(phase,p,i),home=g2Sanctuary(phase,p,i),arrived=mix(staging,home,smooth((active-phase.t)/2.8));
-   point=t<phase.t?mix(base,staging,f):mix(arrived,base,after);moving=t<phase.t||t<phase.t+2.8||t>phase.end;
-   const miss=phase.deaths.find(d=>d.player===p.id&&t>=d.t-.7&&t<=d.t);
-   if(miss){const v=polar(G2_ANGLES[phase.assign[p.id]??0],-35);point={x:point.x+v.x*smooth((t-miss.t+.7)/.7),y:point.y+v.y*smooth((t-miss.t+.7)/.7)};}
-   // Small dodges around the assigned sanctuary, never leave it arbitrarily.
+   const staging=g2Safe(g2Stage(phase,p,i),old,4),home=g2Safe(g2Sanctuary(phase,p,i),old,4);
+   const end=g2Safe(g2Formation(g2Rest(phase),i,n,8),old,4);
+   point=t<phase.t?g2Route(model,phase.t+':'+i+':prep',from,staging,old,f):t>phase.end?g2Route(model,phase.t+':'+i+':end',home,end,old,after):g2Route(model,phase.t+':'+i+':home',staging,home,old,smooth((t-phase.t)/2.8));moving=t<phase.t||t<phase.t+2.8||t>phase.end;
+   miss=phase.deaths.find(d=>d.player===p.id&&t>=d.t-.7&&t<=d.t);if(miss){const v=polar(G2_ANGLES[phase.assign[p.id]??0],-35);point={x:point.x+v.x*smooth((t-miss.t+.7)/.7),y:point.y+v.y*smooth((t-miss.t+.7)/.7)};}
    if(!moving&&!miss){const jitter=4*Math.sin(t*2+i);point.x+=jitter*Math.sin(slot);point.y+=jitter*Math.cos(slot);}
   }else{
-   let angle=phase.angle+.19,rad=arena.radius*.79+(i%3-1)*7;for(const ray of phase.rushes)angle+=.125*smooth((active-ray.t+.7)/.9);
-   const spread=(i-(n-1)/2)*.055;let dest=polar(angle+spread,rad);
-   const miss=phase.deaths.find(d=>d.player===p.id&&t>=d.t-1&&t<=d.t+.01);if(miss){const q=polar(miss.ray,rad);dest=mix(dest,q,smooth((t-miss.t+1)/1));}
-   point=t<phase.t?mix(base,dest,f):mix(dest,base,after);moving=t<phase.t||t>phase.end||phase.rushes.some(q=>Math.abs(t-q.t)<1);
+   const dest=g2RushPosition(phase,i,n,clamp(t,phase.t,phase.end)),end=t>phase.end?g2Safe(g2Formation(g2Rest(phase),i,n,8),g2Hazards(model,phase.end),4):null;
+   point=t<phase.t?g2Route(model,phase.t+':'+i+':rushprep',from,g2RushPosition(phase,i,n,phase.t),old,f):t>phase.end?g2Route(model,phase.t+':'+i+':rushend',g2Safe(g2RushPosition(phase,i,n,phase.end),g2Hazards(model,phase.end),4),end,g2Hazards(model,phase.end),after):dest;
+   miss=phase.deaths.find(d=>d.player===p.id&&t>=d.t-1&&t<=d.t+.001);
+   if(miss){const b=phase.breathHazard,q=polar(b&&miss.t>=b.tell?b.angle:miss.ray,195);point=mix(point,q,smooth((t-miss.t+1)/1));}
+   moving=t<phase.t||t>phase.end||phase.rushes.some(q=>Math.abs(t-q.t)<1)||!!phase.breathHazard&&t>=phase.breathHazard.tell&&t<=phase.breathHazard.t;
   }
  }else{
-  // Ordinary combat remains tight to the boss. A player hit by a distant
-  // spit is the exception: move out before impact and stay at the crystal.
-  const spit=p.damage.find(h=>['52356','52357'].includes(String(h.skillId))&&t>=h.t-2&&t<=h.t+(String(h.skillId)==='52357'?10:5)+1);
-  if(spit){const dur=String(spit.skillId)==='52357'?10:5,impactBoss=g2Boss(model,spit.t,arena),impactBase={x:impactBoss.x+Math.cos(slot)*28,y:impactBoss.y+Math.sin(slot)*28},far=Array.from({length:8},(_,j)=>polar(slot+j*TAU/8,arena.radius*.83)).filter(q=>Math.hypot(q.x-impactBoss.x,q.y-impactBoss.y)>=105).sort((a,b)=>Math.hypot(a.x-impactBase.x,a.y-impactBase.y)-Math.hypot(b.x-impactBase.x,b.y-impactBase.y))[0]||polar(slot,arena.radius*.83),u=smooth((t-spit.t+2)/2)*(1-smooth(t-spit.t-dur));point=mix(base,far,u);moving=t<spit.t||t>spit.t+dur;crystal=t>=spit.t&&t<spit.t+dur;}
-  else {const q=range(model.groups,t-.65,t+1.05).find(q=>q.players.includes(p.id));if(q){const u=smooth((t-q.t+1.05)/.85)*(1-smooth((t-q.last)/.65));point=mix(base,{x:boss.x+Math.cos(slot)*17,y:boss.y+Math.sin(slot)*17},u);moving=u>0&&u<1;}}
+  const q=range(model.groups,t-.65,t+1.05).find(q=>q.players.includes(p.id));if(q){const u=smooth((t-q.t+1.05)/.85)*(1-smooth((t-q.last)/.65));point=mix(base,{x:boss.x+Math.cos(slot)*8,y:boss.y+Math.sin(slot)*8},u);moving=u>0&&u<1;}
  }
- if(phase&&(t<phase.t||t>phase.end)){
+ if(!phase||t<phase.t||t>phase.end){
   const spit=p.damage.find(h=>['52356','52357'].includes(String(h.skillId))&&t>=h.t-2&&t<=h.t+(String(h.skillId)==='52357'?10:5)+1);
-  if(spit){const dur=String(spit.skillId)==='52357'?10:5,impactBoss=g2Boss(model,spit.t,arena),impactBase={x:impactBoss.x+Math.cos(slot)*28,y:impactBoss.y+Math.sin(slot)*28},far=Array.from({length:8},(_,j)=>polar(slot+j*TAU/8,arena.radius*.83)).filter(q=>Math.hypot(q.x-impactBoss.x,q.y-impactBoss.y)>=105).sort((a,b)=>Math.hypot(a.x-impactBase.x,a.y-impactBase.y)-Math.hypot(b.x-impactBase.x,b.y-impactBase.y))[0]||polar(slot,arena.radius*.83),u=smooth((t-spit.t+2)/2)*(1-smooth(t-spit.t-dur));point=mix(point,far,u);crystal=t>=spit.t&&t<spit.t+dur;moving=!crystal;}
+  if(spit){const dur=String(spit.skillId)==='52357'?10:5,impactBoss=g2Boss(model,spit.t,arena),far=Array.from({length:32},(_,j)=>polar(slot+j*TAU/32,arena.radius*.83)).filter(q=>Math.hypot(q.x-impactBoss.x,q.y-impactBoss.y)>=105&&g2Clear(q,hazards,4)).sort((a,b)=>Math.hypot(a.x-point.x,a.y-point.y)-Math.hypot(b.x-point.x,b.y-point.y))[0]||g2Safe(polar(slot,arena.radius*.83),hazards),u=smooth((t-spit.t+2)/2)*(1-smooth(t-spit.t-dur));point=mix(point,far,u);moving=t<spit.t||t>spit.t+dur;crystal=t>=spit.t&&t<spit.t+dur;}
  }
+ if(!miss)point=g2Safe(point,hazards,4);
  return {point,moving,crystal,target:null};
 }
+// Gate 3: the five Shard of Solace race slots are reused outside the halo
+// mechanics. Restrict recognition to the boss HP gate and actual wave visits.
+const G3_ARENA=Object.freeze({x:0,y:0,radius:226}),G3_SCALE=.25,G3_WALL_RADIUS=94,G3_ORBIT=65,G3_ROTATION=.085,G3_CIRCLE=27;
+const G3_ATTACKS={52401:'laser',52402:'circle',52403:'storm',52400:'shot',52406:'wings'};
+function g3Phases(r,a){
+ const start=a.start,duration=a.end-start,boss=(r.targets||[]).find(q=>Number(q.raceId)===7603&&a.targetIds.map(id).includes(id(q.entityId)));
+ if(!boss)return [];
+ const hp=(boss.hp||[]).filter(h=>finite(h.time)&&finite(h.currentHp)&&Number(h.maxHp)>0&&h.time<=a.end).map(h=>({t:Number(h.time)-start,value:clamp(h.currentHp/h.maxHp,0,1)})).sort((a,b)=>a.t-b.t);
+ const hits=new Map();for(const h of r.damageHitEvents||[]){const t=Number(h.relativeMs)/1000-start;if(t<0||t>duration||!Number.isFinite(t)||Number(h.damage)<=0)continue;const list=hits.get(id(h.targetId))||[];list.push(t);hits.set(id(h.targetId),list);}
+ const shards=(r.targets||[]).filter(q=>Number(q.raceId)>=7604&&Number(q.raceId)<=7608&&finite(q.firstSeen)&&q.firstSeen<=a.end&&Number(q.lastSeen??q.firstSeen)>=start).map(q=>{
+  const samples=(q.hp||[]).filter(h=>finite(h.time)&&finite(h.currentHp)&&Number(h.maxHp)>0&&h.time<=a.end).map(h=>({t:Number(h.time)-start,value:clamp(h.currentHp/h.maxHp,0,1)})).sort((a,b)=>a.t-b.t);
+  const t=Math.max(0,Math.min(Number(q.firstSeen)-start,samples[0]?.t??Infinity)),hit=(hits.get(id(q.entityId))||[]).sort((a,b)=>a-b),zero=samples.find(h=>h.t>=t&&h.value===0)?.t??null;
+  const death=zero===null?null:Math.max(zero,...hit.filter(v=>v>=zero&&v<zero+1));
+  return {id:id(q.entityId),index:Number(q.raceId)-7604,t,hp:samples,death,first:hit[0]??Infinity,last:hit.at(-1)??null,seenEnd:clamp(Number(q.lastSeen??a.end)-start,t,duration)};
+ }).sort((a,b)=>a.t-b.t||a.index-b.index);
+ const phases=[];
+ for(const threshold of [80,60,40]){
+  const fraction=threshold/100,entry=hp.find(h=>h.t>=0&&h.value<=fraction+.0015),exit=hp.find(h=>h.t>=0&&h.value<fraction-.002)?.t??duration;
+  if(!entry||exit<=entry.t)continue;
+  // Appearance is often recorded in the second before the HP sample; new
+  // normal-combat shards may appear as the boss becomes vulnerable again.
+  const pool=shards.filter(q=>q.t>=entry.t-8&&q.t<exit&&q.first<exit+0.001&&q.index<(threshold===40?5:3));
+  if(!pool.length)continue;
+  const waves=[],count=threshold===40?5:3,phase={threshold,kind:threshold===60?'walls':'tethers',t:pool[0].t,end:exit,waves,deaths:[]};
+  for(const q of pool){
+   let wave=waves.at(-1);
+   if(!wave||q.t-wave.t>5||wave.halos.some(h=>h.index===q.index)){
+    if(threshold===60&&waves.length)break;
+    wave={t:q.t,halos:[],index:waves.length};waves.push(wave);
+   }
+   wave.halos.push({...q});
+  }
+  const defeated=new Set();
+  for(const [i,w] of waves.entries()){
+   // Slots not present in an export have no fabricated HP or damage. A
+   // missing initial halo is still drawn because the phase count is known.
+   const known=new Set(w.halos.map(q=>q.index)),limit=threshold===60?exit:Math.min(exit,w.t+25,waves[i+1]?.t??Infinity);
+   for(let j=0;j<count;j++)if(!known.has(j)&&!defeated.has(j))w.halos.push({id:'halo-slot:'+threshold+':'+i+':'+j,index:j,t:w.t,hp:[],death:null,first:Infinity,last:null,seenEnd:limit,placeholder:true});
+   const rand=seeded(a.targetIds.join(':')+':'+threshold+':'+i),offset=rand()*TAU;
+   const positions=Array.from({length:count},(_,j)=>polar(offset+j*TAU/count+(rand()-.5)*.26,108+rand()*45));
+   for(const q of w.halos){
+    q.pos=positions[q.index];
+    const max=threshold===60?exit:Math.min(exit,w.t+27,waves[i+1]?.t??Infinity);
+    if(q.death!==null&&q.death>max)q.death=null; // later ordinary combat does not extend a wave
+    q.end=q.death??limit;
+    if(q.death!==null)defeated.add(q.index);
+   }
+   w.halos.sort((a,b)=>a.index-b.index);w.activate=threshold===60?w.t:w.t+5;
+   w.end=Math.min(exit,Math.max(w.t,...w.halos.map(q=>q.end)));
+   w.angle=offset;w.direction=rand()<.5?-1:1;
+  }
+  phase.end=Math.max(phase.t,...waves.map(w=>w.end));phases.push(phase);
+ }
+ return phases;
+}
+function g3PhaseAt(model,t){return (model.g3Phases||[]).find(q=>t>=q.t&&t<=q.end+.55)||null;}
+function g3WaveAt(phase,t){return phase?.waves.findLast(w=>t>=w.t&&t<=w.end+.55)||null;}
+function wallAngle(w,t){
+ let angle=w.angle,dir=w.direction,last=w.t;
+ // A simultaneous defeat is one direction change, not a render-frame event.
+ const deaths=[...new Set(w.halos.map(q=>q.death).filter(v=>v!==null&&v<=t))].sort((a,b)=>a-b);
+ for(const at of deaths){angle+=dir*G3_ROTATION*(at-last);last=at;dir=-dir;}
+ return angle+dir*G3_ROTATION*(Math.max(w.t,t)-last);
+}
+function g3Geometry(phase,w,t,arena=G3_ARENA){
+ if(!w)return [];
+ return w.halos.filter(q=>phase.kind==='walls'||t>=q.t&&t<=q.end+.55).map(q=>{
+  const alive=t>=q.t&&t<q.end,angle=phase.kind==='walls'?wallAngle(w,Math.min(t,q.death??t))+q.index*TAU/3:0;
+  const xy=phase.kind==='walls'?polar(angle,G3_ORBIT):q.pos;
+  return {...q,x:arena.x+xy.x,y:arena.y+xy.y,alive,hp:alive?q.hp[upper(q.hp,t)-1]?.value??null:q.death!==null&&t>=q.death?0:q.hp[upper(q.hp,t)-1]?.value??null,radius:phase.kind==='walls'?G3_WALL_RADIUS:G3_CIRCLE,progress:phase.kind==='walls'?0:clamp((t-(t<w.activate?w.t:w.activate))/(t<w.activate?5:20),0,1),forming:t<w.activate};
+ });
+}
+const g3Distance=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y);
+function wallMembership(p,halos,margin=0){return halos.filter(q=>g3Distance(p,q)<q.radius+margin);}
+function wallSafePoint(q,halos,i,desired=null){
+ if(!q)return null;
+ const angle=Math.atan2(q.y,q.x),pref=desired||{x:q.x+Math.cos(angle+(i%5-2)*.35)*25,y:q.y+Math.sin(angle+(i%5-2)*.35)*25};
+ const safe=p=>g3Distance(p,q)<q.radius-5&&halos.every(o=>o.id===q.id||g3Distance(p,o)>o.radius+4);
+ if(safe(pref))return pref;
+ let best=null,score=Infinity;
+ for(let ring=0;ring<=5;ring++)for(let j=0;j<(ring?20:1);j++){
+  const p={x:q.x+Math.cos(angle+j*TAU/20)*ring*(q.radius-7)/5,y:q.y+Math.sin(angle+j*TAU/20)*ring*(q.radius-7)/5};
+  if(!safe(p))continue;const d=g3Distance(pref,p);if(d<score){score=d;best=p;}
+ }
+ return best;
+}
+function wallOverlapPoint(halos,i){
+ const a=halos[i%halos.length],b=halos[(i+1)%halos.length];if(!a||!b)return {x:0,y:0};
+ // Pair midpoints are inside overlapping circles whenever they intersect.
+ const pairs=halos.flatMap((q,k)=>halos.slice(k+1).map(o=>({p:mix(q,o,.5),d:g3Distance(q,o)}))).sort((a,b)=>a.d-b.d);
+ return pairs[0]?.p||mix(a,b,.5);
+}
+function g3BossFatal(p,e,ids){
+ return p.damage.some(h=>ids.has(h.attacker)&&Number(h.skillId)!==0&&h.hp>0&&h.t>=e.t-1.15&&h.t<=e.t+.8);
+}
+function g3Prepare(phases,people,ids){
+ for(const phase of phases){
+  const all=new Set(phase.waves.flatMap(w=>w.halos.map(q=>q.id)));
+  phase.firstHalo={};
+  for(const p of people){
+   const first=p.hitTrack.find(h=>all.has(h.targetId)&&h.t>=phase.t&&h.t<=phase.end);if(first)phase.firstHalo[p.id]=first.targetId;
+   for(const e of p.life.filter(e=>e.dead&&e.t>=phase.t&&e.t<=phase.end&&!g3BossFatal(p,e,ids))){
+    const w=g3WaveAt(phase,e.t);if(!w)continue;
+    if(phase.kind==='walls'){phase.deaths.push({player:p.id,t:e.t,kind:'overlap'});continue;}
+    // Prefer an unresolved halo near the scheduled detonation. Only recorded
+    // deaths change the replay's choreography; no geometry can create deaths.
+    const candidates=w.halos.filter(q=>q.death===null&&q.t<=e.t&&e.t<=q.end+1&&Math.abs(e.t-(w.t+25))<=8);
+    if(candidates.length){const q=candidates.find(q=>q.id===first?.targetId)||candidates[0];q.end=e.t;q.explosion=e.t;phase.deaths.push({player:p.id,t:e.t,kind:'tether',halo:q.id});}
+    else {const near=w.halos.filter(q=>q.t<=e.t&&q.end>=e.t&&q.end-e.t<=2);if(near.length){const q=near.find(q=>q.id===first?.targetId)||near[0];phase.deaths.push({player:p.id,t:e.t,kind:'tether',halo:q.id});}}
+   }
+  }
+  for(const w of phase.waves){
+   w.routes={};w.links={};
+   for(const p of people){
+    const ids=new Set(w.halos.map(q=>q.id)),events=p.hitTrack.filter(h=>ids.has(h.targetId)&&h.t>=w.t&&h.t<=w.end+.55),route=[];
+    // Simultaneous splash is represented as damage, but movement uses
+    // one dominant target per simultaneous impact timestamp.
+    for(const h of events){const last=route.at(-1);if(last&&Math.abs(h.t-last.t)<1e-5){if(h.damage>last.damage)Object.assign(last,{id:h.targetId,damage:h.damage});}else route.push({id:h.targetId,t:h.t,damage:h.damage});}
+    w.routes[p.id]=route;
+    if(phase.kind==='tethers'){
+     const death=phase.deaths.find(e=>e.player===p.id&&e.kind==='tether'&&e.t>=w.t&&e.t<=w.end+.55);
+     w.links[p.id]=death?.halo||events[0]?.targetId||w.halos[people.indexOf(p)%w.halos.length]?.id;
+    }
+   }
+  }
+ }
+}
+function g3Player(model,p,i,t,arena){
+ const phase=g3PhaseAt(model,t),w=g3WaveAt(phase,t),normal=stancePosition(model,p,i,t,arena);
+ if(!phase||!w){const upcoming=(model.g3Phases||[]).find(q=>q.kind==='walls'&&t<q.t&&q.t-t<=2);if(upcoming){const target=g3Player(model,p,i,upcoming.t,arena);return {point:mix(normal,target.point,smooth((2-(upcoming.t-t))/2)),target:null,moving:true};}const prior=(model.g3Phases||[]).findLast(q=>t>q.end&&t<q.end+2.35);if(prior){const old=g3Player(model,p,i,Math.max(prior.t,prior.end-.001),arena);return {point:mix(old.point,normal,smooth((t-prior.end)/2.35)),target:null,moving:true};}return {point:normal,target:null,moving:false};}
+ const halos=g3Geometry(phase,w,t,arena),route=w.routes?.[p.id]||[],idx=upper(route,t)-1,prev=route[idx],next=route[idx+1],depart=next?Math.max(prev?.t??w.t,next.t-2.4):Infinity,lead=next&&t>depart&&next.id!==prev?.id,nextId=lead?next.id:prev?.id||next?.id||w.links?.[p.id]||halos[i%Math.max(1,halos.length)]?.id;
+ if(phase.kind==='walls'){
+  const fatal=phase.deaths.find(e=>e.player===p.id&&e.kind==='overlap'&&t>=e.t&&t-e.t<.001);
+  if(fatal)return {point:wallOverlapPoint(halos,i),target:null,moving:true};
+  const anchor=p.arc==='mp'?phase.firstHalo[p.id]||nextId:nextId,target=halos.find(q=>q.id===anchor)||halos[i%halos.length];
+  let point=wallSafePoint(target,halos,i);
+  if(p.arc!=='mp'&&lead&&prev&&point){
+   const from=halos.find(q=>q.id===prev.id),origin=wallSafePoint(from,halos,i),u=smooth((t-depart)/Math.max(.001,next.t-depart));
+   if(origin&&u<1){const travel=mix(origin,point,u);
+    if(wallMembership(travel,halos,3).length<=1)point=travel;
+    else {const a=Math.atan2(travel.y,travel.x);const outside=polar(a,G3_ORBIT+G3_WALL_RADIUS+9);
+     point=wallSafePoint(u<.5?from:target,halos,i,travel)||outside;
+    }
+   }
+  }
+  // Freeze defeated circles but keep their overlap dangerous. MP stays in
+  // the original area whenever there is any exclusive space left.
+  if(!point)point=halos.map(q=>wallSafePoint(q,halos,i)).filter(Boolean).sort((a,b)=>g3Distance(normal,a)-g3Distance(normal,b))[0]||polar(i*TAU/Math.max(1,model.people.length),G3_ORBIT+G3_WALL_RADIUS+9);
+  const imminent=phase.deaths.find(e=>e.player===p.id&&e.kind==='overlap'&&e.t>t&&e.t-t<.8);if(imminent){const edge=wallSafePoint(target,halos,i,wallOverlapPoint(halos,i));if(edge){const step=mix(point,edge,smooth(1-(imminent.t-t)/.8));if(wallMembership(step,halos,2).length<=1)point=step;}}
+  return {point,target:target?.id,moving:true};
+ }
+ const living=halos.filter(q=>q.alive),linked=halos.find(q=>q.id===w.links?.[p.id]),q=(t<w.activate?linked:living.find(q=>q.id===nextId))||living.find(q=>q.id===linked?.id)||living[i%Math.max(1,living.length)]||linked;
+ if(!q)return {point:normal,target:null};
+ const toward=Math.atan2(-q.y,-q.x)+(i%4-1.5)*.46,at={x:q.x+Math.cos(toward)*18,y:q.y+Math.sin(toward)*18};
+ const from=halos.find(q=>q.id===prev?.id&&q.alive),previous=from?{x:from.x+Math.cos(Math.atan2(-from.y,-from.x)+(i%4-1.5)*.46)*18,y:from.y+Math.sin(Math.atan2(-from.y,-from.x)+(i%4-1.5)*.46)*18}:normal;
+ return {point:t<w.activate?mix(normal,at,smooth((t-w.t)/4.6)):lead&&prev?mix(previous,at,smooth((t-depart)/Math.max(.001,next.t-depart))):at,target:q.id,moving:!!lead||t<w.activate};
+}
 function build(r,a,{arcana=()=>null,icon=()=>null,me=null,debuffAnalysis=null}={}){
- if(!['bri-g1','bri-g2'].includes(a.group)||!(a.end>a.start)||a.group==='bri-g2'&&!(r.targets||[]).some(q=>Number(q.raceId)===7602&&a.targetIds.map(id).includes(id(q.entityId))))return null;
- const gate=a.group==='bri-g2'?2:1,duration=a.end-a.start,start=a.start,targets=new Set(a.targetIds.map(id)),within=h=>finite(h.relativeMs)&&h.relativeMs/1000>=start&&h.relativeMs/1000<=a.end,relative=h=>Number(h.relativeMs)/1000-start;
+ if(!['bri-g1','bri-g2','bri-g3'].includes(a.group)||!(a.end>a.start)||a.group==='bri-g2'&&!(r.targets||[]).some(q=>Number(q.raceId)===7602&&a.targetIds.map(id).includes(id(q.entityId))))return null;
+ const gate=a.group==='bri-g3'?3:a.group==='bri-g2'?2:1,duration=a.end-a.start,start=a.start,targets=new Set(a.targetIds.map(id)),within=h=>finite(h.relativeMs)&&h.relativeMs/1000>=start&&h.relativeMs/1000<=a.end,relative=h=>Number(h.relativeMs)/1000-start;
  // Giant HP streams begin at spawn, sometimes before the first damage/firstSeen.
  const giants=(r.targets||[]).filter(q=>Object.hasOwn(GIANT_INDEX,q.raceId)&&!targets.has(id(q.entityId))&&finite(q.firstSeen)&&q.firstSeen<=a.end&&Number(q.lastSeen??q.firstSeen)>=start).map(q=>{
   const hp=(q.hp||[]).filter(h=>finite(h.time)&&finite(h.currentHp)&&Number(h.maxHp)>0&&h.time>=start-1&&h.time<=a.end).map(h=>({t:h.time-start,value:clamp(h.currentHp/h.maxHp,0,1)})).sort((a,b)=>a.t-b.t);
@@ -182,8 +392,9 @@ function build(r,a,{arcana=()=>null,icon=()=>null,me=null,debuffAnalysis=null}={
   const t=Math.max(0,Math.min(Number(q.firstSeen)-start,hp[0]?.t??Infinity)),death=hp.find(h=>h.value===0)?.t??null;
   return {id:id(q.entityId),kind:Number(q.raceId)===7609?'minerals':'pizza',t,death,end:death??clamp(Number(q.lastSeen??q.firstSeen)-start,t,duration),hp};
  }).sort((a,b)=>a.t-b.t||a.id.localeCompare(b.id));
- const giantIds=new Set(giants.map(q=>q.id)),combatTargets=new Set([...targets,...giantIds,...objects.map(q=>q.id)]);
- const rawHits=(r.damageHitEvents||[]).filter(h=>within(h)&&combatTargets.has(id(h.targetId))&&Number(h.damage)>0&&!h.petEntityId&&!h.petRaceId&&!h.petOwnerId&&!h.petName);
+ const g3=gate===3?g3Phases(r,a):[],haloTracks=new Map(g3.flatMap(p=>p.waves.flatMap(w=>w.halos.map(q=>[q.id,q]))));
+ const giantIds=new Set(giants.map(q=>q.id)),combatTargets=new Set([...targets,...giantIds,...objects.map(q=>q.id),...haloTracks.keys()]);
+ const rawHits=(r.damageHitEvents||[]).filter(h=>within(h)&&combatTargets.has(id(h.targetId))&&(!haloTracks.has(id(h.targetId))||relative(h)<=haloTracks.get(id(h.targetId)).end+.55)&&Number(h.damage)>0&&!h.petEntityId&&!h.petRaceId&&!h.petOwnerId&&!h.petName);
  for(const q of giants)if(q.death!==null){const late=rawHits.filter(h=>id(h.targetId)===q.id&&relative(h)>=q.death&&relative(h)<q.death+1).map(relative);if(late.length)q.death=q.end=Math.max(q.death,...late);}
  for(const phase of phases)phase.end=Math.max(...phase.giants.map(g=>g.end));
  for(const q of objects){const late=rawHits.filter(h=>id(h.targetId)===q.id).map(relative);if(late.length){q.end=Math.max(q.end,...late);if(q.death!==null)q.death=q.end;}}
@@ -230,10 +441,10 @@ function build(r,a,{arcana=()=>null,icon=()=>null,me=null,debuffAnalysis=null}={
   return {...playerHealth(r,p,a),id:pid,name:String(p.name),arc:arcana(r,p,a),me:pid===id(me),life,spells,hitTrack,damage,taunt,participated:spells.length||damage.length||life.some(e=>e.t>=0)};
  }).filter(p=>p.participated);
  const roster=new Set(people.map(p=>p.id)),groups=[];
- for(const h of incoming.filter(h=>targets.has(id(h.attackerId))&&roster.has(id(h.playerId))).sort((a,b)=>a.relativeMs-b.relativeMs)){
+ for(const h of incoming.filter(h=>targets.has(id(h.attackerId))&&roster.has(id(h.playerId))&&(gate!==3||Number(h.skillId)!==0)).sort((a,b)=>a.relativeMs-b.relativeMs)){
   const t=relative(h),skill=id(h.skillId),attacker=id(h.attackerId),prev=groups.findLast(q=>q.attacker===attacker&&q.skill===skill&&t-q.t<=.28);
   if(prev){prev.hits.push({t,player:id(h.playerId)});prev.last=t;if(!prev.players.includes(id(h.playerId)))prev.players.push(id(h.playerId));}
-  else groups.push({t,last:t,skill,attacker,name:h.skillName||'Boss attack',kind:(gate===2?G2_ATTACKS:attacks)[skill]||null,players:[id(h.playerId)],hits:[{t,player:id(h.playerId)}]});
+  else groups.push({t,last:t,skill,attacker,name:h.skillName||'Boss attack',kind:(gate===3?G3_ATTACKS:gate===2?G2_ATTACKS:attacks)[skill]||null,players:[id(h.playerId)],hits:[{t,player:id(h.playerId)}]});
  }
  for(const q of giants){const seen=[];for(const h of incoming.filter(h=>id(h.attackerId)===q.id&&roster.has(id(h.playerId))).sort((a,b)=>a.relativeMs-b.relativeMs)){const t=relative(h);if(!seen.length||t-seen.at(-1)>.28)seen.push(t);}q.stompAnimations=seen.map(impact=>({start:Math.max(q.t,impact-1.05),impact}));}
  for(let i=0;i<groups.length;i++){const q=groups[i],prior=groups[i-1],max=q.kind==='combo'?3:q.kind==='double'?2:1;q.strikeIndex=prior&&prior.kind===q.kind&&prior.attacker===q.attacker&&q.t-prior.last<=1.85&&prior.strikeIndex+1<max?prior.strikeIndex+1:0;}
@@ -275,6 +486,7 @@ function build(r,a,{arcana=()=>null,icon=()=>null,me=null,debuffAnalysis=null}={
   // Synchronize a sector impact with reported pizza deaths, preserving the other wave boundaries.
   for(const p of people)for(const e of p.life.filter(e=>e.dead&&e.t>=m.t&&e.t<=m.end))if(p.id!==m.lead){const i=m.pops.reduce((best,v,j)=>Math.abs(v-e.t)<Math.abs(m.pops[best]-e.t)?j:best,0);m.pops[i]=clamp(e.t,i?m.pops[i-1]+.001:m.t,i<9?m.pops[i+1]-.001:m.end);}
  }
+ if(gate===3)g3Prepare(g3,people,targets);
  let queueRows=1;for(const p of people){for(let i=0,j=0;i<p.spells.length;i++){j=Math.max(i,j);while(j<p.spells.length&&p.spells[j].t-p.spells[i].t<1)j++;queueRows=Math.max(queueRows,Math.ceil((j-i)/5));}}// Precompute persistent, bounded boss movement using the actual attack groups.
  let position={x:0,y:0};const motion=[];
  for(const q of groups){
@@ -283,7 +495,7 @@ function build(r,a,{arcana=()=>null,icon=()=>null,me=null,debuffAnalysis=null}={
   const desired={x:Math.cos(angle)*43,y:Math.sin(angle)*43},delta=Math.hypot(desired.x-position.x,desired.y-position.y),dest=mix(position,desired,Math.min(1,38/Math.max(1,delta)));
   const prev=motion.at(-1),begin=Math.max(q.t-.82,prev?.t??0);motion.push({start:begin,t:q.t,origin:position,dest,angle});position=dest;
  }
- return {gate,duration,people,groups,forms,phases,mechanics,motion,gate2Phases:gate===2?gate2Phases(r,a,people,groups,forms):[],debuffs:buildDebuffs(r,a,debuffAnalysis),queueRows,clear:a.clear===true};
+ return {gate,duration,people,groups,forms,phases,mechanics,motion,g3Phases:g3,gate2Phases:gate===2?gate2Phases(r,a,people,groups,forms):[],debuffs:buildDebuffs(r,a,debuffAnalysis),queueRows,clear:a.clear===true};
 }
 function normalBossAt(model,t,arena){
  const motion=model.motion||[],i=upper(motion,t)-1,prev=motion[i],next=motion[i+1];
@@ -301,6 +513,7 @@ function followVisits(route,t,phase,origin,destination,speed){
 }
 function bossAt(model,t,arena){
  if(model.gate===2)return g2Boss(model,t,arena);
+ if(model.gate===3)return {x:arena.x,y:arena.y};
  const normal=normalBossAt(model,t,arena),mechanic=(model.mechanics||[]).find(m=>t>=m.t&&t<=m.end+2.4);
  if(mechanic){const center={x:arena.x,y:arena.y};return t>mechanic.end?mix(center,normal,smooth((t-mechanic.end)/2.4)):mix(normalBossAt(model,mechanic.t,arena),center,smooth((t-mechanic.t)/.8));}
  const phase=(model.phases||[]).find(q=>t>=q.t&&t<=q.end+2.4);
@@ -373,13 +586,15 @@ function pizzaPosition(model,m,p,i,t,arena){
 }
 function position(model,p,i,t,arena){
  if(model.gate===2)return g2Player(model,p,i,t,arena);
+ if(model.gate===3)return g3Player(model,p,i,t,arena);
  const mechanic=(model.mechanics||[]).find(m=>t>=m.t&&t<=m.end+2.4);
  if(mechanic)return mechanic.kind==='pizza'?pizzaPosition(model,mechanic,p,i,t,arena):phasePosition(model,mechanic,p,i,t,arena);
  const phase=(model.phases||[]).find(q=>t>=q.t&&t<=q.end+2.4);
  return phase?phasePosition(model,phase,p,i,t,arena):{point:stancePosition(model,p,i,t,arena),target:null};
 }
 function layout(model,t,arena){
- const g2=model.gate===2?g2Phase(model,t,true):null,g2Hazards=model.gate===2?(model.gate2Phases||[]).filter(q=>q.kind==='rush'&&q.t<=t&&(q.threshold>=60&&!(model.gate2Phases.find(v=>v.threshold===50)?.end<t)||q===g2)).flatMap(q=>q.rushes.filter(h=>h.t<=t+.9).map(h=>({...h,death:q.deaths.find(d=>Math.abs(d.t-t)<.4&&d.ray===h.angle)}))):[];
+ const g3=model.gate===3?g3PhaseAt(model,t):null,wave=g3WaveAt(g3,t),halos=g3Geometry(g3,wave,t,arena);
+ const g2=model.gate===2?g2Phase(model,t,true):null,g2FloorHazards=model.gate===2?g2Hazards(model,t,true):[];
  const mechanic=(model.mechanics||[]).find(m=>t>=m.t&&t<=m.end+.45),pizza=mechanic?.kind==='pizza'?pizzaAt(mechanic,t):null;
  const boss=bossAt(model,t,arena),attack=pizza?{kind:'pizza',angle:pizza.angle,t:pizza.pop,age:t-pizza.pop,strikeIndex:0,pizza}:attackAt(model,t,arena),phase=(model.phases||[]).find(q=>t>=q.t&&t<=q.end),form=model.forms[Math.max(0,upper(model.forms,t)-1)];
  let hp=null;for(let i=Math.max(0,upper(model.forms,t)-1);i>=0;i--){const q=model.forms[i],samples=q.hp.filter(h=>q.race!==7601||h.t>=q.t||h.value<=.5),h=samples[upper(samples,t)-1];if(h){hp=h.value;break;}}
@@ -396,18 +611,24 @@ function layout(model,t,arena){
  const hitList=people.flatMap(p=>p.impacts.filter(h=>!h.targetId||h.targetId===form?.id).map(h=>({p,h}))).sort((a,b)=>a.h.t-b.h.t);
  const lastHit=hitList.at(-1),facing=attack?.angle??(lastHit?Math.atan2(lastHit.p.y-boss.y,lastHit.p.x-boss.x):model.motion?.[upper(model.motion,t)-1]?.angle??0);
  const recoil=lastHit?.h?Math.sin(clamp((t-lastHit.h.t)/.24,0,1)*Math.PI)*2.6:0;
- const objects=mechanic?mechanic.objects.filter(q=>t>=q.t&&t<=q.end+.45).map(q=>({...q,...objectPosition(q,mechanic,arena),alive:t<q.end,hp:q.hp[upper(q.hp,t)-1]?.value??null})):[],effectTarget=e=>objects.find(q=>q.id===e.targetId)||giants.find(q=>q.id===e.targetId);
- for(const p of people)for(const e of p.effects){const q=effectTarget(e),m=(model.mechanics||[]).find(m=>m.objects.some(q=>q.id===e.targetId)),gp=(model.phases||[]).find(m=>m.giants.some(q=>q.id===e.targetId));e.center=q?{x:q.x,y:q.y}:m?objectPosition(m.objects.find(q=>q.id===e.targetId),m,arena):gp?giantPosition(gp.giants.find(q=>q.id===e.targetId),arena):bossAt(model,e.cast??e.t,arena);}
- return {gate:model.gate,g2,g2Hazards,objects,mechanic,pizza,debuffIcons:debuffsAt(model,form?.id,t),boss:{...boss,facing,recoil,react:recoil>0,t},attack,giants,phase:visualPhase?{t:visualPhase.t,end:visualPhase.end}:null,activeTarget:form?.id,queueRows:model.queueRows,form:model.gate===2?'brontanas':form?.race===7601?'knuckle':'axe',hp,people,t};
+ const objects=mechanic?mechanic.objects.filter(q=>t>=q.t&&t<=q.end+.45).map(q=>({...q,...objectPosition(q,mechanic,arena),alive:t<q.end,hp:q.hp[upper(q.hp,t)-1]?.value??null})):[],effectTarget=e=>objects.find(q=>q.id===e.targetId)||giants.find(q=>q.id===e.targetId)||halos.find(q=>q.id===e.targetId);
+ for(const p of people)for(const e of p.effects){const q=effectTarget(e),m=(model.mechanics||[]).find(m=>m.objects.some(q=>q.id===e.targetId)),gp=(model.phases||[]).find(m=>m.giants.some(q=>q.id===e.targetId));const historicalHalo=model.gate===3&&e.targetId?model.g3Phases.flatMap(p=>p.waves.map(w=>({p,w}))).find(({w})=>w.halos.some(h=>h.id===e.targetId)):null,castHalo=historicalHalo?g3Geometry(historicalHalo.p,historicalHalo.w,clamp(e.cast??e.t,historicalHalo.w.t,historicalHalo.w.end),arena).find(h=>h.id===e.targetId):null;e.center=q?{x:q.x,y:q.y}:castHalo?{x:castHalo.x,y:castHalo.y}:m?objectPosition(m.objects.find(q=>q.id===e.targetId),m,arena):gp?giantPosition(gp.giants.find(q=>q.id===e.targetId),arena):bossAt(model,e.cast??e.t,arena);}
+ const puppets=[];if(g3?.kind==='walls'&&wave)for(const p of people.filter(p=>p.arc==='mp'&&!p.dead)){for(const targetId of new Set([...p.impacts,...p.queue].map(e=>e.targetId))){const q=halos.find(q=>q.id===targetId);if(!q)continue;const point=wallSafePoint(q,halos,model.people.findIndex(v=>v.id===p.id)+2)||{x:q.x,y:q.y};if(point)puppets.push({...point,owner:p.id,targetId});}}
+ return {gate:model.gate,g3,wave,halos,puppets,g2,g2Hazards:g2FloorHazards,objects,mechanic,pizza,debuffIcons:debuffsAt(model,form?.id,t),boss:{...boss,facing,recoil,react:recoil>0,t},attack,giants,phase:visualPhase?{t:visualPhase.t,end:visualPhase.end}:null,activeTarget:form?.id,queueRows:model.queueRows,form:model.gate===3?'midir':model.gate===2?'brontanas':form?.race===7601?'knuckle':'axe',hp,people,t};
 }
 function frame(scene,w,h,arena,reserve=66){
+ if(scene.gate===2){
+  const pts=[scene.boss,...scene.people],minX=Math.min(...pts.map(p=>p.x))-15,maxX=Math.max(...pts.map(p=>p.x))+15,minY=Math.min(...pts.map(p=>p.y))-20,maxY=Math.max(...pts.map(p=>p.y))+15,usable=h-reserve;
+  const zoom=Math.min(6,w/Math.max(50,maxX-minX),Math.max(1,usable-55)/Math.max(35,maxY-minY)),phase=scene.g2,t=scene.t,weight=phase?smooth((t-phase.prep)/Math.max(.1,phase.t-phase.prep))*(1-smooth((t-phase.end)/2.4)):0,wide=Math.min(w,usable-12)/(arena.radius*2+18);
+  const x=(minX+maxX)/2*(1-weight),y=(minY+maxY)/2*(1-weight),z=Math.min(zoom+(Math.min(zoom,wide)-zoom)*weight,w/2/Math.max(1,maxX-x,x-minX),(usable/2-16)/Math.max(1,maxY-y,y-minY));return {zoom:z,x,y,screenY:usable/2};
+ }
  const intro=scene.phase?1-smooth((scene.t-scene.phase.t-1.2)/1.8):0;
  const activeGiants=(scene.giants||[]).filter(g=>g.alive).map(g=>{
   const nearest=scene.people.reduce((best,p)=>Math.hypot(p.x-g.x,p.y-g.y)<Math.hypot(best.x-g.x,best.y-g.y)?p:best,scene.boss),dist=Math.hypot(nearest.x-g.x,nearest.y-g.y),w=Math.max(intro,1-smooth((dist-65)/100));
   return {...g,...mix(nearest,g,w),weight:w};
  }).filter(g=>g.weight>0);
  const cardinals=scene.g2?.kind==='vortex'&&scene.t>=scene.g2.t&&scene.t<=scene.g2.end?G2_ANGLES.map(a=>polar(a,arena.radius*.82)):[];
- const points=[scene.boss,...scene.people,...activeGiants,...cardinals,...(scene.objects||[]).filter(q=>q.alive)],minX=Math.min(...points.map(p=>p.x))-36,maxX=Math.max(...points.map(p=>p.x))+36,minY=Math.min(scene.boss.y-(scene.gate===2?90:70),...activeGiants.map(g=>g.y-75*g.weight),...cardinals.map(g=>g.y-35),...scene.people.map(p=>p.y-(scene.g2?.kind==='vortex'?92:64)-Math.max(1,scene.queueRows||1)*(scene.g2?.kind==='vortex'?24:17))),maxY=Math.max(...points.map(p=>p.y))+40;
+ const points=[scene.boss,...scene.people,...activeGiants,...cardinals,...(scene.objects||[]).filter(q=>q.alive),...(scene.halos||[]).flatMap(q=>[{x:q.x-q.radius,y:q.y-q.radius},{x:q.x+q.radius,y:q.y+q.radius}])],minX=Math.min(...points.map(p=>p.x))-36,maxX=Math.max(...points.map(p=>p.x))+36,minY=Math.min(scene.boss.y-(scene.gate===2?90:70),...activeGiants.map(g=>g.y-75*g.weight),...(scene.halos||[]).map(g=>g.y-g.radius-8),...cardinals.map(g=>g.y-35),...scene.people.map(p=>p.y-(scene.g2?.kind==='vortex'?92:64)-Math.max(1,scene.queueRows||1)*(scene.g2?.kind==='vortex'?24:17))),maxY=Math.max(...points.map(p=>p.y))+40;
  const zoom=Math.min(3.0,w/Math.max(94,maxX-minX),(h-reserve)/Math.max(100,maxY-minY));
  return {zoom,x:(minX+maxX)/2,y:(minY+maxY)/2,screenY:(h-reserve)/2};
 }
@@ -424,7 +645,7 @@ function hitShape(ctx,shape,p,b){
 const HIT_COLORS={as:'#afffe8',dd:'#d9b3ff',ek:'#ffdd9f',hs:'#fff4bc',sg:'#ffe0aa',ev:'#ffb17a',ag:'#ffe78f',fa:'#9ee9f0',mp:'#f3b1ff',bb:'#ffc7a0'};
 function targetFor(scene,e){
  if(!e.targetId||e.targetId===scene.activeTarget)return scene.boss;
- return [...(scene.giants||[]),...(scene.objects||[])].find(g=>g.id===e.targetId)||null;
+ return [...(scene.giants||[]),...(scene.objects||[]),...(scene.halos||[])].find(g=>g.id===e.targetId)||null;
 }
 // Directional contact: a thin tracer travels into the hit point, then a
 // short fan of sparks ejects along the incoming direction. No invented damage.
@@ -479,8 +700,16 @@ function g2World(ctx,scene,w,h,cam){
   const k=G.rock(i),q=project(k),radius=G.S*G2_SCALE*cam.zoom;ctx.save();ctx.beginPath();ctx.arc(q.x,q.y,radius,0,TAU);ctx.fillStyle=scene.g2?.kind==='vortex'?'#69e4e444':'#b5d1d12b';ctx.fill();ctx.strokeStyle='#b8e0de';ctx.lineWidth=1.4;ctx.stroke();
   ctx.translate(q.x,q.y);ctx.scale(cam.zoom,cam.zoom);ctx.fillStyle='#52858a';ctx.strokeStyle='#c4e7e1';ctx.beginPath();ctx.moveTo(-10,5);ctx.lineTo(-7,-12);ctx.lineTo(0,-22);ctx.lineTo(10,-8);ctx.lineTo(11,6);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
  }
- if(V&&G)for(const ray of scene.g2Hazards||[]){const pts=G.stripPoints(ray.angle,G.RUSH_WIDTH),age=scene.t-ray.t;
-  if(age<0)V.lane(ctx,project,pts,clamp(1+age/.9,0,1));else if(age<.45||ray.death)V.lane(ctx,project,pts,1,true,clamp(age/.45,0,1));else V.gunk(ctx,project,pts,age<6);
+ if(V&&G){
+  ctx.save();const center=project({x:0,y:0});ctx.beginPath();ctx.arc(center.x,center.y,G.R*G2_SCALE*cam.zoom,0,TAU);ctx.clip();
+  for(const ray of scene.g2Hazards||[]){
+   const age=scene.t-ray.t,breath=ray.kind==='breath',spread=age<0?ray.tellSpread:ray.spread;
+   const pts=breath?g2BreathPoints(ray,spread).map(p=>({x:p.x/G2_SCALE,y:p.y/G2_SCALE})):G.stripPoints(ray.angle,ray.width/G2_SCALE);
+   if(age<0)V.lane(ctx,project,pts,clamp((scene.t-(ray.tell??ray.t-1))/(ray.t-(ray.tell??ray.t-1)),0,1));
+   else if(age<.45)V.lane(ctx,project,pts,1,true,clamp(age/.45,0,1));
+   else V.gunk(ctx,project,pts,scene.t<ray.end);
+  }
+  ctx.restore();
  }
  const phase=scene.g2;if(phase&&scene.t>=phase.t&&scene.t<=phase.end){
   if(phase.kind==='vortex'){
@@ -489,14 +718,11 @@ function g2World(ctx,scene,w,h,cam){
     const angle=G2_ANGLES[line.cardinal],point=line.death?scene.people.find(p=>p.id===line.death):polar(angle,226*.82-20);if(!point)continue;
     const c=(line.axis==='x'?point.x:point.y)/G2_SCALE,R=G?.R??904,half=36,pts=line.axis==='x'?[{x:c-half,y:-R},{x:c+half,y:-R},{x:c+half,y:R},{x:c-half,y:R}]:[{x:-R,y:c-half},{x:R,y:c-half},{x:R,y:c+half},{x:-R,y:c+half}];
     if(V)V.lane(ctx,project,pts,clamp(1-(line.t-scene.t),0,1),scene.t>=line.t,clamp((scene.t-line.t)/.35,0,1));
-    if(scene.t>=line.t-.18&&scene.t<=line.t+.35){const u=clamp((scene.t-line.t+.18)/.53,0,1),along=line.death?(line.axis==='x'?point.y:point.x)/G2_SCALE:0,travel=clamp(along+(u-.34)*R*2,-R,R),pos=project(line.axis==='x'?{x:c,y:travel}:{x:travel,y:c});g.MIDIR_BRONTANAS_ART?.paint(ctx,pos.x,pos.y,cam.zoom*.42,line.axis==='x'?1:-1,'gallop',scene.t*4);}
+    if(scene.t>=line.t-.18&&scene.t<=line.t+.35){const u=clamp((scene.t-line.t+.18)/.53,0,1),along=line.death?(line.axis==='x'?point.y:point.x)/G2_SCALE:0,travel=clamp(along+(u-.34)*R*2,-R,R),pos=project(line.axis==='x'?{x:c,y:travel}:{x:travel,y:c});g.MIDIR_BRONTANAS_ART?.paint(ctx,pos.x,pos.y,cam.zoom*G2_SCALE,line.axis==='x'?1:-1,'gallop',scene.t*4);}
 
    }
-  }else if(phase.breath&&scene.t>=phase.rushes.at(-1).t+.8&&scene.t<=phase.end-1){
-   const a=phase.rushes.at(-1).angle+.5,r=G?.R??904,pts=[{x:0,y:0},...Array.from({length:16},(_,i)=>polar(a-.65+i*1.3/15,r))];
-   ctx.beginPath();for(const [i,p] of pts.entries()){const q=project(p);i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y);}ctx.closePath();ctx.fillStyle='#ed825044';ctx.fill();ctx.strokeStyle='#edb278';ctx.stroke();
   }
-  if(V&&phase.kind==='rush')for(const ray of phase.rushes){const hit=ray.t+1.45,age=scene.t-hit;if(age>=-1.2&&age<.45){const p=polar(ray.angle+.22,226*.79),center={x:p.x/G2_SCALE,y:p.y/G2_SCALE};if(age<0)V.circle(ctx,project,center,140,clamp(1+age/1.2,0,1));else V.burst(ctx,project,center,140,age/.45,true);}}
+  if(V&&phase.kind==='rush')for(const ray of phase.rushes){const hit=ray.t+1.45,age=scene.t-hit;if(age>=-1.2&&age<.45){const p=g2RushPosition(phase,0,1,hit),center={x:p.x/G2_SCALE,y:p.y/G2_SCALE};if(age<0)V.circle(ctx,project,center,140,clamp(1+age/1.2,0,1));else V.burst(ctx,project,center,140,age/.45,true);}}
   if(V&&phase.kind==='rush')for(const miss of phase.deaths.filter(d=>Math.abs(scene.t-d.t)<.4)){const p=scene.people.find(p=>p.id===miss.player);if(p)V.burst(ctx,project,{x:p.x/G2_SCALE,y:p.y/G2_SCALE},84,clamp((scene.t-miss.t+.4)/.8,0,1),true);}
  }
  if(V&&scene.attack&&(!phase||scene.t<phase.t||scene.t>phase.end)){const q=scene.attack,age=q.age;
@@ -510,20 +736,98 @@ function paintG2Boss(ctx,scene,p){
   if(phase.kind==='vortex')return;const ray=phase.rushes.find(q=>Math.abs(scene.t-q.t)<.8);
   if(ray){pose=scene.t<ray.t-.35?'scratch':'run';elapsed=scene.t-ray.t+.8;face=Math.cos(ray.angle);}
   else if(scene.t<phase.t+2.5){pose='rear';elapsed=scene.t-phase.t;}
-  else if(phase.breath&&scene.t>phase.rushes.at(-1).t+.8){pose='breath';elapsed=scene.t-phase.rushes.at(-1).t;}
+  else if(phase.breathHazard&&scene.t>=phase.breathHazard.tell&&scene.t<=phase.breathHazard.t+.45){pose='breath';elapsed=scene.t-phase.breathHazard.tell;face=Math.cos(phase.breathHazard.angle);}
  }else if(scene.attack){pose=scene.attack.kind==='charge'?(age<-.25?'scratch':'run'):scene.attack.kind==='spit'?'breath':['stomp','jump','circle'].includes(scene.attack.kind)?age<0?'rear':'stomp':'idle';elapsed=Math.max(0,age+.7);}
- if(!g.MIDIR_BRONTANAS_ART?.paint(ctx,p.x,p.y,.75,face,pose,elapsed)){ctx.fillStyle='#bcb9ad';ctx.beginPath();ctx.ellipse(p.x,p.y-20,28,20,0,0,TAU);ctx.fill();}
+ if(!g.MIDIR_BRONTANAS_ART?.paint(ctx,p.x,p.y,G2_SCALE,face,pose,elapsed)){ctx.fillStyle='#bcb9ad';ctx.beginPath();ctx.ellipse(p.x,p.y-20,28,20,0,0,TAU);ctx.fill();}
 }
+function g3Beam(ctx,from,to,active,width=5){
+ if(g.MIDIR_GATE3_REPLAY_ART?.beam(ctx,from,to,active,width))return;
+ ctx.save();ctx.lineCap='round';ctx.beginPath();ctx.moveTo(from.x,from.y);ctx.lineTo(to.x,to.y);ctx.strokeStyle=active?'#f32f42':'#ff6c777f';ctx.lineWidth=active?width:1.15;ctx.stroke();if(active){ctx.strokeStyle='#fff2d9';ctx.lineWidth=width*.24;ctx.stroke();}ctx.restore();
+}
+function g3Disc(ctx,x,y,r,fill,stroke,width=1){
+ ctx.beginPath();ctx.arc(x,y,Math.max(0,r),0,TAU);if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.lineWidth=width;ctx.strokeStyle=stroke;ctx.stroke();}
+}
+function g3World(ctx,scene,w,h,cam){
+ const art=g.MIDIR_GATE3_REPLAY_ART,project=p=>({x:w/2+(p.x*G3_SCALE-cam.x)*cam.zoom,y:cam.screenY+(p.y*G3_SCALE-cam.y)*cam.zoom});
+ if(art?.arena)art.arena(ctx,project,cam.zoom*G3_SCALE);
+ else{ctx.fillStyle='#918991';ctx.fillRect(0,0,w,h);}
+}
+function g3Floor(ctx,scene){
+ const phase=scene.g3,w=scene.wave,halos=scene.halos||[],t=scene.t;
+ if(phase&&w){
+  if(phase.kind==='walls'){
+   // Pairwise intersections are darkened in world coordinates; all three
+   // wall outlines remain, even once a halo has been defeated.
+   for(const q of halos)g3Disc(ctx,q.x,q.y,q.radius,q.alive?'#ff546512':'#9e3b4910',null);
+   for(let i=0;i<halos.length;i++)for(let j=i+1;j<halos.length;j++){
+    const a=halos[i],b=halos[j];if(g3Distance(a,b)>=a.radius+b.radius)continue;
+    ctx.save();ctx.beginPath();ctx.arc(a.x,a.y,a.radius,0,TAU);ctx.clip();g3Disc(ctx,b.x,b.y,b.radius,'#c81f3f66',null);
+    ctx.beginPath();ctx.arc(b.x,b.y,b.radius,0,TAU);ctx.clip();
+    // Lightning stays clipped to the overlap rather than striking safe circles.
+    const mid=mix(a,b,.5);ctx.strokeStyle='#ffe0fb99';ctx.lineWidth=1.3;
+    for(let k=0;k<3;k++){ctx.beginPath();for(let j=0;j<6;j++){const x=mid.x+(k-1)*21+Math.sin(t*15+k*3+j*2)*8,y=mid.y+(j-2.5)*13;j?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();}
+    ctx.restore();
+   }
+   for(const q of halos){
+    // Vertical translucent wall band with bright floor perimeter.
+    ctx.save();const wall='#ff566a';for(let j=9;j>=0;j--){ctx.globalAlpha=(1-j/11)*.1;g3Disc(ctx,q.x,q.y-j*1.4,q.radius,null,wall,4.2);}
+    ctx.globalAlpha=q.alive?.92:.62;g3Disc(ctx,q.x,q.y,q.radius,null,'#ff4058',2.1);g3Disc(ctx,q.x,q.y-11,q.radius,null,'#ff94a288',1.1);ctx.restore();
+   }
+  }else{
+   for(const q of halos){
+    if(q.alive){g3Disc(ctx,q.x,q.y,q.radius,'#fff2fd14','#fff8f6',1.4);g3Disc(ctx,q.x,q.y,q.radius*q.progress,'#f3484b77',null);
+     if(q.forming){ctx.save();ctx.strokeStyle='#ff52728f';ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(q.x,q.y);ctx.lineTo(q.x,q.y-75);ctx.stroke();ctx.restore();}
+    }
+    const age=t-w.activate,expired=q.death===null&&(q.explosion!==undefined||Math.abs(q.end-(w.t+25))<.2),pop=t-q.end;
+    if(age>=0&&age<.5&&q.alive||expired&&pop>=0&&pop<.55){const u=expired&&pop>=0?pop/.55:age/.5;ctx.save();ctx.globalAlpha=1-u;g3Disc(ctx,q.x,q.y,q.radius*(.35+.8*u),'#f31c4377','#ffb0bc',2.5);ctx.restore();}
+   }
+   if(t>=w.activate){
+    const active=t>=w.activate+.8,live=halos.filter(q=>q.alive),origin=q=>({x:q.x,y:q.y-12});
+    for(let i=0;i<live.length;i++)for(let j=i+1;j<live.length;j++)g3Beam(ctx,origin(live[i]),origin(live[j]),active,4.3);
+    for(const p of scene.people){if(p.dead)continue;const q=live.find(q=>q.id===w.links[p.id]);if(q)g3Beam(ctx,origin(q),{x:p.x,y:p.y-16},active,3.6);}
+   }
+  }
+  for(const d of phase.deaths.filter(d=>Math.abs(t-d.t)<.45)){
+   const p=scene.people.find(p=>p.id===d.player);if(!p)continue;const age=t-d.t;ctx.save();ctx.globalAlpha=1-Math.abs(age)/.45;g3Disc(ctx,p.x,p.y,12+Math.max(0,age)*22,'#f1437ab5','#fff5f0',2);ctx.restore();
+   if(d.kind==='tether'){const q=halos.find(q=>q.id===d.halo);if(q)g3Beam(ctx,{x:q.x,y:q.y-12},{x:p.x,y:p.y-12},true,6);}
+  }
+ }
+ // Incoming boss attacks are illustrated only at their recorded times.
+ const q=scene.attack;if(q){
+  const p=scene.people.find(p=>q.players.includes(p.id))||scene.boss,active=q.age>=0;
+  if(q.kind==='laser'){const n=scene.hp!==null&&scene.hp<.6?5:3;for(let i=0;i<n;i++){const target=scene.people.find(p=>p.id===q.players[i%q.players.length]);if(target)g3Beam(ctx,g3BossOrb(scene.boss,i,n),{x:target.x,y:target.y-12},active,6);}}
+  else if(q.kind==='circle'||q.kind==='shot')g3Disc(ctx,p.x,p.y,q.kind==='circle'?28:14,active?'#fb765f8a':'#fa4a3e40','#fff5db',1.4);
+ }
+}
+function g3BossOrb(p,i,n){const u=(i-(n-1)/2)/Math.max(1,(n-1)/2);return {x:p.x+u*23,y:p.y-49-5*(1-u*u)};}
+function paintG3Boss(ctx,scene,p){
+ if(!g.MIDIR_GATE3_REPLAY_ART?.boss(ctx,p,scene.t)){
+  ctx.save();ctx.fillStyle='#e6ded6';ctx.beginPath();ctx.moveTo(p.x,p.y-42);ctx.lineTo(p.x-28,p.y-30);ctx.lineTo(p.x,p.y-7);ctx.lineTo(p.x+28,p.y-30);ctx.closePath();ctx.fill();ctx.restore();
+ }
+ if(scene.attack?.kind==='laser'){const n=scene.hp!==null&&scene.hp<.6?5:3;for(let i=0;i<n;i++){const q=g3BossOrb(p,i,n);g3Disc(ctx,q.x,q.y,3.8,scene.attack.age<-.7?'#86ffae':'#ff4355','#fff2c9',1);}}
+}
+function paintG3Halo(ctx,q,t){
+ if(!q.alive||q.forming)return;
+ ctx.save();const y=q.y-12,glow=ctx.createRadialGradient(q.x,y,1,q.x,y,14);glow.addColorStop(0,'#fff5eb');glow.addColorStop(.25,'#ff8790');glow.addColorStop(.62,'#ff385c98');glow.addColorStop(1,'#ff335500');g3Disc(ctx,q.x,y,14,glow,null);g3Disc(ctx,q.x,y,4,'#fff9ed','#ff4765',1.2);
+ ctx.strokeStyle='#ffceda';ctx.lineWidth=1.5;for(let i=0;i<6;i++){const a=i*TAU/6+t*1.5;ctx.beginPath();ctx.moveTo(q.x+Math.cos(a)*5,y+Math.sin(a)*5);ctx.lineTo(q.x+Math.cos(a)*10,y+Math.sin(a)*10);ctx.stroke();}
+ ctx.restore();
+}
+function paintG3Puppet(ctx,p){
+ const im=iconImage('assets/crafter-sprites/puppet-strike.png');ctx.save();g3Disc(ctx,p.x,p.y,9,'#df9fe830','#efb2fa',1.2);
+ if(im)ctx.drawImage(im,p.x-12,p.y-27,24,27);else{g3Disc(ctx,p.x,p.y-18,4,'#dcb5ef','#fff',1);ctx.strokeStyle='#e9c5f8';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(p.x,p.y-15);ctx.lineTo(p.x,p.y-6);ctx.lineTo(p.x-5,p.y);ctx.moveTo(p.x,p.y-6);ctx.lineTo(p.x+5,p.y);ctx.moveTo(p.x-6,p.y-10);ctx.lineTo(p.x+6,p.y-10);ctx.stroke();}
+ ctx.restore();
+}
+function g3ImpactOrigin(scene,p,e){return scene.puppets?.find(v=>v.owner===p.id&&v.targetId===e.targetId)||p;}
 function drawPlayerHp(ctx,p){
  const text=p.dead?'0%':p.deadly?(p.hp!==null&&p.hp<0?Math.round(p.hp)+'% · Deadly':'Deadly'):p.hp===null?'—':Math.round(p.hp)+'%';
- const x=p.x-16,y=p.y-36,w=32;ctx.save();ctx.fillStyle='#101a22e8';ctx.fillRect(x-1,y-1,w+2,6);ctx.fillStyle=p.deadly?'#e59b47':p.hp!==null?'#66d69c':'#71808a';if(p.hp!==null)ctx.fillRect(x,y,w*clamp(p.hp/100,0,1),4);if(p.deadly){ctx.strokeStyle='#f5b96e';ctx.lineWidth=.7;ctx.strokeRect(x-1,y-1,w+2,6);}
+ const x=p.x-16,y=p.y-36,w=32;ctx.save();ctx.fillStyle='#101a22e8';ctx.fillRect(x-1,y-1,w+2,6);ctx.fillStyle=p.deadly?'#e59b47':p.hp!==null?'#66d69c':'#71808a';if(p.hp!==null)ctx.fillRect(x,y,w*clamp(p.hp/100,0,1),4);if(p.shieldActive&&!p.dead){ctx.fillStyle='#7bdcf4';ctx.fillRect(x,y-2,p.maxHp&&p.overshield!==null?w*clamp(p.overshield/p.maxHp,0,1):3,1.5);}if(p.deadly){ctx.strokeStyle='#f5b96e';ctx.lineWidth=.7;ctx.strokeRect(x-1,y-1,w+2,6);}
  ctx.font='bold 6px system-ui';ctx.textAlign='center';ctx.strokeStyle='#17212d';ctx.lineWidth=1.7;ctx.strokeText(text,p.x,y+4);ctx.fillStyle=p.deadly?'#ffcf92':'#fff';ctx.fillText(text,p.x,y+4);ctx.restore();
 }
 function draw(ctx,scene,w,h,A,B,reserve=66){
- const arena=scene.gate===2?G2_ARENA:A.ARENA,cam=frame(scene,w,h,arena,reserve);ctx.clearRect(0,0,w,h);if(scene.gate===2)g2World(ctx,scene,w,h,cam);ctx.save();ctx.translate(w/2,cam.screenY);ctx.scale(cam.zoom,cam.zoom);ctx.translate(-cam.x,-cam.y);if(scene.gate!==2){A.paintArenaFloor(ctx);pizzaFloor(ctx,scene,A.ARENA);}
+ const arena=scene.gate===3?G3_ARENA:scene.gate===2?G2_ARENA:A.ARENA,cam=frame(scene,w,h,arena,reserve);ctx.clearRect(0,0,w,h);if(scene.gate===2)g2World(ctx,scene,w,h,cam);else if(scene.gate===3)g3World(ctx,scene,w,h,cam);ctx.save();ctx.translate(w/2,cam.screenY);ctx.scale(cam.zoom,cam.zoom);ctx.translate(-cam.x,-cam.y);if(scene.gate===3)g3Floor(ctx,scene);else if(scene.gate!==2){A.paintArenaFloor(ctx);pizzaFloor(ctx,scene,A.ARENA);}
  const living=scene.people.filter(p=>!p.dead);
  for(const e of effectsAt(scene,B))paintEffect(ctx,e);
- for(const p of living)for(const e of p.impacts.slice(-5)){const target=targetFor(scene,e),shape=B?.replayHitbox(p.arc,e.name);if(target&&!shape?.duration&&!shape?.bursts)hitShape(ctx,shape,p,target);}
+ for(const p of living)for(const e of p.impacts.slice(-5)){const target=targetFor(scene,e),shape=B?.replayHitbox(p.arc,e.name);if(target&&!shape?.duration&&!shape?.bursts)hitShape(ctx,shape,g3ImpactOrigin(scene,p,e),target);}
  const giants=(scene.giants||[]).filter(q=>q.alive||q.death!==null&&scene.t>=q.death&&scene.t<q.death+.5);
  const objects=(scene.objects||[]).filter(q=>q.kind==='minerals');
  
@@ -531,15 +835,17 @@ function draw(ctx,scene,w,h,A,B,reserve=66){
  for(const p of scene.people)if(p.hurt.length){ctx.beginPath();ctx.arc(p.x,p.y,10,0,Math.PI*2);ctx.fillStyle='#ff786866';ctx.fill();ctx.strokeStyle='#ffc0a8';ctx.stroke();}
  // Single feet-based depth order for every world sprite. Status UI is
  // intentionally drawn in a later pass and cannot be occluded by sprites.
- const sprites=[{...scene.boss,type:'boss'},...giants.map(q=>({...q,type:'giant'})),...objects.map(q=>({...q,type:'object'})),...scene.people.map(p=>({...p,type:'player'}))].sort((a,b)=>a.y-b.y);
+ const sprites=[{...scene.boss,type:'boss'},...giants.map(q=>({...q,type:'giant'})),...objects.map(q=>({...q,type:'object'})),...(scene.halos||[]).map(q=>({...q,type:'halo'})),...(scene.puppets||[]).map(q=>({...q,type:'puppet'})),...scene.people.map(p=>({...p,type:'player'}))].sort((a,b)=>a.y-b.y);
  for(const p of sprites){
-  if(p.type==='boss'){if(scene.gate===2){paintG2Boss(ctx,scene,p);continue;}A.paintReplayBoss(ctx,{...p,form:scene.form},scene.attack);const barrier=(scene.objects||[]).find(q=>q.kind==='pizza'&&q.alive);if(barrier)paintObject(ctx,barrier,scene.t);continue;}
+  if(p.type==='boss'){if(scene.gate===3){paintG3Boss(ctx,scene,p);continue;}if(scene.gate===2){paintG2Boss(ctx,scene,p);continue;}A.paintReplayBoss(ctx,{...p,form:scene.form},scene.attack);const barrier=(scene.objects||[]).find(q=>q.kind==='pizza'&&q.alive);if(barrier)paintObject(ctx,barrier,scene.t);continue;}
   if(p.type==='giant'){ctx.save();if(!p.alive)ctx.globalAlpha=1-(scene.t-p.death)/.5;if(!A.paintGiant(ctx,{...p,alive:true},scene.t)){ctx.fillStyle='#74584b';ctx.beginPath();ctx.arc(p.x,p.y-20,15,0,TAU);ctx.fill();}ctx.restore();continue;}
+  if(p.type==='halo'){paintG3Halo(ctx,p,scene.t);continue;}
+  if(p.type==='puppet'){paintG3Puppet(ctx,p);continue;}
   if(p.type==='object'){paintObject(ctx,p,scene.t);continue;}
-  ctx.save();if(p.dead){ctx.globalAlpha=.48;ctx.translate(p.x,p.y);ctx.rotate(Math.PI/2);A.paintReplayPlayer(ctx,{...p,x:0,y:0},false);ctx.restore();}else{A.paintReplayPlayer(ctx,p,p.hurt.length>0,scene.t);if(p.crystallized&&scene.gate===2){ctx.translate(p.x,p.y);g.MIDIR_CONTENT_MOVEMENT?.paintCrystallization(ctx,33,41,1,1);}ctx.restore();}
+  ctx.save();if(scene.gate===2||p.dead){ctx.translate(p.x,p.y);if(scene.gate===2)ctx.scale(G2_SCALE,G2_SCALE);if(p.dead){ctx.globalAlpha=.48;ctx.rotate(Math.PI/2);}A.paintReplayPlayer(ctx,{...p,x:0,y:0},!p.dead&&p.hurt.length>0,scene.t);if(!p.dead&&p.crystallized&&scene.gate===2)g.MIDIR_CONTENT_MOVEMENT?.paintCrystallization(ctx,33,41,1,1);}else A.paintReplayPlayer(ctx,p,p.hurt.length>0,scene.t);ctx.restore();
  }
  for(const actor of [...scene.people].sort((a,b)=>a.y-b.y)){
-  let p=actor;const wide=scene.g2?.kind==='vortex'&&cam.zoom<1.8,ui=wide?Math.max(1,Math.min(2.8,((ctx.canvas?.clientWidth||w)<520?21:14)/(8*cam.zoom))):1;ctx.save();if(ui>1){const anchorY=actor.y-34;ctx.translate(actor.x,anchorY);ctx.scale(ui,ui);p={...actor,x:0,y:34};}
+  let p=actor;if(scene.gate===2){const ui=1.1/cam.zoom;ctx.save();ctx.translate(actor.x,actor.y-11);ctx.scale(ui,ui);p={...actor,x:0,y:36};}else ctx.save();const wide=(scene.g2?.kind==='vortex'||scene.gate===3&&scene.g3)&&cam.zoom<1.8,ui=scene.gate===2?1:wide?Math.max(1,Math.min(2.8,((ctx.canvas?.clientWidth||w)<520?21:14)/(8*cam.zoom))):1;if(ui>1){const anchorY=actor.y-34;ctx.translate(actor.x,anchorY);ctx.scale(ui,ui);p={...actor,x:0,y:34};}
   if(p.taunt||p.lead){ctx.save();ctx.beginPath();ctx.arc(p.x,p.y,11,0,TAU);ctx.strokeStyle=p.taunt?'#edb6ff':'#f4d480';ctx.lineWidth=1.5;ctx.stroke();ctx.restore();}
   ctx.font='bold 8px system-ui';ctx.textAlign='center';ctx.lineJoin='round';ctx.strokeStyle='#17212d';ctx.lineWidth=2;ctx.strokeText(p.name,p.x,p.y-44);ctx.fillStyle=p.me?'#fff0a6':p.dead?'#f5a7a1':'#fff';ctx.fillText(p.name,p.x,p.y-44);drawPlayerHp(ctx,p);
   if(p.taunt||p.lead){ctx.font='bold 7px system-ui';const label=p.taunt?'Tenacious Taunt':'Pizza lead';ctx.strokeText(label,p.x,p.y+15);ctx.fillStyle=p.taunt?'#edb6ff':'#f4d480';ctx.fillText(label,p.x,p.y+15);}
@@ -550,11 +856,11 @@ function draw(ctx,scene,w,h,A,B,reserve=66){
   ctx.restore();
  }
  // Paint contacts above sprites so single-target attacks are legible.
- for(const p of scene.people)for(const e of p.impacts.slice(-8)){const target=targetFor(scene,e);if(target)impact(ctx,p,target,e,scene.t);}
+ for(const p of scene.people)for(const e of p.impacts.slice(-8)){const target=targetFor(scene,e);if(target)impact(ctx,{...p,...g3ImpactOrigin(scene,p,e)},target,e,scene.t);}
  // Health labels sit above all sprites and are offset away from overlapping
  // name/skill bubbles. Rancor shares the center with Vertrag, so use one bar.
  const occupied=scene.people.flatMap(p=>[{x:p.x,y:p.y-44,w:Math.max(20,p.name.length*4),h:12},...(p.queue.length?[{x:p.x,y:p.y-55-Math.ceil(p.queue.length/5)*8,w:Math.min(5,p.queue.length)*17+4,h:Math.ceil(p.queue.length/5)*17+8}]:[])]);
- for(const q of [...giants,...objects,...(scene.objects||[]).filter(q=>q.kind==='pizza'&&q.alive).slice(0,1)]){
+ for(const q of [...giants,...objects,...(scene.halos||[]).filter(q=>q.alive&&!q.forming).map(q=>({...q,kind:'minerals'})),...(scene.objects||[]).filter(q=>q.kind==='pizza'&&q.alive).slice(0,1)]){
   const base=q.y-(q.kind==='minerals'?30:60);let dy=0;
   for(let i=0;i<8&&occupied.some(o=>Math.abs(q.x-o.x)<o.w/2+20&&Math.abs(base-dy-o.y)<o.h/2+7);i++)dy+=12;
   dy=Math.max(0,Math.min(dy,base-(cam.y-cam.screenY/cam.zoom+10)));entityHealth(ctx,q,dy);occupied.push({x:q.x,y:base-dy,w:40,h:12});
@@ -567,12 +873,12 @@ function mount(host,model,{tr=s=>s,valid=()=>true}={}){
  const maxDebuffs=Math.max(0,...Object.entries(model.debuffs?.tracks||{}).flatMap(([target,track])=>track.map(c=>debuffsAt(model,target,c.t).length)));
  if(model.gate===2){g.MIDIR_GATE2_ARENA?.preload();g.MIDIR_BRONTANAS_ART?.preload();g.MIDIR_BRONTANAS_VFX?.prewarm();}
  A.warmEncounterImages(model.people.length,'axe');A.warmEncounterImages(model.people.length,'knuckle');
- const repaint=()=>{if(disposed||!host.isConnected||!valid())return;const desired=canvas.clientWidth<520?675:500;if(canvas.height!==desired)canvas.height=desired;const s=layout(model,t,model.gate===2?G2_ARENA:A.ARENA);
+ const repaint=()=>{if(disposed||!host.isConnected||!valid())return;const desired=canvas.clientWidth<520?675:500;if(canvas.height!==desired)canvas.height=desired;const s=layout(model,t,model.gate===3?G3_ARENA:model.gate===2?G2_ARENA:A.ARENA);
  if(debuffHud){const key=s.debuffIcons.map(c=>c.status+':'+Number(c.highlight)).join(',');if(key!==debuffKey){debuffKey=key;debuffHud.replaceChildren(...s.debuffIcons.map(c=>{const tile=document.createElement('span'),img=document.createElement('img');tile.className='combat-replay-debuff'+(c.highlight?' refreshed':'');tile.title=tr(c.name);tile.setAttribute('aria-label',tr(c.name));img.src=c.icon;img.alt=tr(c.name);tile.append(img);return tile;}));}debuffHud.hidden=!s.debuffIcons.length;}
  const cssWidth=Math.max(1,canvas.clientWidth),iconSize=cssWidth<480?19:23,perRow=Math.max(1,Math.floor((Math.min(cssWidth*.82,560)-20+3)/(iconSize+3))),maxRows=Math.ceil(maxDebuffs/perRow),stableHeight=50+(maxRows?maxRows*(iconSize+3)+3:0);
  const reserve=Math.min(canvas.height*.45,Math.max(66,(Math.max(overlay?.offsetHeight||0,stableHeight)+6)*canvas.width/cssWidth));
- draw(ctx,s,canvas.width,canvas.height,A,B,reserve);slider.value=t;stamp.textContent=clock(t)+' / '+clock(model.duration);formLabel.textContent=s.form==='brontanas'?'':s.form==='axe'?tr('Axe'):tr('Knuckles');const percent=s.hp===null?'—':(s.hp*100).toFixed(1)+'%';hp.textContent=percent;bar.style.width=(s.hp===null?0:s.hp*100)+'%';bar.parentElement.setAttribute('aria-valuetext',percent);if(s.hp===null)bar.parentElement.removeAttribute('aria-valuenow');else bar.parentElement.setAttribute('aria-valuenow',(s.hp*100).toFixed(1));
- status.textContent=s.g2&&t>=s.g2.t&&t<=s.g2.end?s.g2.threshold+'% · '+tr(s.g2.kind==='vortex'?'Vortex':s.g2.breath?'Rush + Breath':'Storm Rush'):s.g2&&s.g2.kind==='vortex'&&t<s.g2.t?tr('Approaching sanctuaries'):s.phase?tr('Ancient Giants'):s.mechanic?.kind==='minerals'?tr('Elevated Ground'):s.pizza?tr('Pizza')+' · '+s.pizza.wave+'/10'+(s.people.find(p=>p.lead)?' · '+tr('Pizza lead')+': '+s.people.find(p=>p.lead).name:''):s.attack&&t>=s.attack.t?s.attack.name:'';
+ draw(ctx,s,canvas.width,canvas.height,A,B,reserve);slider.value=t;stamp.textContent=clock(t)+' / '+clock(model.duration);formLabel.textContent=['brontanas','midir'].includes(s.form)?'':s.form==='axe'?tr('Axe'):tr('Knuckles');const percent=s.hp===null?'—':(s.hp*100).toFixed(1)+'%';hp.textContent=percent;bar.style.width=(s.hp===null?0:s.hp*100)+'%';bar.parentElement.setAttribute('aria-valuetext',percent);if(s.hp===null)bar.parentElement.removeAttribute('aria-valuenow');else bar.parentElement.setAttribute('aria-valuenow',(s.hp*100).toFixed(1));
+ status.textContent=s.g3?s.g3.threshold+'% · '+tr(s.g3.kind==='walls'?'Rotating halos':'Halo tethers')+(s.wave&&s.g3.kind==='tethers'?' · '+tr('Wave')+' '+(s.wave.index+1):''):s.g2&&t>=s.g2.t&&t<=s.g2.end?s.g2.threshold+'% · '+tr(s.g2.kind==='vortex'?'Vortex':s.g2.breath?'Rush + Breath':'Storm Rush'):s.g2&&s.g2.kind==='vortex'&&t<s.g2.t?tr('Approaching sanctuaries'):s.phase?tr('Ancient Giants'):s.mechanic?.kind==='minerals'?tr('Elevated Ground'):s.pizza?tr('Pizza')+' · '+s.pizza.wave+'/10'+(s.people.find(p=>p.lead)?' · '+tr('Pizza lead')+': '+s.people.find(p=>p.lead).name:''):s.attack&&t>=s.attack.t?s.attack.name:'';
  giantHud.hidden=!s.phase;for(const tile of giantHud.querySelectorAll('[data-giant-index]')){const q=s.giants.find(g=>g.index===Number(tile.dataset.giantIndex)),value=tile.querySelector('strong'),fill=tile.querySelector('i');tile.hidden=!q;if(q){value.textContent=q.hp===null?'—':Math.round(q.hp*100)+'%';fill.style.width=(q.hp===null?0:q.hp*100)+'%';tile.classList.toggle('defeated',q.death!==null&&s.t>=q.death);}}};
  const pause=()=>{playing=false;last=0;play.textContent=tr('Play');};
  const loop=now=>{if(disposed||!host.isConnected||!valid()){dispose();return;}if(document.hidden)pause();if(playing){if(last)t=clamp(t+Math.min(.1,(now-last)/1000)*Number(speed.value),0,model.duration);last=now;if(t>=model.duration)pause();}if(!document.hidden&&now-paintAt>=1000/(playing?30:4)){repaint();paintAt=now;}raf=requestAnimationFrame(loop);};
@@ -580,5 +886,5 @@ function mount(host,model,{tr=s=>s,valid=()=>true}={}){
  const visibility=()=>{if(document.hidden)pause();};
  slider.max=model.duration;slider.value=0;slider.oninput=()=>{t=Number(slider.value);last=0;repaint()};play.onclick=()=>{if(playing)pause();else{if(t>=model.duration)t=0;playing=true;last=0;play.textContent=tr('Pause');}};document.addEventListener('visibilitychange',visibility);repaint();raf=requestAnimationFrame(loop);return dispose;
 }
-g.MIDIR_COMBAT_REPLAY=Object.freeze({build,layout,frame,range,attacks,GIANT_INDEX,mount,draw,effectsAt,pizzaAt,buildDebuffs,debuffsAt,G2_ARENA,healthAt});
+g.MIDIR_COMBAT_REPLAY=Object.freeze({build,layout,frame,range,attacks,GIANT_INDEX,mount,draw,effectsAt,pizzaAt,buildDebuffs,debuffsAt,G2_ARENA,G3_ARENA,g2Contains,g2Hazards,g2BreathPoints,g3Phases,g3Geometry,wallAngle,wallMembership,wallSafePoint,healthAt});
 })(window);

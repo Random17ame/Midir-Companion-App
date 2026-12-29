@@ -13,7 +13,7 @@ let b=C.readBindings({});A(C.rebind(b,'potion','J'));A.equal(b.potion,'j');A(C.r
 storage['arcana-bastion-prototype-v1']=JSON.stringify({arcana:'as',checkpoint:2,bindings:b,cameraAngle:1.25});let profile=C.readProfile();A.equal(profile.bindings.potion,'j');A.equal(profile.bindings.interact,'f');A.equal(profile.cameraAngle,1.25);
 for(let [a,kit] of Object.entries(C.ADVANCED)){const run=C.makeRun(1,a);for(const sk of C.allSkills(run)){const name=sk.route?C.bbRouteSkill(run,sk.id).name:sk.name,icon=C.skillIcon(name);A(icon.startsWith('data:image/png;base64,')||name==='Golden Magic Wool'&&fs.existsSync(path.join(base,icon)),a+' '+name);}}
 A.equal(C.ADVANCED.as.skills[1].name,'Urgent Shot');A(C.ADVANCED.as.skills.at(-1).passive);
-for(let f=1;f<=10;f++){
+for(let f=1;f<=C.FLOORS.length;f++){
  let s=C.makeRun(f,'as',undefined,true),p={...s.player};A.equal(s.enemies.length,0);A.equal(s.t,0);
  let initial=C.introFrame(s,0,900,550,.73);A.equal(initial.angle,Math.PI);A.equal(initial.zoom,3.8);
  for(let i=0;i<55;i++){let intro=C.introFrame(s,.05,900,550,.73);A(!intro.done);C.tick(s,.05,{x:1,y:1});C.entered(s,s.f.rooms[0]);A(!C.castArc(s,'refill'));C.use(s,3);C.interact(s);A.equal(s.enemies.length,0);A.equal(s.t,0);A.equal(s.player.x,p.x);A.equal(s.player.y,p.y)}
@@ -31,4 +31,4 @@ let ctxCalls=[];const ctx=new Proxy({createRadialGradient:()=>({addColorStop(){}
 let canvas={width:0,height:0,getBoundingClientRect:()=>({width:900,height:550})};s=C.makeRun(1,'as');C.entered(s,s.f.rooms[0]);for(let e of s.enemies.filter(e=>e.room===1))C.damage(s,e,9999);Object.assign(s.player,C.puzzleSpot(s.f.rooms[0]));sb.inspectDraw(ctx,canvas,s);A(ctxCalls.some(x=>x[0]==='E'));
 let html=sb.keyMarkup({name:'Aqua Volley',binding:'slot2',icon:C.skillIcon('Aqua Volley')});A(html.includes('<img'));A(html.includes('<kbd>3</kbd>'));
 A(source.indexOf('id="ba-combat-ui"')>source.indexOf('<div class="bast-stage">'));A(source.includes('skillButton({name:\'Potion\',binding:\'potion\''));A(source.includes('rgba(230,65,65,.14)'));A(source.includes("'#542b2e','#ff6464'"));
-console.log('PASS Bastion: exact named icons, H default and persistent rebinds, priority/passive, all 10 frozen spawn-free floor intros, camera room fit, range/key prompt, charged cone geometry, liquid orb fill, ambush hint removal and HUD markup');
+console.log('PASS Bastion: exact named icons, H default and persistent rebinds, priority/passive, all 20 frozen spawn-free floor intros, camera room fit, range/key prompt, charged cone geometry, liquid orb fill, ambush hint removal and HUD markup');

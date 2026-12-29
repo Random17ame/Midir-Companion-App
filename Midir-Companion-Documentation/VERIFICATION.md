@@ -1,5 +1,29 @@
 # Verification ledger
 
+## 0.4.85 — Hidden Room Expansion
+
+- PASS: production Pages staging (538 public files; 120,491,748 bytes), all 112 deployment test commands, 1,050 weighted room units, 788 connected and nonoverlapping physical chambers, 262 double rooms, all original room positions, 60 prior cache IDs and passage topology retained, 40 added concealed branches, exact rounded 1:10 density beyond floor 10, all 1,000 cache/Arcana combinations, 50- and 100-cache achievement thresholds, and preserved per-floor universal legendary odds. No manual desktop/mobile playthrough or hosted deployment was performed; reward and encounter pacing remain provisional.
+
+## 0.4.84 — Expanded Dungeon Chambers
+
+- PASS: production Pages staging (538 public files; 120,477,009 bytes), all 112 deployment test commands, 1,050 room units across 748 nonoverlapping physical chambers, 302 doubles, 26 paired trap chambers, all physical passages and locked-gate reachability, original first-zone topology and cache IDs, staggered enemy counts and gate release, actual damage at both trap strips, lazy encounter population, 600 skill/cache/Arcana combinations, validated 50-cache achievement, legacy progress preservation and the floor-80 legendary probability contract. No manual desktop/mobile playthrough or hosted deployment was performed; late-floor pacing and combat tuning remain provisional.
+
+## 0.4.83 — The Shattered Archives
+
+- PASS: production Pages staging (538 public files; 120,362,212 bytes), all 111 deployment test commands, geometry/collision reachability across all 20 floors and 301 rooms, all 20 floor intros, and 400 actual cache/Arcana skill-cast combinations, including Smart Aim, incorrect aim, cancelled/undercharged casts, resource rejection, skill-related reward selection, old saves, floor-10 continuation, floor-20 achievement and resource carry. New encounter and guardian tuning and puzzle recipes are provisional. Manual browser/device playthrough and hosted deployment were not performed.
+
+## 0.4.82 — Maintenance release
+
+- PASS: production Pages staging (538 public files; 120,325,610 bytes), all 110 deployment test commands, four supplied Gate 2 encounters (4,816 sampled frames, all 24 mechanic windows), persistent strips and breath pools, safe living player locations outside corruption except deliberate recorded-death approach, phase-specific fighting and staging locations, simulator-relative sprite scaling, and camera framing. The replay-only breath spreads and exact compact angles are provisional; manual browser/device and hosted deployment were not performed (Chromium binary unavailable).
+
+## 0.4.81 — Maintenance release
+
+- PASS: production Pages staging (538 public files; 120,320,490 bytes), all 110 deployment test commands, and four Gate 3 encounters across three supplied Midir 64.p reports. All 12 halo phase windows and 17,040 sampled wall-phase frames were checked; living players remained outside overlapping walls. Regression coverage includes repeated tether cycles, halo defeat and removal, recorded deaths, direction reversal and frozen walls, Melodic Puppeteer first-halo placement and remote puppet attacks, deterministic seeking and actual canvas drawing. Manual browser/device and hosted deployment were not performed (Chromium binary unavailable).
+
+## 0.4.80 — Gate 3 training visual improvements
+
+- PASS: production Pages staging (538 public files; 120,298,772 bytes), all 109 deployment test commands, and the three supplied Midir 64.p reports. All nine Gate 1/2 attempts expose player HP for 4/4 participating players; separate overshield, missing sample handling, legacy fallback, and re-import upgrades have regression coverage. Actual canvas draw calls match halo centers to each tracking/discharge ray at 24 camera angles across three pitches and four zooms for both halo counts; threshold transitions preserve the cast halo count. No live browser/device or hosted validation (Chromium binary unavailable).
+
 ## 0.4.79 — Maintenance release
 
 - PASS: production Pages staging (538 public files; 120,295,029 bytes) and all 108 deployment test commands with Python site-packages disabled. Both supplied Gate 2 reports reconstruct all six phase windows, one recorded death and revival, five attributable Pall applications, and available HP samples for three of four players in one report. Across both gates, 10,819 sampled frames were checked for finite positions, camera bounds and exact recorded death state. The regression covers compact rush, stable random cardinal assignments, the 52% approach, Vortex death cues, spit separation, crystallization, negative HP and Deadly, unknown health, Pall status skill queue, and replay mounting/navigation. Live browser/device and hosted deployment were not performed.

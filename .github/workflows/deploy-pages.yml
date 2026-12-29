@@ -142,6 +142,10 @@ jobs:
           node tests/replay0477_giants_test.js
           node tests/replay0478_mechanics_test.js
           node tests/replay0479_gate2_test.js
+          node tests/replay0480_health_test.js
+          node tests/replay0481_gate3_test.js
+          node tests/content0483_archive_test.js
+          node tests/content0484_double_rooms_test.js
       - name: Deploy production release
         shell: bash
         env:

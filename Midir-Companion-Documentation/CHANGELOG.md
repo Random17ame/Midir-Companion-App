@@ -1,5 +1,40 @@
 # Historical changelog
 
+## 0.4.85 — Hidden Room Expansion
+
+- Increased the number of hidden rooms on floors 11–20 to one per ten room units, rounded up, with six to ten caches per floor.
+- Discover 40 additional skill-specific secrets across The Shattered Archives, for 100 caches across the first twenty floors.
+- Added concealed side chambers without increasing the established floor room totals.
+- Activated the 100-cache achievement and preserved existing discoveries, rewards, and floor progress.
+
+## 0.4.84 — Expanded Dungeon Chambers
+
+- Dungeon floors now follow a five-room-per-floor growth rule, from 5 rooms on floor 1 to 100 on floor 20.
+- Larger double chambers count as two rooms and contain reinforced enemy encounters or paired traps.
+- The Shattered Archives has expanded routes with four skill-specific secret rooms on every floor.
+- Discover up to 60 hidden caches across the first twenty floors and earn the 50-cache achievement.
+- Existing floor progress, cache discoveries and rewards remain intact.
+
+## 0.4.83 — The Shattered Archives
+
+- Explore **The Shattered Archives**, a second Arcana Dungeon zone spanning floors 11–20.
+- Discover 103 additional rooms, new routes, mixed enemy encounters and two new guardians.
+- Solve 40 redesigned skill-specific hidden caches across both zones. All ten Arcana have their own ways to unlock each cache.
+- Find reward choices tailored to the skills used in hidden mechanisms.
+- Earn the floor-20 achievement and continue existing expeditions into the new zone without losing saved progress.
+
+## 0.4.82 — Maintenance release
+
+- Internal maintenance.
+
+## 0.4.81 — Maintenance release
+
+- Internal maintenance.
+
+## 0.4.80 — Gate 3 training visual improvements
+
+- Divine Edge lasers now originate at the corresponding overhead halos throughout tracking and discharge, with no duplicated floor beam.
+
 ## 0.4.79 — Maintenance release
 
 - Internal maintenance.

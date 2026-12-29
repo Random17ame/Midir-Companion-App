@@ -1,6 +1,6 @@
 # Vertrag — Giant Phase Survival Grounds
 
-**Applies to:** Arcana Companion 0.4.79.
+**Applies to:** Arcana Companion 0.4.85.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
@@ -170,6 +170,8 @@ Content Simulation → Gate 3 practice. Select mixed, laser-only or circle-only 
 
 Midir hovers above the dedicated schematic Gate 3 arena with a provisional vector sprite; during downtime a backward jet repositions 15–20 m where room permits and leaves a red trail. Minor circles can appear in intermissions only: radius 31.35 units (3.135 m across), 1.5 s warning, 5% nonlethal chip damage. Load Defense (F by default, rebindable) to stop and block a minor impact for +5 local run bonus points; cancel with Escape or the skill button. Defense does not protect from lasers or dangerous circles. The large circle defaults to radius 100 units (10 m across). The dimensions, 2.2 s mist, 5 s tracking, 0.3 s flash, 2.4 s circle warning, 0.35 s stacking threshold, beam range/width and HP damage model are calibration assumptions, not live measurements. TT cooldown/load is intentionally omitted for cue practice. Advanced controls adjust principal timings and sizes; March Song defaults to 65%. Existing Gate 3 achievements are retained. Bonus points are run-local only, not Training Points. Gate 3 weekly presets are client-ready but require coordinated server/catalog activation. Full boss phase mechanics remain outside this drill. Reference: September 2026 Brí Leith changes (Divine Edge prelude and flash), https://test.labanyu.com/global-official/notice/14279 and https://mabi.labanyu.com/dungeon/brie-lech .
 
+
+The halo sprite and its tracking/discharge beam share a single projected origin per frame at every camera angle, pitch and zoom. The discharge preserves its cast-time halo count; the floor only displays the warning footprint and post-impact scorch, not a duplicate luminous beam. Timing, hit detection and NPC behavior are unchanged.
 
 ### Gate 3 survival and recovery
 

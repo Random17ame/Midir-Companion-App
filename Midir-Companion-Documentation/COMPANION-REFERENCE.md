@@ -1,6 +1,6 @@
-# Architecture, import and persistence reference — 0.4.79
+# Architecture, import and persistence reference — 0.4.85
 
-The accompanying **0.4.79** cumulative source is authoritative for this reference. Historical implementation changes are documented in [CHANGELOG.md](CHANGELOG.md).
+The accompanying **0.4.85** cumulative source is authoritative for this reference. Historical implementation changes are documented in [CHANGELOG.md](CHANGELOG.md).
 
 
 Hosted indexed Vault preparation now caches compact character-scoped facts, streams all historical award candidates and reads individual detailed records on demand. Import commits and protected archive preparation use sequential reads; destructive compaction, manual archive changes and scope recovery retain the existing full-library fallback. Comparisons remain separately cached under the existing count limit. Cold preparation may require multiple passes; no constant-RAM guarantee.
@@ -110,3 +110,7 @@ The installed shell is cache-first and updates wait for previous clients to clos
 ## Dungeon persistence
 
 The Bastion provider is loaded for the dungeon route and when a saved dungeon profile is present during achievement evaluation. Portable training extras include the existing checkpoint, skill bindings, selected Arcana, expedition carry, first-time secrets, Exchange wallet and achievement counters. Exchange rewards use existing providers; no external simulator economy is read during dungeon play.
+
+## Player health extension
+
+Player health schema version 1 supplies player-native HP and overshield tracks. The canonical importer preserves timestamps, current/max HP, shield state and capacity, and explicit disappearance gaps. Older exports retain target-track compatibility. Scope-matched session updates may add previously missing health tracks without creating duplicate records.

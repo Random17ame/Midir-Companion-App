@@ -17,7 +17,7 @@ assert.equal(JSON.stringify(at(3)),JSON.stringify(at(3)),'deterministic seek');
 for(let t=0;t<=20;t+=.05){const s=at(t),f=R.frame(s,900,500,arena);for(const p of [...s.people,s.boss]){assert(Math.abs((p.x-f.x)*f.zoom)<=450);assert(Math.abs((p.y-f.y)*f.zoom)<=250);}}
 assert.equal(R.build(r,{...a,group:'bri-g2'}),null);
 const app=fs.readFileSync(path.join(root,'Companion Files/app.js'),'utf8'),vt=fs.readFileSync(path.join(root,'Companion Files/vertrag-survival.js'),'utf8'),bast=fs.readFileSync(path.join(root,'Companion Files/content-bastion.js'),'utf8');
-assert(app.includes("['vertrag','bastion','pizza']")&&app.includes("stopPersonalReplay();")&&app.includes("['bri-g1','bri-g2'].includes(selected.group)"));assert(vt.includes('paintReplayBoss,paintReplayPlayer'));assert(bast.includes('replayHitbox,skillMovementLocked'));
+assert(app.includes("['vertrag','bastion','pizza']")&&app.includes("stopPersonalReplay();")&&app.includes("['bri-g1','bri-g2','bri-g3'].includes(selected.group)"));assert(vt.includes('paintReplayBoss,paintReplayPlayer'));assert(bast.includes('replayHitbox,skillMovementLocked'));
 console.log('PASS Gate 1 replay timeline, synchronized damage and deaths, queued skills, pet filtering, form transition, deterministic framing and guarded integration');
 // Exercise the real arena/sprite painter and Dungeon geometry in a canvas double.
 require('../Companion Files/content-bastion.js');const B=global.MIDIR_BASTION_CORE;

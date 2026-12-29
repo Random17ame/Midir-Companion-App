@@ -34,15 +34,15 @@ near(G.warningOpacity(a,f+.067,r.config.flash),.18);
 near(G.warningOpacity(a,f+.134,r.config.flash),.9);
 assert.equal(T.laserWarningWidth,3);assert.equal(T.laserWarningScreenWidth,1.7);assert.equal(G.config({flash:.1}).flash,.2);
 assert(T.beamWidth>T.laserWarningWidth);assert(T.bossSpriteHeight<90&&T.bossSpriteWidth<164);near(T.orbSize/T.unitsPerMeter*2,2.8);near(T.orbRadius/T.unitsPerMeter,5.5);near(T.orbEndRadiusLow/T.unitsPerMeter,15);
-const src=fs.readFileSync(require.resolve('../Companion Files/content-gate3.js'),'utf8');assert(src.includes('T.laserWarningWidth,`rgba(255,51,51,${warningAlpha})`'));assert(src.includes('screenBeam(p,pr(beam.lockedTarget||r.people[beam.target]),false,warningAlpha)'));assert(src.includes('firing?12:T.laserWarningScreenWidth'));assert(src.includes('assets/gate3/winged-sentinel-v3.png'));assert(src.includes('beamFilaments(b,r.elapsed,1)'));
+const src=fs.readFileSync(require.resolve('../Companion Files/content-gate3.js'),'utf8');assert(src.includes('T.laserWarningWidth,`rgba(255,51,51,${warningAlpha})`'));assert(src.includes('screenBeam(p,pr(beam.lockedTarget||r.people[beam.target]),false,warningAlpha)'));assert(src.includes('firing?12:T.laserWarningScreenWidth'));assert(src.includes('assets/gate3/winged-sentinel-v3.png'));assert(src.includes('screenBeam(p,pr(beam.to),true)'));
 console.log('PASS Gate 3: exact 0.2s per-beam direction lock, tracking before lock, walking/jumping out after lock, fixed impact/scorch rays, steady warning widths and opacity-only pulse, reference-based sprite/orb scale');
 // Run the actual canvas renderer against a recording context at the bright/dim warning phases,
 // after movement post-lock and at discharge. Rendering must share endpoints and never widen the telegraph.
 const vm=require('node:vm');
-const state={};let strokes=[],fills=[],images=[],path=[],stack=[];
+const state={};let strokes=[],fills=[],images=[],cores=[],path=[],stack=[];
 const ctx={
  save(){stack.push({...state});},restore(){Object.assign(state,stack.pop());},
- beginPath(){path=[];},moveTo(x,y){path.push([x,y]);},lineTo(x,y){path.push([x,y]);},closePath(){},
+ arc(x,y,r){cores.push({x,y,r});},beginPath(){path=[];},moveTo(x,y){path.push([x,y]);},lineTo(x,y){path.push([x,y]);},closePath(){},
  stroke(){strokes.push({style:state.strokeStyle,width:state.lineWidth,alpha:state.globalAlpha??1,path:[...path]});},
  drawImage(...args){images.push(args);},
  fill(){fills.push({style:state.fillStyle,path:[...path]});},
@@ -50,9 +50,9 @@ const ctx={
 };
 const painter=new Proxy(ctx,{get(o,k){return k in o?o[k]:k in state?state[k]:(()=>{});},set(o,k,v){state[k]=v;return true;}});
 let rr=run();let aa=G.startLaser(rr);until(rr,aa.lock);
-const context=vm.createContext({$:()=>({getContext:()=>painter}),run:rr,T,TAU:Math.PI*2,center:{x:0,y:0},project:p=>G.projectAt(rr,p),clamp:(x,a,b)=>Math.min(b,Math.max(a,x)),paintArena(){},paintArenaScenery(){},bossSprite:{complete:true,naturalWidth:500},vfxAtlas:{complete:true,naturalWidth:1261,naturalHeight:1247},beamSprite:{complete:true,naturalWidth:2172,naturalHeight:724},beamEnd:G.beamEnd,warningOpacity:G.warningOpacity,haloCount:G.haloCount,polar:(a,d)=>({x:Math.cos(a)*d,y:Math.sin(a)*d}),M:{healerAvailable:global.MIDIR_CONTENT_MOVEMENT.healerAvailable,selfActive:global.MIDIR_CONTENT_MOVEMENT.selfActive,paintActor(){},paintAnchorLoaded(){},paintDefenseLoaded(){},anchorCursor(){},statusUpdate(){}},orbAt:(r,i,b=r.boss,count=G.haloCount(r))=>({x:G.projectAt(r,b).x+(i-(count-1)/2)*30,y:G.projectAt(r,b).y-90})});
+const context=vm.createContext({$:()=>({getContext:()=>painter}),run:rr,T,TAU:Math.PI*2,center:{x:0,y:0},project:p=>G.projectAt(rr,p),clamp:(x,a,b)=>Math.min(b,Math.max(a,x)),paintArena(){},paintArenaScenery(){},bossSprite:{complete:true,naturalWidth:500},vfxAtlas:{complete:true,naturalWidth:1261,naturalHeight:1247},beamSprite:{complete:true,naturalWidth:2172,naturalHeight:724},beamEnd:G.beamEnd,warningOpacity:G.warningOpacity,haloCount:G.haloCount,polar:(a,d)=>({x:Math.cos(a)*d,y:Math.sin(a)*d}),M:{healerAvailable:global.MIDIR_CONTENT_MOVEMENT.healerAvailable,selfActive:global.MIDIR_CONTENT_MOVEMENT.selfActive,paintActor(){},paintAnchorLoaded(){},paintDefenseLoaded(){},anchorCursor(){},statusUpdate(){}},orbAt:G.orbAt});
 vm.runInContext(src.slice(src.indexOf('function draw(){'),src.indexOf('function hud(){'))+'\nthis.paint=draw;',context);
-function paint(){strokes=[];fills=[];images=[];context.paint();return {warning:strokes.filter(x=>x.style==='#ff3030'),ground:fills.filter(x=>typeof x.style==='string'&&x.style.startsWith('rgba(255,51,51,'))};}
+function paint(){strokes=[];fills=[];images=[];cores=[];context.paint();return {warning:strokes.filter(x=>x.style==='#ff3030'),ground:fills.filter(x=>typeof x.style==='string'&&x.style.startsWith('rgba(255,51,51,'))};}
 until(rr,aa.fire-rr.config.flash+.01);const bright=paint();assert(images.some(x=>x[0]===context.vfxAtlas));assert(!images.some(x=>x[0]===context.beamSprite));
 until(rr,aa.fire-rr.config.flash+.077);const dim=paint();assert(!images.some(x=>x[0]===context.beamSprite));
 assert.equal(bright.warning.length,3);assert.equal(dim.warning.length,3);assert(bright.warning[0].alpha>dim.warning[0].alpha);for(const x of [...bright.warning,...dim.warning])near(x.width,T.laserWarningScreenWidth*rr.camera.zoom);
@@ -61,7 +61,22 @@ until(rr,aa.directionLock);const locked=paint();rr.player.x+=45;const moved=pain
 // Camera follows the player, so compare direction vectors, not absolute projected coordinates.
 const vectors=rows=>rows.map(x=>[x.path[1][0]-x.path[0][0],x.path[1][1]-x.path[0][1]]);
 for(let i=0;i<3;i++){near(vectors(locked.warning)[i][0],vectors(moved.warning)[i][0]);near(vectors(locked.warning)[i][1],vectors(moved.warning)[i][1]);}
-until(rr,aa.fire);paint();assert(strokes.some(x=>x.style==='#ff2424'&&x.width===12*rr.camera.zoom));assert.equal(images.filter(x=>x[0]===context.beamSprite).length,6);
+until(rr,aa.fire);paint();assert(strokes.some(x=>x.style==='#ff2424'&&x.width===12*rr.camera.zoom));assert.equal(images.filter(x=>x[0]===context.beamSprite).length,3);
+// The one visible beam per halo shares the exact center, including after the
+// phase threshold changes and when the camera is rotated or pitched.
+for(const health of [100,59]){
+ rr=run(health);context.run=rr;aa=G.startLaser(rr);until(rr,aa.lock);
+ const count=aa.count;
+ for(const firing of [false,true]){
+  if(firing){until(rr,aa.fire);rr.boss.hp=health===100?59:100;}
+  for(let i=0;i<24;i++){rr.camera.mode='custom';rr.camera.angle=i*Math.PI/12;rr.camera.pitch=.35+(i%3)*.30;rr.camera.zoom=.9+(i%4)*.5;paint();
+   const rays=strokes.filter(x=>x.style===(firing?'#ff2424':'#ff3030'));
+   const centers=cores.filter(x=>Math.abs(x.r-5.5*rr.camera.zoom)<1e-7);assert.equal(rays.length,count);assert.equal(centers.length,count);
+   for(let j=0;j<count;j++){near(rays[j].path[0][0],centers[j].x);near(rays[j].path[0][1],centers[j].y);}
+   if(firing)assert.equal(images.filter(x=>x[0]===context.beamSprite).length,count,'no duplicate floor laser art');
+  }
+ }
+}
 rr=run(20);context.run=rr;let oo=G.startOrb(rr);until(rr,oo.start+.05);paint();assert(images.some(x=>x[0]===context.vfxAtlas&&x[1]===0&&x[2]===0&&Math.abs(x[7]-2*T.orbSize*rr.orb.size*rr.camera.zoom)<1e-6));let circle=G.startCircle(rr);assert(circle);paint();assert(images.some(x=>x[0]===context.vfxAtlas&&x[1]>0&&x[2]===392));until(rr,circle.last.hit);paint();assert(images.some(x=>x[0]===context.vfxAtlas&&x[2]===810));
 console.log('PASS actual canvas draw: unchanged warning geometry/width at both opacity phases, frozen overhead direction after movement, broad discharge and detailed orb/circle draw calls');
 
@@ -80,7 +95,7 @@ oo.size=.1;rr.player.defense=true;rr.player.defenseReady=0;Object.assign(rr.play
 
 // The approved image is sampled directly at fixed width; the central person remains stationary.
 const poses=[];const hoverContext=vm.createContext({bossSprite:{complete:true,naturalWidth:1727,naturalHeight:910},TAU:Math.PI*2,clamp:(x,a,b)=>Math.min(b,Math.max(a,x)),document:{createElement(){const calls=[];poses.push(calls);return {getContext:()=>({drawImage(...args){calls.push(args)}})}}}});
-vm.runInContext(src.slice(src.indexOf('const hoverPoses=[];'),src.indexOf('function orbAt('))+'\nthis.pose=hoverFrame;',hoverContext);
+vm.runInContext(src.slice(src.indexOf('const hoverPoses=[];'),src.indexOf('function project(p)'))+'\nthis.pose=hoverFrame;',hoverContext);
 const neutral=hoverContext.pose(0),up=hoverContext.pose(.8),down=hoverContext.pose(2.4+1e-6);assert.equal(hoverContext.pose(0),neutral);assert.equal(poses.length,4);assert.equal(poses[1].length,1);
 assert.equal(poses[0][114][6],poses[2][114][6]);assert.equal(poses[0][114][6],poses[3][114][6]);assert(poses[2][0][6]>poses[0][0][6]);assert(poses[3][0][6]<poses[0][0][6]);for(const frame of [poses[0],poses[2],poses[3]])for(const [i,a] of frame.entries()){assert.equal(a[1],i*2);assert.equal(a[5],i*2);assert(Number.isInteger(a[6]));assert(a[6]>=4&&a[6]+a[8]<=280);}assert.equal(neutral.pad,20/240);
 // The green cue has a bounded visual flicker, never extinguishes, and retains its mist interval.

@@ -26,7 +26,15 @@ function decodeObservationFieldTypes(value){
 function cleanExport(comp,outer,filename){
  if(!comp||comp.format!=='midir-companion'||comp.version!==1)throw Error('Unsupported companion version or format');
  const session=comp.session||{};
+ const playerHealthSchemaVersion=comp.playerHealthSchemaVersion===1?1:null;
+ const healthTimeline=h=>{
+  if(!playerHealthSchemaVersion||!h||typeof h!=='object')return null;
+  const hp=(Array.isArray(h.hp)?h.hp:[]).filter(e=>e&&Number.isFinite(e.time)&&(e.source==='disappear'||Number.isFinite(e.currentHp)&&Number.isFinite(e.maxHp)&&e.maxHp>0)).map(e=>({time:e.time,currentHp:e.source==='disappear'?null:e.currentHp,maxHp:e.source==='disappear'?null:e.maxHp,source:String(e.source||''),timePrecision:e.timePrecision}));
+  const overshield=(Array.isArray(h.overshield)?h.overshield:[]).filter(e=>e&&Number.isFinite(e.time)&&(e.active===true||e.active===false||e.source==='disappear')).map(e=>({time:e.time,active:e.source==='disappear'?null:e.active,capacity:Number.isFinite(e.capacity)&&e.capacity>=0?e.capacity:null,damageReduction:Number.isFinite(e.damageReduction)?e.damageReduction:null,attackerId:typeof e.attackerId==='string'?e.attackerId:null,source:String(e.source||''),timePrecision:e.timePrecision}));
+  return {hp,overshield,hpEvidence:h.hpEvidence,overshieldEvidence:h.overshieldEvidence};
+ };
  const players=(comp.players||[]).map(p=>({name:String(p.name||'Unknown'),entityId:String(p.entityId||''),arcana:p.arcana||null,arcanaEvidence:p.arcanaEvidence&&typeof p.arcanaEvidence.status==='string'?{status:p.arcanaEvidence.status,names:Array.isArray(p.arcanaEvidence.names)?p.arcanaEvidence.names.map(String):[]}:null,
+  ...(playerHealthSchemaVersion&&p.health?{health:healthTimeline(p.health)}:{}),
   deathTimes:Array.isArray(p.deathTimes)?p.deathTimes.filter(Number.isFinite):null,
   reviveTimes:Array.isArray(p.reviveTimes)?p.reviveTimes.filter(Number.isFinite):[],
   conditions:Array.isArray(p.conditions)?p.conditions:[],
@@ -59,7 +67,7 @@ function cleanExport(comp,outer,filename){
  })):[];
  const ownedEntityEvidence=ownedSchema&&typeof comp.ownedEntityEvidence==='string'?comp.ownedEntityEvidence:null;
  const reportPlayers=(Array.isArray(outer?.players)?outer.players:[]).map(p=>({name:p.name,color:p.color,damage:p.damage,dps:p.dps,deaths:p.deaths,skills:p.skills||[]}));
- return {name:filename,version:1,provenance:'companion-v1',playerScope:typeof session.scope==='string'&&session.scope?session.scope:null,targetScope:session.targetScope||'all-targets',
+ return {name:filename,version:1,playerHealthSchemaVersion,provenance:'companion-v1',playerScope:typeof session.scope==='string'&&session.scope?session.scope:null,targetScope:session.targetScope||'all-targets',
   targetEntityIds:session.targetEntityIds||[],title:session.title||filename,encounter:(targets.some(t=>Number(t.raceId)===7600)&&targets.some(t=>Number(t.raceId)===7602)?'Multiple encounters · Bri Leith Gates 1 & 2':outer?.encounter==='Human'&&targets.some(t=>Number(t.raceId)===7603)?'Bri Leith · Gate 3 — Midir the Beloved':outer?.encounter)||session.title||filename,
   duration:Number(session.durationSeconds)||0,sessionStart:session.startUnixSeconds??null,players,targets,
   ownedEntitiesSchemaVersion:ownedSchema,ownedEntityEvidence,ownedEntities,
@@ -1066,6 +1074,13 @@ async function bundleWriteRecord(r,html,prior){
 function bundleHistory(prior,identity){const list=[...(prior?.bundleHistory||[])];for(const i of [prior?.bundleIdentity,identity])if(i&&!list.some(x=>x.scopeKey===i.scopeKey&&x.payloadHash===i.payloadHash))list.push(i);return list;}
 function petEvidenceUpgrade(prior,incoming){return !prior?.archiveCompact&&(ownedEvidenceUpgrade(prior,incoming)||(incoming.damageHitEvents||[]).filter(h=>h.petRaceId!=null).length>(prior?.damageHitEvents||[]).filter(h=>h.petRaceId!=null).length||(incoming.damageHitEvents||[]).filter(h=>h.petEntityId&&h.petOwnerId).length>(prior?.damageHitEvents||[]).filter(h=>h.petEntityId&&h.petOwnerId).length);}
 function ownedEvidenceUpgrade(prior,incoming){return !prior?.archiveCompact&&incoming.ownedEntitiesSchemaVersion===1&&incoming.ownedEntityEvidence==='recorded'&&(incoming.ownedEntities||[]).some(e=>e.ownerId&&!e.ownershipAmbiguous)&&!(prior?.ownedEntities||[]).some(e=>e.ownerId&&!e.ownershipAmbiguous);}
+// Same-session re-exports may add player HP without changing the durable combat identity.
+function healthEvidenceUpgrade(prior,incoming){
+ if(prior?.archiveCompact||incoming.playerHealthSchemaVersion!==1)return false;
+ const next=new Map((incoming.players||[]).map(p=>[p.entityId,p])),counts=p=>['hp','overshield'].map(k=>(p?.health?.[k]||[]).filter(e=>k==='hp'?Number.isFinite(e.currentHp)&&Number.isFinite(e.maxHp)&&e.maxHp>0:e.active===true||e.active===false).length);
+ let added=false;for(const p of prior?.players||[]){const q=next.get(p.entityId);if(!q)return false;const before=counts(p),after=counts(q);if(before.some((n,i)=>n>after[i]))return false;if(after.some((n,i)=>n>before[i]))added=true;}
+ return added;
+}
 function bundleCounts(){return {imported:0,duplicate:0,revised:0,variant:0,unsupported:0,rejected:0,errors:[],changed:false};}
 function bundleStatus(c){const lang=window.MIDIR_I18N?.language?.()||'en';const labels=lang==='ko'?['가져옴','중복','수정본','범위 변형','지원되지 않음','거부됨']:lang==='es'?['importados','duplicados','revisiones','variantes','no compatibles','rechazados']:['imported','duplicates','revisions','scope variants','unsupported','rejected'];return ['imported','duplicate','revised','variant','unsupported','rejected'].map((k,i)=>`${c[k]} ${labels[i]}`).join(' · ')+(c.errors.length?' — '+c.errors.slice(0,30).join(' · ')+(c.errors.length>30?` (+${c.errors.length-30})`:''):'');}
 async function parseRecordingAsync(source,filename){
@@ -1089,11 +1104,12 @@ async function importVaultReport(f,c){
   const corrected=same&&!known&&identity.exporterVersion==='64.f'&&chosen.exporterVersion==='64.e';
   const petUpgrade=same&&chosen.payloadHash===identity.payloadHash&&petEvidenceUpgrade(prior,r);
   const ownerUpgrade=same&&chosen.startAt===identity.startAt&&chosen.endAt===identity.endAt&&ownedEvidenceUpgrade(prior,r);
-  if(!upgrade&&!attach&&!corrected&&!petUpgrade&&!ownerUpgrade){if(known){c.duplicate++;return}const next={...prior,bundleHistory:bundleHistory(prior,identity)};await bundleWriteRecord(next,null,prior);if(bundleHistory(prior).some(x=>x.scopeKey===identity.scopeKey))c.revised++;else c.variant++;return}
-  r.bundleHistory=bundleHistory(prior,identity);stableOutcome=corrected||petUpgrade||ownerUpgrade?'revised':upgrade?'variant':'duplicate';
+  const healthUpgrade=same&&chosen.startAt===identity.startAt&&chosen.endAt===identity.endAt&&healthEvidenceUpgrade(prior,r);
+  if(!upgrade&&!attach&&!corrected&&!petUpgrade&&!ownerUpgrade&&!healthUpgrade){if(known){c.duplicate++;return}const next={...prior,bundleHistory:bundleHistory(prior,identity)};await bundleWriteRecord(next,null,prior);if(bundleHistory(prior).some(x=>x.scopeKey===identity.scopeKey))c.revised++;else c.variant++;return}
+  r.bundleHistory=bundleHistory(prior,identity);stableOutcome=corrected||petUpgrade||ownerUpgrade||healthUpgrade?'revised':upgrade?'variant':'duplicate';
  }else{
   // Durable IDs are authoritative; heuristic matching is only for unidentified legacy reports.
-  const exact=htmlFile&&state.reports.find(x=>x.bundleFileHash===r.bundleFileHash||x.archiveFileDigest===r.bundleFileHash);if(exact){const petUpgrade=((r.ownedEntities||[]).length||(r.damageHitEvents||[]).some(h=>h.petRaceId!=null||h.petEntityId))&&petEvidenceUpgrade(await bundlePrior(exact),r);if(exact.htmlSaved&&!exact.archiveCompact&&!petUpgrade){if(r.retainOriginalHtml&&!exact.retainOriginalHtml){const detail=await bundlePrior(exact);await bundleWriteRecord({...detail,retainOriginalHtml:true},null,detail);}c.duplicate++;return}prior=exact;stableOutcome=petUpgrade?'revised':'duplicate';}
+  const exact=htmlFile&&state.reports.find(x=>x.bundleFileHash===r.bundleFileHash||x.archiveFileDigest===r.bundleFileHash);if(exact){const petUpgrade=((r.ownedEntities||[]).length||(r.damageHitEvents||[]).some(h=>h.petRaceId!=null||h.petEntityId))&&petEvidenceUpgrade(await bundlePrior(exact),r);const healthUpgrade=healthEvidenceUpgrade(await bundlePrior(exact),r);if(exact.htmlSaved&&!exact.archiveCompact&&!petUpgrade&&!healthUpgrade){if(r.retainOriginalHtml&&!exact.retainOriginalHtml){const detail=await bundlePrior(exact);await bundleWriteRecord({...detail,retainOriginalHtml:true},null,detail);}c.duplicate++;return}prior=exact;stableOutcome=petUpgrade||healthUpgrade?'revised':'duplicate';}
   const candidates=state.reports.filter(x=>(!identity||!x.bundleIdentity)&&(x.sourceFingerprint===r.sourceFingerprint||(!x.archiveCompact&&window.MIDIR_ANALYSIS.possibleRepeat(x,r))));
   if(!prior&&!identity&&state.reports.some(x=>x.archiveCompact&&x.archiveDigest)){const digest=await archiveParsedFingerprint(r);const verified=state.reports.find(x=>x.archiveCompact&&x.archiveDigest===digest);if(verified){prior=verified;stableOutcome='duplicate';}}
   if(!prior&&candidates.length){const old=candidates[0];if(old.bundleIdentity&&!identity){if(!confirm(`This older report may overlap with "${old.name}", but lacks a durable recording ID. Import it as a separate recording anyway? It may duplicate statistics. Cancel keeps the identified recording only.`)){c.rejected++;c.errors.push(f.name+': Possible duplicate; existing report retained');return}}
@@ -1212,7 +1228,7 @@ const achievementKinds=[
  {"id":"bastion-floor-1","name":"Bastion: Floor 1","description":"Clear floor 1 of The Forgotten Bastion.","icon":"🏰"},
  {"id":"bastion-floor-5","name":"Bastion: Floor 5","description":"Clear floor 5 of The Forgotten Bastion.","icon":"🏰"},
  {"id":"bastion-floor-10","name":"Bastion: Floor 10","description":"Clear floor 10 of The Forgotten Bastion.","icon":"🏰"},
- {"id":"bastion-floor-20","name":"Bastion: Floor 20","description":"Clear floor 20 of The Forgotten Bastion.","icon":"🏰","planned":true},
+ {"id":"bastion-floor-20","name":"Bastion: Floor 20","description":"Clear floor 20 of The Forgotten Bastion.","icon":"🏰"},
  {"id":"bastion-floor-30","name":"Bastion: Floor 30","description":"Clear floor 30 of The Forgotten Bastion.","icon":"🏰","planned":true},
  {"id":"bastion-floor-40","name":"Bastion: Floor 40","description":"Clear floor 40 of The Forgotten Bastion.","icon":"🏰","planned":true},
  {"id":"bastion-floor-50","name":"Bastion: Floor 50","description":"Clear floor 50 of The Forgotten Bastion.","icon":"🏰","planned":true},
@@ -1225,32 +1241,32 @@ const achievementKinds=[
  {"id":"bastion-secret-5","name":"Hidden Cache ×5","description":"Discover 5 distinct hidden caches in The Forgotten Bastion.","icon":"🏰"},
  {"id":"bastion-secret-10","name":"Hidden Cache ×10","description":"Discover 10 distinct hidden caches in The Forgotten Bastion.","icon":"🏰"},
  {"id":"bastion-secret-20","name":"Hidden Cache ×20","description":"Discover 20 distinct hidden caches in The Forgotten Bastion.","icon":"🏰"},
- {"id":"bastion-secret-50","name":"Hidden Cache ×50","description":"Discover 50 distinct hidden caches in The Forgotten Bastion.","icon":"🏰","planned":true},
- {"id":"bastion-secret-100","name":"Hidden Cache ×100","description":"Discover 100 distinct hidden caches in The Forgotten Bastion.","icon":"🏰","planned":true},
+ {"id":"bastion-secret-50","name":"Hidden Cache ×50","description":"Discover 50 distinct hidden caches in The Forgotten Bastion.","icon":"🏰"},
+ {"id":"bastion-secret-100","name":"Hidden Cache ×100","description":"Discover 100 distinct hidden caches in The Forgotten Bastion.","icon":"🏰"},
  {"id":"bastion-secret-200","name":"Hidden Cache ×200","description":"Discover 200 distinct hidden caches in The Forgotten Bastion.","icon":"🏰","planned":true},
  {"id":"bastion-clears-10","name":"Bastion Veteran ×10","description":"Complete 10 floor clears, including replays.","icon":"🏰"},
  {"id":"bastion-clears-25","name":"Bastion Veteran ×25","description":"Complete 25 floor clears, including replays.","icon":"🏰"},
  {"id":"bastion-clears-50","name":"Bastion Veteran ×50","description":"Complete 50 floor clears, including replays.","icon":"🏰"},
  {"id":"bastion-clears-100","name":"Bastion Veteran ×100","description":"Complete 100 floor clears, including replays.","icon":"🏰"},
- {"id":"bastion-kit-as","name":"Alchemic Sharpshooter Expedition","description":"Clear all ten currently available floors as Alchemic Sharpshooter.","icon":"🏰"},
+ {"id":"bastion-kit-as","name":"Alchemic Sharpshooter Expedition","description":"Clear the first ten floors as Alchemic Sharpshooter.","icon":"🏰"},
  {"id":"bastion-century-as","name":"Alchemic Sharpshooter Conqueror","description":"Complete a continuous 100-floor expedition as Alchemic Sharpshooter.","icon":"🏰","planned":true},
- {"id":"bastion-kit-dd","name":"Dark Diviner Expedition","description":"Clear all ten currently available floors as Dark Diviner.","icon":"🏰"},
+ {"id":"bastion-kit-dd","name":"Dark Diviner Expedition","description":"Clear the first ten floors as Dark Diviner.","icon":"🏰"},
  {"id":"bastion-century-dd","name":"Dark Diviner Conqueror","description":"Complete a continuous 100-floor expedition as Dark Diviner.","icon":"🏰","planned":true},
- {"id":"bastion-kit-ek","name":"Elemental Knight Expedition","description":"Clear all ten currently available floors as Elemental Knight.","icon":"🏰"},
+ {"id":"bastion-kit-ek","name":"Elemental Knight Expedition","description":"Clear the first ten floors as Elemental Knight.","icon":"🏰"},
  {"id":"bastion-century-ek","name":"Elemental Knight Conqueror","description":"Complete a continuous 100-floor expedition as Elemental Knight.","icon":"🏰","planned":true},
- {"id":"bastion-kit-hs","name":"Harmonic Saint Expedition","description":"Clear all ten currently available floors as Harmonic Saint.","icon":"🏰"},
+ {"id":"bastion-kit-hs","name":"Harmonic Saint Expedition","description":"Clear the first ten floors as Harmonic Saint.","icon":"🏰"},
  {"id":"bastion-century-hs","name":"Harmonic Saint Conqueror","description":"Complete a continuous 100-floor expedition as Harmonic Saint.","icon":"🏰","planned":true},
- {"id":"bastion-kit-sg","name":"Sacred Guardian Expedition","description":"Clear all ten currently available floors as Sacred Guardian.","icon":"🏰"},
+ {"id":"bastion-kit-sg","name":"Sacred Guardian Expedition","description":"Clear the first ten floors as Sacred Guardian.","icon":"🏰"},
  {"id":"bastion-century-sg","name":"Sacred Guardian Conqueror","description":"Complete a continuous 100-floor expedition as Sacred Guardian.","icon":"🏰","planned":true},
- {"id":"bastion-kit-ev","name":"Explosive Vanguard Expedition","description":"Clear all ten currently available floors as Explosive Vanguard.","icon":"🏰"},
+ {"id":"bastion-kit-ev","name":"Explosive Vanguard Expedition","description":"Clear the first ten floors as Explosive Vanguard.","icon":"🏰"},
  {"id":"bastion-century-ev","name":"Explosive Vanguard Conqueror","description":"Complete a continuous 100-floor expedition as Explosive Vanguard.","icon":"🏰","planned":true},
- {"id":"bastion-kit-ag","name":"Arsenal Gunner Expedition","description":"Clear all ten currently available floors as Arsenal Gunner.","icon":"🏰"},
+ {"id":"bastion-kit-ag","name":"Arsenal Gunner Expedition","description":"Clear the first ten floors as Arsenal Gunner.","icon":"🏰"},
  {"id":"bastion-century-ag","name":"Arsenal Gunner Conqueror","description":"Complete a continuous 100-floor expedition as Arsenal Gunner.","icon":"🏰","planned":true},
- {"id":"bastion-kit-fa","name":"Forbidden Alchemist Expedition","description":"Clear all ten currently available floors as Forbidden Alchemist.","icon":"🏰"},
+ {"id":"bastion-kit-fa","name":"Forbidden Alchemist Expedition","description":"Clear the first ten floors as Forbidden Alchemist.","icon":"🏰"},
  {"id":"bastion-century-fa","name":"Forbidden Alchemist Conqueror","description":"Complete a continuous 100-floor expedition as Forbidden Alchemist.","icon":"🏰","planned":true},
- {"id":"bastion-kit-mp","name":"Melodic Puppeteer Expedition","description":"Clear all ten currently available floors as Melodic Puppeteer.","icon":"🏰"},
+ {"id":"bastion-kit-mp","name":"Melodic Puppeteer Expedition","description":"Clear the first ten floors as Melodic Puppeteer.","icon":"🏰"},
  {"id":"bastion-century-mp","name":"Melodic Puppeteer Conqueror","description":"Complete a continuous 100-floor expedition as Melodic Puppeteer.","icon":"🏰","planned":true},
- {"id":"bastion-kit-bb","name":"Blazing Brawler Expedition","description":"Clear all ten currently available floors as Blazing Brawler.","icon":"🏰"},
+ {"id":"bastion-kit-bb","name":"Blazing Brawler Expedition","description":"Clear the first ten floors as Blazing Brawler.","icon":"🏰"},
  {"id":"bastion-century-bb","name":"Blazing Brawler Conqueror","description":"Complete a continuous 100-floor expedition as Blazing Brawler.","icon":"🏰","planned":true},
  {"id":"bastion-all-kits","name":"Master of the Bastion","description":"Clear all first ten floors with every Arcana.","icon":"🏰"},
  {"id":"bastion-all-centuries","name":"Ten Paths to the Depths","description":"Complete a continuous 100-floor expedition with each of the ten Arcana.","icon":"🏰","planned":true},
@@ -2393,7 +2409,7 @@ function achImportedDates(combat,extra){
 // Derived results only. This small, replaceable, release-scoped cache is NOT an earned
 // achievement ledger and is deliberately outside the profile and backup payload.
 let achImportedProjectionCache=null,achWorkerProjection=null;
-const ACH_PROJECTION_STORAGE='midir-companion-derived-awards-v1',ACH_PROJECTION_RULES='0.4.79',ACH_PROJECTION_MAX=32768;
+const ACH_PROJECTION_STORAGE='midir-companion-derived-awards-v1',ACH_PROJECTION_RULES='0.4.85',ACH_PROJECTION_MAX=32768;
 let achPersistentTicket=null,achProjectionGeneration=0;
 function achProjectionInputs(){return JSON.stringify([String(state.characterName||''),Intl.DateTimeFormat().resolvedOptions().locale,state.achievementCombatFacts||{},window.MIDIR_SG_OATH?.exportState?.()?.checklist?.order]);}
 function achPersistentAvailable(){try{return typeof localStorage!=='undefined'&&typeof archiveDigest==='function'&&typeof achCombatSnapshot==='function'&&typeof reportDetailsDeferred!=='undefined'&&reportDbReady&&!reportDetailsDeferred&&!reportStorageBlocked;}catch{return false;}}
@@ -2455,24 +2471,27 @@ function minigameAwards(includeImported=true){
  if(bastion?.cleared>=1)add("bastion-floor-1","Bastion: Floor 1","Clear floor 1 of The Forgotten Bastion.");
  if(bastion?.cleared>=5)add("bastion-floor-5","Bastion: Floor 5","Clear floor 5 of The Forgotten Bastion.");
  if(bastion?.cleared>=10)add("bastion-floor-10","Bastion: Floor 10","Clear floor 10 of The Forgotten Bastion.");
+ if(bastion?.cleared>=20)add("bastion-floor-20","Bastion: Floor 20","Clear floor 20 of The Forgotten Bastion.");
  if(bastion?.treasures?.length>=1)add("bastion-secret-1","Hidden Cache ×1","Discover 1 distinct hidden caches in The Forgotten Bastion.");
  if(bastion?.treasures?.length>=5)add("bastion-secret-5","Hidden Cache ×5","Discover 5 distinct hidden caches in The Forgotten Bastion.");
  if(bastion?.treasures?.length>=10)add("bastion-secret-10","Hidden Cache ×10","Discover 10 distinct hidden caches in The Forgotten Bastion.");
  if(bastion?.treasures?.length>=20)add("bastion-secret-20","Hidden Cache ×20","Discover 20 distinct hidden caches in The Forgotten Bastion.");
+ if(bastion?.treasures?.length>=50)add("bastion-secret-50","Hidden Cache ×50","Discover 50 distinct hidden caches in The Forgotten Bastion.");
+ if(bastion?.treasures?.length>=100)add("bastion-secret-100","Hidden Cache ×100","Discover 100 distinct hidden caches in The Forgotten Bastion.");
  if(bastion?.records?.clears>=10)add("bastion-clears-10","Bastion Veteran ×10","Complete 10 floor clears, including replays.");
  if(bastion?.records?.clears>=25)add("bastion-clears-25","Bastion Veteran ×25","Complete 25 floor clears, including replays.");
  if(bastion?.records?.clears>=50)add("bastion-clears-50","Bastion Veteran ×50","Complete 50 floor clears, including replays.");
  if(bastion?.records?.clears>=100)add("bastion-clears-100","Bastion Veteran ×100","Complete 100 floor clears, including replays.");
- if(Array.from({length:10},(_,i)=>i+1).every(n=>bastion?.records?.byArcana?.as?.includes(n)))add("bastion-kit-as","Alchemic Sharpshooter Expedition","Clear all ten currently available floors as Alchemic Sharpshooter.");
- if(Array.from({length:10},(_,i)=>i+1).every(n=>bastion?.records?.byArcana?.dd?.includes(n)))add("bastion-kit-dd","Dark Diviner Expedition","Clear all ten currently available floors as Dark Diviner.");
- if(Array.from({length:10},(_,i)=>i+1).every(n=>bastion?.records?.byArcana?.ek?.includes(n)))add("bastion-kit-ek","Elemental Knight Expedition","Clear all ten currently available floors as Elemental Knight.");
- if(Array.from({length:10},(_,i)=>i+1).every(n=>bastion?.records?.byArcana?.hs?.includes(n)))add("bastion-kit-hs","Harmonic Saint Expedition","Clear all ten currently available floors as Harmonic Saint.");
- if(Array.from({length:10},(_,i)=>i+1).every(n=>bastion?.records?.byArcana?.sg?.includes(n)))add("bastion-kit-sg","Sacred Guardian Expedition","Clear all ten currently available floors as Sacred Guardian.");
- if(Array.from({length:10},(_,i)=>i+1).every(n=>bastion?.records?.byArcana?.ev?.includes(n)))add("bastion-kit-ev","Explosive Vanguard Expedition","Clear all ten currently available floors as Explosive Vanguard.");
- if(Array.from({length:10},(_,i)=>i+1).every(n=>bastion?.records?.byArcana?.ag?.includes(n)))add("bastion-kit-ag","Arsenal Gunner Expedition","Clear all ten currently available floors as Arsenal Gunner.");
- if(Array.from({length:10},(_,i)=>i+1).every(n=>bastion?.records?.byArcana?.fa?.includes(n)))add("bastion-kit-fa","Forbidden Alchemist Expedition","Clear all ten currently available floors as Forbidden Alchemist.");
- if(Array.from({length:10},(_,i)=>i+1).every(n=>bastion?.records?.byArcana?.mp?.includes(n)))add("bastion-kit-mp","Melodic Puppeteer Expedition","Clear all ten currently available floors as Melodic Puppeteer.");
- if(Array.from({length:10},(_,i)=>i+1).every(n=>bastion?.records?.byArcana?.bb?.includes(n)))add("bastion-kit-bb","Blazing Brawler Expedition","Clear all ten currently available floors as Blazing Brawler.");
+ if(Array.from({length:10},(_,i)=>i+1).every(n=>bastion?.records?.byArcana?.as?.includes(n)))add("bastion-kit-as","Alchemic Sharpshooter Expedition","Clear the first ten floors as Alchemic Sharpshooter.");
+ if(Array.from({length:10},(_,i)=>i+1).every(n=>bastion?.records?.byArcana?.dd?.includes(n)))add("bastion-kit-dd","Dark Diviner Expedition","Clear the first ten floors as Dark Diviner.");
+ if(Array.from({length:10},(_,i)=>i+1).every(n=>bastion?.records?.byArcana?.ek?.includes(n)))add("bastion-kit-ek","Elemental Knight Expedition","Clear the first ten floors as Elemental Knight.");
+ if(Array.from({length:10},(_,i)=>i+1).every(n=>bastion?.records?.byArcana?.hs?.includes(n)))add("bastion-kit-hs","Harmonic Saint Expedition","Clear the first ten floors as Harmonic Saint.");
+ if(Array.from({length:10},(_,i)=>i+1).every(n=>bastion?.records?.byArcana?.sg?.includes(n)))add("bastion-kit-sg","Sacred Guardian Expedition","Clear the first ten floors as Sacred Guardian.");
+ if(Array.from({length:10},(_,i)=>i+1).every(n=>bastion?.records?.byArcana?.ev?.includes(n)))add("bastion-kit-ev","Explosive Vanguard Expedition","Clear the first ten floors as Explosive Vanguard.");
+ if(Array.from({length:10},(_,i)=>i+1).every(n=>bastion?.records?.byArcana?.ag?.includes(n)))add("bastion-kit-ag","Arsenal Gunner Expedition","Clear the first ten floors as Arsenal Gunner.");
+ if(Array.from({length:10},(_,i)=>i+1).every(n=>bastion?.records?.byArcana?.fa?.includes(n)))add("bastion-kit-fa","Forbidden Alchemist Expedition","Clear the first ten floors as Forbidden Alchemist.");
+ if(Array.from({length:10},(_,i)=>i+1).every(n=>bastion?.records?.byArcana?.mp?.includes(n)))add("bastion-kit-mp","Melodic Puppeteer Expedition","Clear the first ten floors as Melodic Puppeteer.");
+ if(Array.from({length:10},(_,i)=>i+1).every(n=>bastion?.records?.byArcana?.bb?.includes(n)))add("bastion-kit-bb","Blazing Brawler Expedition","Clear the first ten floors as Blazing Brawler.");
  if(['as','dd','ek','hs','sg','ev','ag','fa','mp','bb'].every(k=>Array.from({length:10},(_,i)=>i+1).every(n=>bastion?.records?.byArcana?.[k]?.includes(n))))add("bastion-all-kits","Master of the Bastion","Clear all first ten floors with every Arcana.");
  if(bastion?.records?.universal?.includes('universalAnchor'))add("bastion-relic-universalAnchor","Anchor Rush Relic","Unlock Anchor Rush through a legendary expedition reward.");
  if(bastion?.records?.universal?.includes('universalShadow'))add("bastion-relic-universalShadow","Shadow Cloak Relic","Unlock Shadow Cloak through a legendary expedition reward.");
@@ -7341,9 +7360,9 @@ async function mountPersonalReplay(){
  const host=$('personal-combat-replay'),m=personalTiming;if(!host||!personalTimingValid(m)||m.view!=='replay'||m.loading||m.status!=='ready')return;
  const token=++replayMountToken,selection=m.attempts[m.selected],valid=()=>token===replayMountToken&&host.isConnected&&personalTimingValid(m)&&m.view==='replay'&&m.attempts[m.selected]===selection;
  try{const entry=personalTimingEntries().find(r=>r.id===selection.reportId);const r=reportDetailsDeferred?await readIndexedDetail(entry):entry;if(!valid())return;const a=window.MIDIR_ANALYSIS.encounters(r).find(e=>e.key===selection.key),p=chosenPlayer(r);if(!a||!p)throw Error('Encounter unavailable');
- await window.MIDIR_LAZY_FEATURES.ensure(a.group==='bri-g2'?['vertrag','bastion','rush','ddr']:['vertrag','bastion','pizza']);if(!valid())return;
+ await window.MIDIR_LAZY_FEATURES.ensure(a.group==='bri-g3'?['vertrag','bastion','gate3']:a.group==='bri-g2'?['vertrag','bastion','rush','ddr']:['vertrag','bastion','pizza']);if(!valid())return;
  const replay=window.MIDIR_COMBAT_REPLAY.build(r,a,{me:p.entityId,arcana:(r,p,a)=>rhEncounterArcana(r,p,a).arc,icon:rhSkillIcon,debuffAnalysis:m.debuffs||window.MIDIR_DEBUFF_TIMELINE.analyze(r,a,p)});if(!replay?.people.length){host.textContent=personalTr('No combat events for this encounter.');return;}
- host.innerHTML='<div class="combat-replay-hud"><div class="combat-replay-phase" data-replay-status></div><div class="combat-replay-giants" data-replay-giants hidden>'+[1,5,7,11].map((h,i)=>'<div data-giant-index="'+i+'"><span>'+h+':00</span><strong>—</strong><div class="giant-replay-hp"><i></i></div></div>').join('')+'</div></div><div class="combat-replay-stage"><canvas width="900" height="500" aria-label="'+personalLabel('Combat replay')+'"></canvas><div class="combat-replay-overlay"><div class="combat-replay-debuffs" data-replay-debuffs aria-label="'+personalLabel('Active boss debuffs')+'" hidden></div><div class="combat-replay-boss"><strong>'+personalLabel(a.group==='bri-g2'?'Bronntanas':'Vertrag')+'</strong><span data-replay-form></span><strong data-replay-hp>—</strong></div><div class="combat-replay-hp" role="meter" aria-label="'+personalLabel('Boss HP')+'" aria-valuemin="0" aria-valuemax="100"><i data-replay-hp-bar></i></div></div></div><div class="combat-replay-controls"><button type="button" data-replay-play>'+personalLabel('Play')+'</button><input type="range" min="0" max="1" step="0.01" value="0" aria-label="'+personalLabel('Replay position')+'"><time data-replay-time></time><label>'+personalLabel('Speed')+' <select aria-label="'+personalLabel('Playback speed')+'"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label></div>';
+ host.innerHTML='<div class="combat-replay-hud"><div class="combat-replay-phase" data-replay-status></div><div class="combat-replay-giants" data-replay-giants hidden>'+[1,5,7,11].map((h,i)=>'<div data-giant-index="'+i+'"><span>'+h+':00</span><strong>—</strong><div class="giant-replay-hp"><i></i></div></div>').join('')+'</div></div><div class="combat-replay-stage"><canvas width="900" height="500" aria-label="'+personalLabel('Combat replay')+'"></canvas><div class="combat-replay-overlay"><div class="combat-replay-debuffs" data-replay-debuffs aria-label="'+personalLabel('Active boss debuffs')+'" hidden></div><div class="combat-replay-boss"><strong>'+personalLabel(a.group==='bri-g3'?'Midir the Beloved':a.group==='bri-g2'?'Bronntanas':'Vertrag')+'</strong><span data-replay-form></span><strong data-replay-hp>—</strong></div><div class="combat-replay-hp" role="meter" aria-label="'+personalLabel('Boss HP')+'" aria-valuemin="0" aria-valuemax="100"><i data-replay-hp-bar></i></div></div></div><div class="combat-replay-controls"><button type="button" data-replay-play>'+personalLabel('Play')+'</button><input type="range" min="0" max="1" step="0.01" value="0" aria-label="'+personalLabel('Replay position')+'"><time data-replay-time></time><label>'+personalLabel('Speed')+' <select aria-label="'+personalLabel('Playback speed')+'"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label></div>';
  replayDispose=window.MIDIR_COMBAT_REPLAY.mount(host,replay,{tr:personalTr,valid});
  }catch(e){if(valid())host.textContent=personalTr('Replay could not be loaded. Choose the encounter again to retry.');}
 }
@@ -7458,12 +7477,12 @@ function personalTimingContent(){
  if(m?.status!=='ready')return '<p class="hint">'+tr(state.arcana==='sg'?'Review Virtue generation, Rend Armor parries and Divine Retribution cycles.':'Compare your recurring damage skills with your fastest intervals in saved encounters.')+'</p>'+button;
  if(!m.attempts.length)return '<p class="hint">'+tr('No matching encounters yet.')+'</p>'+button;
  const selected=m.attempts[m.selected],duration=selected.duration;
- const tabs='<div class="personal-analysis-tabs"><button type="button" aria-pressed="'+(m.view==='skills')+'" data-personal-timing="view-skills">'+tr(m.arc==='sg'?'Virtue and Retribution':'Skill Usage Efficiency')+'</button><button type="button" aria-pressed="'+(m.view==='debuffs')+'" data-personal-timing="view-debuffs">'+tr('Boss Debuffs')+'</button><button type="button" aria-pressed="'+(m.view==='comparison')+'" data-personal-timing="view-comparison">'+tr('Run Comparison')+'</button>'+(['bri-g1','bri-g2'].includes(selected.group)?'<button type="button" aria-pressed="'+(m.view==='replay')+'" data-personal-timing="view-replay">'+tr('Combat Replay')+'</button>':'')+'</div>';
+ const tabs='<div class="personal-analysis-tabs"><button type="button" aria-pressed="'+(m.view==='skills')+'" data-personal-timing="view-skills">'+tr(m.arc==='sg'?'Virtue and Retribution':'Skill Usage Efficiency')+'</button><button type="button" aria-pressed="'+(m.view==='debuffs')+'" data-personal-timing="view-debuffs">'+tr('Boss Debuffs')+'</button><button type="button" aria-pressed="'+(m.view==='comparison')+'" data-personal-timing="view-comparison">'+tr('Run Comparison')+'</button>'+(['bri-g1','bri-g2','bri-g3'].includes(selected.group)?'<button type="button" aria-pressed="'+(m.view==='replay')+'" data-personal-timing="view-replay">'+tr('Combat Replay')+'</button>':'')+'</div>';
  const header='<div class="personal-timing-toolbar"><label>'+tr('Encounter')+'<select data-personal-timing-attempt>'+m.attempts.map((v,i)=>'<option value="'+i+'" '+(i===m.selected?'selected':'')+'>'+esc(v.label)+'</option>').join('')+'</select></label>'+button+'</div>'+tabs;
  if(m.loading)return header+'<p role="status">'+tr('Preparing skill usage…')+'</p>';
  if(m.view==='debuffs')return header+debuffTimelineMarkup(m.debuffs);
  if(m.view==='comparison')return header+runComparisonMarkup(m);
- if(m.view==='replay'&&['bri-g1','bri-g2'].includes(selected.group))return header+personalReplayMarkup();
+ if(m.view==='replay'&&['bri-g1','bri-g2','bri-g3'].includes(selected.group))return header+personalReplayMarkup();
  if(m.arc==='sg')return header+'<div class="personal-timing-toolbar"><span class="personal-timing-shift">'+tr('Time Shift')+' · <strong>'+tr(m.shift?'Used':'Not used')+'</strong></span></div>'+guardianTimingMarkup(m.guardian,m.guardianBest.get(selected.group)??null,duration);
  const rows=window.MIDIR_PERSONAL_TIMING.compare(m.rows,m.best);
  const flags=rows.reduce((n,r)=>n+r.late.length,0);
@@ -7512,7 +7531,7 @@ async function personalTimingScan(){
 }
 async function personalTimingSelect(i){
  const m=personalTiming;if(!personalTimingValid(m)||m.status!=='ready'||!m.attempts[i])return;
- m.selected=i;if(m.view==='replay'&&!['bri-g1','bri-g2'].includes(m.attempts[i].group))m.view='skills';m.compareWith=undefined;m.comparisonWindow=undefined;m.loading=true;const request=Symbol();m.request=request;personalTimingRefresh();
+ m.selected=i;if(m.view==='replay'&&!['bri-g1','bri-g2','bri-g3'].includes(m.attempts[i].group))m.view='skills';m.compareWith=undefined;m.comparisonWindow=undefined;m.loading=true;const request=Symbol();m.request=request;personalTimingRefresh();
  try{
   const selection=m.attempts[i],entry=personalTimingEntries().find(r=>r.id===selection.reportId);
   const r=reportDetailsDeferred?await readIndexedDetail(entry):entry;

@@ -24,7 +24,8 @@ const backup=p();B.importState(backup);A.equal(p().shop.marks,10);A.equal(p().re
 const app=fs.readFileSync('Companion Files/app.js','utf8'),start=app.indexOf('const achievementKinds='),end=app.indexOf('\n];',start);
 vm.runInContext(app.slice(start,end+3)+';this.defs=achievementKinds;',cx);
 const defs=cx.defs.filter(x=>x.id.startsWith('bastion-'));A.equal(new Set(defs.map(x=>x.id)).size,defs.length);
-for(let n=20;n<=100;n+=10)A.equal(defs.find(x=>x.id==='bastion-floor-'+n).planned,true);
+A.equal(defs.find(x=>x.id==='bastion-floor-20').planned,undefined);
+for(let n=30;n<=100;n+=10)A.equal(defs.find(x=>x.id==='bastion-floor-'+n).planned,true);
 for(let k of Object.keys(C.KITS))A.equal(defs.find(x=>x.id==='bastion-century-'+k).planned,true);
 for(const d of defs)if(d.planned)A(!app.includes('add("'+d.id+'"'),'future awards cannot evaluate');else A(app.includes('add("'+d.id+'"'),'active rule '+d.id);
 // Run the actual achievement evaluator block against persisted progress, not a duplicate formula.
@@ -32,6 +33,7 @@ const awardBlock=app.slice(app.indexOf(' const bastion=window.MIDIR_BASTION?.get
 cx.MIDIR_VERTRAG={exportState:()=>({spentPoints:500,skins:['a','b','c','d','e'],gear:{a:{owned:1},b:{owned:1},c:{owned:1},d:{owned:1},e:{owned:1}}})};
 const unlocked=[];cx.add=(id)=>unlocked.push(id);vm.runInContext('(()=>{'+awardBlock+'})()',cx);
 for(const id of ['bastion-floor-1','bastion-secret-1','bastion-shop-first','bri-shop-100','bri-shop-500','bri-skins','bri-gear'])A(unlocked.includes(id),id);
-for(const id of ['bastion-floor-5','bastion-floor-100','bastion-kit-fa','bastion-shop-all','bri-shop-2000'])A(!unlocked.includes(id),id);
+for(const id of ['bastion-floor-5','bastion-floor-20','bastion-floor-100','bastion-kit-fa','bastion-shop-all','bri-shop-2000'])A(!unlocked.includes(id),id);
+const finale=C.makeRun(20,'fa');finale.room=finale.f.exit;Object.assign(finale.player,C.exitSpot(finale));for(const room of finale.f.rooms){finale.enc[room.id].remaining=0;if(room.puzzle&&room.puzzle.kind!=='secret')finale.solved.add(room.id);}C.interact(finale);A(finale.winner);vm.runInContext('(()=>{'+awardBlock+'})()',cx);A(unlocked.includes('bastion-floor-20'));A(!unlocked.includes('bastion-floor-30'));
 A(app.includes('bastion:window.MIDIR_BASTION?.exportState?.()'));A(app.includes('trainingExtras?.bastion'));A(fs.readFileSync('Companion Files/lazy-features.js','utf8').includes("bastion:['arcana-bastion-prototype-v1']"));
 console.log('PASS Bastion migration, unique secrets, validated clear, shop grant/rollback, resource isolation, backup and future award catalog.');

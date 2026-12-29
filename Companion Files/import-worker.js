@@ -11,7 +11,15 @@ function decodeObservationFieldTypes(value){
 function cleanExport(comp,outer,filename){
  if(!comp||comp.format!=='midir-companion'||comp.version!==1)throw Error('Unsupported companion version or format');
  const session=comp.session||{};
+ const playerHealthSchemaVersion=comp.playerHealthSchemaVersion===1?1:null;
+ const healthTimeline=h=>{
+  if(!playerHealthSchemaVersion||!h||typeof h!=='object')return null;
+  const hp=(Array.isArray(h.hp)?h.hp:[]).filter(e=>e&&Number.isFinite(e.time)&&(e.source==='disappear'||Number.isFinite(e.currentHp)&&Number.isFinite(e.maxHp)&&e.maxHp>0)).map(e=>({time:e.time,currentHp:e.source==='disappear'?null:e.currentHp,maxHp:e.source==='disappear'?null:e.maxHp,source:String(e.source||''),timePrecision:e.timePrecision}));
+  const overshield=(Array.isArray(h.overshield)?h.overshield:[]).filter(e=>e&&Number.isFinite(e.time)&&(e.active===true||e.active===false||e.source==='disappear')).map(e=>({time:e.time,active:e.source==='disappear'?null:e.active,capacity:Number.isFinite(e.capacity)&&e.capacity>=0?e.capacity:null,damageReduction:Number.isFinite(e.damageReduction)?e.damageReduction:null,attackerId:typeof e.attackerId==='string'?e.attackerId:null,source:String(e.source||''),timePrecision:e.timePrecision}));
+  return {hp,overshield,hpEvidence:h.hpEvidence,overshieldEvidence:h.overshieldEvidence};
+ };
  const players=(comp.players||[]).map(p=>({name:String(p.name||'Unknown'),entityId:String(p.entityId||''),arcana:p.arcana||null,arcanaEvidence:p.arcanaEvidence&&typeof p.arcanaEvidence.status==='string'?{status:p.arcanaEvidence.status,names:Array.isArray(p.arcanaEvidence.names)?p.arcanaEvidence.names.map(String):[]}:null,
+  ...(playerHealthSchemaVersion&&p.health?{health:healthTimeline(p.health)}:{}),
   deathTimes:Array.isArray(p.deathTimes)?p.deathTimes.filter(Number.isFinite):null,
   reviveTimes:Array.isArray(p.reviveTimes)?p.reviveTimes.filter(Number.isFinite):[],
   conditions:Array.isArray(p.conditions)?p.conditions:[],
@@ -44,7 +52,7 @@ function cleanExport(comp,outer,filename){
  })):[];
  const ownedEntityEvidence=ownedSchema&&typeof comp.ownedEntityEvidence==='string'?comp.ownedEntityEvidence:null;
  const reportPlayers=(Array.isArray(outer?.players)?outer.players:[]).map(p=>({name:p.name,color:p.color,damage:p.damage,dps:p.dps,deaths:p.deaths,skills:p.skills||[]}));
- return {name:filename,version:1,provenance:'companion-v1',playerScope:typeof session.scope==='string'&&session.scope?session.scope:null,targetScope:session.targetScope||'all-targets',
+ return {name:filename,version:1,playerHealthSchemaVersion,provenance:'companion-v1',playerScope:typeof session.scope==='string'&&session.scope?session.scope:null,targetScope:session.targetScope||'all-targets',
   targetEntityIds:session.targetEntityIds||[],title:session.title||filename,encounter:(targets.some(t=>Number(t.raceId)===7600)&&targets.some(t=>Number(t.raceId)===7602)?'Multiple encounters · Bri Leith Gates 1 & 2':outer?.encounter==='Human'&&targets.some(t=>Number(t.raceId)===7603)?'Bri Leith · Gate 3 — Midir the Beloved':outer?.encounter)||session.title||filename,
   duration:Number(session.durationSeconds)||0,sessionStart:session.startUnixSeconds??null,players,targets,
   ownedEntitiesSchemaVersion:ownedSchema,ownedEntityEvidence,ownedEntities,
