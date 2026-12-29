@@ -28,7 +28,7 @@ with sync_playwright() as p:
   def check_geometry():
    assert pg.locator('.achievement-book-footer').bounding_box()['y']+pg.locator('.achievement-book-footer').bounding_box()['height']<=h+2
    assert pg.locator('.chronicle-spread').evaluate('e=>e.scrollWidth<=e.clientWidth+1')
-  click('achievement-book-open');assert pg.locator('.chronicle-cover').is_visible();assert pg.locator('.chronicle-tabs-left button').count()==0;assert pg.locator('.chronicle-tabs-right button').count()==5;assert stack()==[0,15];assert pg.locator('.chronicle-tab-combat').count()==0
+  click('achievement-book-cover');assert pg.locator('.chronicle-cover').is_visible();assert pg.locator('.chronicle-tabs-left button').count()==0;assert pg.locator('.chronicle-tabs-right button').count()==5;assert stack()==[0,15];assert pg.locator('.chronicle-tab-combat').count()==0
   if w==1200:
    pg.locator('.chronicle-tab-journey').hover();pg.wait_for_timeout(450);assert pg.locator('.chronicle-cover').is_visible();assert pg.locator('.chronicle-bookmark-tooltip').is_visible();click('achievement-book-section:journey');pg.locator('.chronicle-chapters').wait_for()
   else:click('achievement-book-section:journey')
@@ -54,8 +54,8 @@ with sync_playwright() as p:
   for lang in ['ko','es','en']:
    pg.evaluate('l=>MIDIR_I18N.set(l)',lang);assert pg.locator('.achievement-book-page-title small').inner_text()==pg.evaluate("MIDIR_I18N.t('Secret')");check_geometry()
   assert pg.evaluate('stats()')=={'renders':1,'evaluations':1};assert pg.evaluate('originalSentinel===document.getElementById("sentinel")')
-  pg.keyboard.press('Escape');assert pg.locator('.achievement-book-overlay').count()==0;assert pg.evaluate('document.activeElement.classList.contains("achievement-book-launch")')
-  pg.evaluate('switchMode()');click('achievement-book-open');assert pg.locator('.chronicle-tab-combat').count()==1;click('achievement-book-shelf');assert pg.locator('[data-act="achievement-book-filter:combat"]').count()==1;click('achievement-book-filter:combat');assert pg.locator('.chronicle-cover h2').inner_text()=='Combat';click('achievement-book-filter:all');click('achievement-book-section:combat');assert pg.locator('.chronicle-tabs-left button').count()==5;assert pg.locator('.chronicle-chapter').all_inner_texts()[0].startswith('✦\nFrontline');grade(4);assert pg.locator('[data-act="catalog-details:rh-dps-best-10000000"]').count()==1
+  pg.keyboard.press('Escape');assert pg.locator('.achievement-book-inline').is_visible()
+  pg.evaluate('switchMode()');click('achievement-book-cover');assert pg.locator('.chronicle-tab-combat').count()==1;click('achievement-book-shelf');assert pg.locator('[data-act="achievement-book-filter:combat"]').count()==1;click('achievement-book-filter:combat');assert pg.locator('.chronicle-cover h2').inner_text()=='Combat';click('achievement-book-filter:all');click('achievement-book-section:combat');assert pg.locator('.chronicle-tabs-left button').count()==5;assert pg.locator('.chronicle-chapter').all_inner_texts()[0].startswith('✦\nFrontline');grade(4);assert pg.locator('[data-act="catalog-details:rh-dps-best-10000000"]').count()==1
   assert pg.evaluate('achievementBookModel.pages.filter(p=>p.section==="combat").flatMap(p=>p.entries).every(achBookCombat)');pg.evaluate('achBookNavigate(achievementBookPageCount()-1)');assert stack()==[15,0];assert pg.locator('[data-act="achievement-book-next"]').is_disabled();check_geometry()
   pg.evaluate('switchMode()');assert pg.locator('.chronicle-cover').count()==1;assert pg.locator('.chronicle-tab-combat').count()==0;assert not any(x in pg.locator('.chronicle-dialog').inner_text() for x in ['Frontline','Wartorn','Immortal']);assert not errors,errors
   print(f'PASS {w}x{h}: cover, bookmarks, grades, stack, secret isolation, locales, glow, reduced motion, scoped render, shelf search/filter and focus',flush=True);pg.close()

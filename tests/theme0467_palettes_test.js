@@ -1,0 +1,10 @@
+'use strict';
+const A=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const app=fs.readFileSync('Companion Files/app.js','utf8'),css=fs.readFileSync('Companion Files/styles.css','utf8');
+const state={settings:{}},values={},root={dataset:{},style:{setProperty(k,v){values[k]=v}}},document={documentElement:root,querySelector:()=>null},cx={state,document,window:{}};vm.createContext(cx);
+vm.runInContext(app.slice(app.indexOf('const companionBackgrounds='),app.indexOf('function settingsPage(){'))+';this.api={companionBackgrounds,companionAccentColors,companionPrefs,companionApplyAppearance};',cx);
+const p=cx.api;A.equal(Object.keys(p.companionBackgrounds).length,14);A.equal(Object.keys(p.companionAccentColors).length,14);const accents=new Set(),backgrounds=new Set();for(const k of Object.keys(p.companionAccentColors)){state.settings.accentColor=k;p.companionApplyAppearance();accents.add(values['--accent']);A.equal(root.dataset.companionAccent,k);}for(const k of Object.keys(p.companionBackgrounds)){state.settings.backgroundTheme=k;p.companionApplyAppearance();backgrounds.add(values['--panel']);A.equal(root.dataset.companionBackground,k);A.equal(values['--accent'],p.companionAccentColors.lime.accent);}A.equal(accents.size,14);A.equal(backgrounds.size,14);
+state.settings.backgroundTheme='bad';state.settings.accentColor='bad';A.equal(p.companionPrefs().backgroundTheme,'midnight');A.equal(p.companionPrefs().accentColor,'teal');
+for(const name of ['--accent-fill','--accent-line','--book-paper','.chronicle-volume','.trophy-slot','.skill-knowledge-dialog','.reforge-current-item'])A(css.includes(name));
+for(const file of ['styles.css','theta-rhythm.css','vertrag-survival.css'])A(fs.readFileSync('Companion Files/'+file,'utf8').includes('color-mix(in srgb,var(--panel'));
+console.log('PASS 14 independently selectable accent and main palettes, fallback, shared themed surfaces and both simulator stylesheets.');

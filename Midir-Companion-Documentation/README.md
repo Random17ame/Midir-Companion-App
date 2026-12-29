@@ -1,4 +1,4 @@
-# Arcana Companion 0.4.66 — Documentation
+# Arcana Companion 0.4.79 — Documentation
 
 This is the authoritative current-state documentation. Feature guides describe implemented behavior; release notes and the changelog retain history. Some developer references contain achievement spoilers and optional-feature details.
 
@@ -9,10 +9,19 @@ This is the authoritative current-state documentation. Feature guides describe i
 - [Architecture, import and persistence reference](COMPANION-REFERENCE.md)
 - [Design and verification principles](DESIGN-AND-TESTING-PRINCIPLES.md)
 - [Verification ledger](VERIFICATION.md)
+- [Development roadmap](DEVELOPMENT-ROADMAP.md)
 - [Rotation Highlights cooldown and skill-shape inventory](ROTATION-SKILL-RULES-INVENTORY.md)
 - [Launch, installation and data safety](../README.md)
 
 ## Current release
+
+[0.4.79](RELEASE-0.4.79.md). Previous: [0.4.78](RELEASE-0.4.78.md). Previous: [0.4.77](RELEASE-0.4.77.md). Previous: [0.4.76](RELEASE-0.4.76.md). Previous: [0.4.75](RELEASE-0.4.75.md). Previous: [0.4.74](RELEASE-0.4.74.md). Previous: [0.4.73](RELEASE-0.4.73.md). Previous: [0.4.72](RELEASE-0.4.72.md). Previous: [0.4.71](RELEASE-0.4.71.md). Previous: [0.4.70](RELEASE-0.4.70.md). Previous: [0.4.69a — Vertrag splash artwork](RELEASE-0.4.69A.md).
+
+[0.4.69 — Gate 1 Giant animations](RELEASE-0.4.69.md).
+
+[0.4.68 — Page-specific loading screens](RELEASE-0.4.68.md).
+
+[0.4.67 — Skill Knowledge layout and interface readability](RELEASE-0.4.67.md).
 
 [0.4.66 — Unified equipment rolls and Memory Jewels](RELEASE-0.4.66.md).
 

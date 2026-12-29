@@ -1,0 +1,35 @@
+'use strict';
+const fs=require('fs'),path=require('path'),vm=require('vm'),assert=require('assert/strict');
+const root=path.join(__dirname,'..'),cx={window:{},safeNum:Number,atob};
+for(const f of ['skill-use-rules.js','analysis.js','combat-replay.js'])vm.runInNewContext(fs.readFileSync(path.join(root,'Companion Files',f),'utf8'),cx);
+const R=cx.window.MIDIR_COMBAT_REPLAY,arena=R.G2_ARENA;
+const hp=(time,currentHp,maxHp=100)=>({time,currentHp,maxHp}),c=(conditionId,start,end,attackerId)=>({conditionId,start,end,attackerId});
+const a={group:'bri-g2',start:100,end:360,targetIds:['bron'],clear:true};
+const players=['saint','archer','fighter','mage'].map((entityId,i)=>({entityId,name:entityId,skills:[{skillId:'21001',name:'Magnum Shot'}],conditions:i===1?[c(1,120,124)]:[],deathTimes:i===2?[152]:i===3?[247]:[],reviveTimes:i===2?[166]:i===3?[257]:[]}));
+const boss={entityId:'bron',raceId:7602,firstSeen:100,lastSeen:360,hp:[hp(100,100),hp(130,90),hp(155,89),hp(173,75),hp(193,74),hp(207,60),hp(227,59),hp(231,52),hp(236,50),hp(257,49),hp(273,40),hp(299,39),hp(319,20),hp(344,19),hp(360,0)],conditions:[]};
+for(const [t,parts] of [[130,3],[173,3],[207,3],[236,1],[273,3],[319,3]]){boss.conditions.push(c(277,t,t+2));for(let i=0;i<parts;i++)boss.conditions.push(c(23,t+3+i*4,t+5+i*4+(parts===1?13:0)));}
+boss.conditions.push(c(803,119,129,'saint'),c(803,310,320,'saint'),c(1164,103,360,'fighter'));
+const report={players,targets:[boss,{entityId:'archer',raceId:9002,hp:[hp(100,100),hp(120,-10),hp(124,25),hp(134,75)]},{entityId:'fighter',raceId:8002,hp:[hp(100,100),hp(150,10),hp(152,0),hp(167,75)]}],damageHitSchemaVersion:1,damageHitEvents:players.map((p,i)=>({playerId:p.entityId,relativeMs:110000+i*100,skillId:21001,targetId:'bron',damage:10})),damageTakenEvents:[{playerId:'fighter',relativeMs:152000,skillId:52351,attackerId:'bron',damage:100},{playerId:'mage',relativeMs:247000,skillId:52362,attackerId:'bron',damage:100},{playerId:'archer',relativeMs:115000,skillId:52356,attackerId:'bron',damage:10}]};
+const opts={arcana:(_,p)=>p.entityId==='saint'?'hs':'as'},m=R.build(report,a,opts),at=t=>R.layout(m,t,arena),p=(t,id)=>at(t).people.find(p=>p.id===id);
+assert.equal(m.gate,2);assert.deepEqual(Array.from(m.gate2Phases,x=>x.threshold),[90,75,60,50,40,20]);
+const rush=m.gate2Phases[0],vortex=m.gate2Phases[3];
+assert.equal(rush.deaths[0].player,'fighter');assert.equal(rush.deaths[0].t,52);assert.equal(vortex.deaths[0].player,'mage');assert(vortex.lines.some(x=>x.t===147&&x.death==='mage'));
+assert.equal(new Set(Object.values(vortex.assign)).size,4);assert.deepEqual(vortex.assign,R.build(report,a,opts).gate2Phases[3].assign);assert(vortex.prep<vortex.t);
+assert(p(52,'fighter').dead);assert(!p(51.9,'fighter').dead);assert.equal(p(52,'fighter').hp,0);assert(!p(66,'fighter').dead);assert.equal(p(66,'fighter').hp,null);assert.equal(p(67,'fighter').hp,75);
+assert(p(147,'mage').dead);assert(!p(146.9,'mage').dead);assert(!p(157,'mage').dead);
+assert(p(21,'archer').deadly);assert.equal(p(21,'archer').hp,-10);assert(!p(24,'archer').deadly);assert.equal(p(24,'archer').hp,25);assert.equal(p(30,'saint').hp,null);
+assert(p(15.1,'archer').crystallized);assert(Math.hypot(p(15.1,'archer').x-at(15.1).boss.x,p(15.1,'archer').y-at(15.1).boss.y)>80);
+assert(!p(21,'archer').crystallized);
+assert.deepEqual(Array.from(m.people.find(p=>p.id==='saint').spells.filter(e=>e.skillId===59005),e=>e.t),[19,210]);
+assert(at(18.5).people[0].queue.some(e=>e.skillId===59005));assert(at(20).debuffIcons.some(c=>c.status===803));
+for(let t=0;t<m.duration;t+=.2){const s=at(t),cam=R.frame(s,900,500,arena,80);for(const p of [...s.people,s.boss]){assert(Number.isFinite(p.x)&&Number.isFinite(p.y));assert(Math.abs((p.x-cam.x)*cam.zoom)<=450);assert((p.y-cam.y)*cam.zoom+cam.screenY<420);}}
+require('../Companion Files/content-bastion.js');const B=global.MIDIR_BASTION_CORE;
+const log=[];const ctx=new Proxy({canvas:{width:900,height:500},fillText(text,x,y){log.push(text)}},{get(o,k){return k in o?o[k]:()=>{}},set(o,k,v){o[k]=v;return true}});
+cx.window.MIDIR_GATE2_ARENA={R:904,S:126,rock(i){return {x:Math.cos(i*Math.PI/2)*741,y:Math.sin(i*Math.PI/2)*741}},ground(){log.push('arena')},stripPoints(){return []},RUSH_WIDTH:120};
+cx.window.MIDIR_BRONTANAS_ART={paint(_,x,y,z,facing,pose){log.push('horse:'+pose);return true}};
+cx.window.MIDIR_BRONTANAS_VFX={lane(){log.push('lane')},circle(){log.push('circle')},gunk(){log.push('gunk')},burst(){log.push('burst')}};
+const actors={ARENA:arena,paintReplayPlayer(){log.push('player')},paintReplayBoss(){throw Error('Gate 1 boss rendered in Gate 2')}};
+for(const t of [15,21,35,52,135,147,150,200,240])R.draw(ctx,at(t),900,500,actors,B,80);
+assert(log.includes('arena')&&log.some(x=>x.startsWith('horse:'))&&log.includes('lane')&&log.includes('-10% · Deadly'));
+const app=fs.readFileSync(path.join(root,'Companion Files/app.js'),'utf8');assert(app.includes("['bri-g1','bri-g2'].includes(selected.group)")&&app.includes('m.rows.pall')&&app.includes("a.group==='bri-g2'?'Bronntanas':'Vertrag'"));
+console.log('PASS Gate 2 threshold phases, compact rush, stable cardinal assignments, death/revival and Vortex impact timing, spit separation and crystal, available/unknown/negative player HP, Pall status queue, native arena/horse draw, camera framing and navigation');

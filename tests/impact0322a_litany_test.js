@@ -8,7 +8,7 @@ const a=cx.api,lab=cx.window.MIDIR_HS_LITANY,initial={...lab.initial(),mode:"leg
 assert.equal(initial.mode,'legacyHypothetical');near(lab.calc(initial).defEach,16.65);near(lab.calc(initial).protEach,3.33);near(lab.calc(initial).defTotal,83.25);near(lab.calc(initial).protTotal,16.65);
 const legacy={...initial,mode:'manual'};delete legacy.dissonanceModelChosen;assert.equal(lab.hydrate(legacy).mode,'reference');assert.equal(lab.hydrate({...legacy,protPerStack:2}).mode,'manual');near(lab.calc({...initial,mode:'manual'}).protEach,.01);near(lab.calc({...initial,mode:'ratio'}).defEach,.05);assert.equal(lab.hydrate(lab.hydrate({...initial,mode:'manual'})).mode,'manual');
 const soul=lab.calc({...initial,wandType:'soul'});near(soul.defEach,(soul.healing[1]+soul.party[1])*.05+2);near(soul.protEach,(soul.healing[1]+soul.party[1])*.01+.8);
-assert(lab.view({...initial,output:'dissonance'}).includes('Hypothetical estimate — unverified'));
+assert(lab.view({...initial,output:'dissonance'}).includes('Estimated result'));
 const H=(t,d,id='21002',p='p',target='b')=>({relativeMs:t,damage:d,skillId:id,playerId:p,targetId:target});
 let data=[];for(let i=0;i<5;i++){const t=i*2000,d=10000+i*1234;data.push(H(t,d),H(t+600,Math.round(d*.48),'58101'),H(t+900,Math.round(d*2),'58009'));data.push(H(t,d,'21002','q'),H(t+600,Math.round(d*.31),'58101','q'),H(t+850,Math.round(d*2.4),'58009','q'));}
 const high=10e6;data.push(H(10000,high,'21002','q'),H(10200,1e6,'21002','q'),H(10600,high*.31,'58101','q'),H(10850,high*2.4,'58009','q'));let diagnostics={};near(a.achLinkedImpact(data,diagnostics),37.1e6);assert.equal(diagnostics['58101'],11);assert.equal(diagnostics['58009'],11);

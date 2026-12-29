@@ -1,8 +1,12 @@
 # Vertrag — Giant Phase Survival Grounds
 
-**Applies to:** Arcana Companion 0.4.66.
+**Applies to:** Arcana Companion 0.4.79.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
+
+## Giant artwork and animation
+
+Four independent transparent atlas pages reside in `Companion Files/assets/vertrag/v1/giants/` (silver, red, rose, gold, assigned clockwise beginning at 1 o'clock). Each page contains six 320 × 368 cells in row-major order. A shared (160, 300) planted-foot pivot and 232-pixel idle body height preserve proportions while allowing the axe to extend above or below the character. At 44 world units per standing body, the art is independent of camera zoom. The setup preview uses the idle frame. An active giant lifts its axe during the existing warning; frame five begins exactly at the scheduled stomp impact, holds 140 ms, then frame six holds 160 ms before returning to idle. With overlapping warnings, impact and recovery take priority, and only giants participating in a wave animate. Defeated giants do not render. Giant sprites render outside the arena-floor clipping mask, while ground hazards and quiet indicators stay clipped. The existing boss atlas and gameplay rules are unchanged.
 
 ## Pre-run flow
 

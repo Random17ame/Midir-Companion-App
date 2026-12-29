@@ -48,7 +48,7 @@ with sync_playwright() as p:
   for s in txt:assert s.lower() in content,f'{s!r} absent'
  test('load all 24 modules',lambda: (page.locator('#app').wait_for(),assert_no_errors(errors)))
  test('Vault accessible without Secret Sauce',lambda: (nav('vault'),includes('Achievement Book')))
- test('Achievement Book opens',lambda: (page.locator('button[data-act="achievement-book-open"]').click(),includes('Achievement')))
+ test('Achievement Book opens',lambda: (page.locator('.achievement-book-inline').wait_for(),includes('Achievement')))
  test('Debuff Academy loads',lambda: (nav('debuff'),includes('Debuff Academy')))
  test('Debuff missing-status scenario',lambda:(page.locator('button[data-act="acad-mode:missing"]').click(),includes('New Debuff, Who This?')))
  test('DD hub has Theta/Crafter, no legacy drill',lambda: (arcana('dd'),includes('Subject Theta: Containment'),assert_no_legacy(page)))

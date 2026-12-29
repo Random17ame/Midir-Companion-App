@@ -1,0 +1,57 @@
+'use strict';
+const fs=require('fs'),path=require('path'),vm=require('vm'),assert=require('assert/strict');
+const root=path.join(__dirname,'..'),cx={window:{}};
+for(const f of ['skill-use-rules.js','combat-replay.js'])vm.runInNewContext(fs.readFileSync(path.join(root,'Companion Files',f),'utf8'),cx);
+require('../Companion Files/content-bastion.js');const B=global.MIDIR_BASTION_CORE,R=cx.window.MIDIR_COMBAT_REPLAY,A={x:425,y:270,radius:226};
+const hp=(time,currentHp)=>({time,currentHp,maxHp:100}),target=(entityId,raceId,t,end)=>({entityId,raceId,firstSeen:t+1,lastSeen:end,hp:[hp(t,100),hp(end,0)]});
+const a={group:'bri-g1',start:0,end:160,targetIds:['boss','form2']},report={damageHitSchemaVersion:1,players:[{entityId:'hs',name:'Saint',conditions:[],skills:[{skillId:59004,name:'Pulse of Purification'}]},{entityId:'as',name:'Archer',conditions:[{conditionId:517,start:34,end:45},{conditionId:517,start:104,end:115}],skills:[{skillId:59060,name:'Ignis Plume'}]},{entityId:'third',name:'Third',deathTimes:[48],reviveTimes:[60],skills:[{skillId:21001,name:'Magnum Shot'}]}],targets:[{entityId:'boss',raceId:7600,firstSeen:0,lastSeen:69,hp:[hp(0,100),hp(8,85),hp(35,55),hp(69,50)]},{entityId:'form2',raceId:7601,firstSeen:70,lastSeen:160,hp:[hp(70,50),hp(80,35),hp(105,15),hp(160,0)]},target('m1',7609,8,14),target('m2',7609,8,20),target('m3',7609,80,85),target('m4',7609,80,90),target('r1',7610,35,45),target('r2',7610,45,55),target('r3',7610,105,115),target('r4',7610,115,125)],damageHitEvents:[]};
+const hit=(playerId,t,skillId,targetId)=>report.damageHitEvents.push({playerId,relativeMs:t*1000,skillId,targetId,damage:100});
+for(const t of [1,5,9,13,17])hit('hs',t,59004,'boss');
+for(const t of [3,3.25,3.5])hit('as',t,59060,'boss');
+for(const [p,t,q] of [['as',14,'m1'],['third',20,'m2'],['third',40,'r1'],['hs',45,'r1'],['hs',55,'r2'],['third',85,'m3'],['as',90,'m4'],['hs',115,'r3'],['hs',125,'r4']])hit(p,t,p==='as'?59060:p==='hs'?59004:21001,q);
+// Active debuff intervals are target-specific; category refresh markers may
+// come from extensions or pet bursts without a new raw status interval.
+report.targets[0].conditions=[{conditionId:1164,start:1,end:65},{conditionId:1166,start:2,end:9},{conditionId:426,start:2,end:20},{conditionId:1093,start:3,end:30},{conditionId:1094,start:5,end:30},{conditionId:803,start:50,end:55},{conditionId:277,start:1,end:69}];
+report.targets[1].conditions=[{conditionId:504,start:72,end:120}];
+const debuffAnalysis={lanes:[{id:'physical',events:[{target:'boss',kind:'extend',time:30}]},{id:'magical',events:[]}]};
+const model=R.build(report,a,{debuffAnalysis,arcana:(_,p)=>p.entityId==='hs'?'hs':'as'}),at=t=>R.layout(model,t,A);
+assert.equal(model.mechanics.length,4);assert.equal(model.mechanics.filter(m=>m.kind==='pizza').length,2);
+assert.equal(at(10).objects.length,2);assert(at(10).objects.every(q=>q.kind==='minerals'));assert(!at(15).objects.some(q=>q.id==='m1'));
+assert.equal(at(10).people.find(p=>p.id==='as').target,'m1');assert.equal(at(10).people.find(p=>p.id==='third').target,'m2');
+const ic=t=>at(t).debuffIcons;
+assert(ic(1.2).some(c=>c.slot==='physical'&&c.highlight));
+assert.equal(ic(6).filter(c=>c.slot==='amplification').length,1);assert(ic(6).some(c=>c.status===1166));
+assert(ic(12).some(c=>c.status===426));assert(!ic(12).some(c=>c.status===1166));
+assert(ic(6).some(c=>c.status===1093)&&ic(6).some(c=>c.status===1094));
+assert(ic(30.2).some(c=>c.slot==='physical'&&c.highlight));assert(ic(32).some(c=>c.slot==='physical'&&!c.highlight));
+assert(ic(51).some(c=>c.slot==='pall'));assert(!ic(56).some(c=>c.slot==='pall'));
+assert.equal(ic(70).length,0);assert(ic(73).some(c=>c.status===504&&c.highlight));assert(!ic(121).length);assert(!ic(4).some(c=>c.status===277));
+const pizza=at(40);assert.equal(pizza.pizza.lead,'as');assert(pizza.people.find(p=>p.id==='as').taunt);assert.equal(pizza.objects[0].x,A.x);assert.equal(pizza.objects[0].y,A.y);
+assert.equal(at(48).people.find(p=>p.id==='third').dead,true);assert.equal(at(48).people.find(p=>p.id==='as').lead,true);
+assert(model.mechanics[1].pops.some(t=>t===48),'pizza impact synchronized to actual death');
+assert.equal(at(50).objects[0].id,'r2');assert.equal(at(110).pizza.lead,'as');
+assert(B.replayHitbox('as','Ignis Plume').bursts===3);assert(B.replayHitbox('as','Aqua Volley').kind==='cone');
+const f=t=>R.effectsAt(at(t),B),pulse=t=>f(t).find(e=>e.kind==='duration'&&e.shape.duration===15);
+assert(pulse(8)&&pulse(8).pulse===0,'persistent field between damage pulses');assert(pulse(9.1).pulse>0);assert(pulse(17.15),'late impact extends field');assert(!pulse(18),'field expires');
+for(const t of [3.05,3.30,3.55])assert(f(t).some(e=>e.kind==='burst'),'three successive blasts');
+for(let t=0;t<160;t+=.2){const s=at(t),cam=R.frame(s,900,500,A,80);assert(Number.isFinite(cam.zoom));for(const p of [...s.people,s.boss]){assert(Math.abs((p.x-cam.x)*cam.zoom)<=450);assert((p.y-cam.y)*cam.zoom+cam.screenY<420);}}
+const app=fs.readFileSync(path.join(root,'Companion Files/app.js'),'utf8'),css=fs.readFileSync(path.join(root,'Companion Files/styles.css'),'utf8');assert(app.includes('data-replay-debuffs')&&css.includes('combat-replay-debuff.refreshed'));assert(app.includes('combat-replay-stage')&&app.includes('combat-replay-overlay')&&css.includes('bottom:0;left:50%'));
+const log=[];const ctx=new Proxy({fillText(label,x,y){log.push({label,x,y})}},{get(o,k){return k in o?o[k]:()=>{}},set(o,k,v){o[k]=v;return true}});
+const actors={ARENA:A,paintArenaFloor(){},paintReplayBoss(){log.push('boss')},paintReplayPlayer(_,p){log.push(p.id)},paintGiant(){log.push('giant');return true}};
+R.draw(ctx,at(37),900,500,actors,B);const order=at(37).people.slice().sort((a,b)=>a.y-b.y).map(p=>p.id);
+assert.deepEqual(log.filter(x=>typeof x==='string'&&x!=='boss'),Array.from(order));for(const p of at(37).people)assert(log.some(e=>e.label===p.name&&e.y<p.y),'name above sprite');
+console.log('PASS mineral target routes, both pizza phases and central barrier, taunt lead and death synchronization, fixed HUD camera reserve, depth sorting and names, duration pulses and three Ignis blasts');
+// Mount the real status HUD and scrub across an extension and form change.
+cx.window.MIDIR_VERTRAG_ARENA={...actors,warmEncounterImages(){}};
+cx.window.MIDIR_BASTION_CORE=B;
+cx.requestAnimationFrame=()=>1;cx.cancelAnimationFrame=()=>{};
+const create=()=>({children:[],setAttribute(){},append(x){this.children.push(x);}});
+cx.document={hidden:false,addEventListener(){},removeEventListener(){},createElement:create};
+const debuffHost={hidden:true,children:[],replaceChildren(...children){this.children=children;}},slider={value:0},play={},bar={style:{},parentElement:{setAttribute(){},removeAttribute(){}}};
+const els={'canvas':{width:900,height:500,clientWidth:900,getContext:()=>ctx},'input[type=range]':slider,'[data-replay-play]':play,select:{value:'1'},'[data-replay-time]':{},'[data-replay-hp]':{},'[data-replay-status]':{},'[data-replay-hp-bar]':bar,'[data-replay-form]':{},'[data-replay-giants]':{querySelectorAll:()=>[]},'[data-replay-debuffs]':debuffHost,'.combat-replay-overlay':{offsetHeight:75}};
+const stop=R.mount({isConnected:true,querySelector:s=>els[s]},model);
+const seek=t=>{slider.value=t;slider.oninput();};
+seek(30.2);assert(debuffHost.children.some(e=>e.title==='Physical Defense Reduction'&&e.className.includes('refreshed')&&e.children[0].src.includes('GUI_condition_change04_15_1.png')));
+seek(32);assert(debuffHost.children.some(e=>e.title==='Physical Defense Reduction'&&!e.className.includes('refreshed')));
+seek(70);assert(debuffHost.hidden);seek(73);assert(debuffHost.children.some(e=>e.title==='Ceraunus · Lightning Wave'&&e.className.includes('refreshed')));
+stop();console.log('PASS mounted packed boss debuff icons, application/extension glow, seeking, expiry and target-form isolation');

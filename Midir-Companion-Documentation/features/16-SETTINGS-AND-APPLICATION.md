@@ -1,6 +1,6 @@
 # Settings, navigation and mobile app
 
-**Applies to:** Arcana Companion 0.4.66.
+**Applies to:** Arcana Companion 0.4.79.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
@@ -11,10 +11,10 @@
 
 ## UI and localization
 
-- The version badge reads **Offline Companion 0.4.66** (localized in Korean and Spanish). Offline describes the application, not an edition or connection status; the version has no Draft suffix.
+- The version badge reads **Offline Companion 0.4.79** (localized in Korean and Spanish). Offline describes the application, not an edition or connection status; the version has no Draft suffix.
 
 - Shared desktop/mobile visual palette with responsive layouts, menu controls and adjustable accessibility preferences including independent background and accent palettes, text size, reduced motion and tooltip timing.
-- **Appearance → Background theme** applies Midnight (default), Charcoal, Deep Ocean, Deep Forest, Amethyst or Ember to the shared shell, panels, navigation and ordinary button surfaces across routes. Accent, parchment, game artwork and semantic status colors remain independent; the preference is saved with the profile.
+- **Appearance** provides 14 independently selectable accent colors and 14 main/background themes. Colors apply across the shell, panels, navigation, menus, forms, dialogs, equipment and simulator UI, including the Achievement Book and Trophy Case. Artwork, achievement rarity and meaningful combat/status colors remain distinct. Preferences are saved with the profile.
 - **Appearance → Rune orientation** switches all Ogham stone artwork between Horizontal (game) and Vertical (traditional). The saved preference rotates the same images counterclockwise without changing the inventory or equipment. Old profiles default to horizontal.
 - English, Korean and Spanish selection are available; some standalone activity translations may remain partial.
 
@@ -72,6 +72,8 @@ Deferred feature initialization reports the actual number of ready modules using
 ## Responsiveness
 
 The installed application serves the version-consistent cached shell first. New shells install separately and activate after previous clients close. The update-ready message asks users to close all Companion tabs/windows and reopen. Ordinary navigation avoids a full profile save; actual preference and progression changes retain existing save paths.
+
+Loading and feature-retry placeholders identify the active destination (including named simulations), using the current language. Existing asynchronous navigation guards and progress controls remain unchanged.
 
 ## Source references
 

@@ -37,6 +37,7 @@ jobs:
           python3 tests/performance041b_asset_test.py
           node tests/icon_atlas0323_test.js
           python3 -S tests/icon_pack0324_test.py
+          node tests/loading0468_routes_test.js
           node tests/quality0336g_offline_test.js
           node tests/pwa0436_update_test.js
           node tests/rotation042a_icons_test.js
@@ -69,6 +70,8 @@ jobs:
           node tests/content046s_fidelity_test.js
           node tests/vertrag046s_movement_test.js
           node tests/vertrag047_sprite_test.js
+          node tests/vertrag0469_giants_test.js
+          node tests/vertrag_giant_rules_test.js
           node tests/vertrag048_pizza_forms_test.js
           node tests/vertrag049_wind_throw_test.js
           node tests/vertrag046b_frame_pacing_test.js
@@ -125,7 +128,20 @@ jobs:
           node tests/reforge0464_murias_test.js
           node tests/reforge0465_golden_murias_test.js
           node tests/reforge0466_memory_jewel_test.js
+          node tests/ui0467_copy_and_skill_cards_test.js
+          node tests/vault0467_trophies_test.js
+          node tests/theme0467_palettes_test.js
           node tests/content0464_movement_priority_test.js
+          node tests/personal0470_timing_test.js
+          node tests/guardian0471_virtue_test.js
+          node tests/debuff0472_timeline_test.js
+          node tests/run0473_comparison_test.js
+          node tests/debuff0474_extensions_test.js
+          node tests/debuff0475_owned_entities_test.js
+          node tests/replay0476_timeline_test.js
+          node tests/replay0477_giants_test.js
+          node tests/replay0478_mechanics_test.js
+          node tests/replay0479_gate2_test.js
       - name: Deploy production release
         shell: bash
         env:

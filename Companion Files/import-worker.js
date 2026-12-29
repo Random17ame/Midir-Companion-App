@@ -23,14 +23,36 @@ function cleanExport(comp,outer,filename){
   firstSeen:t.firstSeen==null?null:safeNum(t.firstSeen),lastSeen:t.lastSeen==null?null:safeNum(t.lastSeen),seenAppear:t.seenAppear===true,
   hp:(t.hp||[]).filter(h=>Number.isFinite(h.time)&&Number.isFinite(h.currentHp)&&Number.isFinite(h.maxHp)&&h.maxHp>0),
   conditions:Array.isArray(t.conditions)?t.conditions:[],zeroHpObserved:t.zeroHpObserved===true,defeatEvidence:t.defeatEvidence||'unverified'}));
+ // Incoming hits are optional version-1 Midir evidence, independent of outgoing
+ // damage, original HTML, and selected target presentation. Never round IDs.
+ const takenSchema=outer?.damageTakenSchemaVersion===1?1:null;
+ const takenPlayers=takenSchema&&Array.isArray(outer.damageTakenPlayers)?outer.damageTakenPlayers.filter(x=>x&&typeof x.id==='string'&&x.id).map(x=>({id:x.id,name:String(x.name||'')})):[];
+ const recipientIds=new Set(takenPlayers.map(x=>x.id));
+ const takenRaw=takenSchema&&Array.isArray(outer.damageTakenEvents)?outer.damageTakenEvents:[];
+ const takenEvents=takenRaw.filter(e=>e&&typeof e.playerId==='string'&&recipientIds.has(e.playerId)&&typeof e.attackerId==='string'&&Number.isFinite(e.relativeMs)&&Number.isFinite(e.damage)&&Number.isFinite(e.manaDamage)&&e.damage>=0&&e.manaDamage>=0&&['millisecond','second'].includes(e.timestampPrecision)).map(e=>({
+  playerId:e.playerId,attackerId:e.attackerId,attackerName:String(e.attackerName||''),skillId:String(e.skillId??0),skillName:String(e.skillName||''),eventIndex:Number.isSafeInteger(e.eventIndex)?e.eventIndex:null,atMs:Number.isFinite(e.atMs)?e.atMs:null,relativeMs:e.relativeMs,timestampPrecision:e.timestampPrecision,damage:e.damage,manaDamage:e.manaDamage,critical:e.critical===true,delayed:e.delayed===true,...(e.petRaceId!=null?{petRaceId:e.petRaceId,petName:String(e.petName||'')}:{})}));
+ const takenEvidence=takenSchema&&outer.damageTakenEvidence==='recorded'&&Array.isArray(outer.damageTakenEvents)&&Array.isArray(outer.damageTakenPlayers)&&takenEvents.length===takenRaw.length?'recorded':'unavailable';
+ // Midir 64.o: exact owned-entity identities are session-local. Do not
+ // coerce protocol IDs to numbers; the owner is distinct from the source.
+ const ownedSchema=comp.ownedEntitiesSchemaVersion===1?1:null;
+ const ownedId=v=>typeof v==='string'&&v!==''&&v!=='0'?v:null;
+ const ownedEntities=ownedSchema&&Array.isArray(comp.ownedEntities)?comp.ownedEntities.filter(e=>e&&ownedId(e.entityId)).map(e=>({
+  entityId:e.entityId,name:String(e.name||''),raceId:Number.isSafeInteger(e.raceId)?e.raceId:null,raceName:String(e.raceName||''),
+  ownerId:ownedId(e.ownerId),ownerName:String(e.ownerName||''),secondaryOwnerId:ownedId(e.secondaryOwnerId),secondaryOwnerName:String(e.secondaryOwnerName||''),
+  entityType:Number.isSafeInteger(e.entityType)?e.entityType:null,ownershipAmbiguous:e.ownershipAmbiguous!==false,
+  firstObservedAt:Number.isFinite(e.firstObservedAt)?e.firstObservedAt:null,lastObservedAt:Number.isFinite(e.lastObservedAt)?e.lastObservedAt:null,evidence:String(e.evidence||'')
+ })):[];
+ const ownedEntityEvidence=ownedSchema&&typeof comp.ownedEntityEvidence==='string'?comp.ownedEntityEvidence:null;
  const reportPlayers=(Array.isArray(outer?.players)?outer.players:[]).map(p=>({name:p.name,color:p.color,damage:p.damage,dps:p.dps,deaths:p.deaths,skills:p.skills||[]}));
  return {name:filename,version:1,provenance:'companion-v1',playerScope:typeof session.scope==='string'&&session.scope?session.scope:null,targetScope:session.targetScope||'all-targets',
   targetEntityIds:session.targetEntityIds||[],title:session.title||filename,encounter:(targets.some(t=>Number(t.raceId)===7600)&&targets.some(t=>Number(t.raceId)===7602)?'Multiple encounters · Bri Leith Gates 1 & 2':outer?.encounter==='Human'&&targets.some(t=>Number(t.raceId)===7603)?'Bri Leith · Gate 3 — Midir the Beloved':outer?.encounter)||session.title||filename,
   duration:Number(session.durationSeconds)||0,sessionStart:session.startUnixSeconds??null,players,targets,
+  ownedEntitiesSchemaVersion:ownedSchema,ownedEntityEvidence,ownedEntities,
+  damageTakenSchemaVersion:takenSchema,damageTakenEvidence:takenEvidence,damageTakenPlayers:takenPlayers,damageTakenEvents:takenEvents,
   logicalEncounters:Array.isArray(comp.logicalEncounters)?comp.logicalEncounters:[],
   encounters:(Array.isArray(outer?.encounters)?outer.encounters:Array.isArray(comp.encounters)?comp.encounters:[]).map(e=>({id:String(e.id||''),label:String(e.label||''),entityIds:(e.entityIds||[]).map(String),start:Number(e.start),end:Number(e.end),completion:e.completion||'unverified',phases:e.phases||[]})).filter(e=>Number.isFinite(e.start)&&Number.isFinite(e.end)&&e.end>e.start),
   skillUseEvents:(Array.isArray(outer?.skillUseEvents)?outer.skillUseEvents:[]).filter(e=>Number.isFinite(Number(e.relativeMs))&&e.playerId!=null&&e.skillId!=null).map(e=>({playerId:String(e.playerId),playerName:String(e.playerName||''),skillId:String(e.skillId),skillName:String(e.skillName||''),atMs:Number.isFinite(Number(e.atMs))?Number(e.atMs):null,relativeMs:Number(e.relativeMs),targetId:e.targetId==null?null:String(e.targetId)})),
-  damageHitEvents:(Array.isArray(outer?.damageHitEvents)?outer.damageHitEvents:[]).filter(e=>Number.isFinite(Number(e.relativeMs))&&Number(e.damage)>0&&e.playerId!=null&&e.skillId!=null).map(e=>({playerId:String(e.playerId),skillId:String(e.skillId),targetId:e.targetId==null?null:String(e.targetId),atMs:Number.isFinite(Number(e.atMs))?Number(e.atMs):null,relativeMs:Number(e.relativeMs),damage:Number(e.damage),critical:e.critical===true,delayed:e.delayed===true})),
+  damageHitEvents:(Array.isArray(outer?.damageHitEvents)?outer.damageHitEvents:[]).filter(e=>Number.isFinite(Number(e.relativeMs))&&Number(e.damage)>0&&e.playerId!=null&&e.skillId!=null).map(e=>({playerId:String(e.playerId),skillId:String(e.skillId),targetId:e.targetId==null?null:String(e.targetId),atMs:Number.isFinite(Number(e.atMs))?Number(e.atMs):null,relativeMs:Number(e.relativeMs),damage:Number(e.damage),critical:e.critical===true,delayed:e.delayed===true,...(e.petRaceId!=null?{petRaceId:e.petRaceId,petName:String(e.petName||'')}:{}) ,...(ownedId(e.petEntityId)?{petEntityId:e.petEntityId}:{}),...(ownedId(e.petOwnerId)?{petOwnerId:e.petOwnerId}:{}),...(typeof e.petEntityName==='string'?{petEntityName:e.petEntityName}:{})})),
   // Midir 45: preserve typed, source/recipient-distinguished evidence as supplied.
   // Numeric protocol fields intentionally remain strings (some are uint64 IDs).
   skillObservations:(outer?.skillObservationSchemaVersion===1&&Array.isArray(outer.skillObservations)?outer.skillObservations:[])

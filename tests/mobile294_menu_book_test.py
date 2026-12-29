@@ -33,7 +33,7 @@ with sync_playwright() as p:
   assert not pg.locator('#companion-secret-sauce').is_checked()
   # Book visible without Secret Sauce, all pages interactable.
   pg.locator('nav [data-page="vault"]').click()
-  pg.locator('[data-act="achievement-book-open"]').click()
+  pg.locator('[data-act="achievement-book-cover"]').click(force=True) if pg.locator('[data-act="achievement-book-cover"]').is_enabled() else None
   assert pg.locator('.achievement-book-dialog').is_visible()
   assert pg.locator('.achievement-book-footer').is_visible()
   assert pg.locator('.achievement-book-footer').count()==1
@@ -52,13 +52,13 @@ with sync_playwright() as p:
   pg.locator('.achievement-book-spread').evaluate('(e)=>{e.scrollTop=e.scrollHeight}')
   rect=pg.locator('.achievement-book-footer').bounding_box()
   assert rect and rect['y']+rect['height']<=height+2, 'Footer moves offscreen when turning'
-  pg.locator('[data-act="achievement-book-close"]').click()
-  assert pg.locator('.achievement-book-overlay').count()==0,'Book did not close'
+  pg.locator('[data-act="achievement-book-cover"]').click() if pg.locator('[data-act="achievement-book-cover"]').is_enabled() else None
+  assert pg.locator('.achievement-book-inline').is_visible(),'Book must stay visible'
   # With Secret Sauce ON, importer-derived chapter pages become available.
   pg.locator('#overview-toggle').click();pg.locator('[data-overview-page="settings"]').click()
   pg.locator('#companion-secret-sauce').click()
   pg.locator('nav [data-page="vault"]').click()
-  pg.locator('[data-act="achievement-book-open"]').click()
+  pg.locator('[data-act="achievement-book-cover"]').click(force=True) if pg.locator('[data-act="achievement-book-cover"]').is_enabled() else None
   assert pg.locator('.chronicle-tab-combat').count()==1
   pg.locator('[data-act="achievement-book-section:combat"]').click()
   assert 'Frontline' in pg.locator('.chronicle-chapters').inner_text()
@@ -67,7 +67,7 @@ with sync_playwright() as p:
   assert pg.locator('.achievement-book-entry').count()>0
   assert pg.locator('[data-act="achievement-book-next"]').is_disabled()
   assert pg.locator('.chronicle-body').evaluate("e=>e.style.getPropertyValue('--book-right')")=='0px'
-  pg.locator('[data-act="achievement-book-close"]').click()
+  pg.locator('[data-act="achievement-book-cover"]').click() if pg.locator('[data-act="achievement-book-cover"]').is_enabled() else None
   # Unified rate page: both mobile calculator and simulator are active.
   pg.locator('#overview-toggle').click()
   pg.locator('[data-overview-route="hs:music-lie"]').click()

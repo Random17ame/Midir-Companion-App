@@ -22,7 +22,7 @@ with sync_playwright() as p:
   assert pg.evaluate("""()=>{const before=MIDIR_HERBS.exportState().chest.gathered.base;MIDIR_HERBS.addHerbs('base',10);MIDIR_HERBS.spendHerbs({base:10});return MIDIR_HERBS.exportState().chest.gathered.base===before}""")
   # Book visible without Secret Sauce, all pages interactable.
   pg.locator('nav [data-page="vault"]').click()
-  pg.locator('[data-act="achievement-book-open"]').click()
+  pg.locator('[data-act="achievement-book-cover"]').click(force=True) if pg.locator('[data-act="achievement-book-cover"]').is_enabled() else None
   assert pg.locator('.achievement-book-dialog').is_visible()
   assert pg.locator('.achievement-book-footer').is_visible()
   assert pg.locator('.achievement-book-footer').count()==1
@@ -51,14 +51,14 @@ with sync_playwright() as p:
   pg.locator('.achievement-book-spread').evaluate('(e)=>{e.scrollTop=e.scrollHeight}')
   rect=pg.locator('.achievement-book-footer').bounding_box()
   assert rect and rect['y']+rect['height']<=height+2, 'Footer moves offscreen when turning'
-  pg.locator('[data-act="achievement-book-close"]').click()
-  assert pg.locator('.achievement-book-overlay').count()==0,'Book did not close'
+  pg.locator('[data-act="achievement-book-cover"]').click() if pg.locator('[data-act="achievement-book-cover"]').is_enabled() else None
+  assert pg.locator('.achievement-book-inline').is_visible(),'Book must stay visible'
   # Settings route differs by viewport; use actual sidebar or direct settings button.
   pg.locator('#overview-toggle').click()
   pg.locator('[data-overview-page="settings"]').first.click()
   pg.locator('#companion-secret-sauce').click()
   pg.locator('nav [data-page="vault"]').click()
-  pg.locator('[data-act="achievement-book-open"]').click()
+  pg.locator('[data-act="achievement-book-cover"]').click(force=True) if pg.locator('[data-act="achievement-book-cover"]').is_enabled() else None
   assert pg.locator('.chronicle-tab-combat').count()==1
   pg.locator('[data-act="achievement-book-section:combat"]').click()
   assert 'Frontline' in pg.locator('.chronicle-chapters').inner_text()

@@ -1,0 +1,22 @@
+{
+  "pages": [
+    "silver",
+    "red",
+    "rose",
+    "gold"
+  ],
+  "tile": [
+    320,
+    368
+  ],
+  "columns": 3,
+  "rows": 2,
+  "pivot": [
+    160,
+    300
+  ],
+  "idleBodyHeight": 232,
+  "worldBodyHeight": 44,
+  "impactHold": 0.14,
+  "recoveryHold": 0.16
+}

@@ -79,7 +79,7 @@ if('serviceWorker' in navigator&&window.isSecureContext&&location.protocol!=='fi
  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();pending=e;installControls()});
  window.addEventListener('appinstalled',()=>{installed=true;pending=null;installControls();void navigator.storage?.persist?.().catch(()=>{});});
  for(const mode of ['standalone','fullscreen','minimal-ui','window-controls-overlay'])matchMedia(`(display-mode: ${mode})`).addEventListener?.('change',installControls);
- const APP_RELEASE='0.4.66',UPDATE_INTERVAL=300000;
+ const APP_RELEASE='0.4.79',UPDATE_INTERVAL=300000;
  const badge=document.createElement('button');badge.type='button';badge.id='arcana-offline-status';badge.className='subtle';badge.setAttribute('aria-live','polite');document.querySelector('.header-right')?.append(badge);
  let registration,registering=null,latest='',lastProbe=0,probe=null,operation='',baseStatus='Preparing offline files…',message='',manualRestart=false,previousController=navigator.serviceWorker.controller;
  const watched=new WeakSet();
@@ -101,7 +101,7 @@ if('serviceWorker' in navigator&&window.isSecureContext&&location.protocol!=='fi
   if(!worker)return null;const channel=new MessageChannel();
   return new Promise(resolve=>{let done=false;const finish=v=>{if(done)return;done=true;clearTimeout(timer);channel.port1.close();resolve(v);};const timer=setTimeout(()=>finish(null),timeout);channel.port1.onmessage=e=>finish(e.data);try{worker.postMessage(data,[channel.port2]);}catch{finish(null);}});
  }
- async function verify(repair=false){const check=++offlineCheck,worker=navigator.serviceWorker.controller;if(!worker){report('Preparing offline files…');return;}const result=await workerRequest(worker,{type:'arcana-offline-status',repair});if(check!==offlineCheck)return;if(result?.ready)report('Offline ready',true);else report(result?.missing?'Offline files missing · retry':'Offline not verified · retry');}
+ async function verify(repair=false){const check=++offlineCheck,worker=navigator.serviceWorker.controller;if(!worker){report('Preparing offline files…');return;}const result=await workerRequest(worker,{type:'arcana-offline-status',repair});if(check!==offlineCheck)return;if(result?.ready)report('Offline ready',true);else report(result?.missing?'Offline files missing · retry':'Offline unavailable · retry');}
  function watch(){
   if(!registration)return;const worker=registration.installing||registration.waiting;
   if(worker&&!watched.has(worker)){watched.add(worker);worker.addEventListener('statechange',()=>{if(worker.state==='redundant'&&!navigator.serviceWorker.controller)report('Offline preparation failed · retry');if(worker.state==='activated')void verify();renderStatus();watch();});}
@@ -144,7 +144,7 @@ if('serviceWorker' in navigator&&window.isSecureContext&&location.protocol!=='fi
    if(!worker){message='Update not downloaded. Check your connection and try again.';return;}
    operation='Verifying update…';renderStatus();
    const info=await workerRequest(worker,{type:'arcana-offline-status'});
-   if(!info?.ready){message='Update verification failed. Try again while online.';return;}
+   if(!info?.ready){message='Update could not be prepared. Try again while online.';return;}
    if(info.version&&newer(latest,info.version)){message='A newer release is available. Check again shortly.';return;}
    if(!window.confirm(window.MIDIR_I18N?.t?.('The update is ready. Restart Companion now? Saved progress is preserved, but an active practice session will end.')||'The update is ready. Restart Companion now? Saved progress is preserved, but an active practice session will end.')){message='Update ready. Click Updates Available when you are ready to restart.';return;}
    operation='Applying update…';renderStatus();manualRestart=true;

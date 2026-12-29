@@ -1,5 +1,61 @@
 # Verification ledger
 
+## 0.4.79 — Maintenance release
+
+- PASS: production Pages staging (538 public files; 120,295,029 bytes) and all 108 deployment test commands with Python site-packages disabled. Both supplied Gate 2 reports reconstruct all six phase windows, one recorded death and revival, five attributable Pall applications, and available HP samples for three of four players in one report. Across both gates, 10,819 sampled frames were checked for finite positions, camera bounds and exact recorded death state. The regression covers compact rush, stable random cardinal assignments, the 52% approach, Vortex death cues, spit separation, crystallization, negative HP and Deadly, unknown health, Pall status skill queue, and replay mounting/navigation. Live browser/device and hosted deployment were not performed.
+
+## 0.4.78 — Maintenance release
+
+- PASS: production Pages staging (538 public files; 120,275,952 bytes), targeted replay tests and two supplied reports (both mineral phases and both pizza phases each, 16 minerals and 44 Rancor entities across the two encounters; 5,530 sampled replay frames; 189 boss debuff intervals and 49 timeline action markers, packed icons and mounted seek/refresh/expiry regression). All 107 deployment test commands passed with Python site-packages disabled. Browser/device and hosted validation were not performed.
+
+## 0.4.77 — Maintenance release
+
+- PASS: production Pages staging (538 public files; 120,254,631 bytes), all 106 deployment test commands with Python site-packages disabled, plus mounted HUD/canvas doubles. Two supplied reports each reconstruct both giant phases, all eight giant instances per encounter, actual target hits, death timings, and boss/giant health. More than 11,000 sampled replay frames were checked for finite positions and framing; overlapping attack positioning and target switching were refined to remove abrupt movement. No 500-damage aura ticks were present in those exports. Live browser/device and hosted deployment validation remain unavailable because the local Chromium executable is missing.
+
+## 0.4.76 — Maintenance release
+
+- PASS: production Pages staging (538 public files; 120,239,068 bytes), all 105 deployment test commands with Python site-packages disabled, and two supplied Midir 64.o Gate 1 encounters (520s and 586s, four players each; 66 and 59 incoming boss-hit groups). Regression covers queued one-second skill icons, incoming HP/Mana Shield impacts, grouped hits, deaths/revives, forms and HP, pet filtering, deterministic seeking/framing, guarded navigation, and real arena/atlas drawing with a canvas double. Live browser/device and hosted deployment validation were not performed: the Chromium executable is missing.
+
+## 0.4.75 — Maintenance release
+
+- PASS: production Pages staging (537 public files; 120,218,272 bytes), all 104 deployment commands with Python site-packages disabled. Two supplied Midir 64.o reports spanning seven encounters retained 1,098 owned entities and 710 identified pet hits. Compared with 0.4.74 on identical reports (22/60 attributed pet actions), the same 60 condition markers now include 31 assigned players, and 21 distinct follow-up pet bursts add attributed refresh markers (52/81 total timestamped markers attributed). Five-minute duration checks identify at least 24 further unassigned refreshes, without fabricated timestamps. All pet-lane coverage remained exactly 19,835 seconds. Regression covers exact source and metadata IDs, owner ambiguity, conflicting/out-of-roster sources, pet names and races, grouped bursts, duplicate markers, duration lower bounds, Kart Bomb exceptions, target changes, older exports, partial reports, escaped markup, importer parity, same-recording re-export and duplicate prevention using actual import decision logic with storage doubles. Chromium launcher exists but its binary is missing; live browser, device and hosted deployment validation were not performed.
+
+## 0.4.74 — Maintenance release
+
+- PASS: production Pages staging (537 public files; 120,207,204 bytes), all 103 deployment commands with Python site-packages disabled, and two real reports spanning six encounters. The reports retained 838 pet-damage events and yielded 146 action markers, 122 with player attribution; 34 defense extension markers, 25 attributed pet actions, and six attributed protection-pair applications (including Manolo in both Midir attempts). The regression covers alternate Purrling IDs, exact-target and competing pet owners, Fortification/Reversal pairing, Smokescreen extension, unchanged coverage, paired protection conditions, Brionac/Fragarach context, unique basic-hit sequence and competing sources, and import/re-import parity. Chromium launcher is present but its executable is missing; no live browser/device or hosted deployment validation was performed.
+
+## 0.4.73 — Maintenance release
+
+- PASS: production Pages staging (537 public files; 120,199,484 bytes), all 102 deployment test commands with Python site-packages disabled, and two real report imports spanning six encounters, 47 encounter/window breakdowns and ten completed matching ranges across repeat boss pairs. The regression covers per-minute damage/usage, target scope and party availability, duplicate attempt exclusion, incomplete and healed health ranges, delayed hits, unidentified damage, both Vertrag forms, the corrected Midir 30–25% window, and Gate 4 and Folamh phase maps. Gate 4 is covered with a synthetic fixture rather than a real report. Browser/device validation and hosted deployment were not performed because the local Chromium executable is unavailable.
+
+## 0.4.72 — Maintenance release
+
+- PASS: production Pages staging (537 public files; 120,173,225 bytes), all 101 deployment test commands with Python site-packages disabled, and two real report imports spanning six encounters with 105 category markers. The category timeline regression covers overlap, same-target protection pairing, typed actor/skill metadata, ambiguous and missing sources, carry-in effects, refresh markers and selected-encounter panel navigation. Browser/device validation and hosted deployment were not performed because the local Chromium executable is unavailable.
+
+## 0.4.71 — Maintenance release
+
+- PASS: production Pages staging (537 public files; 120,154,625 bytes), all 100 deployment test commands with Python site-packages disabled, and two real report imports (1,764 and 287 incoming events). Private real Guardian report exercised the encounter analysis and generated markup. Browser/device validation and hosted deployment were not performed because the local Chromium executable is unavailable.
+
+## 0.4.70 — Maintenance release
+
+- PASS: production Pages staging (537 public files; 120,128,667 bytes), all 99 deployment test commands with Python site-packages disabled, and focused asynchronous panel tests. Browser/device validation and hosted deployment were not performed because the local Chromium executable is unavailable.
+
+## 0.4.69a — Vertrag splash artwork
+
+- PASS: production Pages staging (537 public files; 120,102,981 bytes) and all 98 deployment test commands with Python site-packages disabled. Revised splash visually inspected; clock-position mapping, sprite gutters, impact timing and offline caching verified. Live browser/device testing and hosted deployment were not performed because the local Chromium executable is unavailable.
+
+## 0.4.69 — Gate 1 Giant animations
+
+- PASS: production Pages staging (537 public files; 120,102,793 bytes) and all 98 deployment test commands with Python site-packages disabled. Verified 24 distinct RGBA frames with transparent gutters, consistent idle height and planted-foot pivot, active-only stomp animation, fifth-frame impact aligned to the damage update, overlap/recovery behavior, offline atlas caching, and original giant suppression/defeat rules. The earlier standalone giant-rules fixture now explicitly enters active play before advancing time. The source sheets and new splash were visually inspected; live browser/device testing and hosted deployment were not performed because the local Chromium executable is unavailable.
+
+## 0.4.68 — Page-specific loading screens
+
+- PASS: production Pages staging (533 public files; 118,773,107 bytes) and all 96 deployment test commands with Python site-packages disabled. The focused regression verifies route-specific loading and retry headings, English/Korean/Spanish titles, and stale asynchronous navigation protection. Browser/device visual testing and hosted deployment were not performed because the local Chromium executable was unavailable.
+
+## 0.4.67 — Skill Knowledge layout and interface readability
+
+- PASS: production Pages staging (533 public files; 118,769,561 bytes) and all 95 deployment test commands with Python site-packages disabled. Verified fastest-clears eligibility and presentation, fixed-height skill previews and per-card expansion/collapse with focus restoration, inline book and five-slot trophy selection, custom selection persistence and failed-write rollback, shared celebration replay without modifying award state, and 14 independent accent/background presets plus theme-aware shared surfaces. Browser/device visual testing and hosted deployment were not performed because the local Chromium executable was unavailable.
+
 ## 0.4.66 — Unified equipment rolls and Memory Jewels
 
 - PASS: production Pages staging (533 public files; 118,710,915 bytes) and all 92 deployment test commands with Python site-packages disabled. Verified conditional tool and memory controls, a single unified Save action, keep-old/new reforge comparisons, persistence and failed-write rollback, independent blessings, repeatable purchase and refund behavior in both minigame shops, and 1,089 packed icon cells. Native browser/device testing and hosted deployment were not performed because the local Chromium executable was unavailable.
@@ -59,6 +115,10 @@
 - PASS: production staging, unchanged weekly catalog and unchanged existing art.
 
 # Verification ledger
+
+## 0.4.67 — Skill Knowledge layout and interface readability
+
+- PASS: production Pages staging (533 public files; 118,769,561 bytes) and all 95 deployment test commands with Python site-packages disabled. Verified fastest-clears eligibility and presentation, fixed-height skill previews and per-card expansion/collapse with focus restoration, inline book and five-slot trophy selection, custom selection persistence and failed-write rollback, shared celebration replay without modifying award state, and 14 independent accent/background presets plus theme-aware shared surfaces. Browser/device visual testing and hosted deployment were not performed because the local Chromium executable was unavailable.
 
 ## 0.4.66 — Unified equipment rolls and Memory Jewels
 

@@ -25,6 +25,6 @@ with sync_playwright() as p:
   overview('as:position','h2:has-text("Positioning Lab")');assert pg.evaluate('MIDIR_FRAMES.exportState().as.strikes===7')
   overview('hs:music-lie','[data-act="hub:home"]');pg.locator('[data-act="hub:home"]').click();pg.locator('[data-act="hub:litany"]').click();pg.locator('#hsl').wait_for();assert pg.evaluate('document.__midirLitanyBound===true');assert pg.evaluate('MIDIR_HS_LITANY!==undefined')
   # Return to the Vault and exercise the all-feature progress gate.
-  pg.locator('nav [data-page="vault"]').click();pg.locator('[data-act="achievement-book-open"]').wait_for();assert pg.evaluate('lazyReads.length')==len(late);assert pg.evaluate('new Set(lazyReads).size')==len(late);assert not errors,errors
+  pg.locator('nav [data-page="vault"]').click();pg.locator('.achievement-book-inline').wait_for();assert pg.evaluate('lazyReads.length')==len(late);assert pg.evaluate('new Set(lazyReads).size')==len(late);assert not errors,errors
   print(f'PASS {width}px: ordinary lightweight startup, all five new routes, seeded progress, Litany binding, complete Vault, no duplicate loads',flush=True);pg.close()
  b.close()

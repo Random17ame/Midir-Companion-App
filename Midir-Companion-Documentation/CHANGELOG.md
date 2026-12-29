@@ -1,5 +1,67 @@
 # Historical changelog
 
+## 0.4.79 — Maintenance release
+
+- Internal maintenance.
+
+## 0.4.78 — Maintenance release
+
+- Internal maintenance.
+
+## 0.4.77 — Maintenance release
+
+- Internal maintenance.
+
+## 0.4.76 — Maintenance release
+
+- Internal maintenance.
+
+## 0.4.75 — Maintenance release
+
+- Maintenance release.
+
+## 0.4.74 — Maintenance release
+
+- Maintenance release.
+
+## 0.4.73 — Maintenance release
+
+- Maintenance release.
+
+## 0.4.72 — Maintenance release
+
+- Maintenance release.
+
+## 0.4.71 — Maintenance release
+
+- Maintenance release.
+
+## 0.4.70 — Maintenance release
+
+- Maintenance release.
+
+## 0.4.69a — Vertrag splash artwork
+
+- Restored Vertrag’s raised-fists knuckle attack pose to the Gate 1 splash while keeping the four new giants.
+- Matched each giant’s clock position in the arena and splash.
+
+## 0.4.69 — Gate 1 Giant animations
+
+- Replaced placeholder giants in the setup and survival grounds with four distinct six-pose sprite sheets.
+- Synchronized the fifth pose with the existing stomp impact; retained rules, warning durations, and recovery to idle.
+- Refreshed the Gate 1 splash with knuckle-form Vertrag and the four giants.
+
+## 0.4.68 — Page-specific loading screens
+
+- Loading and retry screens identify the selected page or simulator instead of displaying a generic Vault heading.
+
+## 0.4.67 — Skill Knowledge layout and interface readability
+
+- Made Skill Knowledge previews consistent in size; individually expand lengthy descriptions in a reading panel without moving the surrounding cards.
+- Simplified player-facing labels and explanatory text, keeping useful simulator estimates and uncertainty.
+- Embedded the Achievement Book in the Vault with a five-slot, customizable Trophy Case and replayable high-grade celebration animations.
+- Expanded both appearance palettes to 14 choices and extended theme colors across UI surfaces.
+
 ## 0.4.66 — Unified equipment rolls and Memory Jewels
 
 - Combined reforge and blessing results, matched action cards and moved owned tool/water switches and Memory consumables into the equipment interface.

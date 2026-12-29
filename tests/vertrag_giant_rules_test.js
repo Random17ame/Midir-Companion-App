@@ -16,10 +16,10 @@ r.giants[1].alive=false;assert.strictEqual(t.hazardCount(r),3,'defeated giant ne
 r.player.x=r.giants[0].x;r.player.y=r.giants[0].y;assert.strictEqual(t.hazardCount(r),2,'suppression and defeat combine');
 r.player.x=t.ARENA.x;r.player.y=t.ARENA.y;assert.strictEqual(t.hazardCount(r),3,'endless giant resumes after leaving');
 assert.strictEqual(r.giants.filter(g=>g.alive).length,3,'suppression did not defeat a giant');
-t.init('endless');const e=t.getRun();e.player.x=e.giants[0].x;e.player.y=e.giants[0].y;e.stompTimer=1e6;e.attackTimer=1e6;
+t.init('endless');const e=t.getRun();e.awaitingStart=false;e.player.x=e.giants[0].x;e.player.y=e.giants[0].y;e.stompTimer=1e6;e.attackTimer=1e6;
 for(let i=0;i<60;i++)t.update(.05);
 assert.strictEqual(e.giants.filter(g=>g.alive).length,4,'endless giants do not die from proximity or elapsed time');
-t.init('trial');const trial=t.getRun(),g=trial.giants[0];trial.boss.x=g.x;trial.boss.y=g.y;trial.boss.mode='chargeWindup';trial.boss.until=1e6;trial.stompTimer=1e6;trial.attackTimer=1e6;trial.player.x=t.ARENA.x;trial.player.y=t.ARENA.y;
+t.init('trial');const trial=t.getRun(),g=trial.giants[0];trial.awaitingStart=false;trial.boss.x=g.x;trial.boss.y=g.y;trial.boss.mode='chargeWindup';trial.boss.until=1e6;trial.stompTimer=1e6;trial.attackTimer=1e6;trial.player.x=t.ARENA.x;trial.player.y=t.ARENA.y;
 for(let i=0;i<240;i++)t.update(.05);
 assert.strictEqual(g.alive,false,'time-trial giant dies from prolonged aura coverage');
 assert(!t.stompingGiants(trial).includes(g),'dead giant never contributes after death');

@@ -1,4 +1,4 @@
-# Feature guide index — 0.4.66
+# Feature guide index — 0.4.79
 
 Use [CURRENT-FEATURES.md](CURRENT-FEATURES.md) for the complete index of all 24 numbered current-state guides. These are not per-feature development logs.
 

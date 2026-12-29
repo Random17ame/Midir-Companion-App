@@ -15,11 +15,11 @@ with sync_playwright() as p:
   pg.evaluate('''late=>{const base=document.createElement('base');base.href='https://example.invalid/Companion%20Files/';document.head.prepend(base);const m=new Map([['midir-companion-01',JSON.stringify({reportStorage:'indexeddb-v2',settings:{secretSauce:false,lightweightStartup:true},reports:[]})]]);window.profileWrites=0;Object.defineProperty(window,'localStorage',{configurable:true,value:{getItem:k=>m.get(k)??null,setItem:(k,v)=>{if(k==='midir-companion-01')profileWrites++;m.set(k,String(v));},removeItem:k=>m.delete(k)}});window.lazyReads=[];const append=document.head.appendChild.bind(document.head);document.head.appendChild=el=>{const name=el.src&&decodeURIComponent(el.src.split('/').at(-1));if(late[name]){lazyReads.push(name);const url=URL.createObjectURL(new Blob([late[name]],{type:'text/javascript'}));el.src=url;el.addEventListener('load',()=>URL.revokeObjectURL(url),{once:true});}return append(el);};}''',late)
   for script in scripts:
    pg.add_script_tag(content=(base/script).read_text())
-  pg.locator('[data-setting="lightweightStartup"]').wait_for();pg.locator('nav [data-page="vault"]').click();pg.locator('.achievement-book-launch').wait_for();pg.wait_for_timeout(1200)
+  pg.locator('[data-setting="lightweightStartup"]').wait_for();pg.locator('nav [data-page="vault"]').click();pg.locator('.achievement-book-inline').wait_for();pg.wait_for_timeout(1200)
   assert pg.evaluate('lazyReads.length')==0, pg.evaluate('lazyReads')
   pg.evaluate('profileWrites=0')
   for _ in range(3):
-   pg.locator('nav [data-page="debuff"]').click();pg.locator('nav [data-page="vault"]').click();pg.locator('.achievement-book-launch').wait_for()
+   pg.locator('nav [data-page="debuff"]').click();pg.locator('nav [data-page="vault"]').click();pg.locator('.achievement-book-inline').wait_for()
   pg.wait_for_timeout(1000);assert pg.evaluate('profileWrites')==0,pg.evaluate('profileWrites');assert pg.evaluate('lazyReads.length')==0
   assert not errors,errors
   print(f'PASS {width}px: empty Vault zero deferred module loads; three warm navigation cycles zero full-profile writes');pg.close()

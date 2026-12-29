@@ -1,6 +1,6 @@
 # Arcana field guides
 
-**Applies to:** Arcana Companion 0.4.66.
+**Applies to:** Arcana Companion 0.4.79.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
@@ -26,6 +26,10 @@ Every Arcana reference page offers a shortcut into the shared Ogham inventory an
 Each landing page shows earned medal families beneath the Arcana heading. Select a medal to view its milestones and stored qualification details. Combat medals are drawn from the saved distinction ledger only when Secret Sauce is enabled; associated local training medals remain visible. Page navigation does not initiate scoring. The selected character’s saved best can exceed the highest 4m/s Arcana award threshold. See [Achievement Book](11-ACHIEVEMENTS-AND-RECORDS.md).
 
 The Arcana menu can prepare one likely visible feature during browser idle time based on actual prior visits or deliberate hover/focus. It does not score recordings, save the profile or block other navigation; see [Settings and application](16-SETTINGS-AND-APPLICATION.md) for guardrails.
+
+## Skill Knowledge reading panels
+
+Every skill card uses a consistent-height preview. Longer descriptions offer **See More...**, opening a full, individually anchored reading panel over the existing grid. **Collapse** or Escape returns to the same card, without changing the page layout or scroll position. Very long descriptions may scroll within the panel on small screens.
 
 ## Source references
 

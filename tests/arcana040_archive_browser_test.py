@@ -18,7 +18,7 @@ with sync_playwright() as p:
    a=source.index('async function reportDbReadBatch(entries){');z=source.index('async function reportDbRemove',a);source=source[:a]+"async function reportDbReadBatch(entries){throw Error('Full hydration unexpected in bounded route');}\n"+source[z:]
    a=source.index('async function rhCacheAccess(');z=source.index('async function rhSharedSummaryContext(',a);source=source[:a]+"async function rhCacheAccess(mode,key,value){const k=JSON.stringify(key);if(mode==='readonly')return structuredClone(summaries.get(k));summaryWrites++;summaries.set(k,structuredClone(value));}\nasync function rhCachePrune(){}\n"+source[z:]
   pg.add_script_tag(content=source)
- pg.locator('#recording-library').wait_for();pg.locator('nav [data-page="vault"]').click();pg.locator('.achievement-book-launch').wait_for(timeout=20000)
+ pg.locator('#recording-library').wait_for();pg.locator('nav [data-page="vault"]').click();pg.locator('.achievement-book-inline').wait_for(timeout=20000)
  pg.locator('[data-act="active-select-all"]').click();assert pg.locator('[data-active-select]:checked').count()==1;assert not pg.locator('[data-act="archive-active-selected"]').is_disabled()
  pg.locator('[data-active-select]').first.uncheck();assert pg.locator('[data-act="archive-active-selected"]').is_disabled()
  pg.locator('[data-act="active-select-all"]').click()

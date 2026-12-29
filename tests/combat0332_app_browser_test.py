@@ -17,6 +17,6 @@ with sync_playwright() as p:
    # No native DB in this fixture; archive and repair paths are separately covered.
    a=source.index('async function archiveCompactAll(){')+len('async function archiveCompactAll(){');source=source[:a]+'return;'+source[a:]
   pg.add_script_tag(content=source)
- pg.locator('[data-act="achievement-book-open"]').wait_for();assert pg.evaluate('workerJobs===1&&workerClosed===1'),pg.evaluate('[workerJobs,workerClosed]');assert not errors,errors
+ pg.locator('.achievement-book-inline').wait_for();assert pg.evaluate('workerJobs===1&&workerClosed===1'),pg.evaluate('[workerJobs,workerClosed]');assert not errors,errors
  pg.locator('nav [data-page="rotation"]').click();pg.locator('[data-act="hub:highlights"]').click();pg.locator('.rh-results').first.wait_for();assert pg.evaluate('workerJobs===2&&workerClosed===2');assert pg.locator('.rh-metric').count()>0;assert not errors,errors
  print('PASS full injected mobile Vault and Rotation Highlights with actual Chromium Blob worker, cold award evaluation and worker shutdown',flush=True);b.close()

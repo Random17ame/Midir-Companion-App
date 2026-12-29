@@ -43,7 +43,7 @@ with sync_playwright() as p:
         pg.evaluate('page("debuff")');banner.locator('[data-act="weekly-play"]').wait_for()
         pg.evaluate('page("vault")');pg.locator('#weekly-quest-panel [data-act="weekly-book"]').click()
         pg.locator('#weekly-book-panel .weekly-username').fill('Tester');pg.locator('#weekly-book-panel [data-act="weekly-sync"]').click();pg.locator('#weekly-book-panel [data-act="weekly-claim"]').wait_for();assert pg.evaluate('saved.characterName')=='Tester';assert pg.evaluate('queue.length')==0
-        click('achievement-book-close');pg.evaluate('page("content")')
+        click('achievement-book-cover');pg.evaluate('page("content")')
         banner.locator('[data-act="weekly-play"]').click();pg.wait_for_function('routes.includes("hub:pig")&&state.arcana==="ek"');assert pg.evaluate('configured.mode')=='normal';assert pg.evaluate('weeklyTracker.record(event).attempts')==0
         banner.locator('[data-act="weekly-book"]').wait_for();assert 'In progress' in banner.inner_text()
         assert pg.evaluate('weeklyTracker.begin("pig",{mode:"hard"})===null');assert pg.evaluate('(()=>{let t=weeklyTracker.begin("pig",{mode:"normal"});return weeklyTracker.result(t,{survivalSeconds:15})})()')
@@ -52,6 +52,6 @@ with sync_playwright() as p:
         click('weekly-claim');pg.locator('#weekly-book-panel').get_by_text('Completed',exact=True).last.wait_for();assert pg.evaluate('saved.weeklyProgress.awards["weekly-total"].count')==1;assert pg.evaluate('firstTrySent');assert pg.evaluate('queue.length')==2;assert 'Completed' in banner.inner_text()
         click('achievement-book-shelf');shelf=pg.locator('[data-act="achievement-book-filter:weekly"]');assert shelf.is_visible();shelf.click();assert pg.locator('.chronicle-cover h2').inner_text()=='Weekly'
         pg.evaluate('achBookNavigate(achievementBookModel.pages.findIndex(p=>p.section==="weekly"&&p.grade===1))');item=pg.locator('[data-act="catalog-details:weekly-game-pig"]');assert '×1' in item.inner_text();item.click();assert '×1' in pg.locator('.achievement-book-detail-page').inner_text()
-        assert pg.locator('.chronicle-spread').evaluate('e=>e.scrollWidth<=e.clientWidth+1');click('achievement-book-close');assert not errors,errors
+        assert pg.locator('.chronicle-spread').evaluate('e=>e.scrollWidth<=e.clientWidth+1');click('achievement-book-cover');assert not errors,errors
         print(f'PASS {width}x{height}: Weekly banner activation, correct settings, tracked first try, book reference, claim, expanded catalog and stack count',flush=True);pg.close()
     browser.close()

@@ -1,6 +1,6 @@
 # Music Lab and Melodic Puppeteer
 
-**Applies to:** Arcana Companion 0.4.66.
+**Applies to:** Arcana Companion 0.4.79.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
