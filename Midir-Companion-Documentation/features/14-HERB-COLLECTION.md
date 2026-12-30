@@ -1,6 +1,6 @@
 # Herb Collection and Precision Harvest
 
-**Applies to:** Arcana Companion 0.4.88.
+**Applies to:** Arcana Companion 0.4.92.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 

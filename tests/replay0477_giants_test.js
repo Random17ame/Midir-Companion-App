@@ -40,7 +40,7 @@ assert(strokes.includes('#afffe8'),'Magnum Shot has directional contact sparks')
 const slider={value:0,max:1},play={},speed={value:'1'},stamp={},bossHP={},phaseLabel={},formLabel={},bar={style:{},parentElement:{setAttribute(){},removeAttribute(){}}};
 const tiles=Array.from({length:4},(_,i)=>{const value={},fill={style:{}};return {value,fill,dataset:{giantIndex:String(i)},classList:{toggle(){}},querySelector(s){return s==='strong'?value:fill}};});
 const giantHUD={querySelectorAll(){return tiles}};
-const elements={'canvas':{width:900,height:500,clientWidth:900,getContext:()=>ctx},'input[type=range]':slider,'[data-replay-play]':play,select:speed,'[data-replay-time]':stamp,'[data-replay-hp]':bossHP,'[data-replay-status]':phaseLabel,'[data-replay-hp-bar]':bar,'[data-replay-form]':formLabel,'[data-replay-giants]':giantHUD};
-const stop=R.mount({isConnected:true,querySelector:s=>elements[s]},m);
+const elements={'canvas':{width:900,height:500,clientWidth:900,getContext:()=>ctx,addEventListener(){},removeEventListener(){}},'input[type=range]':slider,'[data-replay-play]':play,select:speed,'[data-replay-time]':stamp,'[data-replay-hp]':bossHP,'[data-replay-status]':phaseLabel,'[data-replay-hp-bar]':bar,'[data-replay-form]':formLabel,'[data-replay-giants]':giantHUD};
+const stop=R.mount({isConnected:true,querySelectorAll:()=>[],querySelector:s=>elements[s]},m);
 assert.equal(bossHP.textContent,'100.0%');slider.value=16;slider.oninput();assert.equal(bossHP.textContent,'70.0%');assert.equal(phaseLabel.textContent,'Ancient Giants');slider.value=20;slider.oninput();slider.value=30;slider.oninput();assert.equal(bossHP.textContent,'50.0%');stop();
 console.log('PASS actual giant sprite/impact draw path, mounted boss health bar and in-arena giant labels; no external health panels');

@@ -1,6 +1,6 @@
 # Current feature map
 
-**Version:** 0.4.88.
+**Version:** 0.4.92.
 
 The 24 numbered guides describe implemented behavior; the [historical changelog](CHANGELOG.md) records changes. See [verification](VERIFICATION.md) for evidence limits and [architecture](COMPANION-REFERENCE.md) for storage, import and asset contracts.
 
@@ -29,7 +29,7 @@ The 24 numbered guides describe implemented behavior; the [historical changelog]
 | Personal Bests — boss burst comparisons | Legacy and scoringVersion 7 exports; independent 10/30/60s hits and use markers, personal top-five records, Time Shift evidence and auxiliary recording-wide Tuan metadata (not renewal proof); never a full session. | [Read](features/21-LEADERBOARD-BURST-COMPARISONS.md) |
 | Ogham Rune Inventory & EV Rerolls | Visual 26-stone picker (26 screenshot-derived icons), compact, bounded tracked + simulated rune collections; favorites, movable visual containers, optional per-rune Arcana tags, Arcana/effect search and sorting; horizontal/vertical artwork preference; 5-slot per-Arcana loadouts with Awakening Level 0–50 (slots still unlock at 1/5/10/15/20), equipped effect totals and Set A (equipped) vs Set B comparison; 30 recipes/grade points; EV Item Type Rune reroll practice (Gold-only with zero locks), live shared Storage Chest, random read-only effect lines, per-rune reroll/spending histories and confirmed Disassemble refunds. | [Read](features/22-OGHAM-RUNE-INVENTORY-AND-SIMULATOR.md) |
 | Ogham effect levels | 97 effect entries with published endpoints and explicitly provisional reconstructed intermediate levels. | [Read](features/23-OGHAM-EFFECT-LEVELS.md) |
-| Arcana Dungeon — The Forgotten Bastion | Twenty playable floors in two illustrated zones with animated enemies, four phased guardian encounters, and larger guardian arenas, 100 class-specific hidden caches, five additional room units per floor and double chambers, ten Arcana kits, cast-priority movement, run-specific relics and persistent cross-simulator exchange; future zone achievements reserved. | [Read](features/24-ARCANA-DUNGEON.md) |
+| Arcana Dungeon — The Forgotten Bastion | Thirty playable floors in three illustrated zones, six phased guardians, 230 class-specific hidden caches, double chambers, ten Arcana kits, cast-priority movement, campfire saves and persistent floor states, run-specific weapon forging, animated relic traders, unique Mythic powers and graded multi-line relics, and cross-simulator exchange; future zone achievements reserved. | [Read](features/24-ARCANA-DUNGEON.md) |
 
 ### Bastion exploration
 

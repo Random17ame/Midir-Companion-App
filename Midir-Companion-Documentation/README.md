@@ -1,4 +1,4 @@
-# Arcana Companion 0.4.88 — Documentation
+# Arcana Companion 0.4.92 — Documentation
 
 This is the authoritative current-state documentation. Feature guides describe implemented behavior; release notes and the changelog retain history. Some developer references contain achievement spoilers and optional-feature details.
 
@@ -15,7 +15,7 @@ This is the authoritative current-state documentation. Feature guides describe i
 
 ## Current release
 
-[0.4.88](RELEASE-0.4.88.md). Previous: [0.4.87](RELEASE-0.4.87.md). Previous: [0.4.86a](RELEASE-0.4.86A.md). Previous: [0.4.86](RELEASE-0.4.86.md). Previous: [0.4.85](RELEASE-0.4.85.md). Previous: [0.4.84](RELEASE-0.4.84.md). Previous: [0.4.83](RELEASE-0.4.83.md). Previous: [0.4.82](RELEASE-0.4.82.md). Previous: [0.4.81](RELEASE-0.4.81.md). Previous: [0.4.80](RELEASE-0.4.80.md). Previous: [0.4.79](RELEASE-0.4.79.md). Previous: [0.4.78](RELEASE-0.4.78.md). Previous: [0.4.77](RELEASE-0.4.77.md). Previous: [0.4.76](RELEASE-0.4.76.md). Previous: [0.4.75](RELEASE-0.4.75.md). Previous: [0.4.74](RELEASE-0.4.74.md). Previous: [0.4.73](RELEASE-0.4.73.md). Previous: [0.4.72](RELEASE-0.4.72.md). Previous: [0.4.71](RELEASE-0.4.71.md). Previous: [0.4.70](RELEASE-0.4.70.md). Previous: [0.4.69a — Vertrag splash artwork](RELEASE-0.4.69A.md).
+[0.4.92](RELEASE-0.4.92.md). Previous: [0.4.91](RELEASE-0.4.91.md). Previous: [0.4.90](RELEASE-0.4.90.md). Previous: [0.4.89a](RELEASE-0.4.89A.md). Previous: [0.4.89](RELEASE-0.4.89.md). Previous: [0.4.88a](RELEASE-0.4.88A.md). Previous: [0.4.88](RELEASE-0.4.88.md). Previous: [0.4.87](RELEASE-0.4.87.md). Previous: [0.4.86a](RELEASE-0.4.86A.md). Previous: [0.4.86](RELEASE-0.4.86.md). Previous: [0.4.85](RELEASE-0.4.85.md). Previous: [0.4.84](RELEASE-0.4.84.md). Previous: [0.4.83](RELEASE-0.4.83.md). Previous: [0.4.82](RELEASE-0.4.82.md). Previous: [0.4.81](RELEASE-0.4.81.md). Previous: [0.4.80](RELEASE-0.4.80.md). Previous: [0.4.79](RELEASE-0.4.79.md). Previous: [0.4.78](RELEASE-0.4.78.md). Previous: [0.4.77](RELEASE-0.4.77.md). Previous: [0.4.76](RELEASE-0.4.76.md). Previous: [0.4.75](RELEASE-0.4.75.md). Previous: [0.4.74](RELEASE-0.4.74.md). Previous: [0.4.73](RELEASE-0.4.73.md). Previous: [0.4.72](RELEASE-0.4.72.md). Previous: [0.4.71](RELEASE-0.4.71.md). Previous: [0.4.70](RELEASE-0.4.70.md). Previous: [0.4.69a — Vertrag splash artwork](RELEASE-0.4.69A.md).
 
 [0.4.69 — Gate 1 Giant animations](RELEASE-0.4.69.md).
 

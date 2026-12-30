@@ -1,5 +1,30 @@
 # Historical changelog
 
+## 0.4.92 — Mythic relics
+
+- Adds rare expedition Mythics for every Arcana, shared game-changing relics, depth-weighted multi-line skill upgrades, new affix effects, graded cache cards and rank-based merchant exchanges.
+
+## 0.4.91 — Bastion weapon forging
+
+- The mysterious relic trader has an original four-frame idle sprite with a lantern and a pack of wares, replacing the placeholder marker.
+- Adds nine weapon tiers with expedition-specific monster fragments, guaranteed zone allocations, campfire and merchant forging, original tier artwork for all ten Arcana and existing Soul Liberator icons.
+
+## 0.4.90 — Sacred Guardian
+
+- Reworked Rend Armor parry and directional sweep, added Windmill with skill relics, stronger judgment and retribution blasts, automatic Pledge recast, new default hotkeys and Guardian’s Grace sustain relic.
+
+## 0.4.89a — Verdant blooms
+
+- Brighter emerald foliage, colorful blossoms, distinct glowing accents and refreshed animations for all six Verdant Reliquary enemy designs.
+
+## 0.4.89 — The Verdant Reliquary
+
+- Adds floors 21–30, 130 hidden caches, four enemy types, two phased guardians and a new zone atlas. Campfire saves in cleared rooms and persistent expedition floor states support revisiting missed puzzles. Activates floor-30 and 200-cache achievements.
+
+## 0.4.88a — Maintenance release
+
+- No changes to public-facing features.
+
 ## 0.4.88 — Guardians of the Forgotten Bastion
 
 - Four guardian encounters with three attacks each, escalating phases, themed minions, in-arena health and attack information, and distinct visuals for the first two zones. Includes all 0.4.87 artwork changes.

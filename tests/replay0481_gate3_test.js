@@ -76,3 +76,17 @@ for(const file of process.argv.slice(2)){const r=parser.parse(fs.readFileSync(fi
  for(let t=0;t<M.duration;t+=.25){const s=R.layout(M,t,A),cam=R.frame(s,900,500,A,80);for(const p of s.people){assert(Number.isFinite(p.x)&&Number.isFinite(p.y));assert(Math.abs((p.x-cam.x)*cam.zoom)<=450.01);assert((p.y-cam.y)*cam.zoom+cam.screenY<=420.01);if(s.g3?.kind==='walls'&&!p.dead)assert(R.wallMembership(p,s.halos).length<=1);}frames++;}
  console.log(path.basename(file),a.start,'waves',M.g3Phases.map(p=>p.waves.length).join('/'),'frames',frames);
 }}
+
+// Tether spawns vary throughout the disk; wall circles remain symmetric.
+for(let k=0;k<32;k++){
+ const model=R.g3Phases(report,{...a,targetIds:[...a.targetIds,'seed'+k]});
+ const again=R.g3Phases(report,{...a,targetIds:[...a.targetIds,'seed'+k]});
+ for(const phase of model.filter(p=>p.kind==='tethers'))for(const w of phase.waves){
+  const positions=w.halos.map(q=>q.pos),distances=positions.flatMap((p,i)=>positions.slice(i+1).map(q=>Math.hypot(p.x-q.x,p.y-q.y)));
+  assert(positions.every(p=>Math.hypot(p.x,p.y)<=188.0001));
+  assert(distances.every(d=>d>=54-1e-6));
+  if(positions.length>=3)assert(Math.max(...distances)/Math.min(...distances)>=1.35-1e-6);
+  assert.deepEqual(positions,again.find(q=>q.threshold===phase.threshold).waves[w.index].halos.map(q=>q.pos));
+ }
+}
+console.log('PASS deterministic irregular tether halo placement, arena margins and separation');

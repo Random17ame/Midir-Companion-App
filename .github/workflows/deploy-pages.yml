@@ -138,17 +138,24 @@ jobs:
           node tests/run0473_comparison_test.js
           node tests/debuff0474_extensions_test.js
           node tests/debuff0475_owned_entities_test.js
+          node tests/debuff0488a_amplification_test.js
           node tests/replay0476_timeline_test.js
           node tests/replay0477_giants_test.js
           node tests/replay0478_mechanics_test.js
           node tests/replay0479_gate2_test.js
           node tests/replay0480_health_test.js
           node tests/replay0481_gate3_test.js
+          node tests/replay0488a_camera_test.js
           node tests/content0483_archive_test.js
           node tests/content0484_double_rooms_test.js
           node tests/content0486_exploration_test.js
           node tests/content0487_bastion_art_test.js
           node tests/content0488_guardians_test.js
+          node tests/content0489_campfire_test.js
+          node tests/content0490_sacred_guardian_test.js
+          node tests/content0491_weapon_progression_test.js
+          node tests/content0491_merchant_sprite_test.js
+          node tests/content0492_mythic_relic_test.js
       - name: Deploy production release
         shell: bash
         env:

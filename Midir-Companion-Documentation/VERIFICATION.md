@@ -1,5 +1,29 @@
 # Verification ledger
 
+## 0.4.92 — Mythic relics
+
+- PASS: all 124 deployment commands (122 test commands plus Pages staging and file check), followed by final staging and focused reruns after additional echo and merchant adjustments. New focused coverage includes rarity curves across floors 1–100, deterministic unique cache schedules, all 10 Arcana inventories, carry and floor-memory restoration, compatible multi-line selection and representative combat paths. Physical-device and live-browser gameplay testing not performed.
+
+## 0.4.91 — Bastion weapon forging
+
+- PASS: production Pages staging (543 public files; 124,208,591 bytes) and all 123 deployment commands (121 tests plus staging and file check). Focused tests validate ten Arcana across thirty floors, deterministic fragment quotas, actual kills, migration, no duplicate drops, weapon multipliers, merchant/campfire forging and persistence, 99-cell weapon atlas, four-frame merchant idle canvas rendering and offline registration. Physical-device or live-browser playthrough and hosted deployment not performed.
+
+## 0.4.90 — Sacred Guardian
+
+- PASS: production Pages staging (541 public files; 123,395,510 bytes), all 121 deployment commands (119 tests plus staging and file check; resumed after updating version and rare-relic test fixtures). Focused regression validates SG mouse and smart aim, normal and guardian parries, skill areas, Windmill relic pool, attack-only healing, automatic Pledge recast/carry, cancellation and three viewport shapes. Physical-device playthrough and hosted deployment not performed.
+
+## 0.4.89a — Verdant blooms
+
+- PASS: production Pages staging (541 public files; 123,391,719 bytes), all 120 deployment commands (118 tests plus staging and file check), unchanged non-Verdant artwork and mechanics, 66 populated transparent animation cells with clear gutters, and all six revised actors. The new atlas is 947,756 bytes. Physical-device playthrough not performed.
+
+## 0.4.89 — The Verdant Reliquary
+
+- PASS: production Pages staging (541 public files; 123,385,547 bytes), all 120 deployment commands (118 tests plus staging and file check; resumed after updating stale version, achievement and documentation fixtures). Validated 2,325 weighted room units, 1,615 chambers, 710 doubles, 2,300 cache/Arcana cases, all 18 guardian attacks, 180 safe-play cases, 54 guardian draw paths, three zone atlases with 198 animation slots, campfire checkpoints, reload, defeat retry, backtracking, reward idempotence and floor-30/200-cache achievements. Combat tuning remains provisional; manual device playthrough and hosted deployment not performed.
+
+## 0.4.88a — Maintenance release
+
+- PASS: production Pages staging (540 public files; 122,196,313 bytes), all 119 deployment commands (117 tests plus staging and file check); regression validation of exact-target action refreshes, unchanged coverage, attribution, form boundaries and replay highlights. Three supplied reports, thirteen encounters: 34 additional Support Shot and 10 additional Death Mark refresh markers; unchanged coverage in every encounter. No hosted deployment. Replay camera regression covers automatic framing, actor following, anchored zoom/pan, seek/reset, and viewport resizing; Irregular tether halo placement across 32 seeds, with separation and stable seeks. Physical mobile testing not performed.
+
 ## 0.4.88 — Guardians of the Forgotten Bastion
 
 - PASS: production Pages staging (540 public files; 122,186,859 bytes), all 117 deployment commands (115 tests plus staging and file check). Guardian validation: twelve attack plans, phase thresholds, minion lifecycle, encounter locks, damage and telegraph geometry, interrupt behavior, 120 attack/Arcana safe-position cases, twelve representative normal-movement escapes, and 36 canvas render paths. Manual device playthrough and hosted deployment not performed. Combat tuning remains provisional.

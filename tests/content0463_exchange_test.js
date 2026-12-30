@@ -25,7 +25,7 @@ const app=fs.readFileSync('Companion Files/app.js','utf8'),start=app.indexOf('co
 vm.runInContext(app.slice(start,end+3)+';this.defs=achievementKinds;',cx);
 const defs=cx.defs.filter(x=>x.id.startsWith('bastion-'));A.equal(new Set(defs.map(x=>x.id)).size,defs.length);
 A.equal(defs.find(x=>x.id==='bastion-floor-20').planned,undefined);
-for(let n=30;n<=100;n+=10)A.equal(defs.find(x=>x.id==='bastion-floor-'+n).planned,true);
+for(let n=40;n<=100;n+=10)A.equal(defs.find(x=>x.id==='bastion-floor-'+n).planned,true);
 for(let k of Object.keys(C.KITS))A.equal(defs.find(x=>x.id==='bastion-century-'+k).planned,true);
 for(const d of defs)if(d.planned)A(!app.includes('add("'+d.id+'"'),'future awards cannot evaluate');else A(app.includes('add("'+d.id+'"'),'active rule '+d.id);
 // Run the actual achievement evaluator block against persisted progress, not a duplicate formula.
@@ -35,5 +35,7 @@ const unlocked=[];cx.add=(id)=>unlocked.push(id);vm.runInContext('(()=>{'+awardB
 for(const id of ['bastion-floor-1','bastion-secret-1','bastion-shop-first','bri-shop-100','bri-shop-500','bri-skins','bri-gear'])A(unlocked.includes(id),id);
 for(const id of ['bastion-floor-5','bastion-floor-20','bastion-floor-100','bastion-kit-fa','bastion-shop-all','bri-shop-2000'])A(!unlocked.includes(id),id);
 const finale=C.makeRun(20,'fa');finale.room=finale.f.exit;Object.assign(finale.player,C.exitSpot(finale));for(const room of finale.f.rooms){finale.enc[room.id].remaining=0;if(room.puzzle&&room.puzzle.kind!=='secret')finale.solved.add(room.id);}C.interact(finale);A(finale.winner);vm.runInContext('(()=>{'+awardBlock+'})()',cx);A(unlocked.includes('bastion-floor-20'));A(!unlocked.includes('bastion-floor-30'));
+const final30=C.makeRun(30,'fa');final30.room=final30.f.exit;Object.assign(final30.player,C.exitSpot(final30));for(const room of final30.f.rooms){final30.enc[room.id].remaining=0;if(room.puzzle&&room.puzzle.kind!=='secret')final30.solved.add(room.id);}C.interact(final30);A(final30.winner);vm.runInContext('(()=>{'+awardBlock+'})()',cx);A(unlocked.includes('bastion-floor-30'));A(!unlocked.includes('bastion-floor-40'));
+const cacheBackup=p(); cacheBackup.treasures=Array.from({length:30},(_,i)=>C.makeRun(i+1,'fa').f.rooms.filter(r=>r.puzzle?.kind==='secret').map(r=>(i+1)+':'+r.id)).flat().slice(0,200);B.importState(cacheBackup);vm.runInContext('(()=>{'+awardBlock+'})()',cx);A(unlocked.includes('bastion-secret-200')); 
 A(app.includes('bastion:window.MIDIR_BASTION?.exportState?.()'));A(app.includes('trainingExtras?.bastion'));A(fs.readFileSync('Companion Files/lazy-features.js','utf8').includes("bastion:['arcana-bastion-prototype-v1']"));
 console.log('PASS Bastion migration, unique secrets, validated clear, shop grant/rollback, resource isolation, backup and future award catalog.');

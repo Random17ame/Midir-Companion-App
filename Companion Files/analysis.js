@@ -677,6 +677,23 @@ window.MIDIR_DEBUFF_TIMELINE=(()=>{
     }
     events.sort((x,y)=>x.start-y.start);
    }
+   // Support Shot and Death Mark share Damage Amp. A later landed hit can
+   // refresh an uninterrupted status interval without generating a new row.
+   // Use only exact boss-targeted, player-attributed hits; a cast/miss or
+   // an unrelated target is not a refresh. Preserve interval-based uptime.
+   if(l.id==='amplification'){
+    for(const h of hits.slice().sort((x,y)=>Number(x.relativeMs)-Number(y.relativeMs))){
+     const skillId=Number(h.skillId),actor=id(h.playerId),target=id(h.targetId),start=Number(h.relativeMs)/1000;
+     if(!l.skills.includes(skillId)||!roster.has(actor)||h.petRaceId!=null||h.petEntityId||h.petOwnerId||start<a.start||start>=a.end)continue;
+     const active=entries.find(c=>c.target===target&&c.start<start&&c.end!==null&&c.end>=start&&start>=c.from&&start<c.to);
+     if(!active)continue;
+     // Coarse status timestamps may include a second's rounding; merge
+     // only matching actor/skill actions, never another player's refresh.
+     if(events.some(e=>e.target===target&&e.skillId===skillId&&(!e.actor||e.actor===actor)&&Math.abs(e.start-start)<=2))continue;
+     events.push({start,time:start-a.start,end:null,actor,player:String(roster.get(actor).name||''),personal:actor===selected,skillId,skill:skillLabels[skillId],statuses:[],target,targetName:active.targetName,kind:'refresh'});
+    }
+    events.sort((x,y)=>x.start-y.start);
+   }
    // Five minutes is the conservative upper duration of the ordinary pet
    // effects. Long uninterrupted spans require refreshes, even when the
    // export did not capture a matching pet burst. Count only the minimum

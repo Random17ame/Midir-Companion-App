@@ -1,7 +1,7 @@
 'use strict';
 const A=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 require('../Companion Files/content-bastion.js');const C=global.MIDIR_BASTION_CORE;
-const floors=[5,10,15,20],arcs=Object.keys(C.KITS),rolePairs=[['melee','ranged'],['guard','support'],['melee','ranged'],['guard','support']];
+const floors=[5,10,15,20,25,30],arcs=Object.keys(C.KITS),rolePairs=[['melee','ranged'],['guard','support'],['melee','ranged'],['guard','support'],['melee','ranged'],['guard','support']];
 const near=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 function setup(f,arc='as',adds=true){
  const s=C.makeRun(f,arc);s.teaserRoom=null;s.merchantRoom=null;
@@ -66,7 +66,7 @@ for(const f of floors)for(let i=0;i<3;i++){
  while(s.t<a.end){const dx=dest.x-p.x,dy=dest.y-p.y,d=Math.hypot(dx,dy);C.tick(s,.02,d>1?{x:dx/d,y:dy/d}:{x:0,y:0});}
  A.equal(p.hp,hp,'normal speed evade '+f+' '+i);
 }
-console.log('PASS normal movement escape for all twelve patterns from a representative position');
+console.log('PASS normal movement escape for all eighteen patterns from a representative position');
 // Guard charge uses the planned guard (or the Castellan when none remain).
 {const {s,e}=setup(10,'as',true),a=C.guardianStart(s,e,2),h=a.shapes.find(q=>q.charge);A(h.actor.guardianAdd&&h.actor.role==='guard');A(h.actor.wind.guardian);const pos={x:h.actor.x,y:h.actor.y};s.t=h.fire;C.guardianTick(s,e,.01);A(h.actor.dash&&near(h.actor,pos)<.001);const dead=setup(10,'as',true),plan=C.guardianStart(dead.s,dead.e,2),q=plan.shapes.find(q=>q.charge);C.damage(dead.s,q.actor,1e6);dead.s.t=q.fire;C.guardianTick(dead.s,dead.e,.01);A(!q.actor.dash);}
 {const {s,e,r}=setup(15,'as',true);C.damage(s,e,e.max*.31);A(e.phase>=1);A(s.enc[r.id].remaining>=4);const before=s.t;s.modal='stairs';C.tick(s,100);A.equal(s.t,before);s.modal=null;}
@@ -87,4 +87,4 @@ const sandbox={Image,console};vm.createContext(sandbox);vm.runInContext(code,san
 const ctx=new Proxy({createRadialGradient:()=>({addColorStop(){}}),drawImage:()=>calls++},{get:(o,k)=>o[k]??(()=>{}),set:(o,k,v)=>(o[k]=v,true)});
 for(const f of floors){const s=D.makeRun(f,'as'),r=s.f.rooms.find(q=>q.boss);Object.assign(s.player,{x:r.x,y:r.y});s.room=r.id;D.entered(s,r);const e=s.enemies.find(a=>a.guardianStarted);e.phase=2;
  for(let i=0;i<3;i++){D.guardianStart(s,e,i);for(const [w,h] of [[390,650],[850,390],[1000,680]]){const c={getBoundingClientRect:()=>({width:w,height:h})};sandbox.drawTest(ctx,c,s);A(c.width>0);}}
-}A(calls>0);console.log('PASS 36 guardian artwork/telegraph draw paths across three viewport shapes');
+}A(calls>0);console.log('PASS 54 guardian artwork/telegraph draw paths across three viewport shapes');

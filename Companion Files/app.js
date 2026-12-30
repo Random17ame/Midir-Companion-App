@@ -1229,7 +1229,7 @@ const achievementKinds=[
  {"id":"bastion-floor-5","name":"Bastion: Floor 5","description":"Clear floor 5 of The Forgotten Bastion.","icon":"🏰"},
  {"id":"bastion-floor-10","name":"Bastion: Floor 10","description":"Clear floor 10 of The Forgotten Bastion.","icon":"🏰"},
  {"id":"bastion-floor-20","name":"Bastion: Floor 20","description":"Clear floor 20 of The Forgotten Bastion.","icon":"🏰"},
- {"id":"bastion-floor-30","name":"Bastion: Floor 30","description":"Clear floor 30 of The Forgotten Bastion.","icon":"🏰","planned":true},
+ {"id":"bastion-floor-30","name":"Bastion: Floor 30","description":"Clear floor 30 of The Forgotten Bastion.","icon":"🏰"},
  {"id":"bastion-floor-40","name":"Bastion: Floor 40","description":"Clear floor 40 of The Forgotten Bastion.","icon":"🏰","planned":true},
  {"id":"bastion-floor-50","name":"Bastion: Floor 50","description":"Clear floor 50 of The Forgotten Bastion.","icon":"🏰","planned":true},
  {"id":"bastion-floor-60","name":"Bastion: Floor 60","description":"Clear floor 60 of The Forgotten Bastion.","icon":"🏰","planned":true},
@@ -1243,7 +1243,7 @@ const achievementKinds=[
  {"id":"bastion-secret-20","name":"Hidden Cache ×20","description":"Discover 20 distinct hidden caches in The Forgotten Bastion.","icon":"🏰"},
  {"id":"bastion-secret-50","name":"Hidden Cache ×50","description":"Discover 50 distinct hidden caches in The Forgotten Bastion.","icon":"🏰"},
  {"id":"bastion-secret-100","name":"Hidden Cache ×100","description":"Discover 100 distinct hidden caches in The Forgotten Bastion.","icon":"🏰"},
- {"id":"bastion-secret-200","name":"Hidden Cache ×200","description":"Discover 200 distinct hidden caches in The Forgotten Bastion.","icon":"🏰","planned":true},
+ {"id":"bastion-secret-200","name":"Hidden Cache ×200","description":"Discover 200 distinct hidden caches in The Forgotten Bastion.","icon":"🏰"},
  {"id":"bastion-clears-10","name":"Bastion Veteran ×10","description":"Complete 10 floor clears, including replays.","icon":"🏰"},
  {"id":"bastion-clears-25","name":"Bastion Veteran ×25","description":"Complete 25 floor clears, including replays.","icon":"🏰"},
  {"id":"bastion-clears-50","name":"Bastion Veteran ×50","description":"Complete 50 floor clears, including replays.","icon":"🏰"},
@@ -2409,7 +2409,7 @@ function achImportedDates(combat,extra){
 // Derived results only. This small, replaceable, release-scoped cache is NOT an earned
 // achievement ledger and is deliberately outside the profile and backup payload.
 let achImportedProjectionCache=null,achWorkerProjection=null;
-const ACH_PROJECTION_STORAGE='midir-companion-derived-awards-v1',ACH_PROJECTION_RULES='0.4.88',ACH_PROJECTION_MAX=32768;
+const ACH_PROJECTION_STORAGE='midir-companion-derived-awards-v1',ACH_PROJECTION_RULES='0.4.92',ACH_PROJECTION_MAX=32768;
 let achPersistentTicket=null,achProjectionGeneration=0;
 function achProjectionInputs(){return JSON.stringify([String(state.characterName||''),Intl.DateTimeFormat().resolvedOptions().locale,state.achievementCombatFacts||{},window.MIDIR_SG_OATH?.exportState?.()?.checklist?.order]);}
 function achPersistentAvailable(){try{return typeof localStorage!=='undefined'&&typeof archiveDigest==='function'&&typeof achCombatSnapshot==='function'&&typeof reportDetailsDeferred!=='undefined'&&reportDbReady&&!reportDetailsDeferred&&!reportStorageBlocked;}catch{return false;}}
@@ -2472,6 +2472,8 @@ function minigameAwards(includeImported=true){
  if(bastion?.cleared>=5)add("bastion-floor-5","Bastion: Floor 5","Clear floor 5 of The Forgotten Bastion.");
  if(bastion?.cleared>=10)add("bastion-floor-10","Bastion: Floor 10","Clear floor 10 of The Forgotten Bastion.");
  if(bastion?.cleared>=20)add("bastion-floor-20","Bastion: Floor 20","Clear floor 20 of The Forgotten Bastion.");
+ if(bastion?.cleared>=30)add("bastion-floor-30","Bastion: Floor 30","Clear floor 30 of The Forgotten Bastion.");
+ if(bastion?.treasures?.length>=200)add("bastion-secret-200","Hidden Cache ×200","Discover 200 distinct hidden caches in The Forgotten Bastion.");
  if(bastion?.treasures?.length>=1)add("bastion-secret-1","Hidden Cache ×1","Discover 1 distinct hidden caches in The Forgotten Bastion.");
  if(bastion?.treasures?.length>=5)add("bastion-secret-5","Hidden Cache ×5","Discover 5 distinct hidden caches in The Forgotten Bastion.");
  if(bastion?.treasures?.length>=10)add("bastion-secret-10","Hidden Cache ×10","Discover 10 distinct hidden caches in The Forgotten Bastion.");
@@ -7362,7 +7364,7 @@ async function mountPersonalReplay(){
  try{const entry=personalTimingEntries().find(r=>r.id===selection.reportId);const r=reportDetailsDeferred?await readIndexedDetail(entry):entry;if(!valid())return;const a=window.MIDIR_ANALYSIS.encounters(r).find(e=>e.key===selection.key),p=chosenPlayer(r);if(!a||!p)throw Error('Encounter unavailable');
  await window.MIDIR_LAZY_FEATURES.ensure(a.group==='bri-g3'?['vertrag','bastion','gate3']:a.group==='bri-g2'?['vertrag','bastion','rush','ddr']:['vertrag','bastion','pizza']);if(!valid())return;
  const replay=window.MIDIR_COMBAT_REPLAY.build(r,a,{me:p.entityId,arcana:(r,p,a)=>rhEncounterArcana(r,p,a).arc,icon:rhSkillIcon,debuffAnalysis:m.debuffs||window.MIDIR_DEBUFF_TIMELINE.analyze(r,a,p)});if(!replay?.people.length){host.textContent=personalTr('No combat events for this encounter.');return;}
- host.innerHTML='<div class="combat-replay-stage"><canvas width="900" height="500" aria-label="'+personalLabel('Combat replay')+'"></canvas><div class="combat-replay-phase" data-replay-status></div><div class="combat-replay-overlay"><div class="combat-replay-debuffs" data-replay-debuffs aria-label="'+personalLabel('Active boss debuffs')+'" hidden></div><div class="combat-replay-boss"><strong>'+personalLabel(a.group==='bri-g3'?'Midir the Beloved':a.group==='bri-g2'?'Bronntanas':'Vertrag')+'</strong><span data-replay-form></span><strong data-replay-hp>—</strong></div><div class="combat-replay-hp" role="meter" aria-label="'+personalLabel('Boss HP')+'" aria-valuemin="0" aria-valuemax="100"><i data-replay-hp-bar></i></div></div></div><div class="combat-replay-controls"><button type="button" data-replay-play>'+personalLabel('Play')+'</button><input type="range" min="0" max="1" step="0.01" value="0" aria-label="'+personalLabel('Replay position')+'"><time data-replay-time></time><label>'+personalLabel('Speed')+' <select aria-label="'+personalLabel('Playback speed')+'"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label></div>';
+ host.innerHTML='<div class="combat-replay-stage"><canvas width="900" height="500" aria-label="'+personalLabel('Combat replay')+'"></canvas><div class="combat-replay-roster" role="group" aria-label="'+personalLabel('Party')+'"><strong>'+personalLabel('Party')+'</strong>'+replay.people.map(p=>'<button type="button" data-replay-player="'+esc(String(p.id))+'" aria-pressed="false">'+esc(p.name)+'</button>').join('')+'</div><div class="combat-replay-camera" role="group" aria-label="'+personalLabel('Camera')+'"><button type="button" data-replay-zoom-out aria-label="'+personalLabel('Zoom out')+'">−</button><button type="button" data-replay-zoom-in aria-label="'+personalLabel('Zoom in')+'">+</button><button type="button" data-replay-reset aria-label="'+personalLabel('Reset view')+'">↺</button></div><div class="combat-replay-phase" data-replay-status></div><div class="combat-replay-overlay"><div class="combat-replay-debuffs" data-replay-debuffs aria-label="'+personalLabel('Active boss debuffs')+'" hidden></div><div class="combat-replay-boss"><strong>'+personalLabel(a.group==='bri-g3'?'Midir the Beloved':a.group==='bri-g2'?'Bronntanas':'Vertrag')+'</strong><span data-replay-form></span><strong data-replay-hp>—</strong></div><div class="combat-replay-hp" role="meter" aria-label="'+personalLabel('Boss HP')+'" aria-valuemin="0" aria-valuemax="100"><i data-replay-hp-bar></i></div></div></div><div class="combat-replay-controls"><button type="button" data-replay-play>'+personalLabel('Play')+'</button><input type="range" min="0" max="1" step="0.01" value="0" aria-label="'+personalLabel('Replay position')+'"><time data-replay-time></time><label>'+personalLabel('Speed')+' <select aria-label="'+personalLabel('Playback speed')+'"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label></div>';
  replayDispose=window.MIDIR_COMBAT_REPLAY.mount(host,replay,{tr:personalTr,valid});
  }catch(e){if(valid())host.textContent=personalTr('Replay could not be loaded. Choose the encounter again to retry.');}
 }

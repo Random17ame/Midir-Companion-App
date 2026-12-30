@@ -4,7 +4,7 @@
 
 **Scope:** Dungeon-specific kit implementation and provisional tuning; see [current dungeon guide](features/24-ARCANA-DUNGEON.md) for progression and Exchange.
 
-The Forgotten Bastion is an original dungeon. Its ten expanded Arcana kits use familiar skill names and effects, with dungeon-specific numbers, puzzle interactions and solo adjustments. This is not a live-game combat calculator. Sacred Guardian and Explosive Vanguard are explicitly first-pass kits; other kits remain simplified.
+The Forgotten Bastion is an original dungeon. Its ten expanded Arcana kits use familiar skill names and effects, with dungeon-specific numbers, puzzle interactions and solo adjustments. This is not a live-game combat calculator. Sacred Guardian has received a dedicated combat refinement pass; Explosive Vanguard and the remaining kits retain provisional dungeon tuning.
 
 ## Controls
 - Click open ground or use WASD / arrows to move; [ / ] and right-drag rotate the camera; scroll zooms. Aim with the cursor or touch.
@@ -101,20 +101,19 @@ Music performance hotkeys have been removed from HS. Secrets offer a permanent e
 ## Sacred Guardian — provisional
 | Key | Skill | Dungeon behavior |
 |---|---|---|
-| 1 | Bash | Close in, build Bash stacks. |
-| 2 | Zealous Conviction | Three escalating shield attacks; build Virtue. |
-| 3 | Rend Armor | Sweep and apply Broken Armor; timed incoming damage grants Virtue and resets recovery. |
-| 4 | Deliver Judgment | Ground shockwave and Virtue gain. |
-| 5 | Pledge of Penance | Moving persistent damage field, extended by other attacks; generates Virtue with Oath. |
-| 6 | Provoke | Directional attack and aggression effect. |
-| 7 | Divine Retribution | Requires 100 Virtue; signature blast, refreshes active Pledge and grants Lingering Reflection. |
-| Q | Ardent Advance | Directional advancing attack and pull; travel-dependent cooldown. |
-| 9 | Virtuous Oath | Toggle at a cost of 20% max HP, gain 15% max HP, prepared defenses and passive Virtue. |
-| - | Fateweaver | Simplified defensive preparation. |
-| 0 | Golden Magic Wool | Simplified defense preparation for Oath. |
-| = | Rage Impact | Vulnerability and compatible puzzle interaction. |
+| 1 | Zealous Conviction | Three escalating shield attacks; build Virtue. |
+| 2 | Rend Armor | 180° directional sweep, 35-unit radius, applies Broken Armor. Parry blocks ordinary hits and reduces guardian special damage by 80%; first hit grants Virtue and resets recovery. |
+| 3 | Deliver Judgment | 36-unit ground shockwave; grants ten Virtue with Oath. |
+| 4 | Divine Retribution | Requires 100 Virtue; 50-unit, higher-damage shockwave, refreshes active Pledge and grants Lingering Reflection. |
+| 5 | Windmill | 25-unit circular sweep; 24 base damage, knockback against ordinary enemies, 5-second cooldown. |
+| 6 | Rage Impact | Vulnerability and compatible puzzle interaction. |
+| Q | Bash | Close in, build Bash stacks. |
+| 9 | Ardent Advance | Directional advancing attack and pull; travel-dependent cooldown. |
+| - | Provoke | Aimed taunt circle. |
+| R | Pledge of Penance | Toggle a 15-second moving damage circle, extended by attacks and automatically recast when its 40-second base cooldown is ready. |
+| T | Virtuous Oath | Toggle at a cost of 20% max HP, gain 15% max HP, prepared defenses and passive Virtue. |
 
-The Virtue meter is a grey shield marker travelling across the health bar; at 100 Virtue it turns gold with a subtle glow.
+Guardian’s Grace is a unique hidden-cache option available from floor 1 until selected; it heals 5% of missing HP once per completed SG attack skill, including Provoke and Ardent Advance, excluding toggles and automatic Pledge pulses. Fateweaver and Golden Magic Wool remain passive relics. The Virtue meter is a grey shield marker travelling across the health bar; at 100 Virtue it turns gold with a subtle glow.
 
 ## Explosive Vanguard — provisional
 | Key | Skill | Dungeon behavior |
@@ -142,7 +141,7 @@ Weapon-specific loadouts, full equipment and resource systems, exact damage coef
 This section supersedes the previous skillbar ordering, resource recovery, and affected timings above.
 - Descending retains current HP, potions, resource counters, active personal effects, remaining timer durations, and cooldowns. Retry restores the floor's entrance snapshot; reopening the checkpoint resumes its saved entry state. Target-specific animations, enemies and placed fields remain floor-local. Potions start at two, heal up to 45 HP with the prior 10-second recovery, and are consumed on use; Heart of Stone grants +15 maximum HP and +1 potion, no instant healing.
 - World overhead health bars carry the Bash counter, overshield and Virtue shield, with an Oath marker. Voice recovery text appears near the overhead bar. Enemy status icons use the actual effect timers.
-- SG key order: 1 Zealous Conviction, 2 Deliver Judgment, 3 Rend Armor, 4 Pledge of Penance, 5 Provoke, 6 Divine Retribution, 7 Ardent Advance, Q Bash, 9 Virtuous Oath, - Rage Impact. Provoke has a 28-unit aimed circle and six-second taunt; taunted ranged/support enemies advance toward the player. Pledge extends three seconds per successful SG-specific skill, limited to its initial duration. Fateweaver and Golden Magic Wool each have a 7% chance per secret cache to appear, once acquired they add two defense to active Oath and are not offered again. They no longer occupy hotkeys.
+- SG's revised skill order and behaviors are listed above. Provoke has a 28-unit aimed circle and six-second taunt; taunted ranged/support enemies advance toward the player. Pledge extends three seconds per successful SG attack (or Oath toggle), limited to its initial duration. Fateweaver and Golden Magic Wool each have a 7% chance per secret cache to appear, once acquired they add two defense to active Oath and are not offered again. Guardian’s Grace and Pledge toggle state persist across floors, campfires and reloads. Windmill has damage, critical chance, radius and recovery relics.
 - EV Lance Charge has a 300-unit visible target range, uses accelerating movement (initially slow, average 80 units/s), and hits each enemy along the traveled path once. Destination is the position selected at cast time. Drill Charge is limited to one-quarter of local room width; both charges deal damage during movement.
 - AG key order: 1 Bullet Barrage, 2 Fatal Scope, 3 Calamity Cannon, 4 Heavy Artillery, 5 Detonation Field, 6 Tracer Pod, 7 Flash Launcher, Q Grapple Shot, 9 Bullet Slide, - Bullet Storm, 0 Shooting Rush, = Gunner's Crest, R Reload, T Way of the Gun. Heavy Artillery radius 36; field duration 30 seconds, maximum four; the oldest field is replaced on a fifth deployment.
 - Clicking any advanced skill icon loads rather than executes it. Confirm via a world click (for mouse-operated Bullet Barrage, hold on the world and release to end). Keyboard skill bindings preserve existing behavior.

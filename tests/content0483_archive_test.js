@@ -30,11 +30,11 @@ for(const f of C.FLOORS)for(const room of f.rooms.filter(r=>r.puzzle?.kind==='se
   A.equal(s.puzzle[room.id].step,step+1,f.floor+' '+arcana+' '+room.id+' '+n.id);
  }
  A(s.solved.has(room.id)&&s.pending);
- const options=C.rewardOffers(s);A.equal(options.length,3);A(options.some(o=>s.rewardFocus.includes(o.id.split(':')[1])||s.relicUniversal?.includes(o.id)),'focused skill reward');
+ const options=C.rewardOffers(s);A.equal(options.length,3);A(options.some(o=>s.rewardFocus.includes(o.id.split(':')[1])||s.relicUniversal?.includes(o.id))||options.every(o=>['autoReload','fateweaver','goldenWool','guardianGrace','comboReset','lifelink'].includes(o.id)),'focused skill reward unless all slots contain rare relics');
  A(C.selectReward(s,options[0].id));A(C.confirmReward(s));A(!s.pending);
  solved++;
 }
-A.equal(solved,1000);
+A.equal(solved,2300);
 // Wrong directions, insufficient charge, missing resources and interruption do not unlock a rune.
 function secured(a,wanted){const s=C.makeRun(1,a),r=s.f.rooms.find(r=>r.puzzle?.kind==='secret'&&C.secretNode(s,r).id===wanted);for(const e of s.enemies)e.hp=0;s.enc[r.id].remaining=0;s.visited.add(r.id);s.room=r.id;const q=C.secretNode(s,r).point;Object.assign(s.player,{x:q.x-24,y:q.y});return [s,r,q];}
 {
@@ -52,5 +52,5 @@ function secured(a,wanted){const s=C.makeRun(1,a),r=s.f.rooms.find(r=>r.puzzle?.
 // Preserve old clear/cache evidence and unlock the continuation.
 B.importState({arcana:'fa',checkpoint:10,cleared:10,complete:true,treasures:['1:4'],shop:{marks:99},records:{clears:12}});
 let p=B.exportState();A.equal(p.checkpoint,11);A.equal(p.cleared,10);A.equal(p.complete,false);A.equal(p.shop.marks,99);A.deepEqual(p.treasures,['1:4']);
-for(const floor of [10,11,15,19,20]){const s=C.makeRun(floor,'fa');s.room=s.f.exit;Object.assign(s.player,C.exitSpot(s));for(const r of s.f.rooms){s.enc[r.id].remaining=0;if(r.puzzle&&r.puzzle.kind!=='secret')s.solved.add(r.id);}s.r.water=65;s.player.hp=71;C.interact(s);A(s.winner);p=B.exportState();A.equal(p.cleared,floor);A.equal(p.checkpoint,Math.min(20,floor+1));if(floor<20){const next=C.advanceExpedition(s,false);A.equal(next.f.floor,floor+1);A.equal(next.player.hp,71);A.equal(next.r.water,65);A.equal(p.expedition.floor,floor+1);}else A(p.complete&&!p.expedition);}
-B.importState(old);console.log('PASS all 1000 floor/cache/Arcana combinations, real skill targeting/casts, smart aim, focused rewards, 10→11 migration, 20-floor checkpoint and resource carry.');
+for(const floor of [10,11,15,19,20,21,25,29,30]){const s=C.makeRun(floor,'fa');s.room=s.f.exit;Object.assign(s.player,C.exitSpot(s));for(const r of s.f.rooms){s.enc[r.id].remaining=0;if(r.puzzle&&r.puzzle.kind!=='secret')s.solved.add(r.id);}s.r.water=65;s.player.hp=71;C.interact(s);A(s.winner);p=B.exportState();A.equal(p.cleared,floor);A.equal(p.checkpoint,Math.min(30,floor+1));if(floor<30){const next=C.advanceExpedition(s,false);A.equal(next.f.floor,floor+1);A.equal(next.player.hp,71);A.equal(next.r.water,65);A.equal(p.expedition.floor,floor+1);}else A(p.complete&&p.expedition.history[30].complete);}
+B.importState(old);console.log('PASS all 2300 floor/cache/Arcana combinations, real skill targeting/casts, smart aim, focused rewards, 10→11 migration, 30-floor checkpoint and resource carry.');
