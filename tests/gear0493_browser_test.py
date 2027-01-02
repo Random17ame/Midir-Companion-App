@@ -33,7 +33,7 @@ try:
   page.locator('[data-gear-search="catalogName"]').fill('Perseus Thundering')
   page.locator('[data-gear-search="catalogName"]').press('Tab')
   assert page.locator('[name="catalogName"]').input_value() == 'Perseus Thundering Dual Guns'
-  assert 'assets/equipment/items/' in page.locator('[data-gear-catalog-preview] img').get_attribute('src')
+  assert 'data:image/png;base64,' in page.locator('[data-gear-catalog-preview] img').get_attribute('src')
   assert page.locator('[name="name"]').bounding_box()['y'] == (page.locator('[data-gear-search="type"]') if page.locator('[data-gear-search="type"]').count() else page.locator('[name="type"]')).bounding_box()['y']
   assert page.locator('[data-gear-search="catalogName"]').bounding_box()['y'] > (page.locator('[data-gear-search="type"]') if page.locator('[data-gear-search="type"]').count() else page.locator('[name="type"]')).bounding_box()['y']
   page.locator('[data-gear-search="blessing"]').fill('Holy Flame')
@@ -45,7 +45,7 @@ try:
   page.locator('[data-gear-search="suffix"]').press('Tab')
   page.locator('form[data-gear-form="item"] button[type="submit"]').click()
   assert 'Perseus Thundering Dual Guns' in page.locator('[data-gear-slot="main"]').inner_text()
-  assert 'assets/equipment/items/' in page.locator('[data-gear-slot="main"] img').get_attribute('src')
+  assert 'data:image/png;base64,' in page.locator('[data-gear-slot="main"] img').get_attribute('src')
   assert page.locator('.gear-advice-row').count()>0
   check=page.locator('[data-gear-check="equipped"][data-slot="main"]')
   assert check.is_checked()
@@ -112,7 +112,7 @@ try:
   page.locator('[data-act="gear-vault-open"]').click()
   page.locator('#gear-workspace').wait_for()
   assert 'Perseus Thundering Dual Guns' in page.locator('[data-gear-slot="main"]').inner_text()
-  assert 'assets/equipment/items/' in page.locator('[data-gear-slot="main"] img').get_attribute('src')
+  assert 'data:image/png;base64,' in page.locator('[data-gear-slot="main"] img').get_attribute('src')
   page.set_viewport_size({'width':390,'height':844})
   assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+2')
   assert not errors,errors

@@ -1,6 +1,6 @@
 # Arcana Dungeon — The Forgotten Bastion
 
-**Applies to:** Arcana Companion 0.4.93m.
+**Applies to:** Arcana Companion 0.4.94b.
 
 **Scope:** Original dungeon simulation. Thirty playable floors across Zones 1–3; the remaining 70 floors across seven zones are planned. Dungeon combat values are provisional, not asserted live-game values.
 
@@ -140,3 +140,7 @@ Use **Campfire · Save progress** in the pause menu when in a cleared room with 
 4. [Skill reference](../ARCANA-DUNGEON-SKILLS.md).
 5. [Regression test](../../tests/content0463_exchange_test.js).
 6. [Campfire and backtracking regression](../../tests/content0489_campfire_test.js), [Zone 3 layout generator](../../tools/build_verdant_floors.py), [Zone 3 atlas builder](../../tools/build_verdant_atlas.py).
+
+## Achievement challenges (0.4.94)
+
+Nineteen new challenges evaluate actual guardian damage/pattern completion, skill and resource evidence, relic exchanges and forge usage, potion use, and distinct hidden-cache mechanisms. Legacy floor checkpoints cannot retroactively satisfy fresh-floor requirements. Guardians must be defeated along with their adds before rewards unlock; fresh encounter identity supports planned recall encounters. A forged tier may be used on a subsequent guardian because the final guardian drops a required fragment. See the development roadmap for planned guardian recall beyond floor 50.

@@ -49,18 +49,18 @@ assert.equal(new Set(Object.values(icons).map(x=>x.id)).size,232);
 for(const [name,x] of Object.entries(icons)){
  assert(c.items.some(i=>i.name===name&&i.type===x.type&&i.availability!=='unreleased'));
  assert(/^assets\/equipment\/items\/(?:\d+|weaving-gloves)\.png$/.test(x.path));
- const b=fs.readFileSync(path.join(__dirname,'../Companion Files',x.path));
+ const b=Buffer.from(MIDIR_GEAR_SHARE_ICONS[x.path].split(',')[1],'base64');
  assert.equal(b.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
 }
 const testProfile=g.normalize();
 const iconItem={...g.blankItem('Dual Guns'),name:'Perseus Thundering Dual Guns'};
 testProfile.items.push(iconItem);
 g.setSlot(testProfile,'main',iconItem.id);
-assert(g.view(testProfile).includes(icons[iconItem.name].path));
+assert(g.view(testProfile).includes(MIDIR_GEAR_SHARE_ICONS[icons[iconItem.name].path]));
 const custom={...g.blankItem('Dual Guns'),name:'My custom guns'};
 testProfile.items.push(custom);g.setSlot(testProfile,'main',custom.id);
 assert(g.view(testProfile).includes(MIDIR_EQUIPMENT_ICON('Dual Guns')));
-assert(!g.view(testProfile).includes(icons[iconItem.name].path));
+assert(!g.view(testProfile).includes(MIDIR_GEAR_SHARE_ICONS[icons[iconItem.name].path]));
 assert.equal(c.items.filter(x=>x.availability==='unreleased'&&icons[x.name]).length,0);
 console.log('PASS item icons: 232 catalog identities, local PNG signatures, exact render and generic fallback');
 

@@ -50,6 +50,6 @@ const source=fs.readFileSync('Companion Files/content-bastion.js','utf8');A(sour
 console.log('PASS all ten Arcana and thirty floors: zone quotas, seeded required-enemy drops, no duplication, actual kills, retries, migration, damage multiplier, campfire/merchant upgrades and save/reload');
 const atlas=fs.readFileSync('Companion Files/assets/bastion/weapon-atlas.webp');
 A.equal(atlas.toString('ascii',0,4),'RIFF');A.equal(atlas.toString('ascii',8,12),'WEBP');A.equal(atlas.toString('ascii',12,16),'VP8L');A.equal(atlas[20],0x2f);const dim=atlas.readUInt32LE(21);A(dim&(1<<28));A.equal((dim&0x3fff)+1,1056);A.equal(((dim>>>14)&0x3fff)+1,864);A(atlas.length<1e6);
-const sourceFiles=['bow','staff','two-handed-sword','healing-wand','shield','lance','dual-guns','cylinder','control-bars','knuckles'];for(const name of sourceFiles)A(fs.existsSync('Companion Files/assets/equipment/'+name+'.png'));
+const sourceFiles=['bow','staff','two-handed-sword','healing-wand','shield','lance','dual-guns','cylinder','control-bars','knuckles'];for(const name of sourceFiles)A(fs.readFileSync('Companion Files/gear-item-icons.js','utf8').includes('assets/equipment/'+name+'.png'));
 A(fs.readFileSync('service-worker.js','utf8').includes('assets/bastion/weapon-atlas.webp'));
 console.log('PASS transparent 99-cell weapon atlas, original Soul Liberator files and offline registration');

@@ -1,6 +1,6 @@
 # Current feature map
 
-**Version:** 0.4.93m.
+**Version:** 0.4.94b.
 
 The 24 numbered guides describe implemented behavior; the [historical changelog](CHANGELOG.md) records changes. See [verification](VERIFICATION.md) for evidence limits and [architecture](COMPANION-REFERENCE.md) for storage, import and asset contracts.
 

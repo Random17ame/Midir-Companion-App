@@ -1,5 +1,5 @@
 /* Midir Companion Ogham rune tracker 0.3.12p. Independent owned-rune tracker and practice-only rerolls.
-   Sources: Nexon 2026-11-12 Arcana Part 1, KR 2026-08-13 Ogham Part 2,
+   Sources: Nexon 2026-11-12 Arcana Part 1, NA 2026-12-17 New Awakening Part 2, KR 2026-08-13 Ogham Part 2,
    https://prilus.gitlab.io/en/ogham and accompanying 2026-11-24 handoff.
    Stable rune IDs deliberately do not depend on localized skill names. */
 (()=>{'use strict';
@@ -10,19 +10,19 @@ const ARCANA=[['ek','Elemental Knight','엘레멘탈 나이트'],['hs','Harmonic
 // Inventory labels only; colors are independent of grade and equipped Arcana.
 const ARCANA_TAG_COLORS=Object.freeze({ek:'#f16b68',hs:'#f5d76a',dd:'#b58aff',as:'#75c780',sg:'#79c4ff',ev:'#ec9d55',ag:'#9ba9bc',fa:'#47c7b7',mp:'#ec88c1',bb:'#c99570'});
 const validTag=value=>typeof value==='string'&&Object.hasOwn(ARCANA_TAG_COLORS,value)?value:'';
-// 0-1: already released in NA; 2: Korean live / planned NA December 2026.
+// All three synergies per Arcana are released in NA as of New Awakening Part 2 (2026-12-17).
 const RECIPES=[
-['ek','Dynavolt Smash: Thunderblade',['Beithe','Coll','Cert'],''],['ek','Blazing Assault Slash: Full Combustion',['Nin','Ruis','Úr'],''],['ek','Line Break: Sword Dance',['Luis','Tinne','Peithe'],'라인 브레이크: 검무'],
-['hs','Pulse of Purification: Resonance',['Sail','Óir','Peithe'],''],['hs','Resonant Litany: Earsplitter',['Nin','Tinne','Muin'],''],['hs','Revival Hymn: Chorus',['Fearn','Coll','Uilleand'],'소생의 찬가: 제창'],
-['dd','Polar Vortex: Hoarfrost',['Beithe','Straiph','Uilleand'],''],['dd','Shadow Flare: Purgation',['Luis','Úath','Onn'],''],['dd','Latent Ignition: Intensification',['Sail','Gort','Emancholl'],'레이턴트 이그니션: 격화'],
-['as','Tri-Assault: Concurrence',['Fearn','Idad','Ebhadh'],''],['as','Aqua Volley: Torrent',['Sail','Dair','Edad'],''],['as','Flame Burst: Eruption',['Nin','Cert','Emancholl'],'플레임 버스트: 분출'],
-['sg','Zealous Conviction: Enforcer',['Luis','Tinne','Onn'],''],['sg','Rend Armor: Bulwark',['Sail','Gort','Idad'],''],['sg','Judgment Strike: Flurry',['Beithe','Gétal','Iphin'],'심판의 일격: 난격'],
-['ev','Drill Charge: Whirlwind',['Nin','Dair','Peithe'],''],['ev','Dreadnought Burst: Detonator',['Beithe','Edad','Ebhadh'],''],['ev','Impact Crush: Overheat',['Luis','Ruis','Ailm'],'임팩트 크러시: 과열'],
-['ag','Heavy Artillery: Bombardment',['Fearn','Gort','Óir'],''],['ag','Detonation: Lock On',['Beithe','Úath','Iphin'],''],['ag','Fatal Scope: Rapid Fire',['Sail','Muin','Idad'],'페이탈 스코프: 연사'],
-['fa','Fangs of Stone: Compression',['Sail','Ailm','Ebhadh'],''],['fa','Chemical Carnival: Backdraft',['Luis','Coll','Úr'],''],['fa','Elemental Combination: Embodiment',['Fearn','Ruis','Onn'],'엘레멘탈 콤비네이션: 체화'],
-['mp','Cutting Chorus: Crescendo',['Luis','Gétal','Straiph'],''],['mp','Downbeat Drop: Ensemble',['Fearn','Muin','Iphin'],''],['mp','Wire Web: Snare',['Nin','Dair','Úr'],'와이어 웹: 덫'],
-['bb','Piercing Gale: Charge',['Nin','Ailm','Emancholl'],''],['bb','Radiant Storm: Pinnacle',['Fearn','Cert','Uilleand'],''],['bb','Force Flare: Capture',['Beithe','Úath','Straiph'],'포스 플레어: 포획']
-].map(([arcana,en,words,ko],i)=>({id:arcana+'-'+(i%3+1),arcana,en,ko,words,upcoming:i%3===2}));
+['ek','Dynavolt Smash: Thunderblade',['Beithe','Coll','Cert'],''],['ek','Blazing Assault Slash: Full Combustion',['Nin','Ruis','Úr'],''],['ek','Flashing Steel: Sword Dance',['Luis','Tinne','Peithe'],'라인 브레이크: 검무'],
+['hs','Pulse of Purification: Resonance',['Sail','Óir','Peithe'],''],['hs','Resonant Litany: Earsplitter',['Nin','Tinne','Muin'],''],['hs','Hymn of Resurrection: Chorus',['Fearn','Coll','Uilleand'],'소생의 찬가: 제창'],
+['dd','Polar Vortex: Hoarfrost',['Beithe','Straiph','Uilleand'],''],['dd','Shadow Flare: Purgation',['Luis','Úath','Onn'],''],['dd','Twilight Surge: Gloaming',['Sail','Gort','Emancholl'],'레이턴트 이그니션: 격화'],
+['as','Tri-Assault: Concurrence',['Fearn','Idad','Ebhadh'],''],['as','Aqua Volley: Torrent',['Sail','Dair','Edad'],''],['as','Ignis Plume: Eruption',['Nin','Cert','Emancholl'],'플레임 버스트: 분출'],
+['sg','Zealous Conviction: Enforcer',['Luis','Tinne','Onn'],''],['sg','Rend Armor: Bulwark',['Sail','Gort','Idad'],''],['sg','Deliver Judgment: Judgment Day',['Beithe','Gétal','Iphin'],'심판의 일격: 난격'],
+['ev','Drill Charge: Whirlwind',['Nin','Dair','Peithe'],''],['ev','Dreadnought Burst: Detonator',['Beithe','Edad','Ebhadh'],''],['ev','Arc Impact: Overheat',['Luis','Ruis','Ailm'],'임팩트 크러시: 과열'],
+['ag','Heavy Artillery: Bombardment',['Fearn','Gort','Óir'],''],['ag','Detonation: Lock On',['Beithe','Úath','Iphin'],''],['ag','Fatal Scope: Precision Optics',['Sail','Muin','Idad'],'페이탈 스코프: 연사'],
+['fa','Fangs of Stone: Compression',['Sail','Ailm','Ebhadh'],''],['fa','Chemical Carnival: Backdraft',['Luis','Coll','Úr'],''],['fa','Elemental Compounding: Distillation',['Fearn','Ruis','Onn'],'엘레멘탈 콤비네이션: 체화'],
+['mp','Cutting Chorus: Crescendo',['Luis','Gétal','Straiph'],''],['mp','Downbeat Drop: Ensemble',['Fearn','Muin','Iphin'],''],['mp','Live Wire: Web Sensation',['Nin','Dair','Úr'],'와이어 웹: 덫'],
+['bb','Piercing Gale: Charge',['Nin','Ailm','Emancholl'],''],['bb','Radiant Storm: Pinnacle',['Fearn','Cert','Uilleand'],''],['bb','Earthshaker: Crater',['Beithe','Úath','Straiph'],'포스 플레어: 포획']
+].map(([arcana,en,words,ko],i)=>({id:arcana+'-'+(i%3+1),arcana,en,ko,words,upcoming:false}));
 const ATTR=[
 {id:'heal',en:'Healing Max HP Recovery',ko:'힐링 최대 생명력 회복량',es:'Recuperación máxima de Curación',max:10,unit:''},
 {id:'partyHeal',en:'Party Healing Max HP Recovery',ko:'파티 힐링 최대 생명력 회복량',es:'Recuperación máxima de Curación grupal',max:10,unit:''},

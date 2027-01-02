@@ -1,6 +1,6 @@
 # Achievement Book and personal records
 
-**Applies to:** Arcana Companion 0.4.93m.
+**Applies to:** Arcana Companion 0.4.94b.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
@@ -495,3 +495,7 @@ The Achievement Book is always visible in the Vault, with chapter navigation and
 6. [Imported projection cache regression](../../tests/achievement0325_projection_test.js).
 7. [Persistent projection regression](../../tests/achievement0326_persistence_test.js) and [scoped Book browser regression](../../tests/book0326_scoped_browser_test.py).
 8. [Prestige and section catalog regression](../../tests/book0336b_catalog_test.js).
+
+## Forgotten Bastion challenges
+
+0.4.94 adds nineteen encounter and floor challenges. Evidence is stored separately from legacy aggregate counters; hidden challengers are not shown until earned.

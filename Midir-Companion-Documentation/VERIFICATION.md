@@ -1,5 +1,13 @@
 # Verification ledger
 
+## 0.4.94b — NA third Ogham synergies
+
+All ten third recipes tested for official names, rune combinations, five-point activation, missing-rune behavior, recommendations and Set A/B comparison. Ogham model, equipment showcase (including real canvas PNG output), purpose, catalog, Bastion award predicates, update detection and service-worker regression tests pass. Live browser validation remains pending.
+
+## 0.4.94 — Equipment goals and icon consolidation
+
+Model and instrumented tests cover lossless packed equipment icons, multiple goal persistence, independent adjustments and completion, shared run ledgers, BME drop/undo and editable targets. Live browser testing remains pending. See [release notes](RELEASE-0.4.93N.md).
+
 ## 0.4.93m — Patch Notes
 
 Fixture tests cover paginated release collection, exact descriptions, safe rendering, navigation, update detection and timed toast dismissal. Live GitHub deployment and real-browser checks remain pending. See [release notes](RELEASE-0.4.93M.md).
@@ -1299,3 +1307,11 @@ All 74 deployment test commands passed (the full command list was covered across
 ## 0.4.59 — Blazing Brawler refinement
 
 All 75 deployment test commands passed; public Pages staging validated. The targeted Brawler regression test checks continuous Tumble and charging attacks (intermediate positions and delayed impact), collision, critical reset and one-use recast, Focused Fist charge travel and damage, widened hit areas, Drop Kick's rear cone and excluded targets, exact base level duration, incoming/outgoing modifiers, stun and knockback immunity, legacy timer and custom slot compatibility, and visible levels/three Fury diamonds (canvas double). The current encounter roster has no dedicated stun/knockback enemy attacks; immunity was exercised via the shared control-effect path. Live browser/device gameplay and subjective animation feel remain to be playtested.
+
+### 0.4.94
+- New regression scripts: content0494_challenges_test.js, gear0494_catalog_test.js, gear0494_purposes_test.js.
+- Existing guardian, campfire, mythic, equipment, goals, bard/calculator, patch-notes and offline/PWA regression scripts passed. The class achievement predicates and representative real damage/revival paths were checked; complete live expeditions and future guardian recall are not yet playtested.
+
+### 0.4.94a
+- Layout and comparison tests: gear0494a_showcase_test.js. Real raster verification: gear0494a_showcase_canvas_test.js (optional native Canvas dependency). Six set layout/format combinations and a single-item PNG verified; checked aspect ratios, wrapping, icon rendering, retained slots, and no active-set mutation.
+- gear0494a_showcase_browser_test.py provides an offline Chromium UI/download smoke test; the environment's Chromium executable was unavailable, so browser interaction remains to be tested.

@@ -6,10 +6,21 @@
 
 ## Deferred — Brí Leith combat replay
 
-0.4.76 establishes Gate 1 playback. 0.4.77 adds directional hit contacts, animated and eased movement, prominent boss health, and both Ancient Giant phases with target-specific movement, stomps, and health. 0.4.78 adds both mineral and pizza phases, Rancor barriers, Tenacious Taunt, persistent ground effects, Ignis Plume bursts, and improved sprite/UI layering. 0.4.79 extends playback to Gate 2, including all rush and Vortex windows, player HP/Deadly and Pall timing. 0.4.80 integrates the new party HP/overshield tracks and aligns the existing Gate 3 training lasers with their halos. 0.4.81 introduces Gate 3 playback with the 80%, 60% and 40% halo mechanics. 0.4.82 refines Gate 2 compact progression, persistent corruption and simulator-relative sprite scale. Next: refine ordinary boss attack choreography and the 30–25% storm and 15% green-room sequences. Other encounters may use simplified bosses and limited attacks. Equipment profiles remain deferred until replay work is complete.
+0.4.76 establishes Gate 1 playback. 0.4.77 adds directional hit contacts, animated and eased movement, prominent boss health, and both Ancient Giant phases with target-specific movement, stomps, and health. 0.4.78 adds both mineral and pizza phases, Rancor barriers, Tenacious Taunt, persistent ground effects, Ignis Plume bursts, and improved sprite/UI layering. 0.4.79 extends playback to Gate 2, including all rush and Vortex windows, player HP/Deadly and Pall timing. 0.4.80 integrates the new party HP/overshield tracks and aligns the existing Gate 3 training lasers with their halos. 0.4.81 introduces Gate 3 playback with the 80%, 60% and 40% halo mechanics. 0.4.82 refines Gate 2 compact progression, persistent corruption and simulator-relative sprite scale. Next: refine ordinary boss attack choreography and the 30–25% storm and 15% green-room sequences. Other encounters may use simplified bosses and limited attacks. Replay work is deferred unless requested.
 
-## Deferred — Vault equipment profiles
+## Current — Vault equipment profiles and goals
 
-Add an equipment page in The Vault with a separate user-entered loadout for each of the ten Arcana, modeled on the existing Rate is a Lie equipment editor. Record relevant gear, weapon details, equipment bonuses, relics and other build modifiers. Reuse the profile as a default in appropriate tools, including the Sacred Guardian checklist and other build-aware calculations, while allowing per-tool overrides.
+The 0.4.93 series implemented per-talent equipment profiles, calculator imports, progression recommendations, shared goal tracking and offline equipment exports. 0.4.93n supports multiple active goals, a shared long-term robe/BME journal, and consolidated equipment icons.
 
-Preserve profile export/import and existing simulator inventories. User-entered gear does not grant achievements, shop items or Dungeon run bonuses. Confirm the actual fields and cross-tool integrations when this work begins. Schedule after the current development project; no equipment profile implementation in this release.
+## Current — Forgotten Bastion achievements
+
+0.4.94 implements the nineteen challenges approved in the [0.4.93n audit](BASTION-ACHIEVEMENT-AUDIT-0493N.md). Existing progress is retained. The next playable zone is floors 31–40; live balance and full-run validation remain pending.
+
+## Planned — Guardian recall (after floor 50)
+
+- After clearing floor 50 in the current expedition, enemies on floors 51–100 may drop a Guardian Recall Seal (working name; drop rate TBD).
+- A seal allows players to return to a cleared guardian arena, trigger a fresh encounter, and claim its rematch reward once. A rematch cannot duplicate original floor-clear credit, first-clear Marks, caches or weapon fragments.
+- HP increases according to the total number of recalls in the expedition, not only recalls of that guardian. Exact scaling and rewards will be calibrated when deeper floors exist.
+- Store the global recall number, guardian identity, pending encounter, remaining seals and unique reward claim separately from floor completion. Persist the seal spend and pending encounter atomically; retry uses the same encounter identity and scaling.
+- The new guardian achievements evaluate fresh encounter evidence, so future rematches can satisfy guardian-specific conditions without replaying first-clear floor awards. Potential distinct-guardian and total-recall milestones are reserved for that implementation.
+- This release does not add seals, respawns, HP scaling or floors beyond 30.

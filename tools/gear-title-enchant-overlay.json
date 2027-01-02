@@ -1,0 +1,445 @@
+{
+  "titles": [
+    {
+      "name": "Special Cool Royal Teacup Set",
+      "kind": "secondary",
+      "availability": "seeker",
+      "bonuses": [
+        "Max Damage Increase: +25; +2% Critical Hit Damage, +2% Movement Speed"
+      ],
+      "legacyNames": [
+        "Special Cool Royal Teacup Set 2nd Title Coupon"
+      ]
+    },
+    {
+      "name": "Fodla",
+      "kind": "secondary",
+      "availability": "game",
+      "bonuses": [
+        "Max Damage Increase: +15, Dual Gun Max Damage +20; Movement Speed +1%"
+      ],
+      "legacyNames": [
+        "Fodla*Situational"
+      ]
+    },
+    {
+      "name": "Cunning Hunter's Might",
+      "kind": "secondary",
+      "availability": "seeker",
+      "bonuses": [
+        "Max Damage Increase: +15 Max, +10 Chain Blade Max; Dorcha Snarch - Dorcha Acquired +8%"
+      ],
+      "legacyNames": [
+        "Cunning Hunter's Might*Situational"
+      ]
+    },
+    {
+      "name": "Cunning Hunter’s Domination",
+      "kind": "secondary",
+      "availability": "seeker",
+      "bonuses": [
+        "Max Damage Increase: +22 Max, +8 Marionette Max Damage; Act 6: Crisis Radius +0.3m"
+      ],
+      "legacyNames": [
+        "Cunning Hunter’s Domination*Situational"
+      ]
+    },
+    {
+      "name": "8th Anniversary Fantasista",
+      "kind": "secondary",
+      "availability": "event",
+      "bonuses": [
+        "Max Damage +20, Magic Attack +6, Alchemic Damage +8, Music Buff Effect +2, Magic Defense +4, Magic Protection +4"
+      ],
+      "legacyBonuses": [
+        "Max Damage Increase: +20; Magic Attack +6, Alchemy Water/Fire/Wind/Earth Damage +8, Music Buff Skill Effect +2, Magic Defense +4, and Magic Protection +4"
+      ]
+    },
+    {
+      "name": "14th Anniversary Fantasista",
+      "kind": "secondary",
+      "availability": "event",
+      "bonuses": [
+        "Max Damage +17, Magic Attack +17, Alchemic Damage +11, Strength +17, Intelligence +17, Dexterity +17, Will +17, Luck +17, Movement Speed +1%"
+      ],
+      "legacyBonuses": [
+        "Max Damage Increase: +17; Magic Attack +17, Alchemic Damage +11, Movement Speed +1%; Alchemy Damage: +11 Alchemic Damage; Max Damage +17, Magic Attack +17, Movement Speed +1%"
+      ]
+    },
+    {
+      "name": "16th Anniversary Fantasy Star",
+      "kind": "secondary",
+      "availability": "event",
+      "bonuses": [
+        "Max Damage +16, Magic Attack +16, Alchemic Damage +10, Strength +16, Intelligence +16, Dexterity +16, Will +16, Luck +16, Movement Speed +1%"
+      ],
+      "legacyBonuses": [
+        "Max Damage Increase: +16; Magic Attack +16, Alchemic Damage +10, Strength +16, Intelligence +16, Dexterity +16, Will +16, Luck +16, Movement Speed +1%; Alchemy Damage: +10; Max Damage +16, Magic Attack +16, Strength +16, Intelligence +16, Dexterity +16, Will +16, Luck +16, Movement Speed +1%"
+      ]
+    },
+    {
+      "name": "Special Peppy Royal Teacup Set",
+      "kind": "secondary",
+      "availability": "seeker",
+      "bonuses": [
+        "Noteworthy bonus: Increases Gathering Speed by 12%; +12% Gathering Success Rate"
+      ],
+      "legacyNames": [
+        "Special Peppy Royal Teacup Set 2nd Title Coupon"
+      ]
+    },
+    {
+      "name": "Special Cute Royal Teacup Set",
+      "kind": "secondary",
+      "availability": "seeker",
+      "bonuses": [
+        "Magic Attack: +44; +3% Bolt Magic Damage, Magic Casting Speed +3%, +20 Intelligence"
+      ],
+      "legacyNames": [
+        "Special Cute Royal Teacup Set 2nd Title Coupon"
+      ]
+    },
+    {
+      "name": "Special Sweet Royal Teacup Set",
+      "kind": "secondary",
+      "availability": "seeker",
+      "bonuses": [
+        "Bard Buff Effect: +11; +10 Buff Duration, +20 Dexterity"
+      ],
+      "legacyNames": [
+        "Special Sweet Royal Teacup Set 2nd Title Coupon"
+      ]
+    },
+    {
+      "name": "10th Anniversary Fantasista",
+      "kind": "secondary",
+      "availability": "event",
+      "bonuses": [
+        "Max Damage +10, Magic Attack +10, Alchemic Damage +10, Strength +10, Intelligence +10, Dexterity +10, Will +10, Luck +10, Max HP +10, Max Stamina +10"
+      ]
+    },
+    {
+      "name": "11th Anniversary Fantasista",
+      "kind": "secondary",
+      "availability": "event",
+      "bonuses": [
+        "Max Damage +11, Magic Attack +11, Alchemic Damage +11, Strength +11, Intelligence +11, Dexterity +11, Will +11, Luck +11, Max HP +11, Max MP +11, Max Stamina +11"
+      ]
+    },
+    {
+      "name": "12th Anniversary Fantasista",
+      "kind": "secondary",
+      "availability": "event",
+      "bonuses": [
+        "Max Damage +12, Magic Attack +12, Strength +12, Intelligence +12, Dexterity +12, Will +12, Luck +12"
+      ]
+    },
+    {
+      "name": "13th Anniversary Fantasista",
+      "kind": "secondary",
+      "availability": "event",
+      "bonuses": [
+        "Max Damage +13, Magic Attack +13, Alchemic Damage +9, Strength +13, Intelligence +13, Dexterity +13, Will +13, Luck +13"
+      ]
+    },
+    {
+      "name": "15th Anniversary Fantasy Star",
+      "kind": "secondary",
+      "availability": "event",
+      "bonuses": [
+        "Max Damage +15, Magic Attack +15, Alchemic Damage +10, Strength +15, Intelligence +15, Dexterity +15, Will +15, Luck +15, Movement Speed +1%"
+      ]
+    },
+    {
+      "name": "17th Anniversary Fantasy Star",
+      "kind": "secondary",
+      "availability": "event",
+      "bonuses": [
+        "Max Damage +17, Magic Attack +17, Alchemic Damage +11, Strength +17, Intelligence +17, Dexterity +17, Will +17, Luck +17, Movement Speed +1%"
+      ]
+    },
+    {
+      "name": "18th Anniversary Fantasy Star",
+      "kind": "secondary",
+      "availability": "event",
+      "bonuses": [
+        "Max Damage +18, Magic Attack +18, Alchemic Damage +15, Strength +18, Intelligence +18, Dexterity +18, Will +18, Luck +18, Movement Speed +1%"
+      ]
+    },
+    {
+      "name": "Champion of Fahmes Ruin",
+      "kind": "secondary",
+      "availability": "game",
+      "bonuses": [
+        "Defense +12, Protection +11, Magic Defense +14, Magic Protection +8, Movement Speed +3%"
+      ],
+      "note": "Earn 90 stars in Fahmes Ruin."
+    },
+    {
+      "name": "a 2nd Anniversary Milletian",
+      "kind": "main",
+      "availability": "event",
+      "bonuses": [
+        "Strength +10, Intelligence +10, Dexterity +10, Will +10, Luck +10"
+      ]
+    },
+    {
+      "name": "a 3rd Anniversary Milletian",
+      "kind": "main",
+      "availability": "event",
+      "bonuses": [
+        "Strength +10, Intelligence +10, Dexterity +10, Will +10, Luck +10"
+      ]
+    },
+    {
+      "name": "a 4th Anniversary Milletian",
+      "kind": "main",
+      "availability": "event",
+      "bonuses": [
+        "Strength +10, Intelligence +10, Dexterity +10, Will +10, Luck +10"
+      ]
+    },
+    {
+      "name": "a 5th Anniversary Milletian",
+      "kind": "main",
+      "availability": "event",
+      "bonuses": [
+        "Strength +10, Intelligence +10, Dexterity +10, Will +10, Luck +10"
+      ]
+    },
+    {
+      "name": "a 6th Anniversary Milletian",
+      "kind": "main",
+      "availability": "event",
+      "bonuses": [
+        "Strength +10, Intelligence +10, Dexterity +10, Will +10, Luck +10"
+      ]
+    },
+    {
+      "name": "a 7th Anniversary Milletian",
+      "kind": "main",
+      "availability": "event",
+      "bonuses": [
+        "Strength +10, Intelligence +10, Dexterity +10, Will +10, Luck +10"
+      ]
+    },
+    {
+      "name": "a Seven-year Wonder",
+      "kind": "main",
+      "availability": "event",
+      "bonuses": [
+        "Strength +10, Intelligence +10, Dexterity +10, Will +10, Luck +10, Max HP +10, Max MP +10, Max Stamina +10"
+      ]
+    },
+    {
+      "name": "Cowenna",
+      "kind": "secondary",
+      "availability": "game",
+      "bonuses": [
+        "Max Damage +26, Protection +13, Strength +20"
+      ],
+      "arcana": "ek",
+      "arcanaBonuses": "Close Combat Talent Weapon Max Damage +7, Critical Damage +3%, Dynavolt Smash Range +1m, Blazing Assault Slash Attack Radius +2m",
+      "effectiveBonuses": "Max Damage +26, Protection +13, Strength +20; Close Combat Talent Weapon Max Damage +7, Critical Damage +3%, Dynavolt Smash Range +1m, Blazing Assault Slash Attack Radius +2m"
+    },
+    {
+      "name": "Eochaid",
+      "kind": "secondary",
+      "availability": "game",
+      "bonuses": [
+        "Music Buff Effect +11, Music Buff Duration +12, Magic Attack +10, MP Usage Reduction +5%"
+      ],
+      "arcana": "hs",
+      "arcanaBonuses": "Music Buff Effect +2, Music Buff Duration +8, Max MP +150, Magic Casting Speed +5%, Healing Effect +20%, Voice of Vitality Recovery Amount +20, Cures wounds at 7% of Healing Effect",
+      "effectiveBonuses": "Music Buff Effect +13, Music Buff Duration +20, Magic Attack +10, MP Usage Reduction +5%, Max MP +150, Magic Casting Speed +5%, Healing Effect +20%, Voice of Vitality Recovery Amount +20, Cures wounds at 7% of Healing Effect"
+    },
+    {
+      "name": "Rowan",
+      "kind": "secondary",
+      "availability": "game",
+      "bonuses": [
+        "Magic Attack +50, Magic Casting Speed +5%, Max MP +100"
+      ],
+      "arcana": "dd",
+      "arcanaBonuses": "Polar Vortex Duration +1s, Shadow Flare Radius +1m, Fire/Ice/Lightning Mastery Damage +3%, Bonus Damage +1%",
+      "effectiveBonuses": "Magic Attack +50, Magic Casting Speed +5%, Max MP +100; Polar Vortex Duration +1s, Shadow Flare Radius +1m, Fire/Ice/Lightning Mastery Damage +3%, Bonus Damage +1%"
+    },
+    {
+      "name": "Loiscneach",
+      "kind": "secondary",
+      "availability": "game",
+      "bonuses": [
+        "Max Damage +26, Movement Speed +3%, Dexterity +20"
+      ],
+      "arcana": "as",
+      "arcanaBonuses": "Archery Talent Weapon Max Damage +7, Critical Damage +3%, Magnum Shot Damage Rate +20%, Ignis Plume Explosion Radius +1m",
+      "effectiveBonuses": "Max Damage +26, Movement Speed +3%, Dexterity +20; Archery Talent Weapon Max Damage +7, Critical Damage +3%, Magnum Shot Damage Rate +20%, Ignis Plume Explosion Radius +1m"
+    },
+    {
+      "name": "Iolar",
+      "kind": "secondary",
+      "availability": "game",
+      "bonuses": [
+        "Max Damage +16, Defense +15, Protection +8, Magic Defense +15, Magic Protection +8"
+      ],
+      "arcana": "sg",
+      "arcanaBonuses": "Defense +15, Protection +8, Magic Defense +15, Magic Protection +8, Max HP +150, Ardent Advance Cooldown -1s, Pledge of Penance Radius +0.5m",
+      "effectiveBonuses": "Max Damage +16, Defense +30, Protection +16, Magic Defense +30, Magic Protection +16, Max HP +150, Ardent Advance Cooldown -1s, Pledge of Penance Radius +0.5m"
+    },
+    {
+      "name": "Matthias",
+      "kind": "secondary",
+      "availability": "game",
+      "bonuses": [
+        "Max Damage +24, Protection +12, Max HP +80"
+      ],
+      "arcana": "ev",
+      "arcanaBonuses": "Lance Combat Talent Weapon Max Damage +8, Lance Charge Damage Rate +15%, Drill Charge Attack Radius +1m, Bonus Damage +1%",
+      "effectiveBonuses": "Max Damage +24, Protection +12, Max HP +80; Lance Combat Talent Weapon Max Damage +8, Lance Charge Damage Rate +15%, Drill Charge Attack Radius +1m, Bonus Damage +1%"
+    },
+    {
+      "name": "Micheil",
+      "kind": "secondary",
+      "availability": "game",
+      "bonuses": [
+        "Max Damage +15, Intelligence +20"
+      ],
+      "arcana": "ag",
+      "arcanaBonuses": "Dual Gun Max Damage +25, Bullet Storm Damage per Bullet +10%, Way of the Gun Duration +5s, Critical Damage +3%, Bullet Barrage Attack Width +0.5m",
+      "effectiveBonuses": "Max Damage +15, Intelligence +20; Dual Gun Max Damage +25, Bullet Storm Damage per Bullet +10%, Way of the Gun Duration +5s, Critical Damage +3%, Bullet Barrage Attack Width +0.5m"
+    },
+    {
+      "name": "Taise",
+      "kind": "secondary",
+      "availability": "game",
+      "bonuses": [
+        "Elemental Alchemic Damage +10, Hydra Duration +15s, Hydra Transmutation Effect Radius +1m"
+      ],
+      "arcana": "fa",
+      "arcanaBonuses": "Elemental Alchemic Damage +20, Water Cannon Max Damage +3%, Bonus Damage +1%, Serpentcall Cooldown -5%",
+      "effectiveBonuses": "Elemental Alchemic Damage +30, Hydra Duration +15s, Hydra Transmutation Effect Radius +1m, Water Cannon Max Damage +3%, Bonus Damage +1%, Serpentcall Cooldown -5%"
+    },
+    {
+      "name": "Glora",
+      "kind": "secondary",
+      "availability": "game",
+      "bonuses": [
+        "Max Damage +23, Marionette Max Damage +7, Act 7: Climactic Crash Casting Time -0.1s"
+      ],
+      "arcana": "mp",
+      "arcanaBonuses": "Marionette Max Damage +20, Critical Damage +3%, Act 7: Climactic Crash Damage +40%, Act 4: Rising Action Damage +30%, Live Wire Duration +5s",
+      "effectiveBonuses": "Max Damage +23, Marionette Max Damage +27, Act 7: Climactic Crash Casting Time -0.1s, Critical Damage +3%, Act 7: Climactic Crash Damage +40%, Act 4: Rising Action Damage +30%, Live Wire Duration +5s"
+    },
+    {
+      "name": "Ater",
+      "kind": "secondary",
+      "availability": "game",
+      "bonuses": [
+        "Max Damage +20, Will +30"
+      ],
+      "arcana": "bb",
+      "arcanaBonuses": "Knuckle Max Damage +12, Focused Fist Charging Time -1s, Berserker's Fury Bonus Damage +3%, Damage Taken -5% while Berserker’s Fury is active, Earthshaker Attack Radius +0.5m",
+      "effectiveBonuses": "Max Damage +20, Will +30; Knuckle Max Damage +12, Focused Fist Charging Time -1s, Berserker's Fury Bonus Damage +3%, Damage Taken -5% while Berserker’s Fury is active, Earthshaker Attack Radius +0.5m"
+    },
+    {
+      "name": "who Upstaged the Stage of Trials",
+      "kind": "secondary",
+      "availability": "event",
+      "bonuses": [
+        "Max Damage +18, Magic Attack +18"
+      ]
+    },
+    {
+      "name": "who Bested the Stage of Trials",
+      "kind": "main",
+      "availability": "event",
+      "bonuses": [
+        "Max Damage +35, Magic Attack +50 (30-day stats)"
+      ]
+    },
+    {
+      "name": "The Second Stage",
+      "kind": "secondary",
+      "availability": "game",
+      "bonuses": [
+        "Max Damage +8, Movement Speed +1%"
+      ]
+    },
+    {
+      "name": "the Overcomer of the Final Trial",
+      "kind": "main",
+      "availability": "event",
+      "bonuses": [
+        "Strength +17, Intelligence +17, Dexterity +17, Will +17, Luck +17, Max HP +35, Max Stamina +35, Max MP +35, Movement Speed +3%"
+      ]
+    },
+    {
+      "name": "the Overcomer of the Self",
+      "kind": "main",
+      "availability": "event",
+      "bonuses": [
+        "Max Damage +17, Critical +17%, Movement Speed +3%"
+      ]
+    },
+    {
+      "name": "Celebrating 9th Anniversary Jubilee",
+      "kind": "main",
+      "availability": "event",
+      "bonuses": [
+        "Strength +9, Intelligence +9, Dexterity +9, Will +9, Luck +9"
+      ]
+    },
+    {
+      "name": "the Shepherd of Lost Souls",
+      "kind": "main",
+      "availability": "game",
+      "bonuses": [
+        "Max Damage +22, Magic Attack +22, Defense +12, Protection +12, Magic Defense +12, Magic Protection +12"
+      ]
+    },
+    {
+      "name": "who Overcame Adversity",
+      "kind": "main",
+      "availability": "game",
+      "bonuses": [
+        "Max Damage +15, Magic Attack +20, Critical +8%"
+      ]
+    }
+  ],
+  "enchants": [
+    {
+      "type": "Shield",
+      "side": "prefix",
+      "name": "Guardian",
+      "stat": "Defense",
+      "value": "+4-6 Will, +6-10 HP, +4 Defense (Defense Rank 8+), -4 Luck, -20 Intelligence",
+      "rank": 4,
+      "availability": "game",
+      "restricted": false,
+      "recommend": false,
+      "source": "Sulfur Golem"
+    },
+    {
+      "type": "Shield",
+      "side": "suffix",
+      "name": "Professor's",
+      "stat": "Protection",
+      "value": "+1 Protection, +18 MP (Meditation Rank 9+), +2 Magic Defense (Meditation Rank 9+), +3-6 Intelligence (Meditation Rank 9+)",
+      "rank": 4,
+      "availability": "game",
+      "restricted": false,
+      "source": "Fiodh Advanced / Gold Kiwi"
+    },
+    {
+      "type": "Accessory",
+      "side": "suffix",
+      "name": "Hyacinth",
+      "stat": "Protection",
+      "value": "+2 Protection, +10 Intelligence, +5 Luck",
+      "rank": 5,
+      "availability": "unknown",
+      "restricted": false,
+      "source": "Nao's gift accessory (regional source; NA acquisition unverified)"
+    }
+  ]
+}

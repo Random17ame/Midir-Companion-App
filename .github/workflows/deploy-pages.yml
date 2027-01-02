@@ -162,6 +162,7 @@ jobs:
           node tests/gear0493j_sharing_test.js
           node tests/gear0493k_bard_test.js
           node tests/gear0493l_autofill_test.js
+          node tests/gear0493n_multigoal_test.js
           node tests/content0483_archive_test.js
           node tests/content0484_double_rooms_test.js
           node tests/content0486_exploration_test.js

@@ -4,9 +4,12 @@ const root=path.resolve(__dirname,'..'),read=f=>fs.readFileSync(path.join(root,f
 const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 const cx={window:{},esc,personalLabel:esc,personalTimingClock:t=>String(t)+'s',runComparisonOptions:m=>m.attempts.map((a,i)=>({a,i})).filter(x=>x.i!==m.selected&&x.a.group==='g1'),Date};
 vm.runInNewContext(read('Companion Files/rotation-skill-icons.js'),cx);
+vm.runInNewContext(read('Companion Files/gear-item-icons.js'),cx);
+vm.runInNewContext(read('Companion Files/icon-packed-data.js'),cx);
+vm.runInNewContext(read('Companion Files/icon-packed.js'),cx);
 vm.runInNewContext(app.slice(app.indexOf('const ARCANA_NAV='),app.indexOf('referencePage=function(){return arcanaNavigationMarkup'))+';this.nav=arcanaNavigationMarkup;this.entries=ARCANA_NAV;',cx);
-const nav=cx.nav('ev');assert.equal((nav.match(/data-arcana-tab=/g)||[]).length,10);assert.equal((nav.match(/aria-pressed="true"/g)||[]).length,1);assert.match(nav,/data-arcana-tab="ev" aria-pressed="true"/);assert.match(nav,/data-frames="4"/);assert.match(nav,/holy-water-of-murias-user.png/);assert.match(nav,/reforging-tool-user.png/);assert.doesNotMatch(nav,/<select/);
-for(const row of cx.entries){assert(cx.window.MIDIR_ROTATION_ICONS[row[2]],row[2]);for(const asset of row.slice(4))assert(fs.existsSync(path.join(root,'Companion Files',asset))||read('Companion Files/icon-packed-data.js').includes(asset),asset);}
+const nav=cx.nav('ev');assert.equal((nav.match(/data-arcana-tab=/g)||[]).length,10);assert.equal((nav.match(/aria-pressed="true"/g)||[]).length,1);assert.match(nav,/data-arcana-tab="ev" aria-pressed="true"/);assert.match(nav,/data-frames="4"/);assert(nav.includes(cx.window.MIDIR_ICON_URL('assets/icons/utility/holy-water-of-murias-user.png')));assert(nav.includes(cx.window.MIDIR_ICON_URL('assets/reforging-tool-user.png')));assert.doesNotMatch(nav,/<select/);
+for(const row of cx.entries){assert(cx.window.MIDIR_ROTATION_ICONS[row[2]],row[2]);for(const asset of row.slice(4))assert(fs.existsSync(path.join(root,'Companion Files',asset))||cx.window.MIDIR_ICON_URL(asset)!==asset,asset);}
 assert(css.includes('prefers-reduced-motion:reduce'));assert(css.includes('repeat(5,minmax(0,1fr))'));assert(css.includes('repeat(10,minmax(0,1fr))'));
 vm.runInNewContext(app.slice(app.indexOf('function personalPickerOptions('),app.indexOf('function runComparisonWindowLabel('))+';this.groups=personalPickerGroups;this.body=personalPickerBody;this.trigger=personalPickerTrigger;',cx);
 const entry=(id,clear,attempt,group='g1')=>({reportId:id,sessionName:'Report '+id,sessionDate:Number(id.replace(/\D/g,'')),encounterName:'Boss '+group,attempt,clear,group,duration:90});

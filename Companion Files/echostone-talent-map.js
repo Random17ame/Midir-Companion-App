@@ -15,7 +15,7 @@ const talent={
  'Magnum Shot','Crash Shot','Arrow Revolver','Mirage Missile','Final Shot','Support Shot','Ranged Attack','Bow Mastery','Crossbow Mastery','Elven Magic Missile','Act 1: Inciting Incident','Act 2: Threshold Cutter','Act 4: Rising Action','Act 6: Crisis','Act 7: Climactic Crash','Act 9: Invigorating Encore','Control Marionette','Puppet\'s Snare','Wire Pull','Carpentry','Tailoring','Fishing','Metallurgy','Taming Wild Animals','Blacksmithing','Refining','Weaving','Handicraft','Cooking','Herbalism','Fragmentation','Metal Conversion','Synthesis','Production Mastery','Transformation Mastery','Elven Magic Missile'
  ],
  Silver:[
- 'Combo: Charging Strike','Combo: Spinning Uppercut','Combo: Drop Kick','Combo: Somersault Kick','Combo: Focused Fist','Combo: Counter Punch','Combo: Pummel','Respite','Knuckle Mastery','Combo Mastery','Shuriken Mastery','Shuriken Charge','Explosive Kunai','Smokescreen','Kunai Storm','Sakura Abyss','Shadow Cloak','Shadow Bind','Fynn Crafting','Transformation Mastery','Soul of Chaos','Daemon of Physis','Fury of Connous','Spirit of Order'
+ 'Combo: Charging Strike','Combo: Spinning Uppercut','Combo: Drop Kick','Combo: Somersault Kick','Combo: Focused Fist','Combo: Counter Punch','Combo: Pummel','Respite','Knuckle Mastery','Combo Mastery','Shuriken Mastery','Shuriken Charge','Explosive Kunai','Smokescreen','Kunai Storm','Sakura Abyss','Shadow Cloak','Shadow Bind','Fynn Crafting','Transformation Mastery','Awakening of Light','Soul of Chaos','Daemon of Physis','Fury of Connous','Spirit of Order'
  ],
  Black:[
  'Shock','Water Cannon','Flame Burst','Wind Blast','Frozen Blast','Sand Burst','Heat Buster','Rain Casting','Hydra Transmutation','Barrier Spikes','Life Drain','Summon Golem','Fire Alchemy Mastery','Water Alchemy Mastery','Wind Alchemy Mastery','Earth Alchemy Mastery','Dorcha Snatch','Dorcha Conversion','Chain Impale','Chain Crush','Chain Sweep','Chain Burst','Chain Blade Mastery','Anchor Rush','Spinning Slasher','Bachram Explosion','Death Mark','Gold Strike','Critical Hit','Stellar Surge','Orbital Pulse','Gravity Well','Astral Reave','Starlight Veil','Nova Blast','Meridian Sweep','Fate Foretold','Raging Spike'
@@ -44,7 +44,7 @@ function pool(color,rows,exclusive=[]){
   const key=r.name.toLowerCase(),rate=/^Musical Knowledge (?:Excellent|Inspiring) Performance Rate$/.test(r.name),current=picked.get(key);
   if(!current||rate&&r.type.split(/\s*,\s*/).includes('Instruments')&&current.source!=='exclusive')picked.set(key,{...r,source:'talent',color});
  }
- return [...picked.values()].map(r=>/^Musical Knowledge (?:Excellent|Inspiring) Performance Rate$/.test(r.name)?{...r,max:6,limitMin:null,limitMax:null,effect:r.name.includes('Excellent')?'+5% ~ 15%':'+1% ~ 6%'}:r);
+ return [...picked.values()].map(r=>color==='Silver'&&r.skill==='Awakening of Light'?{...r,limitMin:null,limitMax:null}:/^Musical Knowledge (?:Excellent|Inspiring) Performance Rate$/.test(r.name)?{...r,max:6,limitMin:null,limitMax:null,effect:r.name.includes('Excellent')?'+5% ~ 15%':'+1% ~ 6%'}:r);
 }
 window.MIDIR_ECHOSTONE_TALENTS={matches,talent,general,pool};
 })();

@@ -1,6 +1,6 @@
 # Equipment simulators, upgrades and economy
 
-**Applies to:** Arcana Companion 0.4.93m.
+**Applies to:** Arcana Companion 0.4.94b.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
@@ -63,11 +63,17 @@ The Vault displays an equipment preview directly below the Achievement Book. Its
 
 ## Equipment goals
 
-The equipment goal card follows the Vault equipment preview. A player can select a recommended enchant, reforge, compatible gear alternative, or custom goal, enter a price and current gold, and use +1m or −1m to adjust savings. Source-specific run counts are tracked manually by dungeon for the current server week (Thursday 7 AM Pacific). The standard targets are 3 Glenn Bearna, 10 Crom Bás, and 21 Shineseekers, with a separate daily Shineseeker count; custom weekly targets are available for other sources. Completing a goal clears it and plays a brief celebration without recording past completions. Source mappings and recommendations are not exhaustive; no live market data is used.
+The equipment goals section follows the Vault equipment preview. A player can set multiple simultaneous goals from recommendations, any released catalog equipment, or custom names, enter a price and current gold, and use +1m or −1m to adjust savings. Source-specific run counts are tracked manually by dungeon for the current server week (Thursday 7 AM Pacific). The standard targets are 3 Glenn Bearna, 10 Crom Bás, and 21 Shineseekers, with a separate daily Shineseeker count; custom weekly targets are available for other sources. Completing a goal clears it and plays a brief celebration without recording past completions. Source mappings and recommendations are not exhaustive; no live market data is used.
 
 Purification (10/week) and Chronicle (5/week) support S Erg and protective special upgrade stone goals. Soul Liberator goals use an adjustable Brí Leith weekly target (five by default) with the corrected escalating NPC pass costs and estimated 1.3m check net; estimated net assumes one NPC pass per logged full clear and does not modify gold savings.
 
-The equipment goal roadmap follows the ordered stages in [0.4.93m release notes](../RELEASE-0.4.93H.md). The first outstanding stage appears in the editor; later goals remain manually selectable. An equipment checkbox represents currently equipped or unequipped, while unspecified slots retain their normal swap behavior. Equipment names are derived from the recorded blessing, enchants and Spirit status without altering base catalog identities.
+The equipment goal roadmap follows the ordered stages in [0.4.93h release notes](../RELEASE-0.4.93H.md). The first outstanding stage appears in the editor; later goals remain manually selectable. An equipment checkbox represents currently equipped or unequipped, while unspecified slots retain their normal swap behavior. Equipment names are derived from the recorded blessing, enchants and Spirit status without altering base catalog identities.
+
+## Multiple simultaneous goals and robe journey
+
+Each goal has independent allocated gold, target, and completion/removal controls. Shared weekly dungeon counts are reused between goals tracking the same source. Existing single-goal profiles migrate without losing their progress. Void, Abyssal, and Destructive Robe goals have an editable BME collection target and share one persistent robe journey. Default estimates are 49, 94, and 139 BME respectively (seven Void crafting attempts at seven BME each, plus 45 for each crest). Base ten-attempt budgets are 70, 115, and 160. Actual costs change with crafting progress, buffs, failures, refunds, and owned lower-tier robes. Log eligible runs and obtained drops separately. Runs since last BME can exceed 70 and reset on a recorded drop, not on a timer; total runs remain across weekly resets and goal switches. Purchased or previously owned materials count toward collection without changing personal drop rate. Edit totals to correct records.
+
+Inventory artwork uses a shared lossless equipment icon pack for the editor, preview, calculators, and showcase export; loose source PNGs are no longer required.
 
 ## Source references
 
@@ -75,3 +81,13 @@ The equipment goal roadmap follows the ordered stages in [0.4.93m release notes]
 2. Erg: [`erg-simulator.js`](../../Companion%20Files/erg-simulator.js).
 3. Special Upgrade: [`special-upgrade.js`](../../Companion%20Files/special-upgrade.js).
 4. Chest, save and economy integration: [`app.js`](../../Companion%20Files/app.js).
+
+## Title and enchant audit (0.4.94)
+
+The equipment catalog includes stat-bearing anniversary and progression titles and ten Arcana-specific secondary titles. Conditional effects are shown in the title selector and resolved only for the selected loadout Arcana when exporting/importing. Eochaid combines base and HS music bonuses to +13; Iolar uses the updated +0.5m Pledge radius. Hyacinth is selectable but its NA source remains unverified. The curated source overlay is in tools/gear-title-enchant-overlay.json.
+
+Choose a loadout's Purpose independently of its talent: Sacred Guardian Damage, Defense or Virtuous Oath; Fighter Damage or Debuff; music General, Normal, Inspiring or Excellent, with optional specific buff skill. Oath and Fighter debuff sets skip damage-only weapon milestones and piercing goals. Oath prioritizes HP, defense and protection; Fighter support uses Uppercut reduction and cooldown lines. Music advice filters eligible performance and named-skill lines and known set effects. The Oath calculator still requires confirmed character-sheet values; the planner does not invent unrecorded equipment stats or automatically calculate the Oath cap.
+
+## Showcase exports (0.4.94b)
+
+Share set, item, or goal recommendation opens the PNG export dialog. Choose Vertical (content-sized portrait), Horizontal (16:9), or Square (1:1); the last used format is remembered locally. For an entire loadout, choose a first and optional second distinct set. Comparisons use main gear for retained slots in both sets, align matching equipment slots and outline changes, including unequipped items. Export leaves the active set and profile unchanged. Long names and details wrap without truncation; dense sets produce larger images. Theme colors, local embedded icons and Nexon attribution are retained.

@@ -1,6 +1,6 @@
 # Language Support — English, Korean and Spanish
 
-**Applies to:** Arcana Companion 0.4.93m.
+**Applies to:** Arcana Companion 0.4.94b.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 

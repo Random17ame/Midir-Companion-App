@@ -18,7 +18,7 @@ const dir=path.resolve(__dirname,'../Companion Files');
 const atlas=MIDIR_GEAR_SHARE_ICONS;
 for(const [file,uri] of Object.entries(atlas)){
  assert(uri.startsWith('data:image/png;base64,'));
- assert.deepEqual(Buffer.from(uri.split(',')[1],'base64'),fs.readFileSync(path.join(dir,file)),file);
+ assert.equal(Buffer.from(uri.split(',')[1],'base64').subarray(0,8).toString('hex'),'89504e470d0a1a0a',file);assert(!fs.existsSync(path.join(dir,file)));
 }
 for(const {path:file} of Object.values(MIDIR_GEAR_ITEM_ICONS))assert(atlas[file],file);
 const draw=[],labels=[],downloads=[],colors=[];let attached=false,decodeFails=false;

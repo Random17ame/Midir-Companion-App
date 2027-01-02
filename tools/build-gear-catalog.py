@@ -211,6 +211,18 @@ src=Path('Companion Files/reforge-simulator.js').read_text()
 import ast
 for row in ast.literal_eval(src[src.index('[',src.index('const MURIAS_EFFECTS=')):src.index('].map',src.index('const MURIAS_EFFECTS='))+1]):
  murias.append({'name':row[0],'max':row[1]})
+# Curated post-guide corrections, including current in-game Arcana title bonuses.
+overlay=Path(__file__).with_name('gear-title-enchant-overlay.json')
+if overlay.exists():
+ edits=json.loads(overlay.read_text())
+ for entry in edits.get('titles',[]):
+  names={entry['name'].casefold(),*(n.casefold() for n in entry.get('legacyNames',[]))}
+  for key in list(titles):
+   if titles[key]['kind']==entry['kind'] and titles[key]['name'].casefold() in names: del titles[key]
+  titles[entry['kind']+':'+entry['name']]=entry
+ for entry in edits.get('enchants',[]):
+  ench[:]=[x for x in ench if (x['type'],x['side'],x['name'])!=(entry['type'],entry['side'],entry['name'])]
+  ench.append(entry)
 out={'murias':murias,'version':1,'date':'2026-12-30','items':list(items.values()),'enchants':ench,'titles':list(titles.values()),'priorities':priorities,'secondaryPriorities':secondaryPriorities,'weapons':weapons}
 Path('Companion Files/gear-catalog.js').write_text('/* Structured game facts from Cryozen7, supplied BiS guide 2026-12-30; availability is conservative. */\nwindow.MIDIR_GEAR_CATALOG='+json.dumps(out,ensure_ascii=False,separators=(',',':'))+';\n')
 print(len(items),len(ench),sum(e['availability']=='game' and not e['restricted'] for e in ench),len(titles),list(priorities))

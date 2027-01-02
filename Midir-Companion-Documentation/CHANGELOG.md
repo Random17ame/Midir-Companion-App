@@ -1,5 +1,21 @@
 # Historical changelog
 
+## 0.4.94b — Third Ogham synergies now live in NA
+
+All ten third recipes now activate normally with their official NA names; saved rune IDs and combinations are unchanged. See [release notes](RELEASE-0.4.94B.md).
+
+## 0.4.94a — Equipment showcase layouts
+
+Added vertical, square and 16:9 horizontal PNG exports, plus two-loadout comparison with matching slots and highlighted differences. See [release notes](RELEASE-0.4.94A.md).
+
+## 0.4.94 — Bastion challenges and equipment title audit
+
+Nineteen Bastion challenges, missing enchants, Silver Echostone cooldown and expanded stat-title coverage, including all ten Arcana titles. Guardian recall is planned, not yet implemented. See [release notes](RELEASE-0.4.94.md).
+
+## 0.4.93n — Equipment goals and icon consolidation
+
+Multiple simultaneous equipment goals, full catalog selection, shared robe/BME tracking and 265 consolidated equipment PNGs. The Forgotten Bastion achievement audit is ready for design review. See [release notes](RELEASE-0.4.93N.md).
+
 ## 0.4.93m — Patch Notes
 
 Added the in-app GitHub Release history and a one-time three-second post-update link. See [release notes](RELEASE-0.4.93M.md).

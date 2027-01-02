@@ -18,7 +18,7 @@ const t={id:'title1',name:'Title test',kind:'main',bonuses:'Max Damage +20'};p.t
 p.base.slots={main:guns.id,secondaryMain:weapon.id,echo1:echo.id,head:hat.id,robe:robe.id,title:t.id};p.sets[0].arcana='ag';p.sets[0].slots={robe:null};
 const filled=g.normalize(p),view=g.previewView(filled);
 assert.match(view,/Edit equipment/);assert.match(view,/Perseus Thundering Dual Guns/);assert.match(view,/Attack Delay Reduction 10\/10/);assert.match(view,/Utility Chain/);assert.match(view,/Red Echostone/);assert.match(view,/Title test/);
-assert(view.includes(MIDIR_GEAR_ITEM_ICONS[guns.name].path));
+assert(view.includes(MIDIR_GEAR_SHARE_ICONS[MIDIR_GEAR_ITEM_ICONS[guns.name].path]));
 assert(g.selectSet(filled,'set-1'));const swapped=g.previewView(filled);
 assert(!swapped.includes('Abyssal Robe'));assert(swapped.includes('Perseus Thundering Dual Guns'));assert(swapped.includes('Utility Chain'));
 assert.match(swapped,/aria-selected="true"[^>]*data-gear-preview-set="set-1"/);

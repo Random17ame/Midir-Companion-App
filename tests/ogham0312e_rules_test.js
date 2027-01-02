@@ -16,7 +16,7 @@ assert.equal(O.equip(p,'hs',4,b.id),true);assert.equal(O.equipped(p,'hs').length
 assert.equal(p.loadouts.hs[1],null); // no same physical rune in two slots
 p.awakening.hs=5;assert.equal(O.equip(p,'hs',4,c.id),false);assert.equal(O.equipped(p,'hs').length,1);
 O.removeRune(p,b.id);assert.equal(p.loadouts.hs[4],null);
-const future=O.RECIPES.filter(x=>x.upcoming);assert.equal(future.length,10);
+const future=O.RECIPES.filter(x=>x.upcoming);assert.equal(future.length,0);
 const r=O.addRune(p,'Nin','fine');assert.equal(r.grade,'masterwork');
 const sim=O.simInit({sim:{word:'Fearn',grade:'masterwork',arcana:'hs',lines:[{id:'heal',level:10},{id:'partyHeal',level:8},{id:'litany',level:7}],locks:[true,true,false],costs:{gold:0,herbs:{}},attempts:0}});
 O.rngRoll(sim,()=>0.1);assert.equal(sim.lines[0].id,'heal');assert.equal(sim.lines[0].level,10);assert.equal(sim.lines[1].id,'partyHeal');assert.equal(sim.lines[1].level,8);assert.equal(sim.costs.gold,0);assert.equal(sim.attempts,0);
