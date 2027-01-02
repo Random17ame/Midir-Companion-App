@@ -1,5 +1,9 @@
 # Historical changelog
 
+## 0.4.94c — Publishing validation hotfix
+
+Corrected legacy Bastion achievement validation and release cache isolation. See [release notes](RELEASE-0.4.94C.md).
+
 ## 0.4.94b — Third Ogham synergies now live in NA
 
 All ten third recipes now activate normally with their official NA names; saved rune IDs and combinations are unchanged. See [release notes](RELEASE-0.4.94B.md).

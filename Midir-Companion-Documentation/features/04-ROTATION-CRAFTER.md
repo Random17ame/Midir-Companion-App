@@ -1,6 +1,6 @@
 # Rotation Crafter and Arcana practice
 
-**Applies to:** Arcana Companion 0.4.94b.
+**Applies to:** Arcana Companion 0.4.94c.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 

@@ -1,5 +1,9 @@
 # Verification ledger
 
+## 0.4.94c — Publishing validation hotfix
+
+The Bastion exchange regression verifies the full persisted challenge award bridge (all 19 IDs, no award without evidence), including legacy and planned milestones. The shell cache uses a new release-specific key.
+
 ## 0.4.94b — NA third Ogham synergies
 
 All ten third recipes tested for official names, rune combinations, five-point activation, missing-rune behavior, recommendations and Set A/B comparison. Ogham model, equipment showcase (including real canvas PNG output), purpose, catalog, Bastion award predicates, update detection and service-worker regression tests pass. Live browser validation remains pending.

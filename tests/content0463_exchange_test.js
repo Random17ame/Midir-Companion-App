@@ -27,7 +27,10 @@ const defs=cx.defs.filter(x=>x.id.startsWith('bastion-'));A.equal(new Set(defs.m
 A.equal(defs.find(x=>x.id==='bastion-floor-20').planned,undefined);
 for(let n=40;n<=100;n+=10)A.equal(defs.find(x=>x.id==='bastion-floor-'+n).planned,true);
 for(let k of Object.keys(C.KITS))A.equal(defs.find(x=>x.id==='bastion-century-'+k).planned,true);
-for(const d of defs)if(d.planned)A(!app.includes('add("'+d.id+'"'),'future awards cannot evaluate');else A(app.includes('add("'+d.id+'"'),'active rule '+d.id);
+// Older milestones are explicit calls; encounter challenges use a shared persisted-evidence loop.
+const challengeIds=new Set(C.BASTION_CHALLENGES.map(d=>d.id));
+for(const d of defs)if(d.planned){A(!app.includes('add("'+d.id+'"'),'future awards cannot evaluate');A(!challengeIds.has(d.id),'planned challenge cannot evaluate');}else if(!challengeIds.has(d.id))A(app.includes('add("'+d.id+'"'),'active rule '+d.id);
+for(const d of C.BASTION_CHALLENGES){const actual=defs.find(x=>x.id===d.id);A(actual&&!actual.planned,'registered active challenge '+d.id);A.equal(actual.name,d.name);A.equal(actual.description,d.description);}
 // Run the actual achievement evaluator block against persisted progress, not a duplicate formula.
 const awardBlock=app.slice(app.indexOf(' const bastion=window.MIDIR_BASTION?.getProgress?.()'),app.indexOf(' const thetaAwards='));
 cx.MIDIR_VERTRAG={exportState:()=>({spentPoints:500,skins:['a','b','c','d','e'],gear:{a:{owned:1},b:{owned:1},c:{owned:1},d:{owned:1},e:{owned:1}}})};
@@ -37,5 +40,11 @@ for(const id of ['bastion-floor-5','bastion-floor-20','bastion-floor-100','basti
 const finale=C.makeRun(20,'fa');finale.room=finale.f.exit;Object.assign(finale.player,C.exitSpot(finale));for(const room of finale.f.rooms){finale.enc[room.id].remaining=0;if(room.puzzle&&room.puzzle.kind!=='secret')finale.solved.add(room.id);}C.interact(finale);A(finale.winner);vm.runInContext('(()=>{'+awardBlock+'})()',cx);A(unlocked.includes('bastion-floor-20'));A(!unlocked.includes('bastion-floor-30'));
 const final30=C.makeRun(30,'fa');final30.room=final30.f.exit;Object.assign(final30.player,C.exitSpot(final30));for(const room of final30.f.rooms){final30.enc[room.id].remaining=0;if(room.puzzle&&room.puzzle.kind!=='secret')final30.solved.add(room.id);}C.interact(final30);A(final30.winner);vm.runInContext('(()=>{'+awardBlock+'})()',cx);A(unlocked.includes('bastion-floor-30'));A(!unlocked.includes('bastion-floor-40'));
 const cacheBackup=p(); cacheBackup.arcanaProgress.fa.treasures=Array.from({length:30},(_,i)=>C.makeRun(i+1,'fa').f.rooms.filter(r=>r.puzzle?.kind==='secret').map(r=>(i+1)+':'+r.id)).flat().slice(0,200);B.importState(cacheBackup);vm.runInContext('(()=>{'+awardBlock+'})()',cx);A(unlocked.includes('bastion-secret-200')); 
+// Exercise the actual dynamic award bridge against a clean profile and each saved challenge.
+const challengeBackup=p();
+const evaluate=()=>{unlocked.length=0;vm.runInContext('(()=>{'+awardBlock+'})()',cx);return unlocked.filter(id=>challengeIds.has(id));};
+const blank=p();blank.records.challenges=[];B.importState(blank);A.equal(evaluate().length,0,'no challenge without evidence');
+for(const id of challengeIds){const profile=p();profile.records.challenges=[id];B.importState(profile);A.deepEqual(evaluate(),[id],'persisted challenge awards only '+id);}
+B.importState(challengeBackup);
 A(app.includes('bastion:window.MIDIR_BASTION?.exportState?.()'));A(app.includes('trainingExtras?.bastion'));A(fs.readFileSync('Companion Files/lazy-features.js','utf8').includes("bastion:['arcana-bastion-prototype-v1']"));
 console.log('PASS Bastion migration, unique secrets, validated clear, shop grant/rollback, resource isolation, backup and future award catalog.');

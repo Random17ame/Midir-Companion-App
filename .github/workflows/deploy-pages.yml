@@ -175,6 +175,12 @@ jobs:
           node tests/content0492_mythic_relic_test.js
           node tests/content0492a_arcana_checkpoints_test.js
           node tests/personal0492b_context_test.js
+          node tests/content0494_challenges_test.js
+          node tests/gear0494_catalog_test.js
+          node tests/gear0494_purposes_test.js
+          node tests/gear0494a_showcase_test.js
+          node tests/ogham0312e_rules_test.js
+          node tests/ogham0494b_na_synergies_test.js
       - name: Deploy production release
         shell: bash
         env:

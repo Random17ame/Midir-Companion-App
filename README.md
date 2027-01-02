@@ -1,4 +1,4 @@
-# Arcana Companion 0.4.94b
+# Arcana Companion 0.4.94c
 
 An independent, offline-capable Mabinogi training companion, with Arcana practice, minigames, equipment simulators, calculators and an Achievement Book. AI was used in developing the application.
 

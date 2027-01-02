@@ -1,6 +1,6 @@
 # Achievement Book and personal records
 
-**Applies to:** Arcana Companion 0.4.94b.
+**Applies to:** Arcana Companion 0.4.94c.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
@@ -202,7 +202,7 @@ DPS thresholds in **each** of Recorded Peak and Cooldown Aware: 30k, 42k, 60k, 6
 - Negative-condition achievements require explicit `companion.players[].conditionCoverage` rows `{start,end,complete:true}` in session-relative seconds, with an observed clear, boss participation and bounded HP phase windows where applicable. This is a proposed producer contract, not an existing confirmed exporter field. Missing/partial coverage and unknown condition rows cannot establish absence. G1 70/25%, G2 50%, G3 80/40% reuse the existing HP phase definitions. Multi-gate achievements require one report; dual phase awards require the same gate attempt.
 - Pig Pursuit now tracks lifetime completed runs, obstacle dodges, loot bags and best Hard survival independently of its 12 recent-run display. Legacy records establish only retained lower bounds. Carrot is a steering control, not a collectible. Survival descriptions say **at least**.
 - Cutting Chorus achievements count naturally completed 60s sessions, not early Stop or navigation. AS and AG frame statistics are separate; strikes, spares and consecutive clears are recorded when advancing the frame, and the AG chain requires a propagated field connection. Vertrag records untouched four-giant trial clears separately. New counters travel with compatible profile backups.
-- Cross-game mastery uses concrete recorded milestones in ten challenges (Theta, Crom Invaders, Tower Range, Pig, Bandit, Herbs, Cutting Chorus, Vertrag, AS frames, AG frames), not page visits. Completionist uses only non-meta local entries; collection awards exclude meta awards from their own counts and stop at 425 (698 non-meta definitions across both modes, including discovered-only entries; 459 ordinary non-meta local definitions are used for local completion percentages). All local achievements are accessible without Secret Sauce.
+- Cross-game mastery uses concrete recorded milestones in ten challenges (Theta, Crom Invaders, Tower Range, Pig, Bandit, Herbs, Cutting Chorus, Vertrag, AS frames, AG frames), not page visits. Completionist uses only non-meta local entries; collection awards exclude meta awards from their own counts and stop at 425 (717 non-meta definitions across both modes, including discovered-only entries; 474 ordinary non-meta local definitions are used for local completion percentages). All local achievements are accessible without Secret Sauce.
 
 ### Achievement catalog — mastery and coordination group (126)
 
@@ -335,7 +335,7 @@ DPS thresholds in **each** of Recorded Peak and Cooldown Aware: 30k, 42k, 60k, 6
 
 ## Secrets and mastery
 
-Developer catalog (spoilers): 828 definitions in the static catalog, of which 623 are local and 205 require advanced mode. A fresh ordinary-mode profile displays 581 entries, including 25 planned Bastion achievements; this is not a fixed lifetime total. The 39 hidden local definitions appear only after earning them. The four discovery stages require 1/4/12/16 hidden awards; later stages appear after the preceding stage is banked. Chapter pages contain up to 12 entries, with direct chapter/part selection. Secret Sauce off removes report-dependent entries, their chapter navigation, recent awards and qualifying counts without deleting earned records. Local chapter completion and 50%/75% completion exclude hidden, planned and meta definitions even after discovery. Collection-count awards exclude meta awards but can count banked hidden entries; ordinary-mode thresholds that exceed the available eligible pool are hidden. These are different denominators, not interchangeable totals.
+Developer catalog (spoilers): 847 definitions in the static catalog, of which 642 are local and 205 require advanced mode. A fresh ordinary-mode profile displays 596 entries, including 20 planned Bastion achievements; this is not a fixed lifetime total. The 43 hidden local definitions appear only after earning them. The four discovery stages require 1/4/12/16 hidden awards; later stages appear after the preceding stage is banked. Chapter pages contain up to 12 entries, with direct chapter/part selection. Secret Sauce off removes report-dependent entries, their chapter navigation, recent awards and qualifying counts without deleting earned records. Local chapter completion and 50%/75% completion exclude hidden, planned and meta definitions even after discovery. Collection-count awards exclude meta awards but can count banked hidden entries; ordinary-mode thresholds that exceed the available eligible pool are hidden. These are different denominators, not interchangeable totals.
 
 - Tower minimalist: clear wave 10 with at most three concurrent towers throughout the wave; single-tower and all-map milestones require actual wave clears. Crom Magnum Opus checks damage to the boss's HP; required Glas elemental mechanic targets do not invalidate the attempt. Budget and untouched-cycle awards require a full 50-wave cycle.
 - Sandbox practice: Rotation Crafter and Rate Isn't a Lie no longer force a session duration; Begin/Finish remain inside the activity. Crafter tracks accepted skill actions and completed nonempty practice sessions, not accuracy or a win/fail state. Active practice counts inter-action gaps of 15 seconds or less.
@@ -485,6 +485,10 @@ Gate 3 has 36 local achievements, retaining all 22 existing IDs. Four Gate 3 wee
 
 The Achievement Book is always visible in the Vault, with chapter navigation and the Bookshelf. The Trophy Case shows up to five distinct earned achievements by highest prestige grade, breaking ties by date and displaying the selected five newest to oldest. Choose **Add to Trophy Case** from an earned entry and replace a slot if full; remove a slot or reset to automatic at any time. Custom selections persist in ordinary profiles and backups, and hidden or unavailable achievements are not shown. Earned Legendary, Mythic and Secret entries offer **Replay celebration**. Replays use the original animation but do not award anything, affect progress or consume queued notifications.
 
+## Forgotten Bastion challenges
+
+0.4.94 adds nineteen encounter and floor challenges. Evidence is stored separately from legacy aggregate counters; hidden challenges are not shown until earned.
+
 ## Source references
 
 1. Achievements, Vault and book UI: [`app.js`](../../Companion%20Files/app.js).
@@ -495,7 +499,3 @@ The Achievement Book is always visible in the Vault, with chapter navigation and
 6. [Imported projection cache regression](../../tests/achievement0325_projection_test.js).
 7. [Persistent projection regression](../../tests/achievement0326_persistence_test.js) and [scoped Book browser regression](../../tests/book0326_scoped_browser_test.py).
 8. [Prestige and section catalog regression](../../tests/book0336b_catalog_test.js).
-
-## Forgotten Bastion challenges
-
-0.4.94 adds nineteen encounter and floor challenges. Evidence is stored separately from legacy aggregate counters; hidden challengers are not shown until earned.

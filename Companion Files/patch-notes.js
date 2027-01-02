@@ -53,7 +53,7 @@
   if(!el)return;
   try{const data=await load();if(el.isConnected)el.innerHTML=listing(data);}catch{if(el.isConnected){el.innerHTML='<p class="hint">'+tr('Patch notes are unavailable in this copy.')+'</p><button type="button" data-patch-retry>'+tr('Try again')+'</button>';el.querySelector('[data-patch-retry]').onclick=()=>mount(el);}}
  }
- const RELEASE='0.4.94b',SEEN='arcana-patch-notes-seen-version',DURATION=3000;
+ const RELEASE='0.4.94c',SEEN='arcana-patch-notes-seen-version',DURATION=3000;
  function versionParts(v){const m=/^(\d+)\.(\d+)\.(\d+)([a-z]?)$/.exec(String(v));return m?[+m[1],+m[2],+m[3],m[4]?m[4].charCodeAt(0)-96:0]:null;}
  function isUpgrade(previous,current){const a=versionParts(previous),b=versionParts(current);if(!a||!b)return false;for(let i=0;i<4;i++)if(a[i]!==b[i])return b[i]>a[i];return false;}
  // Legacy installs predate the version marker. Recognize their existing profile

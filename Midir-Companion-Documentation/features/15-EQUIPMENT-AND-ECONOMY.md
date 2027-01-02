@@ -1,6 +1,6 @@
 # Equipment simulators, upgrades and economy
 
-**Applies to:** Arcana Companion 0.4.94b.
+**Applies to:** Arcana Companion 0.4.94c.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
@@ -75,19 +75,19 @@ Each goal has independent allocated gold, target, and completion/removal control
 
 Inventory artwork uses a shared lossless equipment icon pack for the editor, preview, calculators, and showcase export; loose source PNGs are no longer required.
 
-## Source references
-
-1. Reforge and item rules: [`reforge-simulator.js`](../../Companion%20Files/reforge-simulator.js), [`reforge-data.js`](../../Companion%20Files/reforge-data.js).
-2. Erg: [`erg-simulator.js`](../../Companion%20Files/erg-simulator.js).
-3. Special Upgrade: [`special-upgrade.js`](../../Companion%20Files/special-upgrade.js).
-4. Chest, save and economy integration: [`app.js`](../../Companion%20Files/app.js).
-
 ## Title and enchant audit (0.4.94)
 
 The equipment catalog includes stat-bearing anniversary and progression titles and ten Arcana-specific secondary titles. Conditional effects are shown in the title selector and resolved only for the selected loadout Arcana when exporting/importing. Eochaid combines base and HS music bonuses to +13; Iolar uses the updated +0.5m Pledge radius. Hyacinth is selectable but its NA source remains unverified. The curated source overlay is in tools/gear-title-enchant-overlay.json.
 
 Choose a loadout's Purpose independently of its talent: Sacred Guardian Damage, Defense or Virtuous Oath; Fighter Damage or Debuff; music General, Normal, Inspiring or Excellent, with optional specific buff skill. Oath and Fighter debuff sets skip damage-only weapon milestones and piercing goals. Oath prioritizes HP, defense and protection; Fighter support uses Uppercut reduction and cooldown lines. Music advice filters eligible performance and named-skill lines and known set effects. The Oath calculator still requires confirmed character-sheet values; the planner does not invent unrecorded equipment stats or automatically calculate the Oath cap.
 
-## Showcase exports (0.4.94b)
+## Showcase exports (0.4.94a)
 
 Share set, item, or goal recommendation opens the PNG export dialog. Choose Vertical (content-sized portrait), Horizontal (16:9), or Square (1:1); the last used format is remembered locally. For an entire loadout, choose a first and optional second distinct set. Comparisons use main gear for retained slots in both sets, align matching equipment slots and outline changes, including unequipped items. Export leaves the active set and profile unchanged. Long names and details wrap without truncation; dense sets produce larger images. Theme colors, local embedded icons and Nexon attribution are retained.
+
+## Source references
+
+1. Reforge and item rules: [`reforge-simulator.js`](../../Companion%20Files/reforge-simulator.js), [`reforge-data.js`](../../Companion%20Files/reforge-data.js).
+2. Erg: [`erg-simulator.js`](../../Companion%20Files/erg-simulator.js).
+3. Special Upgrade: [`special-upgrade.js`](../../Companion%20Files/special-upgrade.js).
+4. Chest, save and economy integration: [`app.js`](../../Companion%20Files/app.js).
