@@ -21,7 +21,7 @@ with sync_playwright() as p:
     code=code.replace('window.MIDIR_THETA=', 'window.__theta033={start,buildChart,hit,run:()=>run,profile:()=>profile};window.MIDIR_THETA=')
    page.add_script_tag(content=code)
   page.locator('nav [data-page="rotation"]').click()
-  page.locator('#rotation-lab-arcana').select_option('as')
+  page.locator('[data-arcana-tab='+'as'+']').click()
   page.locator('[data-act="hub:as-invaders"]').click()
   page.evaluate('''() => {window.MIDIR_AS_INVADERS.importState({...window.MIDIR_AS_INVADERS.exportState(),skills:{urgent:true,ignis:true,aqua:true,crash:true,ventus:true,terra:true,tri:true,golden:true,anchor:true}});window.__debug033.refreshShell();window.__debug033.start();window.MIDIR_AS_INVADERS.bind()}''')
   res=page.evaluate('''() => { const d=__debug033,w=d.world();

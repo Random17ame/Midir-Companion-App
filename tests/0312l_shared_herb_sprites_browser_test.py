@@ -39,7 +39,7 @@ with sync_playwright() as p:
    page.locator('nav button[data-page="rotation"]').click()
    back=page.locator('button[data-act="hub:home"]')
    if back.count():back.first.click()
-   page.locator('#rotation-lab-arcana').select_option(arc)
+   page.locator('[data-arcana-tab='+arc+']').click()
    page.locator(f'button[data-act="hub:{hub}"]').first.click()
   def check_icons(selector,expected):
    nodes=page.locator(selector+' [data-herb-id]')

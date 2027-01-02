@@ -1,8 +1,11 @@
 # Arcana Dungeon — The Forgotten Bastion
 
-**Applies to:** Arcana Companion 0.4.92.
+**Applies to:** Arcana Companion 0.4.93m.
 
 **Scope:** Original dungeon simulation. Thirty playable floors across Zones 1–3; the remaining 70 floors across seven zones are planned. Dungeon combat values are provisional, not asserted live-game values.
+
+
+Each Arcana retains its own floor unlocks, discoveries, and saved expedition. Switching kits at the expedition menu needs no confirmation; an active session remains available until the app reloads, while saved checkpoints persist. Exchange Marks and achievement progress are shared. Mobile Smart Aim directs Evasion across nearby unstable-floor strips; moving during Flame Burst interrupts remaining pulses. Relics distinguish Lifelink (healing from damage) from Cooldown bonuses.
 
 ## Expeditions and controls
 

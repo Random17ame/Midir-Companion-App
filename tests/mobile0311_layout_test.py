@@ -18,7 +18,7 @@ with sync_playwright() as pw:
   nav('rotation')
   back=page.locator('button[data-act="hub:home"]')
   if back.count():back.first.click()
-  page.locator('#rotation-lab-arcana').select_option(x)
+  page.locator('[data-arcana-tab='+x+']').click()
  def hub(x):page.locator(f'button[data-act="hub:{x}"]').first.click()
  # Vertrag
  arc('as');hub('vertrag')

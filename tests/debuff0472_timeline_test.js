@@ -31,5 +31,5 @@ const src=fs.readFileSync(path.join(root,'Companion Files/app.js'),'utf8');
 const ui={personalLabel:s=>s,personalTimingClock:t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'),esc:s=>String(s).replaceAll('<','&lt;')};
 vm.runInNewContext(src.slice(src.indexOf('function debuffTimelineMarkup('),src.indexOf('function personalTimingContent('))+';this.markup=debuffTimelineMarkup;',ui);
 const html=ui.markup(D.analyze(r,a,me));
-assert.equal((html.match(/<details class="debuff-lane">/g)||[]).length,9);assert.match(html,/Support Shot/);assert.match(html,/Unassigned/);assert.match(html,/Refreshed/);assert.match(html,/Hydra Transmutation/);assert.doesNotMatch(html,/\b(observed|verified|assumed)\b/i);
+assert.equal((html.match(/<details class="debuff-lane">/g)||[]).length,9);assert.match(html,/Support Shot/);assert.match(html,/Unknown source/);assert.match(html,/Refreshed/);assert.match(html,/Hydra Transmutation/);assert.doesNotMatch(html,/\b(observed|verified|assumed)\b/i);
 console.log('PASS nine compact category lanes: overlapping coverage, exact target/form, companion status pairing, carry-in exclusion, refreshes, signed metadata, exact actor IDs, conflicting and partial sources, unknown end, and expandable markup');

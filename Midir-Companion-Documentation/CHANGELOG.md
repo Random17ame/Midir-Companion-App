@@ -1,5 +1,78 @@
 # Historical changelog
 
+## 0.4.93m — Patch Notes
+
+Added the in-app GitHub Release history and a one-time three-second post-update link. See [release notes](RELEASE-0.4.93M.md).
+
+## 0.4.93l — Searchable equipment dropdowns
+
+Added searchable equipment dropdowns with inline type-ahead and Tab/Enter acceptance; preserved full option browsing and custom overrides. See [release notes](RELEASE-0.4.93L.md).
+
+## 0.4.93k — Music equipment and export refinement
+
+Theme-aware PNG export, fixed enchant stat labels, recurring-event brooch and bard enchants, instrument-scale Echostone rates and strongest active set bonuses. See [release notes](RELEASE-0.4.93K.md).
+
+## 0.4.93j — Offline equipment PNG export
+
+Fixed equipped-title PNG exports and embedded packaged icons for offline image generation. See [release notes](RELEASE-0.4.93J.md).
+
+## 0.4.93i — Wings, sharing, calculator imports and Vault startup
+
+Wing catalog, bodywear defaults, equipment PNG exports, calculator imports and staged Vault startup. See [release notes](RELEASE-0.4.93I.md).
+
+## 0.4.93h — Equipment progression and blessings
+
+- Aligned Vault equipment rows, simplified equipped checks, added computed equipment names, Holy Flame and Holy Water blessings, corrected enchant guide parsing, and introduced the ordered equipment progression roadmap.
+
+## 0.4.93g — Equipment goals
+
+- Added a current upgrade goal, manual gold savings, source-specific weekly and daily counters, custom targets, and a goal completion celebration.
+
+## 0.4.93f — Vault equipment preview
+
+- Added an inline equipment layout with loadout tabs and item details under the Achievement Book.
+
+## 0.4.93e — Equipment fixes
+
+- Shared robe/wings slot, restored selectable enhancements and custom overrides, capped reforges at 25, simplified grades and Echostones, and added direct slot checkboxes.
+
+## 0.4.93d — Equipment refinement
+
+- Compact icon-driven loadouts, equipment grade bonuses, simplified enchant and reforge editing, automatic set effects, merged Bohemian catalog entries, and load-time improvements.
+
+## 0.4.93c — Weaving Gloves icon
+
+- Added user-supplied Weaving Gloves inventory icon. All 208 released item listings now have item-specific art. Added unified NEXON attribution in the page footer; removed per-icon source metadata.
+
+## 0.4.93b — Equipment inventory icons
+
+- Added 207 item-specific local inventory icons, kept combined outfit variants and fallback category icons.
+
+## 0.4.93a — Equipment catalog audit
+
+- Corrected duplicate and invalid entries, added requested gear and unreleased KR equipment/enchant selections.
+
+## 0.4.93 — Owned equipment loadouts
+
+- Added owned equipment loadouts, shared inventory, talent-filtered weapon catalogs, title favorites, selectable enchant rolls, and practical upgrade opportunities.
+- See [release notes](RELEASE-0.4.93.md) for scope and sources.
+
+## 0.4.92d — Navigation
+
+- Responsive Arcana tabs, Brí Leith Training label and general usability fixes.
+
+## 0.4.92c — Maintenance
+
+- Mobile interface refinements and general usability fixes.
+
+## 0.4.92b — Maintenance
+
+- Mobile layout and general bug fixes.
+
+## 0.4.92a — Arcana expedition hotfix
+
+- Independent Arcana checkpoints, floor unlocks and cache discovery; clarified relic labels, mobile Smart Aim evasion and movement interruption for Flame Burst.
+
 ## 0.4.92 — Mythic relics
 
 - Adds rare expedition Mythics for every Arcana, shared game-changing relics, depth-weighted multi-line skill upgrades, new affix effects, graded cache cards and rank-based merchant exchanges.

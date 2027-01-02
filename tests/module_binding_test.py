@@ -26,7 +26,7 @@ with sync_playwright() as p:
         page.locator('nav button[data-page="rotation"]').click()
         back=page.locator('[data-act="hub:home"]')
         if back.count():back.first.click()
-        page.locator('#rotation-lab-arcana').select_option(arc)
+        page.locator('[data-arcana-tab='+arc+']').click()
         page.locator(f'[data-act="hub:{view}"]').first.click()
     def counts():return page.evaluate('window.bindingCounts')
     open_view('ev','ev-defense')

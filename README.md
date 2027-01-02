@@ -1,4 +1,4 @@
-# Arcana Companion 0.4.92
+# Arcana Companion 0.4.93m
 
 An independent, offline-capable Mabinogi training companion, with Arcana practice, minigames, equipment simulators, calculators and an Achievement Book. AI was used in developing the application.
 
@@ -18,7 +18,7 @@ Companion does not capture live gameplay or authenticate Mabinogi accounts. Trai
 
 - [Documentation home](Midir-Companion-Documentation/README.md)
 - [Current features — all 24 guides](Midir-Companion-Documentation/CURRENT-FEATURES.md)
-- [Current release notes](Midir-Companion-Documentation/RELEASE-0.4.89A.md)
+- [Current release notes](Midir-Companion-Documentation/RELEASE-0.4.93M.md)
 - [Historical changelog](Midir-Companion-Documentation/CHANGELOG.md)
 - [Design and testing principles](Midir-Companion-Documentation/DESIGN-AND-TESTING-PRINCIPLES.md)
 - [Verification record and limits](Midir-Companion-Documentation/VERIFICATION.md)

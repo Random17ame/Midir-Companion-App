@@ -18,7 +18,7 @@ with sync_playwright() as p:
     if src=='frame-bowling.js':code=code.replace('window.MIDIR_FRAMES={','window.__frames036={sessions,playing};window.MIDIR_FRAMES={')
     pg.add_script_tag(content=code)
    pg.locator('nav [data-page="rotation"]').click()
-   pg.locator('#rotation-lab-arcana').select_option(arcana)
+   pg.locator('[data-arcana-tab='+arcana+']').click()
    pg.locator(f'[data-act="hub:{"ag-position" if arcana=="ag" else "position"}"]').click()
    if arcana=='as':pg.locator('[data-act="pos-begin"]').click()
    pg.locator(f'[data-fb-enter="{arcana}"]').click()

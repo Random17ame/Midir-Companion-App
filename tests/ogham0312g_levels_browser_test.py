@@ -30,7 +30,7 @@ with sync_playwright() as p:
   editor.locator('#ogham-edit-name').fill('Test exact rune')
   editor.locator('[data-og-commit]').click()
   page.locator('[data-act="hub:home"]').first.click()
-  page.locator('#rotation-lab-arcana').select_option('ev')
+  page.locator('[data-arcana-tab='+'ev'+']').click()
   page.locator('[data-act="hub:reforge"]').first.click()
   page.locator('[data-ogham-ev-mode="ogham"]').first.click()
   if page.locator('#ogham-sim-word').input_value()!='Beithe':page.locator('#ogham-sim-word').select_option('Beithe')

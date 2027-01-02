@@ -15,7 +15,7 @@ with sync_playwright() as p:
    marker='companionApplyAppearance();\nrender();\n\n})();';assert content.count(marker)==1
    content=content.replace(marker,'window.craftTest={craftProfile,craftMeta,render,craftInputSlot,craftTouchKeyEvent,session:()=>craftSession};'+marker)
   pg.add_script_tag(content=content)
- pg.locator('[data-setting="lightweightStartup"]').wait_for();pg.locator('nav [data-page="rotation"]').click();pg.locator('#rotation-lab-arcana').select_option('as');pg.locator('[data-act="hub:craft"]').click();pg.locator('#craft-key-bindings').wait_for()
+ pg.locator('[data-setting="lightweightStartup"]').wait_for();pg.locator('nav [data-page="rotation"]').click();pg.locator('[data-arcana-tab='+'as'+']').click();pg.locator('[data-act="hub:craft"]').click();pg.locator('#craft-key-bindings').wait_for()
  # Simulate a migrated preset using F1 as its stable slot identifier.
  pg.evaluate('''()=>{const profile=craftTest.craftProfile();profile.slots.F1=craftTest.craftMeta().skills[0].id;profile.sequence=['F1'];craftTest.render();}''')
  assert pg.locator('[data-craft-key="F1"] small').inner_text()=='—'

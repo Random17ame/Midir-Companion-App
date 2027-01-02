@@ -20,7 +20,7 @@ with sync_playwright() as p:
    page.add_script_tag(content=code)
   page.add_style_tag(content=(root/'Companion Files/styles.css').read_text())
   page.locator('nav [data-page="rotation"]').click()
-  page.locator('#rotation-lab-arcana').select_option('hs')
+  page.locator('[data-arcana-tab='+'hs'+']').click()
   page.locator('[data-act="hub:music-lie"]').click()
   assert page.locator('[data-music-key]').count()==24
   assert page.locator('#music-begin').is_enabled()

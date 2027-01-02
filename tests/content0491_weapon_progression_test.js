@@ -29,7 +29,7 @@ for(const arc of Object.keys(C.KITS)){
  let s;
  for(let f=1;f<=10;f++){s=C.makeRun(f,'sg',s?.boons);for(const id of C.weaponPlan(s.f,s.boons.weapon.seed))C.weaponDrop(s,{id,x:0,y:0});}
  A(C.canCampfire(s));A(C.forgeAndSave(s,'campfire'));A.equal(C.weaponTier(s),1);
- const backup=B.exportState();A.equal(backup.expedition.boons.weapon.tier,1);B.importState(JSON.parse(JSON.stringify(backup)));const n=C.resumeExpedition(10,'sg');A.equal(C.weaponTier(n),1);A.equal(C.weaponFragments(n,1),10);A(!C.weaponReadyTier(n));
+ const backup=B.exportState();A.equal(backup.arcanaProgress.sg.expedition.boons.weapon.tier,1);B.importState(JSON.parse(JSON.stringify(backup)));const n=C.resumeExpedition(10,'sg');A.equal(C.weaponTier(n),1);A.equal(C.weaponFragments(n,1),10);A(!C.weaponReadyTier(n));
  for(const id of C.weaponPlan(n.f,n.boons.weapon.seed))A(!C.weaponDrop(n,{id,x:0,y:0}));
 }
 {

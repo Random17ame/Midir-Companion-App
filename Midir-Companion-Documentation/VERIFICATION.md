@@ -1,5 +1,77 @@
 # Verification ledger
 
+## 0.4.93m — Patch Notes
+
+Fixture tests cover paginated release collection, exact descriptions, safe rendering, navigation, update detection and timed toast dismissal. Live GitHub deployment and real-browser checks remain pending. See [release notes](RELEASE-0.4.93M.md).
+
+## 0.4.93l — Searchable equipment dropdowns
+
+Model and instrumented DOM tests cover search ranking, inline completion, dropdown browsing, native value synchronization and keyboard interactions. Real-browser verification remains pending. See [release notes](RELEASE-0.4.93L.md).
+
+## 0.4.93k — Music equipment and export refinement
+
+Regression tests cover theme colors, fixed enchant lines, Brooch facts and offline icon, rate limits, non-stacking and music calculator import. Real-browser validation remains manual. See [release notes](RELEASE-0.4.93K.md).
+
+## 0.4.93j — Offline equipment PNG export
+
+Regression tests cover full sets with titles, individual title exports, custom equipment, recommendations, embedded PNG integrity and download wiring. Actual browser download validation remains manual.
+
+## 0.4.93i — Wings, sharing, calculator imports and Vault startup
+
+- The new integration test and equipment, storage, music, healing, offline and Vault regression tests pass using model and instrumented storage checks. Real-browser layout, download interaction and large-profile performance require manual validation.
+
+## 0.4.93h — Equipment progression and blessings
+
+- Model checks cover the staged upgrade roadmap, eligible enchant ranks, Shineseeker reforge inheritance, equipped toggle restoration, blessing names, and Echostone progression. Live visual validation remains pending if Chromium is unavailable.
+
+## 0.4.93g — Equipment goals
+
+- Automated checks exercise recommendations, source mappings, gold input and adjustment, shared dungeon counters, Purification and Chronicle enhancement sources, Brí Leith price tiers and estimated net, Thursday and daylight-saving boundary handling, persistence, and clearing the goal after celebration. Live browser smoke validation is pending where Chromium is unavailable.
+
+## 0.4.93f — Vault equipment preview
+
+- Preview model and placement tests cover empty and equipped states, shared gear, selection, escaped detail values, Echostones, and titles. Browser interaction and visual validation remain pending where Chromium is unavailable.
+
+## 0.4.93e — Equipment fixes
+
+- Model checks cover shared slot migration, enchant eligibility, weapon grade visibility, custom overrides, reforge cap, Echostone selection, and checkboxes.
+
+## 0.4.93d — Equipment refinement
+
+- Model checks cover tier caps and paired-hand splits, fixed Soul Liberator grades, Forest Ranger effects, and combined Bohemian listings. Browser visual validation remains pending.
+
+## 0.4.93c — Weaving Gloves icon
+
+- Item catalog, offline-cache, and PWA regressions pass; 208 local icons, with 14 unreleased entries retaining category fallback. Browser visual validation remains pending.
+
+## 0.4.93b — Equipment inventory icons
+
+- 207 unique PNG files fully decoded and checked for nonempty content; catalog-to-file and offline core checks pass, along with gear model and PWA regressions. Chromium is unavailable in this environment, so live browser verification is pending.
+
+## 0.4.93a — Equipment catalog audit
+
+- Corrected duplicate and invalid entries, added requested gear and unreleased KR equipment/enchant selections.
+
+## 0.4.93 — Equipment loadout tests
+
+- Model and service worker tests pass. The browser smoke test requires a functioning Chromium executable; visual validation remains pending.
+
+## 0.4.93 — Navigation
+
+- PASS: all 128 local release validation commands; final staging and focused regression reruns. Physical-device and live-browser rendering tests not performed.
+
+## 0.4.92c — Maintenance
+
+- PASS: all 127 local release validation commands; final staging and focused regression reruns. Physical-device and live-browser rendering tests not performed.
+
+## 0.4.92b — Maintenance
+
+- PASS: all 126 local release validation commands; final staging and focused regression reruns. Physical-device and live-browser rendering tests not performed.
+
+## 0.4.92a — Arcana expedition hotfix
+
+- PASS: all 125 deployment commands, with final staging and focused reruns. Focused regression covers all ten Arcana checkpoint isolation, legacy and backup migration, shared achievement progress, smart traversal from both sides, Flame Burst movement interruption and relic labels. Physical-device playtesting not performed.
+
 ## 0.4.92 — Mythic relics
 
 - PASS: all 124 deployment commands (122 test commands plus Pages staging and file check), followed by final staging and focused reruns after additional echo and merchant adjustments. New focused coverage includes rarity curves across floors 1–100, deterministic unique cache schedules, all 10 Arcana inventories, carry and floor-memory restoration, compatible multi-line selection and representative combat paths. Physical-device and live-browser gameplay testing not performed.

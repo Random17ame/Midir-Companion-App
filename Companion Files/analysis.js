@@ -217,13 +217,39 @@ window.MIDIR_PERSONAL_TIMING=(()=>{
  function ordinary(c,start,end){
   return !c.interruptions.some(t=>t>start&&t<=end)&&!c.shifts.some(s=>s.end===s.start?s.start>=start&&s.start<=end:s.start<=end&&s.end>start);
  }
+ // Session-clock context for interval cards. Keep each boss form separate;
+ // never extrapolate HP across a different entity or missing sample.
+ function intervalContext(r,p,a){
+  const validHp=h=>finite(h.time)&&finite(h.currentHp)&&finite(h.maxHp)&&Number(h.maxHp)>0;
+  const samples=rows=>(rows||[]).filter(h=>finite(h.time)&&(validHp(h)||h.source==='disappear')).map(h=>({t:Number(h.time),hp:h.source==='disappear'?null:100*Number(h.currentHp)/Number(h.maxHp)})).sort((x,y)=>x.t-y.t);
+  const hpAt=(rows,t)=>{let lo=0,hi=rows.length;while(lo<hi){const m=(lo+hi)>>1;if(rows[m].t<=t)lo=m+1;else hi=m}return rows[lo-1]?.hp??null};
+  const targets=new Set((a.targetIds||[]).map(String));
+  const bosses=(r.targets||[]).filter(t=>targets.has(String(t.entityId))).map(t=>({name:String(t.name||'Boss'),id:String(t.entityId),from:Math.max(a.start,finite(t.firstSeen)?Number(t.firstSeen):a.start),to:Math.min(a.end,finite(t.lastSeen)?Number(t.lastSeen)+.999:a.end),hp:samples(t.hp).filter(h=>h.t>=a.start)}));
+  const playerHp=samples(p.health?.hp?.length?p.health.hp:(r.targets||[]).find(t=>String(t.entityId)===String(p.entityId))?.hp).filter(h=>h.t>=a.start||h.hp>0);
+  const effectNames={'1':'Deadly','5':'Crystallization','4':'Silence','266':'Stun','603':'Stun','464':'Frozen','465':'Frozen','327':'Sleeping Wool','70':'Blindness'};
+  const statuses=(p.conditions||[]).filter(c=>effectNames[conditionId(c)]&&finite(c.start)&&finite(c.end)&&Number(c.end)>Number(c.start)).map(c=>({id:effectNames[conditionId(c)],start:Number(c.start),end:Number(c.end)}));
+  const life=[...(p.deathTimes||[]).filter(finite).map(t=>({t:Number(t),dead:true})),...(p.reviveTimes||[]).filter(finite).map(t=>({t:Number(t),dead:false}))].filter(x=>x.t>=a.start&&x.t<a.end).sort((x,y)=>x.t-y.t||Number(y.dead)-Number(x.dead));
+  let dead=null;for(const x of life){if(x.dead&&dead===null)dead=x.t;else if(!x.dead&&dead!==null){statuses.push({id:'Dead',start:dead,end:x.t});dead=null}}if(dead!==null)statuses.push({id:'Dead',start:dead,end:a.end});
+  for(let i=0;i<playerHp.length;i++){const h=playerHp[i];if(h.hp!==null&&h.hp<0&&h.t>=a.start)statuses.push({id:'Deadly',start:h.t,end:Math.min(playerHp[i+1]?.t??a.end,life.find(x=>x.t>h.t)?.t??a.end)})}
+  const personalHpAt=t=>{const event=life.filter(x=>x.t<=t).at(-1);if(event?.dead)return 0;let rows=playerHp;if(event)rows=rows.filter(h=>h.t>=event.t);return hpAt(rows,t)};
+  return (start,end)=>{
+   const hp=bosses.filter(b=>b.from<end&&b.to>=start).map(b=>({name:b.name,id:b.id,start:hpAt(b.hp,Math.max(b.from,start)),end:hpAt(b.hp,Math.min(b.to,end))})).filter(b=>b.start!==null||b.end!==null);
+   const effects=[];
+   for(const id of ['Dead',...new Set(Object.values(effectNames))]){
+    const ranges=statuses.filter(c=>c.id===id&&c.start<end&&c.end>start).map(c=>({start:Math.max(start,c.start),end:Math.min(end,c.end)})).sort((x,y)=>x.start-y.start);
+    const merged=[];for(const c of ranges){const last=merged.at(-1);if(last&&c.start<=last.end)last.end=Math.max(last.end,c.end);else merged.push(c);}
+    if(merged.length)effects.push({id,seconds:merged.reduce((n,c)=>n+c.end-c.start,0),ranges:merged.map(c=>({start:c.start-a.start,end:c.end-a.start}))});
+   }
+   return {bossHp:hp,playerHp:{start:personalHpAt(start),end:personalHpAt(end)},statuses:effects};
+  };
+ }
  function attempt(r,p,a,floors,eligible=()=>true){
   const S=window.MIDIR_SKILL_USES;if(!S||!p||!(a.end>a.start))return [];
   const pid=String(p.entityId),names=S.namesFor(r),known=new Map(),lookup=new Map(Object.entries(floors||{}).map(([k,v])=>[canon(k),Number(v)]));
   for(const bucket of p.damageEvents||[])for(const sk of bucket.skills||[])if(sk.name&&sk.skillId!=null&&!names.has(String(sk.skillId)))names.set(String(sk.skillId),String(sk.name));
   for(const h of r.damageHitEvents||[])if(h.skillName&&h.skillId!=null&&!names.has(String(h.skillId)))names.set(String(h.skillId),String(h.skillName));
   for(const [id,name] of names){const base=S.ruleFor(id,name),value=lookup.has(canon(name))?lookup.get(canon(name)):base.cooldown;
-   if(Number.isFinite(value)&&value>=0&&eligible(name,value))known.set(String(id),{name:String(name).replace(/^(Act [1-7]:.*)\s+AI$/i,'$1'),floor:value,held:value===0});
+   if(Number.isFinite(value)&&value>=0&&eligible(name,value))known.set(String(id),{name:String(name).replace(/^(Act [1-7]:.*)\s+AI$/i,'$1'),floor:value,held:false});
   }
   // Time Shift's action can be present even when it is not in the cooldown catalogue.
   const included=id=>known.has(String(id))||String(id)==='58005';
@@ -241,12 +267,25 @@ window.MIDIR_PERSONAL_TIMING=(()=>{
   }}
   // Rules use the positive minimum from the existing catalogue; it is a
   // plausibility floor and not itself the player's personal reference.
-  const rules=Object.fromEntries([...known].map(([id,k])=>[id,{cooldown:k.floor}]));
+  // Magnum Shot hits once per target; its old 2-hit grouping can swallow
+  // consecutive shots on the same boss. Collapse only simultaneous splash
+  // hits in this timing view, not successive hits on the primary target.
+  const magIds=new Set([...known].filter(([,k])=>canon(k.name)==='magnum shot').map(([id])=>id));
+  const magLast=new Map();
+  hits=hits.sort((x,y)=>x.relativeMs-y.relativeMs).filter(h=>{
+   const id=String(h.skillId);if(!magIds.has(id))return true;
+   const previous=magLast.get(id),time=Number(h.relativeMs);
+   if(previous&&time-previous.time<=75&&String(h.targetId)!==previous.target)return false;
+   magLast.set(id,{time,target:String(h.targetId)});return true;
+  });
+  const rules=Object.fromEntries([...known].map(([id,k])=>[id,{cooldown:k.floor,...(magIds.has(id)?{maxHits:1}:{})}]));
   const resets=(p.conditions||[]).filter(c=>['487','428'].includes(conditionId(c))&&finite(c.start)).map(c=>Number(c.start));
   const reduced={...r,players:[{...p,skills:[...(p.skills||[]),...[...known].map(([id,k])=>({skillId:id,name:k.name}))]}],skillUseEvents:events,skillObservations:observations,damageHitEvents:hits,
    targets:(r.targets||[]).filter(t=>a.targetIds?.map(String).includes(String(t.entityId))).map(t=>({...t,conditions:(t.conditions||[]).filter(c=>String(c.attackerId)===pid&&finite(c.start)&&within(Number(c.start)*1000))}))};
   const uses=S.recognize(reduced,pid,{start:a.start,end:a.end,rules,resetTimes:resets});
-  const cut=cuts(p,a,r,uses),rows=new Map();
+  const cut=cuts(p,a,r,uses),rows=new Map(),limits=intervalContext(r,p,a);
+  const interval=(start,end)=>({start:start-a.start,end:end-a.start,seconds:end-start,baseline:ordinary(cut,start,end),...limits(start,end)});
+  const shifted=(start,end)=>cut.shifts.some(x=>x.end===x.start?x.start>=start&&x.start<=end:x.start<=end&&x.end>start);
   for(const u of uses){const k=known.get(String(u.skillId));if(!k)continue;const at=u.relativeMs/1000;if(at<a.start||at>=a.end)continue;
    const id=canon(k.name);if(!rows.has(id))rows.set(id,{id,skillId:String(u.skillId),name:k.name,floor:k.floor,held:k.held,times:[]});
    rows.get(id).times.push(at);
@@ -254,10 +293,10 @@ window.MIDIR_PERSONAL_TIMING=(()=>{
   const result=[...rows.values()].map(row=>{
    const times=[...new Set(row.times)].sort((x,y)=>x-y),intervals=[];
    for(let i=1;i<times.length;i++){const start=times[i-1],end=times[i],seconds=end-start;
-    if(row.held||seconds+0.15<row.floor||!ordinary(cut,start,end))continue;
-    intervals.push({start:start-a.start,end:end-a.start,seconds});
+    if(seconds<.1||seconds+0.15<row.floor||shifted(start,end))continue;
+    intervals.push(interval(start,end));
    }
-   return {...row,times:times.map(t=>t-a.start),intervals,best:intervals.length?Math.min(...intervals.map(x=>x.seconds)):null};
+   return {...row,times:times.map(t=>t-a.start),intervals,best:intervals.some(x=>x.baseline)?Math.min(...intervals.filter(x=>x.baseline).map(x=>x.seconds)):null};
   });
   // Compare consecutive rotation actions only. No global speed/Ping target:
   // the personal reference is the fastest occurrence of the same ordered pair.
@@ -265,18 +304,18 @@ window.MIDIR_PERSONAL_TIMING=(()=>{
   const links=new Map();
   for(let i=1;i<sequence.length;i++){
    const from=sequence[i-1],to=sequence[i],seconds=to.t-from.t;
-   if(seconds<.1||!ordinary(cut,from.t+a.start,to.t+a.start))continue;
+   if(seconds<.1||shifted(from.t+a.start,to.t+a.start))continue;
    // Simultaneous actions cannot be ordered reliably.
    if((i>1&&from.t-sequence[i-2].t<.1)||(i+1<sequence.length&&sequence[i+1].t-to.t<.1))continue;
    const id=from.id+' → '+to.id;if(!links.has(id))links.set(id,{id,name:from.name+' → '+to.name,intervals:[]});
-   links.get(id).intervals.push({start:from.t,end:to.t,seconds});
+   links.get(id).intervals.push(interval(from.t+a.start,to.t+a.start));
   }
-  result.transitions=[...links.values()].map(x=>({...x,best:Math.min(...x.intervals.map(v=>v.seconds))}));
+  result.transitions=[...links.values()].map(x=>({...x,best:x.intervals.some(v=>v.baseline)?Math.min(...x.intervals.filter(v=>v.baseline).map(v=>v.seconds)):null}));
   return result;
  }
  function merge(best,rows){for(const row of rows)if(finite(row.best)&&(!best.has(row.id)||row.best<best.get(row.id)))best.set(row.id,row.best);return best;}
  function compare(rows,best,threshold=2){return rows.map(row=>{
-  const reference=best.get(row.id)??null,late=reference===null||row.held?[]:row.intervals.filter(g=>g.seconds-reference>threshold+1e-7);
+  const reference=best.get(row.id)??null,late=reference===null?[]:row.intervals.filter(g=>g.seconds-reference>threshold+1e-7);
   return {...row,reference,late};
  }).sort((a,b)=>b.late.length-a.late.length||(b.times?.length||b.intervals.length)-(a.times?.length||a.intervals.length)||a.name.localeCompare(b.name));}
  function shiftUsed(r,p,a){
@@ -460,27 +499,59 @@ window.MIDIR_DEBUFF_TIMELINE=(()=>{
  // Race names are supplied by Midir for pet damage; use only the matching
  // family on the same boss near the effect's application. Never assign a
  // generic summon hit or choose between competing owners.
- const petFamilies={211:/bone dragon/i,912:/purrling/i,913:/purrling/i,392:/mir dragon/i,504:/ceraunus/i,1138:/bunbun/i,716:/foxyquinn/i,598:/^(?:.*kart|saber x|white knight x|dark knight x|lodi infernal)$/i};
- const knownPetRaces={490380:'Tabby Purrling',490384:'Persevering Tabby Purrling',490253:'Ceraunus',490390:'Frostblossom Young Ceraunus',490431:'Soft Bunbun',490432:'Carrot Bunbun',490433:'Kerchief Bunbun',490434:'Clover Bunbun',490287:'Saber X',490288:'Mart Kart',490290:'White Knight X',490291:'Dark Knight X'};
+ const petFamilies={211:/bone dragon/i,912:/purrling/i,913:/purrling/i,392:/mir dragon/i,504:/ceraunus/i,1138:/bunbun/i,716:/foxyquin/i,598:/^(?:.*kart|saber x|white knight x|dark knight x|lodi infernal)(?: \(event\))?$/i};
+ const knownPetRaces={"430512":"Bone Dragon","430519":"Bone Dragon (Event)","430520":"Bone Dragon (Event)","490105":"Mir Dragon","490115":"Mir Dragon","490203":"Milky Way Bone Dragon","490211":"Fantasia Bone Dragon","490220":"Milky Way Bone Dragon (Event)","490248":"Bone Dragon (30 Days)","490253":"Ceraunus","490254":"Red Eye Ceraunus","490263":"Bone Dragon (Master Plan)","490271":"Bone Dragon (Rental)","490281":"Bone Dragon (30 Days)","490282":"Golden Ceraunus","490284":"Bone Dragon","490287":"Saber X","490288":"Mart Kart","490289":"Lodi Infernal","490290":"White Knight X","490291":"Dark Knight X","490292":"Practice Kart","490308":"Young Ceraunus","490319":"Bone Dragon (90 Days)","490321":"Support Mir Dragon","490323":"Support Bone Dragon","490345":"Lively Forest Foxyquin","490346":"Haughty Arctic Foxyquin","490347":"Calm Desert Foxyquin","490363":"Ceraunus (Event)","490367":"Ceraunus (Event)","490368":"Ceraunus (90 Days)","490373":"Ceraunus (Event)","490379":"Ceraunus (Event)","490380":"Tabby Purrling","490381":"Tabby Purrling","490382":"Siamese Purrling","490383":"Siamese Purrling","490384":"Persevering Tabby Purrling","490385":"Persevering Tabby Purrling","490386":"Perspicacious Siamese Purrling","490387":"Perspicacious Siamese Purrling","490389":"Frostblossom Mir Dragon","490390":"Frostblossom Young Ceraunus","490411":"Tabby Purrling","490412":"Tabby Purrling","490413":"Siamese Purrling","490414":"Siamese Purrling","490431":"Soft Bunbun","490432":"Carrot Bunbun","490433":"Kerchief Bunbun","490434":"Clover Bunbun","490442":"Bunbun's Cookie Cart","490508":"Chef Purrling","490509":"Chef Purrling","491001":"Ceraunus (Event)","491012":"Saber X (Event)","491013":"Mart Kart (Event)","491014":"Lodi Infernal (Event)","491015":"White Knight X (Event)","491016":"Dark Knight X (Event)","491017":"Practice Kart (Event)"};
  // Owners are resolved by exact entity identity, never by display name.
  // Duplicates and conflicting owners are blocked rather than overwritten.
  function ownedIndex(r){
   const out=new Map();if(r.ownedEntitiesSchemaVersion!==1||r.ownedEntityEvidence!=='recorded')return out;
   for(const e of r.ownedEntities||[]){
    const key=id(e.entityId);if(!key)continue;
-   if(out.has(key)){out.set(key,null);continue;}
-   const primary=id(e.ownerId),secondary=id(e.secondaryOwnerId);
-   out.set(key,e.ownershipAmbiguous!==false||!primary||secondary&&secondary!==primary?null:{...e,ownerId:primary});
+   const primary=id(e.ownerId),secondary=id(e.secondaryOwnerId),valid=e.ownershipAmbiguous===false&&(!secondary||secondary===primary);
+   const entry=valid?{...e,ownerId:primary}:null;
+   if(out.has(key)){
+    const old=out.get(key);
+    if(!old||!entry||old.ownerId!==entry.ownerId||old.raceId!==entry.raceId||old.raceName!==entry.raceName){out.set(key,null);continue;}
+    out.set(key,{...old,name:old.name||entry.name,firstObservedAt:Math.min(...[old.firstObservedAt,entry.firstObservedAt].filter(finite).map(Number)),lastObservedAt:Math.max(...[old.lastObservedAt,entry.lastObservedAt].filter(finite).map(Number))});continue;
+   }
+   out.set(key,entry);
   }
   return out;
  }
+ // A matching pet appearance near a condition is useful even when no hit
+ // was exported. An unnamed friend-summon pet can be linked to a uniquely
+ // owned named pet appearing in the same short window. Never override a
+ // conflicting owner or an explicitly different source.
+ function summonSources(owned,roster){
+  const entries=[...owned.entries()].filter(([,e])=>e&&finite(e.firstObservedAt)&&(e.entityType===2||e.entityType==null&&e.raceName));
+  const named=entries.filter(([,e])=>e.name&&roster.has(e.ownerId));
+  return entries.flatMap(([key,e])=>{
+   const at=Number(e.firstObservedAt),race=e.raceName||knownPetRaces[e.raceId]||'';
+   let actor=e.ownerId,kind='appearance';
+   if(!actor&&!e.name){
+    const near=named.filter(([k,n])=>k!==key&&Math.abs(Number(n.firstObservedAt)-at)<=4),owners=new Set(near.map(([,n])=>n.ownerId));
+    if(owners.size===1){actor=[...owners][0];kind='friend-summon';}
+   }
+   return roster.has(actor)?[{actor,start:at,sourceId:key,sourceName:e.name||'',sourceRace:race,sourceRaceId:e.raceId??null,sourceKind:kind}]:[];
+  });
+ }
+ function summonOwner(c,summons,owned,roster){
+  const family=petFamilies[c.status];if(!family)return null;
+  const keys=[...new Set([c.attacker&&!roster.has(c.attacker)?c.attacker:null,c.status===598||!c.attacker&&owned.has(c.meta.sourceId)?c.meta.sourceId:null].filter(Boolean))];
+  if(keys.length>1||keys.some(k=>owned.has(k)&&!owned.get(k)))return null;
+  const candidates=summons.filter(s=>Math.abs(s.start-c.start)<=6&&(!keys.length||!owned.has(keys[0])?family.test(s.sourceRace):s.sourceId===keys[0])&&(!c.meta.playerId||c.meta.playerId===s.actor||c.meta.playerId===s.sourceId));
+  if(new Set(candidates.map(s=>s.actor)).size!==1)return null;
+  if(candidates.length===1){const {start,...source}=candidates[0];return source;}
+  return {actor:candidates[0].actor,sourceKind:'appearance'};
+ }
  function ownedSource(c,owned,roster){
   // MCEOO is the source entity on Kart Bomb, including null attacker IDs.
-  const sources=[...new Set([c.attacker&&!roster.has(c.attacker)?c.attacker:null,c.status===598?c.meta.sourceId:null].filter(Boolean))];
+  const sources=[...new Set([c.attacker&&!roster.has(c.attacker)?c.attacker:null,c.status===598||petFamilies[c.status]&&!c.attacker&&owned.has(c.meta.sourceId)?c.meta.sourceId:null].filter(Boolean))];
   if(sources.length>1)return {blocked:true};
   const key=sources[0];if(!key||!owned.has(key))return null;
   const entry=owned.get(key);
-  if(!entry||!roster.has(entry.ownerId)||c.meta.playerId&&c.meta.playerId!==entry.ownerId&&c.meta.playerId!==key)return {blocked:true};
+  if(!entry||entry.ownerId&&!roster.has(entry.ownerId)||c.meta.playerId&&entry.ownerId&&c.meta.playerId!==entry.ownerId&&c.meta.playerId!==key)return {blocked:true};
+  if(!entry.ownerId)return null;
   return {actor:entry.ownerId,sourceId:key,sourceName:entry.name||'',sourceRace:entry.raceName||'',sourceRaceId:entry.raceId??null,sourceKind:'entity'};
  }
  function petOwner(c,hits,roster,owned){
@@ -490,10 +561,10 @@ window.MIDIR_DEBUFF_TIMELINE=(()=>{
    if(id(h.targetId)!==c.target||Math.abs(h.relativeMs/1000-c.start)>6)continue;
    const key=id(h.petEntityId),entry=key&&owned.get(key),player=id(h.playerId),hitOwner=id(h.petOwnerId);
    // Inconsistent or ambiguous entity data cannot be repaired by proximity.
-   if(key&&owned.has(key)&&!entry||hitOwner&&hitOwner!==player||entry&&entry.ownerId!==player)continue;
+   if(key&&owned.has(key)&&!entry||hitOwner&&hitOwner!==player||entry?.ownerId&&entry.ownerId!==player)continue;
    if(c.attacker&&!roster.has(c.attacker)&&key&&c.attacker!==key||c.status===598&&c.meta.sourceId&&key&&c.meta.sourceId!==key)continue;
    if(owned.size&&(c.attacker&&!roster.has(c.attacker)||c.status===598&&c.meta.sourceId)&&!key)continue;
-   const race=entry?.raceName||h.petName||knownPetRaces[h.petRaceId]||'';
+   const race=entry?.raceName||knownPetRaces[entry?.raceId]||h.petName||knownPetRaces[h.petRaceId]||'';
    if(!family.test(race)||!roster.has(player)||h.petRaceId==null&&!entry&&!key)continue;
    candidates.push({actor:player,sourceId:key,sourceName:entry?.name||h.petEntityName||'',sourceRace:race,sourceRaceId:entry?.raceId??h.petRaceId??null,sourceKind:'damage'});
   }
@@ -507,15 +578,15 @@ window.MIDIR_DEBUFF_TIMELINE=(()=>{
  // A qualifying fresh damage burst is one action for a particular pet and
  // boss. Ten seconds of same-pet silence separates bursts; ordinary tightly
  // spaced multihits cannot become separate summon refreshes. No new coverage
- // is inferred. Exact source identity is required for added refresh markers.
+ // is inferred. Exact pet identity is preferred; older pet-race hits retain the recorded owner.
  function petBursts(hits,owned,roster){
   const groups=new Map();
   for(const h of hits){
    const key=id(h.petEntityId),target=id(h.targetId),actor=id(h.playerId),hitOwner=id(h.petOwnerId),entry=key&&owned.get(key);
-   if(!key||!target||!roster.has(actor)||!finite(h.relativeMs)||!hitOwner&&!entry||hitOwner&&hitOwner!==actor||owned.has(key)&&(!entry||entry.ownerId!==actor))continue;
-   const race=entry?.raceName||h.petName||knownPetRaces[h.petRaceId]||'';
+   if(!target||!roster.has(actor)||!finite(h.relativeMs)||(!key&&h.petRaceId==null)||key&&!hitOwner&&!entry&&h.petRaceId==null||hitOwner&&hitOwner!==actor||key&&owned.has(key)&&(!entry||entry.ownerId&&entry.ownerId!==actor))continue;
+   const race=entry?.raceName||knownPetRaces[entry?.raceId]||h.petName||knownPetRaces[h.petRaceId]||'';
    if(!race)continue;
-   const groupKey=JSON.stringify([key,target,actor]);
+   const groupKey=JSON.stringify([key||('race:'+String(h.petRaceId??race)),target,actor]);
    if(!groups.has(groupKey))groups.set(groupKey,{target,actor,sourceId:key,sourceName:entry?.name||h.petEntityName||'',sourceRace:race,sourceRaceId:entry?.raceId??h.petRaceId??null,sourceKind:'damage-refresh',times:[]});
    groups.get(groupKey).times.push(Number(h.relativeMs)/1000);
   }
@@ -574,7 +645,7 @@ window.MIDIR_DEBUFF_TIMELINE=(()=>{
   const skills=new Set(lanes.flatMap(l=>l.skills));for(const c of raw)if(c.meta.skillId)skills.add(c.meta.skillId);
   const partial=window.MIDIR_ANALYSIS.partialParty(r),index=partial?new Map():buildCandidates(r,roster,skills,targets);
   const hits=(r.damageHitEvents||[]).filter(h=>targets.has(id(h.targetId))&&finite(h.relativeMs)&&Number(h.damage)>0);
-  const selected=id(p?.entityId),owned=ownedIndex(r);
+  const selected=id(p?.entityId),owned=ownedIndex(r),summons=summonSources(owned,roster);
   for(const c of raw){
    const lane=lanes.find(l=>l.id===c.category);
    let actor=roster.has(c.attacker)?c.attacker:null,skill=c.meta.skillId||(c.status===426?27010:null);
@@ -601,10 +672,18 @@ window.MIDIR_DEBUFF_TIMELINE=(()=>{
    if(!partial&&!actor&&!source?.blocked&&!c.meta.playerId&&petFamilies[c.status]){
     source=petOwner(c,hits,roster,owned);if(source)actor=source.actor;
    }
+   if(!actor&&!source?.blocked&&petFamilies[c.status]&&!partial){source=summonOwner(c,summons,owned,roster);if(source)actor=source.actor;}
    if(source?.actor===actor)c.source=source;
    let peel=null;
    if(!partial&&!actor&&!c.attacker&&!c.meta.playerId&&c.category==='peel'){peel=peelSource(r,c,hits,roster);if(peel){actor=peel.actor;skill=peel.skillId;}}
    c.actor=actor;c.skillId=skill;c.skill=peel?.skill||(skill?skillLabels[skill]||names.get(String(skill))||effectLabels[c.status]:effectLabels[c.status]);
+  }
+  // Physical/magic protection shred often arrive a few seconds apart.
+  // Transfer the specific source only across a unique nearby companion effect.
+  for(const c of raw.filter(x=>x.category==='peel'&&!x.actor&&!x.attacker&&!x.meta.playerId)){
+   const partners=raw.filter(x=>x.category==='peel'&&x.target===c.target&&x.status!==c.status&&x.actor&&Math.abs(x.start-c.start)<=4&&x.end!==null&&c.end!==null&&Math.min(x.end,c.end)>=Math.max(x.start,c.start));
+   if(new Set(partners.map(x=>x.actor)).size!==1)continue;
+   const near=partners.sort((x,y)=>Math.abs(x.start-c.start)-Math.abs(y.start-c.start))[0];c.actor=near.actor;c.skillId=near.skillId;c.skill=near.skill;
   }
   // Fortification is an exact boss condition, not an extra uptime lane.
   // Reversal is equivalent evidence when an older report omits Fortification;
@@ -633,7 +712,7 @@ window.MIDIR_DEBUFF_TIMELINE=(()=>{
     // The dedicated Death Mark and its general effect, or the two peel
     // conditions, may arrive one coarse second apart. Merge only companion
     // status IDs, never two refreshes of the same status.
-    if(!prev&&(l.id==='peel'||l.id==='amplification'&&c.skillId===27010))prev=events.findLast(e=>e.target===c.target&&!e.statuses.includes(c.status)&&e.end!==null&&e.end>=c.start&&(l.id==='peel'?c.start-e.start<=3&&(!e.actor||!c.actor||e.actor===c.actor)&&(!e.attacker||!c.attacker||e.attacker===c.attacker):c.start-e.start<=1&&e.actor===c.actor&&e.attacker===c.attacker&&e.skillId===c.skillId));
+    if(!prev&&(l.id==='peel'||l.id==='amplification'&&c.skillId===27010))prev=events.findLast(e=>e.target===c.target&&!e.statuses.includes(c.status)&&e.end!==null&&e.end>=c.start&&(l.id==='peel'?c.start-e.start<=4&&(!e.actor||!c.actor||e.actor===c.actor)&&(!e.attacker||!c.attacker||e.attacker===c.attacker):c.start-e.start<=1&&e.actor===c.actor&&e.attacker===c.attacker&&e.skillId===c.skillId));
     if(prev){if(l.id==='peel'&&!prev.actor&&c.actor){prev.actor=c.actor;prev.player=String(roster.get(c.actor).name||'');prev.personal=c.actor===selected;prev.skillId=c.skillId;prev.skill=c.skill;}if(!prev.statuses.includes(c.status))prev.statuses.push(c.status);if(c.end!==null)prev.end=prev.end===null?c.end:Math.max(prev.end,c.end);continue;}
     const carry=c.start<a.start||c.start<c.from;
     const refresh=!carry&&entries.some(x=>x.target===c.target&&x.start<c.start&&x.end!==null&&x.end>=c.start&& (l.id!=='peel'||x.status===c.status));
@@ -652,8 +731,16 @@ window.MIDIR_DEBUFF_TIMELINE=(()=>{
      const active=eligible.sort((x,y)=>Number(y.source?.sourceId===b.sourceId)-Number(x.source?.sourceId===b.sourceId)||y.start-x.start)[0];
      // If an application/refresh already records this burst, it is not a new
      // action. A different explicit source can have its own follow-up marker.
-     if(events.some(e=>e.target===b.target&&Math.abs(e.start-b.start)<=6&&(!e.sourceId&&(!e.actor||e.actor===b.actor)||e.sourceId===b.sourceId)))continue;
+     if(events.some(e=>e.target===b.target&&Math.abs(e.start-b.start)<=6&&((!e.sourceId||!b.sourceId)&&(!e.actor||e.actor===b.actor)||b.sourceId&&e.sourceId===b.sourceId)))continue;
      events.push({...b,time:b.start-a.start,end:null,attacker:b.sourceId,player:String(roster.get(b.actor).name||''),personal:b.actor===selected,skillId:null,skill:effectLabels[active.status],statuses:[active.status],targetName:active.targetName,kind:'refresh'});
+    }
+    if(!partial)for(const b of summons){
+     if(b.start<=a.start||b.start>=a.end||b.start<=0)continue;
+     const active=entries.filter(c=>c.start<b.start&&c.end!==null&&b.start<=c.end&&b.start>=c.from&&b.start<c.to&&petFamilies[c.status]?.test(b.sourceRace));
+     if(new Set(active.map(c=>c.target)).size!==1)continue;
+     const c=active.sort((x,y)=>y.start-x.start)[0];
+     if(events.some(e=>e.target===c.target&&Math.abs(e.start-b.start)<=6&&((!e.sourceId||!b.sourceId)&&(!e.actor||e.actor===b.actor)||b.sourceId&&e.sourceId===b.sourceId)))continue;
+     events.push({...b,target:c.target,time:b.start-a.start,end:null,attacker:b.sourceId,player:String(roster.get(b.actor).name||''),personal:b.actor===selected,skillId:null,skill:effectLabels[c.status],statuses:[c.status],targetName:c.targetName,kind:'refresh'});
     }
     events.sort((x,y)=>x.start-y.start);
    }

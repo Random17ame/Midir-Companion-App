@@ -16,7 +16,7 @@ with sync_playwright() as pw:
   for css in ['styles.css','theta-rhythm.css','vertrag-survival.css']:page.add_style_tag(content=(root/'Companion Files'/css).read_text())
   for src in scripts:page.add_script_tag(content=(root/'Companion Files'/src).read_text())
   page.locator('nav button[data-page="rotation"]').click()
-  page.locator('#rotation-lab-arcana').select_option('hs')
+  page.locator('[data-arcana-tab='+'hs'+']').click()
   page.locator('[data-act="hub:litany"]').click()
   assert page.locator('#hsl .hsl-board .hsl-gear-cell').count()==10
   assert not any('\uac00'<=c<='\ud7a3' for c in page.locator('#hsl').inner_text())

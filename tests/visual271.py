@@ -18,7 +18,7 @@ with sync_playwright() as p:
  page.set_content(str(soup))
  for css in ['styles.css','vertrag-survival.css']:page.add_style_tag(content=(folder/css).read_text())
  for src in scripts:page.add_script_tag(content=(folder/src).read_text())
- page.locator('nav button[data-page="rotation"]').click();page.locator('#rotation-lab-arcana').select_option('sg')
+ page.locator('nav button[data-page="rotation"]').click();page.locator('[data-arcana-tab='+'sg'+']').click()
  page.locator('[data-act="hub:vertrag"]').click();page.locator('[data-vt="launch"]').click()
  page.wait_for_timeout(900)
  page.locator('#vt-canvas').screenshot(path=str(root/'scale271-preview.png'))

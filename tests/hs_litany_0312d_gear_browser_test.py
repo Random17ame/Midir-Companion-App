@@ -18,7 +18,7 @@ with sync_playwright() as pw:
   for file in scripts:
    page.add_script_tag(content=(root/'Companion Files'/file).read_text())
   page.locator('nav button[data-page="rotation"]').click()
-  page.locator('#rotation-lab-arcana').select_option('hs')
+  page.locator('[data-arcana-tab='+'hs'+']').click()
   page.locator('[data-act="hub:litany"]').click()
   cells=page.locator('#hsl .hsl-board .hsl-gear-cell')
   assert cells.count()==10

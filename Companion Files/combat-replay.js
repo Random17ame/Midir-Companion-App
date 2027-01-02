@@ -426,6 +426,48 @@ function g3Player(model,p,i,t,arena){
  const from=halos.find(q=>q.id===prev?.id&&q.alive),previous=from?{x:from.x+Math.cos(Math.atan2(-from.y,-from.x)+(i%4-1.5)*.46)*18,y:from.y+Math.sin(Math.atan2(-from.y,-from.x)+(i%4-1.5)*.46)*18}:normal;
  return {point:t<w.activate?mix(normal,at,smooth((t-w.t)/4.6)):lead&&prev?mix(previous,at,smooth((t-depart)/Math.max(.001,next.t-depart))):at,target:q.id,moving:!!lead||t<w.activate};
 }
+// One navigation point per encounter mechanic, not per rush line or halo wave.
+function phaseMarkers(model){
+ const marks=[],duration=model.duration,forms=model.forms||[];
+ const add=(t,label,threshold)=>{if(Number.isFinite(t)&&t>=0&&t<duration)marks.push({t,label,threshold});};
+ const cross=(form,threshold)=>{
+  const samples=form.hp||[],fraction=threshold/100;
+  for(let i=1;i<samples.length;i++){
+   const h=samples[i],prev=samples[i-1];
+   // Do not invent a phase when the recording starts below its threshold,
+   // or when a sparse HP stream jumps over the entire mechanic.
+   if(h.t>=Math.max(0,form.t||0)&&prev.value>fraction+.001&&h.value<=fraction+.001&&h.value>=fraction-.025)return h.t;
+  }
+  return null;
+ };
+ if(model.gate===1){
+  const knuckle=forms.find(f=>f.race===7601),actual=[...(model.mechanics||[]),...(model.phases||[]).map(p=>({...p,kind:'giants'}))].sort((a,b)=>a.t-b.t);
+  const specs=[['minerals','Elevated Ground',85,35],['giants','Ancient Giants',70,25],['pizza','Pizza',55,15]];
+  for(const [kind,label,first,second] of specs){
+   const seen=new Set();
+   for(const p of actual.filter(p=>p.kind===kind)){
+    const form=forms[Math.max(0,upper(forms,p.t)-1)],hp=form?.hp[upper(form.hp,p.t)-1]?.value;
+    const threshold=(knuckle&&p.t>=knuckle.t||hp!=null&&hp<.5)?second:first;
+    if(!seen.has(threshold)){add(p.t,label,threshold);seen.add(threshold);}
+   }
+   for(const [race,threshold] of [[7600,first],[7601,second]])if(!seen.has(threshold)){
+    const form=forms.find(f=>f.race===race);if(form)add(cross(form,threshold),label,threshold);
+   }
+  }
+  if(knuckle&&knuckle.t>0)add(knuckle.t,'Knuckles',50);
+  else {const axe=forms.find(f=>f.race===7600);if(axe)add(cross(axe,50),'Knuckles',50);}
+ }else{
+  const form=forms[0],phases=model.gate===2?model.gate2Phases||[]:model.g3Phases||[];
+  const specs=model.gate===2?[[90,'Storm Rush'],[75,'Storm Rush'],[60,'Storm Rush'],[50,'Vortex'],[40,'Rush + Breath'],[20,'Rush + Breath']]:[[80,'Halo tethers'],[60,'Rotating halos'],[40,'Halo tethers'],[30,'Hit Check and Storm'],[25,'Combat Resumes'],[15,'Green Rooms']];
+  for(const [threshold,label] of specs){const p=phases.find(p=>p.threshold===threshold);add(p?.t??(form?cross(form,threshold):null),label,threshold);}
+ }
+ return marks.sort((a,b)=>a.t-b.t||b.threshold-a.threshold);
+}
+function adjacentPhase(markers,t,duration,direction){
+ const times=[...new Set([0,...markers.map(p=>p.t),duration])].sort((a,b)=>a-b);
+ // Slider values have centisecond resolution; avoid remaining on the same mark.
+ return direction<0?(times.findLast(v=>v<t-.015)??0):(times.find(v=>v>t+.015)??duration);
+}
 function build(r,a,{arcana=()=>null,icon=()=>null,me=null,debuffAnalysis=null}={}){
  if(!['bri-g1','bri-g2','bri-g3'].includes(a.group)||!(a.end>a.start)||a.group==='bri-g2'&&!(r.targets||[]).some(q=>Number(q.raceId)===7602&&a.targetIds.map(id).includes(id(q.entityId))))return null;
  const gate=a.group==='bri-g3'?3:a.group==='bri-g2'?2:1,duration=a.end-a.start,start=a.start,targets=new Set(a.targetIds.map(id)),within=h=>finite(h.relativeMs)&&h.relativeMs/1000>=start&&h.relativeMs/1000<=a.end,relative=h=>Number(h.relativeMs)/1000-start;
@@ -956,6 +998,8 @@ function mount(host,model,{tr=s=>s,valid=()=>true}={}){
  const A=g.MIDIR_VERTRAG_ARENA,B=g.MIDIR_BASTION_CORE,canvas=host.querySelector('canvas'),ctx=canvas.getContext('2d'),slider=host.querySelector('input[type=range]'),play=host.querySelector('[data-replay-play]'),speed=host.querySelector('select'),stamp=host.querySelector('[data-replay-time]'),hp=host.querySelector('[data-replay-hp]'),status=host.querySelector('[data-replay-status]'),bar=host.querySelector('[data-replay-hp-bar]'),formLabel=host.querySelector('[data-replay-form]'),debuffHud=host.querySelector('[data-replay-debuffs]'),overlay=host.querySelector('.combat-replay-overlay'),roster=[...host.querySelectorAll('[data-replay-player]')],zoomIn=host.querySelector('[data-replay-zoom-in]'),zoomOut=host.querySelector('[data-replay-zoom-out]'),resetView=host.querySelector('[data-replay-reset]');
  let t=0,playing=false,last=0,raf=0,disposed=false,paintAt=0,debuffKey='',view=null,lastScene=null,lastReserve=66,lastCam=null;
  const arena=model.gate===3?G3_ARENA:model.gate===2?G2_ARENA:A.ARENA;
+ const previous=host.querySelector('[data-replay-prev-phase]'),next=host.querySelector('[data-replay-next-phase]'),markers=phaseMarkers(model),markerButtons=[...host.querySelectorAll('[data-replay-marker]')],party=host.querySelector('.combat-replay-roster'),stage=host.querySelector('.combat-replay-stage');
+ if(party)party.open=canvas.clientWidth>=520;
  const pointers=new Map();let gesture=false;
  const maxDebuffs=Math.max(0,...Object.entries(model.debuffs?.tracks||{}).flatMap(([target,track])=>track.map(c=>debuffsAt(model,target,c.t).length)));
  if(model.gate===2){g.MIDIR_GATE2_ARENA?.preload();g.MIDIR_BRONTANAS_ART?.preload();g.MIDIR_BRONTANAS_VFX?.prewarm();}
@@ -965,6 +1009,8 @@ function mount(host,model,{tr=s=>s,valid=()=>true}={}){
  const cssWidth=Math.max(1,canvas.clientWidth),iconSize=cssWidth<480?19:23,perRow=Math.max(1,Math.floor((Math.min(cssWidth*.82,560)-20+3)/(iconSize+3))),maxRows=Math.ceil(maxDebuffs/perRow),stableHeight=50+(maxRows?maxRows*(iconSize+3)+3:0);
  const reserve=Math.min(canvas.height*.45,Math.max(66,(Math.max(overlay?.offsetHeight||0,stableHeight)+6)*canvas.width/cssWidth));
  lastScene=s;lastReserve=reserve;lastCam=replayCamera(s,canvas.width,canvas.height,arena,reserve,view);draw(ctx,s,canvas.width,canvas.height,A,B,reserve,view);slider.value=t;stamp.textContent=clock(t)+' / '+clock(model.duration);formLabel.textContent=['brontanas','midir'].includes(s.form)?'':s.form==='axe'?tr('Axe'):tr('Knuckles');const percent=s.hp===null?'—':(s.hp*100).toFixed(1)+'%';hp.textContent=percent;bar.style.width=(s.hp===null?0:s.hp*100)+'%';bar.parentElement.setAttribute('aria-valuetext',percent);if(s.hp===null)bar.parentElement.removeAttribute('aria-valuenow');else bar.parentElement.setAttribute('aria-valuenow',(s.hp*100).toFixed(1));
+ if(previous)previous.disabled=t<=.015;if(next)next.disabled=t>=model.duration-.015;
+ if(stage&&overlay)stage.style.setProperty('--replay-hud-height',overlay.offsetHeight+'px');
  if(status)status.textContent=s.g3?s.g3.threshold+'% · '+tr(s.g3.kind==='walls'?'Rotating halos':'Halo tethers')+(s.wave&&s.g3.kind==='tethers'?' · '+tr('Wave')+' '+(s.wave.index+1):''):s.g2&&t>=s.g2.t&&t<=s.g2.end?s.g2.threshold+'% · '+tr(s.g2.kind==='vortex'?'Vortex':s.g2.breath?'Rush + Breath':'Storm Rush'):s.g2&&s.g2.kind==='vortex'&&t<s.g2.t?tr('Approaching sanctuaries'):s.phase?tr('Ancient Giants'):s.mechanic?.kind==='minerals'?tr('Elevated Ground'):s.pizza?tr('Pizza')+' · '+s.pizza.wave+'/10'+(s.people.find(p=>p.lead)?' · '+tr('Pizza lead')+': '+s.people.find(p=>p.lead).name:''):'';
 };
  const setView=v=>{view=v;for(const button of roster)button.setAttribute('aria-pressed',String(v?.follow!=null&&button.dataset.replayPlayer===String(v.follow)));if(resetView)resetView.disabled=!v;repaint();};
@@ -985,7 +1031,11 @@ function mount(host,model,{tr=s=>s,valid=()=>true}={}){
  const loop=now=>{if(disposed||!host.isConnected||!valid()){dispose();return;}if(document.hidden)pause();if(playing){if(last)t=clamp(t+Math.min(.1,(now-last)/1000)*Number(speed.value),0,model.duration);last=now;if(t>=model.duration)pause();}if(!document.hidden&&now-paintAt>=1000/(playing?30:4)){repaint();paintAt=now;}raf=requestAnimationFrame(loop);};
  const dispose=()=>{disposed=true;cancelAnimationFrame(raf);pause();document.removeEventListener('visibilitychange',visibility);for(const [type,fn] of Object.entries(handlers))canvas.removeEventListener(type,fn);pointers.clear();};
  const visibility=()=>{if(document.hidden)pause();};
- if(resetView)resetView.disabled=true;slider.max=model.duration;slider.value=0;slider.oninput=()=>{t=Number(slider.value);last=0;repaint()};play.onclick=()=>{if(playing)pause();else{if(t>=model.duration)t=0;playing=true;last=0;play.textContent=tr('Pause');}};document.addEventListener('visibilitychange',visibility);repaint();raf=requestAnimationFrame(loop);return dispose;
+ const seek=value=>{t=clamp(value,0,model.duration);last=0;if(t>=model.duration)pause();repaint();};
+ if(previous)previous.onclick=()=>seek(adjacentPhase(markers,t,model.duration,-1));
+ if(next)next.onclick=()=>seek(adjacentPhase(markers,t,model.duration,1));
+ for(const button of markerButtons)if(button.dataset?.replayMarker!=null)button.onclick=()=>seek(Number(button.dataset.replayMarker));
+ if(resetView)resetView.disabled=true;slider.max=model.duration;slider.value=0;slider.oninput=()=>seek(Number(slider.value));play.onclick=()=>{if(playing)pause();else{if(t>=model.duration)t=0;playing=true;last=0;play.textContent=tr('Pause');}};document.addEventListener('visibilitychange',visibility);repaint();raf=requestAnimationFrame(loop);return dispose;
 }
-g.MIDIR_COMBAT_REPLAY=Object.freeze({build,layout,frame,replayCamera,replayManualCamera,replayPickPlayer,range,attacks,GIANT_INDEX,mount,draw,effectsAt,pizzaAt,buildDebuffs,debuffsAt,G2_ARENA,G3_ARENA,g2Contains,g2Hazards,g2BreathPoints,g3Phases,g3Geometry,wallAngle,wallMembership,wallSafePoint,healthAt,replayReachShape});
+g.MIDIR_COMBAT_REPLAY=Object.freeze({build,phaseMarkers,adjacentPhase,layout,frame,replayCamera,replayManualCamera,replayPickPlayer,range,attacks,GIANT_INDEX,mount,draw,effectsAt,pizzaAt,buildDebuffs,debuffsAt,G2_ARENA,G3_ARENA,g2Contains,g2Hazards,g2BreathPoints,g3Phases,g3Geometry,wallAngle,wallMembership,wallSafePoint,healthAt,replayReachShape});
 })(window);

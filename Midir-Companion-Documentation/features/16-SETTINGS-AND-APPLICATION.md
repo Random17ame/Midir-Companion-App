@@ -1,6 +1,6 @@
 # Settings, navigation and mobile app
 
-**Applies to:** Arcana Companion 0.4.92.
+**Applies to:** Arcana Companion 0.4.93m.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
@@ -11,7 +11,7 @@
 
 ## UI and localization
 
-- The version badge reads **Offline Companion 0.4.92** (localized in Korean and Spanish). Offline describes the application, not an edition or connection status; the version has no Draft suffix.
+- The version badge reads **Offline Companion 0.4.92d** (localized in Korean and Spanish). Offline describes the application, not an edition or connection status; the version has no Draft suffix.
 
 - Shared desktop/mobile visual palette with responsive layouts, menu controls and adjustable accessibility preferences including independent background and accent palettes, text size, reduced motion and tooltip timing.
 - **Appearance** provides 14 independently selectable accent colors and 14 main/background themes. Colors apply across the shell, panels, navigation, menus, forms, dialogs, equipment and simulator UI, including the Achievement Book and Trophy Case. Artwork, achievement rarity and meaningful combat/status colors remain distinct. Preferences are saved with the profile.
@@ -75,6 +75,10 @@ The installed application serves the version-consistent cached shell first. New 
 
 Loading and feature-retry placeholders identify the active destination (including named simulations), using the current language. Existing asynchronous navigation guards and progress controls remain unchanged.
 
+## Patch notes
+
+A muted Patch Notes button below Settings opens the offline history of published GitHub releases. A one-time three-second update notice links to this page; ordinary launches do not repeat it. Notes load on demand, while their asset is cached for offline use.
+
 ## Source references
 
 1. Application state, settings and mobile reader: [`app.js`](../../Companion%20Files/app.js), [`styles.css`](../../Companion%20Files/styles.css).
@@ -86,3 +90,4 @@ Loading and feature-retry placeholders identify the active destination (includin
 7. [Packed PNG resolver](../../Companion%20Files/icon-packed.js), [offline cache](../../service-worker.js).
 8. [Lightweight recording browser](../../tests/storage0330_library_test.js), [responsive fixture](../../tests/recording0330_library_browser_test.py), [full injected app](../../tests/recording0330_app_browser_test.py).
 9. [Feature loader](../../Companion%20Files/lazy-features.js), [mobile deferred-loading regression](../../tests/lazy0333_browser_test.py).
+10. [Patch Notes](../../Companion%20Files/patch-notes.js), [release history collector](../../tools/github-release-history.py).

@@ -1,0 +1,32 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+global.window=global;
+for(const f of ['gear-catalog','gear-item-icons','equipment-icons','reforge-data','echostone-talent-map','gear-loadouts'])require('../Companion Files/'+f+'.js');
+const g=MIDIR_GEAR,c=MIDIR_GEAR_CATALOG,p=g.normalize();
+const add=(type,name,slot,fields={})=>{const i={...g.blankItem(type),name,...fields};p.items.push(i);p.base.slots[slot]=i.id;return i;};
+const brooch=add('Accessory','Forget-me-not Blossom Brooch','accessory1',{prefix:'Fragrant',suffix:'Freesia'});
+assert.equal(c.items.find(x=>x.name===brooch.name).availability,'recurring');
+assert.equal(g.cleanItem(brooch).stats.def,4);assert.equal(g.cleanItem(brooch).stats.prot,3);
+assert.equal(MIDIR_GEAR_ITEM_ICONS[brooch.name].id,3100018);
+assert(g.enchantOptions(brooch,'prefix').some(x=>x.name==='Fragrant'));
+assert(!g.enchantOptions({...brooch,name:'Ancient Horned Ring'},'prefix').some(x=>x.name==='Fragrant'));
+assert(g.enchantOptions(brooch,'suffix').some(x=>x.name==='Freesia'&&x.stat==='Music Buff Duration'));
+add('Handgear','Seraphic Cantabile Bangle','hands');
+add('Bodywear',"Special Troubadour's Coat",'body');
+add('Footwear','Custom shoes','feet',{prefix:'Solo'});
+const echo=add('Blue Echostone','Blue Echostone','echo1',{reforges:[{name:'Musical Knowledge Inspiring Performance Rate',level:6}]});
+const rows=MIDIR_ECHOSTONE_TALENTS.pool('Blue',MIDIR_REFORGE_TABLE.reforge,MIDIR_REFORGE_TABLE.exclusive);
+for(const name of ['Musical Knowledge Inspiring Performance Rate','Musical Knowledge Excellent Performance Rate']){
+ const r=rows.find(x=>x.name===name);assert.equal(r.type,'Instruments');assert.equal(r.max,6);
+}
+assert.equal(g.cleanItem({...echo,reforges:[{name:'Musical Knowledge Inspiring Performance Rate',level:8}]}).reforges[0].level,6);
+const data=g.showcaseData(p,'base');
+assert(data.entries.find(e=>e.slot==='Footwear').lines.some(l=>l.includes('Music Buff Effect +2')));
+assert(data.entries.find(e=>e.slot==='Accessory 1').lines.some(l=>l.includes('Music Buff Duration +10')));
+assert(data.effects.some(e=>e.name.includes('(+5)')));assert(!data.effects.some(e=>e.name.includes('(+3)')));assert(data.effects.some(e=>e.name.includes('Enduring Melody')));
+const app=fs.readFileSync(require('path').join(__dirname,'../Companion Files/app.js'),'utf8'),lab={gearTabs:{version:5,nextId:1,active:'prior',tabs:[{id:'prior',name:'Original',slots:{},unassigned:{}}],items:{}}},cx={state:{musicBuffLab:lab},window:global,console,musicFieldDefs:[],musicDefaultInputs:{}};vm.createContext(cx);
+vm.runInContext(app.slice(app.indexOf('const MUSIC_ENCHANT_SLOTS='),app.indexOf('function musicGearPanel()'))+'\nthis.create=musicImportSnapshot;this.total=musicEnchantTotal;this.setStat=musicGearSetStat;this.rate=musicEchoReforgeRule;',cx);
+const imported=cx.create(g.loadoutSnapshot(p,'base'));lab.gearTabs.tabs.push(imported);lab.gearTabs.active=imported.id;
+const acc=lab.gearTabs.items[imported.slots['Accessory 1']];assert.equal(acc.prefix.roll,1);assert.equal(acc.suffix.name,'Freesia');assert.equal(acc.suffix.roll,0);assert.equal(cx.total(imported.id),3);assert.equal(cx.setStat('bo_damage',imported.id),5);assert.equal(cx.setStat('enduring_def',imported.id),3);assert.equal(lab.gearTabs.items[imported.slots['Blue Echostone']].reforges[0].level,6);
+assert.equal(cx.rate('musicInspiringRateReforge').max,6);
+console.log('PASS recurring event brooch, fixed enchants, instrument-scale rate awakenings, strongest set effects and Music Buff calculator import');

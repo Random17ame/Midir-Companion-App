@@ -1,6 +1,6 @@
 # Equipment simulators, upgrades and economy
 
-**Applies to:** Arcana Companion 0.4.92.
+**Applies to:** Arcana Companion 0.4.93m.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
@@ -47,6 +47,27 @@ Select equipment using the existing reforge item list (not Echostones), then **B
 - Equipment reforges and Murias blessings share one results panel and Save action. The Reforge and Bless action cards offer a switch only while an alternate tool or water is owned. Memory actions appear only when the respective consumable is owned.
 - A Memory Jewel consumes one jewel and rolls a new full reforge using the selected tool (including normal Dazzling tool consumption), then lets the player keep the entire original or new result. Murias blessings remain unchanged. Pending choices persist and prevent other equipment actions until resolved.
 - Memory Jewels cost 18 Chunks in Crom Bás Invaders or 450 Sigils in Theta Containment; these are provisional simulator prices. Brí Leith continues to offer Golden Water and Memory Scrolls, not Memory Jewels.
+
+## Owned equipment loadouts
+
+The Vault equipment planner tracks actual owned items independently of the simulators, using shared item identities and up to twenty additional talent/Arcana sets. Retained slots carry forward when switching; the secondary weapon pair remains common to all sets. See [the release notes](../RELEASE-0.4.93.md) for the catalog and current limitations.
+
+Item-specific inventory art appears locally in equipped slots, the owned equipment list, editor preview, and applicable recommendations. Clothing variants share a single listing and use a representative inventory icon; missing and unreleased icons use the category fallback. See [icon sources and coverage](../RELEASE-0.4.93B.md).
+
+
+## Equipment editor refinements
+
+Loadout tabs use talent skill icons. Equipment grade and grade bonus replace level/quality editing. Paired weapons and offhands divide the tier bonus equally, including Scythe and Astrology Orb; Soul Liberator is fixed at Masterwork and maximum bonus. Exact Perseus/Demolition grade subranges remain available for manual entry within their tier caps. Grade fields are weapon-only. Known set effects are item-driven and editable up to 10. Enchant and reforge dropdowns include custom overrides, reforge levels are capped at 25, and spirit weapon levels range from 1–100. Robes and wings share a slot; only wings are enchantable.
+
+The Vault displays an equipment preview directly below the Achievement Book. Its skill-icon tabs switch the same active loadout as the full editor, while hovering, focusing, or tapping equipment opens its recorded details. The Set up equipment / Edit equipment button opens the full editor.
+
+## Equipment goals
+
+The equipment goal card follows the Vault equipment preview. A player can select a recommended enchant, reforge, compatible gear alternative, or custom goal, enter a price and current gold, and use +1m or −1m to adjust savings. Source-specific run counts are tracked manually by dungeon for the current server week (Thursday 7 AM Pacific). The standard targets are 3 Glenn Bearna, 10 Crom Bás, and 21 Shineseekers, with a separate daily Shineseeker count; custom weekly targets are available for other sources. Completing a goal clears it and plays a brief celebration without recording past completions. Source mappings and recommendations are not exhaustive; no live market data is used.
+
+Purification (10/week) and Chronicle (5/week) support S Erg and protective special upgrade stone goals. Soul Liberator goals use an adjustable Brí Leith weekly target (five by default) with the corrected escalating NPC pass costs and estimated 1.3m check net; estimated net assumes one NPC pass per logged full clear and does not modify gold savings.
+
+The equipment goal roadmap follows the ordered stages in [0.4.93m release notes](../RELEASE-0.4.93H.md). The first outstanding stage appears in the editor; later goals remain manually selectable. An equipment checkbox represents currently equipped or unequipped, while unspecified slots retain their normal swap behavior. Equipment names are derived from the recorded blessing, enchants and Spirit status without altering base catalog identities.
 
 ## Source references
 

@@ -18,7 +18,7 @@ def page_for(browser, w=390, h=844, saved=None):
         p.add_style_tag(content=(root/'Companion Files'/name).read_text())
     for src in scripts:p.add_script_tag(content=(root/'Companion Files'/src).read_text())
     p.locator('nav button[data-page="rotation"]').click()
-    p.locator('#rotation-lab-arcana').select_option('hs')
+    p.locator('[data-arcana-tab='+'hs'+']').click()
     p.locator('button[data-act="hub:music-lie"]').click()
     assert not errors,errors
     return p,errors

@@ -50,7 +50,7 @@ with sync_playwright() as p:
   assert '1/5' in page.locator('.ogham-section-head').first.inner_text()
   page.locator('#ogham-arcana').select_option('ev')
   page.locator('[data-act="hub:home"]').first.click()
-  page.locator('#rotation-lab-arcana').select_option('ev')
+  page.locator('[data-arcana-tab='+'ev'+']').click()
   page.locator('[data-act="hub:reforge"]').first.click()
   assert page.locator('[data-ogham-ev-mode]').count()==3
   page.locator('[data-ogham-ev-mode="ogham"]').first.click()

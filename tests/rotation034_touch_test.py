@@ -20,7 +20,7 @@ with sync_playwright() as p:
    page.add_script_tag(content=code)
   page.add_style_tag(content=(root/'Companion Files/styles.css').read_text())
   page.locator('nav [data-page="rotation"]').click()
-  page.locator('#rotation-lab-arcana').select_option('as')
+  page.locator('[data-arcana-tab='+'as'+']').click()
   page.locator('[data-act="hub:craft"]').click()
   assert page.locator('.craft-hotbar [data-craft-key]').count()==24
   page.locator('#craft-drawer-toggle').click()

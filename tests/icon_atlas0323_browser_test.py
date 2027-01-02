@@ -36,14 +36,14 @@ with sync_playwright() as p:
    print('PASS',width,label,result['count'],'atlas icons',flush=True)
   page.locator('nav [data-page="debuff"]').click();check('Academy')
   page.locator('[data-act="acad-mode:rotation"]').click();check('Debuff opening')
-  page.locator('nav [data-page="rotation"]').click();page.locator('#rotation-lab-arcana').select_option('as')
+  page.locator('nav [data-page="rotation"]').click();page.locator('[data-arcana-tab='+'as'+']').click()
   page.locator('[data-act="hub:craft"]').click();page.locator('#craft-drawer-toggle').click();check('Rotation Crafter')
-  page.locator('[data-act="hub:home"]').click();page.locator('#rotation-lab-arcana').select_option('sg');page.locator('[data-act="hub:oath"]').click()
+  page.locator('[data-act="hub:home"]').click();page.locator('[data-arcana-tab='+'sg'+']').click();page.locator('[data-act="hub:oath"]').click()
   # SG checklist may start on the snapshot or planning page. Inspect existing DOM for atlas URLs.
   if page.locator('[data-act="sg-stats-later"]').count():page.locator('[data-act="sg-stats-later"]').click()
   page.locator('[data-act="sg-page:checklist"]').click();check('Oath checklist')
-  page.locator('[data-act="hub:home"]').click();page.locator('#rotation-lab-arcana').select_option('dd');page.locator('[data-act="hub:theta"]').click();check('Theta menu',0)
-  page.locator('[data-act="hub:home"]').click();page.locator('#rotation-lab-arcana').select_option('ev');page.locator('[data-act="hub:ev-defense"]').click();check('Tower Range Lab')
+  page.locator('[data-act="hub:home"]').click();page.locator('[data-arcana-tab='+'dd'+']').click();page.locator('[data-act="hub:theta"]').click();check('Theta menu',0)
+  page.locator('[data-act="hub:home"]').click();page.locator('[data-arcana-tab='+'ev'+']').click();page.locator('[data-act="hub:ev-defense"]').click();check('Tower Range Lab')
   assert not errors,errors
   page.close()
  b.close()

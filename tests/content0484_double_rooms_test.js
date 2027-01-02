@@ -40,11 +40,11 @@ A.equal(B.exportState().treasures.length,60);A.equal(B.exportState().shop.marks,
 const app=fs.readFileSync('Companion Files/app.js','utf8'),awardBlock=app.slice(app.indexOf(' const bastion=window.MIDIR_BASTION?.getProgress?.()'),app.indexOf(' const thetaAwards='));
 const unlocked=[],ctx={window:{MIDIR_BASTION:B},add:id=>unlocked.push(id)};vm.createContext(ctx);
 vm.runInContext('(()=>{'+awardBlock+'})()',ctx);A(unlocked.includes('bastion-secret-50'));A(!unlocked.includes('bastion-secret-100'));
-B.importState({...B.exportState(),treasures:C.FLOORS.flatMap(f=>f.rooms.filter(r=>r.puzzle?.kind==='secret').map(r=>f.floor+':'+r.id)).slice(0,50)});
+B.importState({...B.exportState(),arcanaProgress:undefined,treasures:C.FLOORS.flatMap(f=>f.rooms.filter(r=>r.puzzle?.kind==='secret').map(r=>f.floor+':'+r.id)).slice(0,50)});
 vm.runInContext('(()=>{'+awardBlock+'})()',ctx);A(unlocked.includes('bastion-secret-50'));A(!unlocked.includes('bastion-secret-100'));
 const ids=C.FLOORS.flatMap(f=>f.rooms.filter(r=>r.puzzle?.kind==='secret').map(r=>f.floor+':'+r.id));
-B.importState({...B.exportState(),treasures:ids.slice(0,99)});
+B.importState({...B.exportState(),arcanaProgress:undefined,treasures:ids.slice(0,99)});
 vm.runInContext('(()=>{'+awardBlock+'})()',ctx);A(!unlocked.includes('bastion-secret-100'));
-B.importState({...B.exportState(),treasures:ids});vm.runInContext('(()=>{'+awardBlock+'})()',ctx);A(unlocked.includes('bastion-secret-100'));A(unlocked.includes('bastion-secret-200'));
+B.importState({...B.exportState(),arcanaProgress:undefined,treasures:ids});vm.runInContext('(()=>{'+awardBlock+'})()',ctx);A(unlocked.includes('bastion-secret-100'));A(unlocked.includes('bastion-secret-200'));
 B.importState(old);
 console.log('PASS 5-room-per-floor counting, 710 double chambers, paired hazards, reinforcement completion, lazy entry, 230 caches, legacy IDs, 50/100-cache awards');

@@ -1,0 +1,14 @@
+'use strict';
+const assert=require('node:assert/strict');global.window=global;
+for(const f of ['gear-catalog','reforge-data','echostone-talent-map','gear-loadouts'])require('../Companion Files/'+f+'.js');
+const g=MIDIR_GEAR,p=g.normalize();
+const robe={...g.blankItem('Robe'),name:'Custom robe',prefix:'Invalid'},wing={...g.blankItem('Wings'),name:'Custom wings',prefix:'Custom enchant'};
+p.items.push(robe,wing);p.base.slots={robe:robe.id,wings:wing.id};const migrated=g.normalize(p);
+assert.equal(migrated.base.slots.robe,robe.id);assert.equal(migrated.items.length,2);assert(!('wings' in migrated.base.slots));assert.equal(migrated.items[0].prefix,null);assert.equal(migrated.items[1].prefix,'Custom enchant');
+assert.deepEqual(g.itemTypeForSlot('robe',migrated),['Robe','Wings']);assert(g.setSlot(migrated,'robe',wing.id));assert.equal(g.resolve(migrated).robe,wing.id);
+assert(!g.itemEditor(robe,p,'robe').includes('name="prefix"'));assert(g.itemEditor(wing,p,'robe').includes('name="prefix-custom"'));
+for(const type of ['Headgear','Bodywear','Handgear','Footwear','Accessory','Robe','Wings','Red Echostone'])assert(!g.itemEditor(g.blankItem(type),p,null).includes('name="grade"'));
+const w={...g.blankItem('Dual Guns'),name:'Nightbringer test',reforges:[{name:'Custom line',level:99}]};assert.equal(g.cleanItem(w).reforges[0].level,25);const html=g.itemEditor(w,p,null);assert(html.includes('name="reforge-0-custom"'));assert(html.includes('name="grade"'));assert(html.includes('>None</option>'));
+const e=g.itemEditor(g.blankItem('Red Echostone'),p,'echo1');assert(!e.includes('name="catalogName"'));assert(e.includes('Echostone color'));
+assert(g.view(migrated).includes('data-gear-check="equipped"'));assert(!g.view(migrated).includes('data-gear-slot="wings"'));
+console.log('PASS shared slot migration, enchant eligibility, grade visibility, custom controls, reforge cap, echostone selection, checkboxes');

@@ -15,7 +15,7 @@ with sync_playwright() as p:
   pg.set_content(str(soup))
   for src in scripts:pg.add_script_tag(content=(root/'Companion Files'/src).read_text())
   pg.locator('nav [data-page="rotation"]').click()
-  pg.locator('#rotation-lab-arcana').select_option('ag')
+  pg.locator('[data-arcana-tab='+'ag'+']').click()
   pg.locator('[data-act="hub:ag-position"]').click()
   assert pg.locator('.position-touch-tools button').count()==2
   assert pg.locator('[data-act="ag-tool:field"]').get_attribute('aria-pressed')=='true'
@@ -37,7 +37,7 @@ with sync_playwright() as p:
   pg.set_content(str(soup))
   for src in scripts:pg.add_script_tag(content=(root/"Companion Files"/src).read_text())
   pg.locator('nav [data-page="rotation"]').click()
-  pg.locator('#rotation-lab-arcana').select_option('as')
+  pg.locator('[data-arcana-tab='+'as'+']').click()
   pg.locator('[data-act="hub:position"]').click()
   pg.locator('[data-act="pos-begin"]').click()
   pg.locator('#position-arena').scroll_into_view_if_needed()

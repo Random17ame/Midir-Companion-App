@@ -12,7 +12,7 @@ with sync_playwright() as pw:
  page.set_content(str(soup),wait_until='load')
  for css in ['styles.css','theta-rhythm.css','vertrag-survival.css']:page.add_style_tag(content=(root/'Companion Files'/css).read_text())
  for s in scripts:page.add_script_tag(content=(root/'Companion Files'/s).read_text())
- page.locator('nav button[data-page="rotation"]').click();page.locator('#rotation-lab-arcana').select_option('hs');page.locator('[data-act="hub:litany"]').click()
+ page.locator('nav button[data-page="rotation"]').click();page.locator('[data-arcana-tab='+'hs'+']').click();page.locator('[data-act="hub:litany"]').click()
  page.locator('[data-hsl-open="slot:acc1"]').click();page.locator('input[data-hsl-key="slots.acc1.enabled"]').check();page.locator('select[data-hsl-key="slots.acc1.reforges.0.key"]').select_option('party');page.locator('select[data-hsl-key="slots.acc1.reforges.0.level"]').select_option('3');page.locator('[data-hsl-close]').first.click()
  page.locator('[data-hsl-open="slot:acc2"]').click();page.locator('input[data-hsl-key="slots.acc2.enabled"]').check();page.locator('select[data-hsl-key="slots.acc2.reforges.0.key"]').select_option('party');page.locator('select[data-hsl-key="slots.acc2.reforges.0.level"]').select_option('3');page.locator('[data-hsl-close]').first.click()
  page.locator('[data-hsl-open="slot:echo"]').click();page.locator('input[data-hsl-key="slots.echo.enabled"]').check();page.locator('select[data-hsl-key="slots.echo.reforges.0.key"]').select_option('party');page.locator('select[data-hsl-key="slots.echo.reforges.0.level"]').select_option('20');assert page.locator('select[data-hsl-key="slots.echo.reforges.0.level"] option').count()==21

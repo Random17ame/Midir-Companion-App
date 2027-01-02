@@ -15,7 +15,7 @@ with sync_playwright() as pw:
   for css in ['styles.css','theta-rhythm.css','vertrag-survival.css']:page.add_style_tag(content=(root/'Companion Files'/css).read_text())
   for src in scripts:page.add_script_tag(content=(root/'Companion Files'/src).read_text())
   page.locator('nav button[data-page="rotation"]').click()
-  page.locator('#rotation-lab-arcana').select_option('hs')
+  page.locator('[data-arcana-tab='+'hs'+']').click()
   page.locator('button[data-act="hub:music-lie"]').click()
   assert page.locator('.music-gear-item').count()==9
   assert page.locator('.music-gear-slot-placeholder').count()==0

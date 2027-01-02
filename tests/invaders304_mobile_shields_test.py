@@ -20,7 +20,7 @@ with sync_playwright() as p:
     script=script.replace('window.MIDIR_AS_INVADERS={','window.__as304={start,refreshShell,damageGlasTarget,world:()=>world,moveEnemiesFrame,skillDefs,cast};window.MIDIR_AS_INVADERS={')
    page.add_script_tag(content=script)
   page.locator('nav [data-page="rotation"]').click()
-  page.locator('#rotation-lab-arcana').select_option('as')
+  page.locator('[data-arcana-tab='+'as'+']').click()
   page.locator('[data-act="hub:as-invaders"]').click()
   assert page.locator('[data-asci-touch]').count()==9
   assert page.locator('[data-asci-touch="urgent"]').count()==1

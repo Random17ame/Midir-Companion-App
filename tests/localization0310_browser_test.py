@@ -62,7 +62,7 @@ try:
    page.wait_for_timeout(200)
    assert page.evaluate('document.documentElement.lang')=='es'
    # Visit the actual converted Vertrag UI and check newly rendered menu strings.
-   page.locator('#rotation-lab-arcana').select_option('sg')
+   page.locator('[data-arcana-tab='+'sg'+']').click()
    page.locator('button[data-act="hub:vertrag"]').first.click()
    page.wait_for_timeout(200)
    assert page.locator('#app').inner_text().find('Contrarreloj')>=0,page.locator('#app').inner_text()[:500]

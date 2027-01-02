@@ -1,6 +1,6 @@
 # Vault and report imports
 
-**Applies to:** Arcana Companion 0.4.92.
+**Applies to:** Arcana Companion 0.4.93m.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 

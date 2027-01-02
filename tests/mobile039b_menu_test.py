@@ -21,7 +21,7 @@ try:
    page.locator('nav [data-page="rotation"]').click()
    all_ids=set()
    for arc in ['as','dd','ek','hs','sg','ev','ag','fa','mp','bb']:
-    page.locator('#rotation-lab-arcana').select_option(arc)
+    page.locator('[data-arcana-tab='+arc+']').click()
     cards=page.locator('.rotation-shortcuts [data-act^="hub:"]')
     ids=cards.evaluate_all('(cards)=>cards.map(c=>({id:c.dataset.act.slice(4),disabled:c.disabled,text:c.innerText}))')
     assert ids,arc
@@ -33,7 +33,7 @@ try:
    must_have={'vertrag','craft','as-invaders','position','theta','music-lie','rhythm','pig','ag-position','bb-bandit','herbs'}
    assert must_have<=all_ids, must_have-all_ids
    # Explicitly verify route activation for the user-reported disabled activity.
-   page.locator('#rotation-lab-arcana').select_option('as')
+   page.locator('[data-arcana-tab='+'as'+']').click()
    page.locator('[data-act="hub:vertrag"]').click()
    assert page.locator('.vt-shell').count()>0,'Vertrag route did not open'
    assert not errors,errors

@@ -49,7 +49,7 @@ with sync_playwright() as p:
      sub={'hs:music-lie':'litany','sg:oath':'vertrag','ag:ag-position':'special','ev:reforge':'ogham'}[route]
      pg.locator(f'[data-act="hub:{sub}"]').first.click();pg.locator('[data-act="hub:home"]').first.wait_for();check(sub)
    except Exception as e:raise AssertionError((width,route)) from e
-  pg.locator('[data-act="hub:home"]').first.click();pg.locator('#rotation-lab-arcana').select_option('as');pg.locator('[data-act="hub:craft"]').click();check('craft');assert not pg.evaluate('qualityState().playing');pg.locator('#craft-begin').click();assert pg.evaluate('qualityState().playing');pg.locator('#craft-finish').click();assert not pg.evaluate('qualityState().playing');pg.locator('#craft-begin').click()
+  pg.locator('[data-act="hub:home"]').first.click();pg.locator('[data-arcana-tab='+'as'+']').click();pg.locator('[data-act="hub:craft"]').click();check('craft');assert not pg.evaluate('qualityState().playing');pg.locator('#craft-begin').click();assert pg.evaluate('qualityState().playing');pg.locator('#craft-finish').click();assert not pg.evaluate('qualityState().playing');pg.locator('#craft-begin').click()
   for route in ('debuff','vault'):
    pg.locator(f'nav [data-page="{route}"]').click();pg.wait_for_timeout(250);assert not pg.evaluate('qualityState().craft');check(route)
   print('DONE',width,'deferred',len(set(pg.evaluate('lazyReads'))),'errors',errors,flush=True);pg.close()

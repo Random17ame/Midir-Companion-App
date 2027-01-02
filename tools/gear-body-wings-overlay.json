@@ -1,0 +1,1651 @@
+[
+  {
+    "name": "Ceann Bliana Skirmisher Cuirass",
+    "type": "Bodywear",
+    "availability": "game",
+    "arcana": [
+      "ek",
+      "sg",
+      "ev",
+      "as",
+      "ag",
+      "bb",
+      "mp"
+    ],
+    "setEffects": [
+      {
+        "name": "Increased Critical Damage",
+        "min": 4,
+        "max": 4,
+        "threshold": 10
+      },
+      {
+        "name": "Piercing Resistance (2)",
+        "min": 2,
+        "max": 5,
+        "threshold": 10
+      },
+      {
+        "name": "Attack Speed Increase",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      }
+    ],
+    "armorClass": "Light Armor"
+  },
+  {
+    "name": "Ceann Bliana Bulwark Armor",
+    "type": "Bodywear",
+    "availability": "game",
+    "arcana": [
+      "ek",
+      "sg",
+      "ev",
+      "fa",
+      "ag",
+      "bb"
+    ],
+    "setEffects": [
+      {
+        "name": "Piercing Resistance (5)",
+        "min": 2,
+        "max": 5,
+        "threshold": 10
+      },
+      {
+        "name": "Absorption Enhancement",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Critical Damage Increase",
+        "min": 4,
+        "max": 4,
+        "threshold": 10
+      }
+    ],
+    "armorClass": "Heavy Armor"
+  },
+  {
+    "name": "Refined Majestic Knight Armor",
+    "type": "Bodywear",
+    "availability": "game",
+    "arcana": [
+      "ek",
+      "sg"
+    ],
+    "setEffects": [
+      {
+        "name": "Smash Enhancement",
+        "min": 4,
+        "max": 7,
+        "threshold": 10
+      },
+      {
+        "name": "Windmill Enhancement",
+        "min": 4,
+        "max": 7,
+        "threshold": 10
+      },
+      {
+        "name": "Charge Enhancement",
+        "min": 4,
+        "max": 7,
+        "threshold": 10
+      }
+    ],
+    "armorClass": "Light Armor"
+  },
+  {
+    "name": "Special Imperial Knight Royal Uniform",
+    "type": "Bodywear",
+    "availability": "seeker",
+    "arcana": [
+      "ek",
+      "ev",
+      "as",
+      "dd",
+      "fa",
+      "ag",
+      "bb",
+      "mp"
+    ],
+    "setEffects": [
+      {
+        "name": "Unshakable Will",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Increased Critical Damage",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      }
+    ],
+    "armorClass": "Light Armor"
+  },
+  {
+    "name": "Royal Society Field Outfit",
+    "type": "Bodywear",
+    "availability": "seeker",
+    "arcana": [
+      "ek",
+      "sg",
+      "ev",
+      "as",
+      "dd",
+      "fa",
+      "ag",
+      "bb",
+      "mp"
+    ],
+    "setEffects": [
+      {
+        "name": "Redoubled Offensive Damage Boost",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Exploit Weakness Enhancement",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      }
+    ],
+    "armorClass": "Light Armor"
+  },
+  {
+    "name": "Special Shadow Reaper Wear",
+    "type": "Bodywear",
+    "availability": "seeker",
+    "arcana": [
+      "ek",
+      "sg",
+      "ev",
+      "as",
+      "dd",
+      "fa",
+      "ag"
+    ],
+    "setEffects": [
+      {
+        "name": "Assassin’s Advantage",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Max Damage Increase (10)",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      }
+    ],
+    "armorClass": "Light Armor"
+  },
+  {
+    "name": "Broken Horn Hunter Armor",
+    "type": "Bodywear",
+    "availability": "seeker",
+    "arcana": [
+      "ek"
+    ],
+    "setEffects": [
+      {
+        "name": "Smash Enhancement",
+        "min": 1,
+        "max": 4,
+        "threshold": 10
+      }
+    ],
+    "armorClass": "Light Armor"
+  },
+  {
+    "name": "Thames Plate Armor",
+    "type": "Bodywear",
+    "availability": "game",
+    "arcana": [
+      "ek"
+    ],
+    "setEffects": [
+      {
+        "name": "Smash Enhancement",
+        "min": 0,
+        "max": 3,
+        "threshold": 10
+      },
+      {
+        "name": "Assault Slash Damage",
+        "min": 1,
+        "max": 3,
+        "threshold": 10
+      }
+    ],
+    "armorClass": "Heavy Armor"
+  },
+  {
+    "name": "Ultimate Geas Devastation Chestplate",
+    "type": "Bodywear",
+    "availability": "game",
+    "arcana": [
+      "ek",
+      "ev",
+      "as",
+      "dd",
+      "fa",
+      "ag",
+      "bb",
+      "mp"
+    ],
+    "setEffects": [
+      {
+        "name": "Redoubled Offensive Activation Boost (Strong)",
+        "min": 3,
+        "max": 5,
+        "threshold": 10
+      },
+      {
+        "name": "Exploit Weakness Duration Boost (Strong)",
+        "min": 2,
+        "max": 4,
+        "threshold": 10
+      },
+      {
+        "name": "Relentless Assault Duration Boost (Strong)",
+        "min": 1,
+        "max": 3,
+        "threshold": 10
+      }
+    ],
+    "armorClass": "Light Armor"
+  },
+  {
+    "name": "Special Imperial Knight Uniform",
+    "type": "Bodywear",
+    "availability": "seeker",
+    "arcana": [
+      "sg"
+    ],
+    "setEffects": [
+      {
+        "name": "Unshakable Will",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Increased Critical Damage",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      }
+    ],
+    "armorClass": "Light Armor"
+  },
+  {
+    "name": "Ultimate Geas Edge Cuirass",
+    "type": "Bodywear",
+    "availability": "game",
+    "arcana": [
+      "sg"
+    ],
+    "setEffects": [
+      {
+        "name": "Defiance Activation Boost (Strong)",
+        "min": 3,
+        "max": 5,
+        "threshold": 10
+      },
+      {
+        "name": "Vital Surge Duration (Strong)",
+        "min": 1,
+        "max": 3,
+        "threshold": 10
+      },
+      {
+        "name": "Iron Will Duration Boost (Strong)",
+        "min": 2,
+        "max": 4,
+        "threshold": 10
+      }
+    ],
+    "armorClass": "Heavy Armor"
+  },
+  {
+    "name": "Abyss Dragon Full Armor",
+    "type": "Bodywear",
+    "availability": "seeker",
+    "arcana": [
+      "sg"
+    ],
+    "setEffects": [
+      {
+        "name": "Ladeca Movement Speed",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      }
+    ],
+    "armorClass": "Light Armor"
+  },
+  {
+    "name": "Saint Guardian’s Full Armor",
+    "type": "Bodywear",
+    "availability": "seeker",
+    "arcana": [
+      "sg"
+    ],
+    "setEffects": [
+      {
+        "name": "Absorption Enhancement",
+        "min": 2,
+        "max": 4,
+        "threshold": 10
+      },
+      {
+        "name": "Attack Speed Increase",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      }
+    ],
+    "armorClass": "Heavy Armor"
+  },
+  {
+    "name": "Colossal Valiance Armor",
+    "type": "Bodywear",
+    "availability": "game",
+    "arcana": [
+      "sg"
+    ],
+    "setEffects": [
+      {
+        "name": "Absorption Enhancement",
+        "min": 2,
+        "max": 4,
+        "threshold": 10
+      }
+    ],
+    "armorClass": "Heavy Armor"
+  },
+  {
+    "name": "Royal Knight Armor",
+    "type": "Bodywear",
+    "availability": "game",
+    "arcana": [
+      "sg"
+    ],
+    "armorClass": "Light Armor"
+  },
+  {
+    "name": "Ceann Bliana Scholar’s Halfrobe",
+    "type": "Bodywear",
+    "availability": "game",
+    "arcana": [
+      "dd",
+      "fa"
+    ],
+    "setEffects": [
+      {
+        "name": "Alchemic Damage Increase (50)",
+        "min": 2,
+        "max": 5,
+        "threshold": 10
+      },
+      {
+        "name": "Increased Critical Damage",
+        "min": 4,
+        "max": 4,
+        "threshold": 10
+      }
+    ],
+    "armorClass": "Clothing"
+  },
+  {
+    "name": "Special Elemental Harmony Suit",
+    "type": "Bodywear",
+    "availability": "game",
+    "arcana": [
+      "dd"
+    ],
+    "setEffects": [
+      {
+        "name": "Magic Element Mastery Damage Increase",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      }
+    ],
+    "source": "Alby Shineseeker",
+    "armorClass": "Light Armor"
+  },
+  {
+    "name": "Special Troubadour's Coat",
+    "type": "Bodywear",
+    "availability": "game",
+    "arcana": [
+      "hs"
+    ],
+    "setEffects": [
+      {
+        "name": "Battlefield Enhancement (+3)",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Enduring Melody Enhancement",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      }
+    ],
+    "source": "Alby Shineseeker",
+    "armorClass": "Light Armor"
+  },
+  {
+    "name": "Special Ethereal Chiffon Wings (Enchantable)",
+    "type": "Wings",
+    "availability": "game",
+    "arcana": [
+      "hs"
+    ],
+    "setEffects": [
+      {
+        "name": "Inspiring Performance Rate Boost",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Music Buff Effect Boost",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Music Buff Duration Boost",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      }
+    ],
+    "enchantable": true,
+    "source": "Rabbie Phantasm: Temptation’s Path"
+  },
+  {
+    "name": "Special Hyperion Eclipse Full Chiton",
+    "type": "Bodywear",
+    "availability": "game",
+    "arcana": [
+      "ek",
+      "sg",
+      "ev",
+      "as",
+      "dd",
+      "fa",
+      "ag",
+      "bb",
+      "mp"
+    ],
+    "source": "Alby Shineseeker",
+    "setEffects": [
+      {
+        "name": "Sun and Moon Increase",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Eweca Movement Speed Boost",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      }
+    ],
+    "armorClass": "Light Armor"
+  },
+  {
+    "name": "Special Hyperion Eclipse Light Chiton",
+    "type": "Bodywear",
+    "availability": "game",
+    "arcana": [
+      "ek",
+      "sg",
+      "ev",
+      "as",
+      "dd",
+      "fa",
+      "ag",
+      "bb",
+      "mp"
+    ],
+    "source": "Alby Shineseeker",
+    "setEffects": [
+      {
+        "name": "Sun and Moon Increase",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Eweca Movement Speed Boost",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      }
+    ],
+    "armorClass": "Light Armor"
+  },
+  {
+    "name": "Refined Dustin Silver Knight Armor",
+    "type": "Bodywear",
+    "availability": "game",
+    "arcana": [],
+    "source": "Uladh dungeons / crafting",
+    "armorClass": "Heavy Armor"
+  },
+  {
+    "name": "Refined Royal Knight Armor",
+    "type": "Bodywear",
+    "availability": "game",
+    "arcana": [],
+    "source": "Uladh dungeons / crafting",
+    "armorClass": "Heavy Armor"
+  },
+  {
+    "name": "Refined Northern Lights Armor",
+    "type": "Bodywear",
+    "availability": "game",
+    "arcana": [],
+    "source": "Uladh dungeons / crafting",
+    "armorClass": "Light Armor"
+  },
+  {
+    "name": "Refined Hebona Wear",
+    "type": "Bodywear",
+    "availability": "game",
+    "arcana": [],
+    "source": "Uladh dungeons / crafting",
+    "armorClass": "Clothing"
+  },
+  {
+    "name": "Refined Bohemian Wear",
+    "type": "Bodywear",
+    "availability": "game",
+    "arcana": [
+      "as"
+    ],
+    "source": "Uladh dungeons / crafting",
+    "aliases": [
+      "Bohemian Wear"
+    ],
+    "displayName": "Bohemian Wear (Refined / Original)",
+    "variantFamily": true,
+    "setEffects": [
+      {
+        "name": "Magnum Shot Enhancement",
+        "min": 0,
+        "max": 3,
+        "threshold": 10
+      },
+      {
+        "name": "Support Shot Enhancement",
+        "min": 1,
+        "max": 3,
+        "threshold": 10
+      }
+    ],
+    "armorClass": "Clothing"
+  },
+  {
+    "name": "Special Forest Ranger Hooded Outfit",
+    "type": "Bodywear",
+    "availability": "game",
+    "arcana": [
+      "as",
+      "support"
+    ],
+    "source": "Alby Shineseeker",
+    "setEffects": [
+      {
+        "name": "Max Damage Increase",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Attack Speed Increase",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      }
+    ],
+    "armorClass": "Light Armor"
+  },
+  {
+    "name": "Special Seraphic Harmony/Symphony Attire",
+    "type": "Bodywear",
+    "availability": "seeker",
+    "arcana": [
+      "dd",
+      "hs",
+      "sg"
+    ],
+    "setEffects": [
+      {
+        "name": "Eternal Prayer",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Absorption",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      }
+    ],
+    "aliases": [
+      "Special Seraphic Symphony/Harmony Attire"
+    ],
+    "armorClass": "Light Armor"
+  },
+  {
+    "name": "Refined Cressida Wear",
+    "type": "Bodywear",
+    "availability": "game",
+    "arcana": [
+      "fa"
+    ],
+    "setEffects": [
+      {
+        "name": "Water Cannon Enhancement",
+        "min": 1,
+        "max": 5,
+        "threshold": 10
+      },
+      {
+        "name": "Flame Burst Enhancement",
+        "min": 2,
+        "max": 5,
+        "threshold": 10
+      },
+      {
+        "name": "Critical Damage Boost",
+        "min": 3,
+        "max": 3,
+        "threshold": 10
+      },
+      {
+        "name": "Alchemy Damage Boost (15)",
+        "min": 3,
+        "max": 3,
+        "threshold": 10
+      }
+    ],
+    "aliases": [
+      "Cressida Wear"
+    ],
+    "displayName": "Cressida Wear (Refined / Original)",
+    "variantFamily": true,
+    "armorClass": "Clothing"
+  },
+  {
+    "name": "Refined Languhiris Chaser Armor",
+    "type": "Bodywear",
+    "availability": "game",
+    "arcana": [],
+    "source": "Uladh dungeons / crafting",
+    "aliases": [
+      "Languhiris Chaser Armor"
+    ],
+    "displayName": "Languhiris Chaser Armor (Refined / Original)",
+    "variantFamily": true,
+    "armorClass": "Light Armor"
+  },
+  {
+    "name": "Trinity Wear",
+    "type": "Bodywear",
+    "availability": "game",
+    "arcana": [
+      "hs"
+    ],
+    "setEffects": [
+      {
+        "name": "Healing Enhancement",
+        "min": 1,
+        "max": 4,
+        "threshold": 10
+      },
+      {
+        "name": "Mana Usage Reduction",
+        "min": 0,
+        "max": 4,
+        "threshold": 10
+      }
+    ],
+    "aliases": [
+      "Refined Trinity Wear"
+    ],
+    "displayName": "Trinity Wear (Refined / Original)",
+    "variantFamily": true,
+    "armorClass": "Clothing"
+  },
+  {
+    "name": "Twilight Fairy Casual Outfit",
+    "type": "Bodywear",
+    "availability": "game",
+    "arcana": [
+      "astro"
+    ],
+    "source": "Alby Shineseeker / Twilight Fairy Box",
+    "recommend": true,
+    "setEffects": [],
+    "armorClass": "Light Armor"
+  },
+  {
+    "name": "Twilight Fairy Ceremonial Outfit",
+    "type": "Bodywear",
+    "availability": "game",
+    "arcana": [
+      "astro"
+    ],
+    "source": "Alby Shineseeker / Twilight Fairy Box",
+    "recommend": true,
+    "setEffects": [],
+    "armorClass": "Light Armor"
+  },
+  {
+    "name": "Special Twilight Fairy Casual Wear/Dress",
+    "type": "Bodywear",
+    "availability": "game",
+    "arcana": [
+      "astro"
+    ],
+    "source": "Alby Shineseeker / Twilight Fairy Box",
+    "recommend": true,
+    "setEffects": [
+      {
+        "name": "Meridian Sweep Enhancement",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Nova Blast Enhancement",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      }
+    ],
+    "armorClass": "Light Armor"
+  },
+  {
+    "name": "Special Twilight Fairy Ceremonial Wear/Dress",
+    "type": "Bodywear",
+    "availability": "game",
+    "arcana": [
+      "astro"
+    ],
+    "source": "Alby Shineseeker / Twilight Fairy Box",
+    "recommend": true,
+    "setEffects": [
+      {
+        "name": "Meridian Sweep Enhancement",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Nova Blast Enhancement",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      }
+    ],
+    "armorClass": "Light Armor"
+  },
+  {
+    "name": "Duskbound Ethereal Suit",
+    "type": "Bodywear",
+    "availability": "unreleased",
+    "arcana": [],
+    "armorClass": "Clothing",
+    "source": "KR Gorias / Tala Gach; provisional English name"
+  },
+  {
+    "name": "Duskbound Vigorous Armor",
+    "type": "Bodywear",
+    "availability": "unreleased",
+    "arcana": [],
+    "armorClass": "Light Armor",
+    "source": "KR Gorias / Tala Gach; provisional English name"
+  },
+  {
+    "name": "Duskbound Aegis Guard",
+    "type": "Bodywear",
+    "availability": "unreleased",
+    "arcana": [],
+    "armorClass": "Heavy Armor",
+    "source": "KR Gorias / Tala Gach; provisional English name"
+  },
+  {
+    "name": "Special Ancient Dragon Guardian Wings (Enchantable)",
+    "type": "Wings",
+    "availability": "game",
+    "arcana": [],
+    "enchantable": true,
+    "setEffects": [
+      {
+        "name": "Ladeca Movement Speed Boost",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Attack Delay Reduction",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Max Damage Increase",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Magic Attack Increase",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      }
+    ],
+    "source": "Rabbie Phantasm: Temptation’s Path"
+  },
+  {
+    "name": "Special Distinguished Dragon Guardian Wings (Enchantable)",
+    "type": "Wings",
+    "availability": "game",
+    "arcana": [],
+    "enchantable": true,
+    "setEffects": [
+      {
+        "name": "Ladeca Movement Speed Boost",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Attack Delay Reduction",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Max Damage Increase",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Magic Attack Increase",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      }
+    ],
+    "source": "Rabbie Phantasm: Temptation’s Path"
+  },
+  {
+    "name": "Special Noble Dragon Guardian Wings (Enchantable)",
+    "type": "Wings",
+    "availability": "game",
+    "arcana": [],
+    "enchantable": true,
+    "setEffects": [
+      {
+        "name": "Ladeca Movement Speed Boost",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Attack Delay Reduction",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Max Damage Increase",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Magic Attack Increase",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      }
+    ],
+    "source": "Rabbie Phantasm: Temptation’s Path"
+  },
+  {
+    "name": "Special Resplendent Dragon Guardian Wings (Enchantable)",
+    "type": "Wings",
+    "availability": "game",
+    "arcana": [],
+    "enchantable": true,
+    "setEffects": [
+      {
+        "name": "Ladeca Movement Speed Boost",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Attack Delay Reduction",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Max Damage Increase",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Magic Attack Increase",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      }
+    ],
+    "source": "Rabbie Phantasm: Temptation’s Path"
+  },
+  {
+    "name": "Special Sublime Dragon Guardian Wings (Enchantable)",
+    "type": "Wings",
+    "availability": "game",
+    "arcana": [],
+    "enchantable": true,
+    "setEffects": [
+      {
+        "name": "Ladeca Movement Speed Boost",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Attack Delay Reduction",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Max Damage Increase",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Magic Attack Increase",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      }
+    ],
+    "source": "Rabbie Phantasm: Temptation’s Path"
+  },
+  {
+    "name": "Special Forgotten Draconian Charming Wings (Enchantable)",
+    "type": "Wings",
+    "availability": "game",
+    "arcana": [],
+    "enchantable": true,
+    "setEffects": [
+      {
+        "name": "Ladeca Movement Speed Boost",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Attack Delay Reduction",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Max Damage Increase",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Magic Attack Increase",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      }
+    ],
+    "source": "Rabbie Phantasm: Temptation’s Path",
+    "aliases": [
+      "Special Forgotten Draconian Charming Wing (Enchantable)"
+    ]
+  },
+  {
+    "name": "Special Forgotten Draconian Cute Wings (Enchantable)",
+    "type": "Wings",
+    "availability": "game",
+    "arcana": [],
+    "enchantable": true,
+    "setEffects": [
+      {
+        "name": "Ladeca Movement Speed Boost",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Attack Delay Reduction",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Max Damage Increase",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Magic Attack Increase",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      }
+    ],
+    "source": "Rabbie Phantasm: Temptation’s Path",
+    "aliases": [
+      "Special Forgotten Draconian Cute Wing (Enchantable)"
+    ]
+  },
+  {
+    "name": "Special Forgotten Draconian Pure Wings (Enchantable)",
+    "type": "Wings",
+    "availability": "game",
+    "arcana": [],
+    "enchantable": true,
+    "setEffects": [
+      {
+        "name": "Ladeca Movement Speed Boost",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Attack Delay Reduction",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Max Damage Increase",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Magic Attack Increase",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      }
+    ],
+    "source": "Rabbie Phantasm: Temptation’s Path",
+    "aliases": [
+      "Special Forgotten Draconian Pure Wing (Enchantable)"
+    ]
+  },
+  {
+    "name": "Special Ethereal Split Wings (Enchantable)",
+    "type": "Wings",
+    "availability": "game",
+    "arcana": [],
+    "enchantable": true,
+    "setEffects": [
+      {
+        "name": "Ladeca Movement Speed Boost",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Attack Delay Reduction",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Max Damage Increase",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Magic Attack Increase",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      }
+    ],
+    "source": "Rabbie Phantasm: Temptation’s Path"
+  },
+  {
+    "name": "Champion Wings",
+    "type": "Wings",
+    "availability": "event",
+    "arcana": [],
+    "enchantable": false,
+    "setEffects": [
+      {
+        "name": "Ladeca Movement Speed Boost",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Attack Delay Reduction",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Max Damage Increase",
+        "min": 0,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Magic Attack Increase",
+        "min": 0,
+        "max": 10,
+        "threshold": 10
+      }
+    ]
+  },
+  {
+    "name": "Grandmaster Wings",
+    "type": "Wings",
+    "availability": "event",
+    "arcana": [],
+    "enchantable": false,
+    "setEffects": [
+      {
+        "name": "Ladeca Movement Speed Boost",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Attack Delay Reduction",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Max Damage Increase",
+        "min": 0,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Magic Attack Increase",
+        "min": 0,
+        "max": 10,
+        "threshold": 10
+      }
+    ]
+  },
+  {
+    "name": "Master Wings",
+    "type": "Wings",
+    "availability": "event",
+    "arcana": [],
+    "enchantable": false,
+    "setEffects": [
+      {
+        "name": "Ladeca Movement Speed Boost",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Attack Delay Reduction",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Max Damage Increase",
+        "min": 0,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Magic Attack Increase",
+        "min": 0,
+        "max": 10,
+        "threshold": 10
+      }
+    ]
+  },
+  {
+    "name": "Possessed Eiren Wings",
+    "type": "Wings",
+    "availability": "gacha",
+    "arcana": [],
+    "enchantable": false,
+    "setEffects": [
+      {
+        "name": "Ladeca Movement Speed Boost",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Attack Delay Reduction",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      }
+    ],
+    "aliases": [
+      "Possessed Eiren's Wings"
+    ]
+  },
+  {
+    "name": "Unstable Phoenix Wings",
+    "type": "Wings",
+    "availability": "event",
+    "arcana": [],
+    "enchantable": false,
+    "setEffects": [
+      {
+        "name": "Ladeca Movement Speed Boost",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Attack Delay Reduction",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Max Damage Increase",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Magic Attack Increase",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      }
+    ]
+  },
+  {
+    "name": "Fahmes 1st Place Cape (30 Days)",
+    "type": "Wings",
+    "availability": "event",
+    "arcana": [],
+    "enchantable": false,
+    "setEffects": [
+      {
+        "name": "Ladeca Movement Speed Boost",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Attack Delay Reduction",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Max Damage Increase",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Magic Attack Increase",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      }
+    ]
+  },
+  {
+    "name": "Festia Wings",
+    "type": "Wings",
+    "availability": "event",
+    "arcana": [],
+    "enchantable": false,
+    "setEffects": [
+      {
+        "name": "Ladeca Movement Speed Boost",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Attack Delay Reduction",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      }
+    ]
+  },
+  {
+    "name": "Harmonious Yantra of Solitude",
+    "type": "Wings",
+    "availability": "unknown",
+    "arcana": [
+      "fa"
+    ],
+    "enchantable": false,
+    "setEffects": [
+      {
+        "name": "Wind Alchemy Mastery Enhancement",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Water Alchemy Mastery Enhancement",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      }
+    ]
+  },
+  {
+    "name": "Harmonious Yantra of Tranquility",
+    "type": "Wings",
+    "availability": "unknown",
+    "arcana": [
+      "fa"
+    ],
+    "enchantable": false,
+    "setEffects": [
+      {
+        "name": "Water Alchemy Mastery Enhancement",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Earth Alchemy Mastery Enhancement",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      }
+    ]
+  },
+  {
+    "name": "Harmonious Yantra of Wrath",
+    "type": "Wings",
+    "availability": "unknown",
+    "arcana": [
+      "fa"
+    ],
+    "enchantable": false,
+    "setEffects": [
+      {
+        "name": "Fire Alchemy Mastery Enhancement",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Earth Alchemy Mastery Enhancement",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      }
+    ]
+  },
+  {
+    "name": "Harmonious Yantra of Stoicism",
+    "type": "Wings",
+    "availability": "unknown",
+    "arcana": [
+      "fa"
+    ],
+    "enchantable": false,
+    "setEffects": [
+      {
+        "name": "Fire Alchemy Mastery Enhancement",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Water Alchemy Mastery Enhancement",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Earth Alchemy Mastery Enhancement",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Wind Alchemy Mastery Enhancement",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      }
+    ]
+  },
+  {
+    "name": "Infernal Yantra of Detachment",
+    "type": "Wings",
+    "availability": "unknown",
+    "arcana": [
+      "dd"
+    ],
+    "enchantable": false,
+    "setEffects": [
+      {
+        "name": "Lightning Mastery Enhancement",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      }
+    ]
+  },
+  {
+    "name": "Infernal Yantra of Tranquility",
+    "type": "Wings",
+    "availability": "unknown",
+    "arcana": [
+      "dd"
+    ],
+    "enchantable": false,
+    "setEffects": [
+      {
+        "name": "Ice Mastery Enhancement",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      }
+    ]
+  },
+  {
+    "name": "Infernal Yantra of Wrath",
+    "type": "Wings",
+    "availability": "unknown",
+    "arcana": [
+      "dd"
+    ],
+    "enchantable": false,
+    "setEffects": [
+      {
+        "name": "Fire Mastery Enhancement",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      }
+    ]
+  },
+  {
+    "name": "Special Harmonious Yantra of Clarity (Enchantable)",
+    "type": "Wings",
+    "availability": "game",
+    "arcana": [
+      "fa"
+    ],
+    "enchantable": true,
+    "setEffects": [
+      {
+        "name": "Fire Alchemy Mastery Enhancement",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Water Alchemy Mastery Enhancement",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Earth Alchemy Mastery Enhancement",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Wind Alchemy Mastery Enhancement",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      }
+    ],
+    "source": "Rabbie Phantasm: Temptation’s Path"
+  },
+  {
+    "name": "Special Infernal Yantra of Clarity (Enchantable)",
+    "type": "Wings",
+    "availability": "game",
+    "arcana": [
+      "dd"
+    ],
+    "enchantable": true,
+    "setEffects": [
+      {
+        "name": "Fire Mastery Enhancement",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Ice Mastery Enhancement",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Lightning Mastery Enhancement",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      }
+    ],
+    "source": "Rabbie Phantasm: Temptation’s Path"
+  },
+  {
+    "name": "Infernal Yantra of Stoicism",
+    "type": "Wings",
+    "availability": "unknown",
+    "arcana": [
+      "dd"
+    ],
+    "enchantable": false,
+    "setEffects": [
+      {
+        "name": "Fire Mastery Enhancement",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Ice Mastery Enhancement",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      },
+      {
+        "name": "Lightning Mastery Enhancement",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      }
+    ]
+  },
+  {
+    "name": "Saint Guardian’s Breastplate",
+    "type": "Bodywear",
+    "availability": "seeker",
+    "arcana": [
+      "sg"
+    ],
+    "setEffects": [
+      {
+        "name": "Absorption Enhancement",
+        "min": 2,
+        "max": 4,
+        "threshold": 10
+      },
+      {
+        "name": "Attack Speed Increase",
+        "min": 10,
+        "max": 10,
+        "threshold": 10
+      }
+    ],
+    "armorClass": "Light Armor",
+    "aliases": [
+      "Saint Guardian's Leather Armor",
+      "Saint Guardian’s Leather Armor",
+      "Saint Guardian's Breastplate"
+    ],
+    "displayName": "Saint Guardian’s Breastplate (Leather Armor)"
+  },
+  {
+    "name": "Other (Enchantable) Wings",
+    "type": "Wings",
+    "availability": "unknown",
+    "enchantable": true,
+    "arcana": [],
+    "setEffects": [],
+    "iconSample": "Forest Muffler (Dyeable, Enchantable)"
+  }
+]

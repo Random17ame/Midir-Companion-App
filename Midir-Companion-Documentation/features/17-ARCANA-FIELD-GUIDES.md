@@ -1,6 +1,6 @@
 # Arcana field guides
 
-**Applies to:** Arcana Companion 0.4.92.
+**Applies to:** Arcana Companion 0.4.93m.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
@@ -8,6 +8,7 @@ Available simulator links appear before the Arcana strategy summary, which is re
 
 ## Current scope
 
+- Select an Arcana from the responsive icon tabs; full names, abbreviations or icons appear as space permits. Animation previews highlight class-specific system tools and respect reduced-motion preferences.
 - The Arcana Simulators landing area includes field-guide material across ten Arcana choices and links to relevant practice modes. The descriptions are educational prompts and local training references, not imported combat events.
 - Skill icons and character artwork are drawn from bundled local registries where available.
 

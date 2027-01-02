@@ -37,5 +37,14 @@ function matches(color,entry){
  if(name==='-'||name==='')return general[color]?.some(k=>attribute.toLowerCase().includes(k.toLowerCase()))||false;
  return false;
 }
-window.MIDIR_ECHOSTONE_TALENTS={matches,talent,general};
+// Musical Knowledge rate awakenings use the instrument-scale roll (Lv 1–6).
+function pool(color,rows,exclusive=[]){
+ const picked=new Map();for(const r of exclusive.filter(x=>x.color===color))picked.set(r.name.toLowerCase(),{...r,source:'exclusive'});
+ for(const r of rows.filter(x=>matches(color,x))){
+  const key=r.name.toLowerCase(),rate=/^Musical Knowledge (?:Excellent|Inspiring) Performance Rate$/.test(r.name),current=picked.get(key);
+  if(!current||rate&&r.type.split(/\s*,\s*/).includes('Instruments')&&current.source!=='exclusive')picked.set(key,{...r,source:'talent',color});
+ }
+ return [...picked.values()].map(r=>/^Musical Knowledge (?:Excellent|Inspiring) Performance Rate$/.test(r.name)?{...r,max:6,limitMin:null,limitMax:null,effect:r.name.includes('Excellent')?'+5% ~ 15%':'+1% ~ 6%'}:r);
+}
+window.MIDIR_ECHOSTONE_TALENTS={matches,talent,general,pool};
 })();

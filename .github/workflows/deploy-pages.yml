@@ -26,6 +26,8 @@ jobs:
         with:
           node-version: '22'
       - name: Validate and stage public files
+        env:
+          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
@@ -33,6 +35,9 @@ jobs:
           [[ "$PAGES_BRANCH" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]*$ ]]
           test -n "$PAGES_HOST"
           python3 tools/build-pages.py "$RUNNER_TEMP/arcana-pages" --host "$PAGES_HOST" --release "$RELEASE_TAG"
+          python3 tools/github-release-history.py "$RUNNER_TEMP/arcana-pages/Companion Files/release-history.js" --repository "$GITHUB_REPOSITORY" --version "$RELEASE_TAG"
+          python3 tests/patch_notes0493m_build_test.py
+          node tests/patch_notes0493m_test.js
           test -f "$RUNNER_TEMP/arcana-pages/service-worker.js"
           python3 tests/performance041b_asset_test.py
           node tests/icon_atlas0323_test.js
@@ -146,6 +151,17 @@ jobs:
           node tests/replay0480_health_test.js
           node tests/replay0481_gate3_test.js
           node tests/replay0488a_camera_test.js
+          node tests/replay0492c_phase_navigation_test.js
+          node tests/navigation0492d_session_tabs_test.js
+          node tests/gear0493_model_test.js
+          node tests/gear0493e_model_test.js
+          node tests/gear0493f_preview_test.js
+          node tests/gear0493g_goals_test.js
+          node tests/gear0493h_roadmap_test.js
+          node tests/gear0493i_integration_test.js
+          node tests/gear0493j_sharing_test.js
+          node tests/gear0493k_bard_test.js
+          node tests/gear0493l_autofill_test.js
           node tests/content0483_archive_test.js
           node tests/content0484_double_rooms_test.js
           node tests/content0486_exploration_test.js
@@ -156,6 +172,8 @@ jobs:
           node tests/content0491_weapon_progression_test.js
           node tests/content0491_merchant_sprite_test.js
           node tests/content0492_mythic_relic_test.js
+          node tests/content0492a_arcana_checkpoints_test.js
+          node tests/personal0492b_context_test.js
       - name: Deploy production release
         shell: bash
         env:

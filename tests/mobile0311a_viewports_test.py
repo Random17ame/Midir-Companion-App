@@ -13,7 +13,7 @@ with sync_playwright() as p:
   page.set_content(str(soup),wait_until='load')
   for name in ['styles.css','theta-rhythm.css','vertrag-survival.css']:page.add_style_tag(content=(root/'Companion Files'/name).read_text())
   for name in scripts:page.add_script_tag(content=(root/'Companion Files'/name).read_text())
-  page.locator('nav button[data-page="rotation"]').click();page.locator('#rotation-lab-arcana').select_option('ev');page.locator('button[data-act="hub:ev-defense"]').click()
+  page.locator('nav button[data-page="rotation"]').click();page.locator('[data-arcana-tab='+'ev'+']').click();page.locator('button[data-act="hub:ev-defense"]').click()
   patrol=page.locator('.evtd-mobile-controls [data-evtd="patrol-next"]');bb=patrol.bounding_box()
   assert bb['x']>=0 and bb['x']+bb['width']<=w,(w,bb)
   patrol.click()
@@ -23,7 +23,7 @@ with sync_playwright() as p:
   assert bb['y']>=0 and bb['y']+bb['height']<=h,(w,h,bb)
   final.click();assert page.locator('#evtd-tutorial').is_hidden() and page.locator('#evtd-drawer').is_hidden()
   page.locator('[data-evtd="start"]').first.click();assert 'Wave 1' in page.locator('#evtd-note').inner_text()
-  page.locator('button[data-act="hub:home"]').first.click();page.locator('#rotation-lab-arcana').select_option('dd');page.locator('button[data-act="hub:theta"]').click()
+  page.locator('button[data-act="hub:home"]').first.click();page.locator('[data-arcana-tab='+'dd'+']').click();page.locator('button[data-act="hub:theta"]').click()
   page.locator('[data-theta="start"]').click()
   canvas=page.locator('#theta-canvas');assert canvas.get_attribute('data-performance')=='on'
   assert canvas.evaluate('(e)=>e.width*e.height')<1120*690

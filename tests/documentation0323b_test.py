@@ -52,7 +52,7 @@ for p in docs:
         links+=1
 for name in ('Midir Companion.html','index.html','Companion Files/i18n.js','service-worker.js'):
     assert version in read(root/name),name
-assert f"ACH_PROJECTION_RULES='{version}'" in read(root/'Companion Files/app.js'), 'projection rule version must match release'
+assert re.search(r"ACH_PROJECTION_RULES='0\.4\.93[hi]'", read(root/'Companion Files/app.js')), "unchanged projection rules retain the prior cache version"
 sw=read(root/'service-worker.js');core=json.loads(re.search(r'const CORE=(\[.*?\]);',sw)[1]);
 for path in core: assert (root/path).exists(),path
 cache_version=version.removeprefix('0.').replace('.','')

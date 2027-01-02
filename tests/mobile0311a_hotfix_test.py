@@ -19,7 +19,7 @@ with sync_playwright() as pw:
   page.locator('nav button[data-page="rotation"]').click()
   back=page.locator('button[data-act="hub:home"]')
   if back.count():back.first.click()
-  page.locator('#rotation-lab-arcana').select_option(a)
+  page.locator('[data-arcana-tab='+a+']').click()
  def hub(id):page.locator(f'button[data-act="hub:{id}"]').first.click()
  # EV: progress through all steps with ordinary DOM/user clicks, including drawer-open finish.
  arc('ev');hub('ev-defense')

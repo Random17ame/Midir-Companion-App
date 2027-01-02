@@ -1,0 +1,121 @@
+from pathlib import Path
+from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
+from threading import Thread
+from functools import partial
+from playwright.sync_api import sync_playwright
+base=Path(__file__).resolve().parents[1]
+class Quiet(SimpleHTTPRequestHandler):
+ def log_message(self,*args):pass
+server=ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=str(base)))
+Thread(target=server.serve_forever,daemon=True).start()
+try:
+ with sync_playwright() as pw:
+  b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+  page=b.new_page(viewport={'width':1280,'height':850})
+  errors=[];page.on('pageerror',lambda err:errors.append(str(err)))
+  page.goto(f'http://127.0.0.1:{server.server_port}/index.html',wait_until='domcontentloaded')
+  preview=page.locator('#gear-vault-preview')
+  preview.wait_for(timeout=30000)
+  assert preview.locator('[data-gear-preview-set]').count()==2
+  assert 'Set up equipment' in preview.locator('[data-act="gear-vault-open"]').inner_text()
+  assert page.evaluate("document.querySelector('#achievement-book-host').closest('.vault-section').nextElementSibling.id === 'gear-vault-preview'")
+  page.locator('[data-act="gear-vault-open"]').click(timeout=30000)
+  page.locator('#gear-workspace').wait_for()
+  assert page.locator('[data-gear-set]').count()==2
+  page.locator('[data-gear-set="set-1"]').click()
+  page.locator('[data-gear-action="edit-set"]').click()
+  page.locator('.gear-talent-picker summary').click()
+  page.locator('[data-gear-talent="ag"]').click()
+  page.locator('form[data-gear-form="set"] button[type="submit"]').click()
+  page.locator('[data-gear-slot="main"]').click()
+  assert page.locator('[data-gear-new-item]').count()==1
+  page.locator('[data-gear-new-item="Dual Guns"]').click()
+  page.locator('[data-gear-search="catalogName"]').fill('Perseus Thundering')
+  page.locator('[data-gear-search="catalogName"]').press('Tab')
+  assert page.locator('[name="catalogName"]').input_value() == 'Perseus Thundering Dual Guns'
+  assert 'assets/equipment/items/' in page.locator('[data-gear-catalog-preview] img').get_attribute('src')
+  assert page.locator('[name="name"]').bounding_box()['y'] == (page.locator('[data-gear-search="type"]') if page.locator('[data-gear-search="type"]').count() else page.locator('[name="type"]')).bounding_box()['y']
+  assert page.locator('[data-gear-search="catalogName"]').bounding_box()['y'] > (page.locator('[data-gear-search="type"]') if page.locator('[data-gear-search="type"]').count() else page.locator('[name="type"]')).bounding_box()['y']
+  page.locator('[data-gear-search="blessing"]').fill('Holy Flame')
+  page.locator('[data-gear-search="blessing"]').press('Tab')
+  page.locator('[data-gear-search="holyFlame"]').fill('Max Damage +8')
+  page.locator('[data-gear-search="holyFlame"]').press('Tab')
+  assert 'Holy Perseus Thundering Dual Guns' in page.locator('[data-gear-full-name]').inner_text()
+  page.locator('[data-gear-search="suffix"]').fill('No ench')
+  page.locator('[data-gear-search="suffix"]').press('Tab')
+  page.locator('form[data-gear-form="item"] button[type="submit"]').click()
+  assert 'Perseus Thundering Dual Guns' in page.locator('[data-gear-slot="main"]').inner_text()
+  assert 'assets/equipment/items/' in page.locator('[data-gear-slot="main"] img').get_attribute('src')
+  assert page.locator('.gear-advice-row').count()>0
+  check=page.locator('[data-gear-check="equipped"][data-slot="main"]')
+  assert check.is_checked()
+  check.uncheck()
+  assert not check.is_checked()
+  check.check()
+  assert check.is_checked()
+  page.locator('[data-gear-slot="title"]').click()
+  assert page.locator('[data-gear-title-query]').count()==1
+  page.locator('[data-gear-close]').click()
+  page.locator('[data-act="gear-vault-close"]').click()
+  preview.wait_for()
+  assert 'Edit equipment' in preview.locator('[data-act="gear-vault-open"]').inner_text()
+  assert abs(preview.locator('[data-gear-preview-slot="head"]').bounding_box()['y']-preview.locator('[data-gear-preview-slot="secondaryMain"]').bounding_box()['y'])<2
+  assert abs(preview.locator('[data-gear-preview-slot="body"]').bounding_box()['y']-preview.locator('[data-gear-preview-slot="echo1"]').bounding_box()['y'])<2
+  slot=preview.locator('[data-gear-preview-slot="main"]')
+  assert 'Perseus Thundering Dual Guns' in slot.inner_text()
+  slot.hover()
+  details=preview.locator('#gear-preview-details')
+  assert details.is_visible()
+  assert 'No enchant' in details.inner_text()
+  page.keyboard.press('Escape')
+  assert not details.is_visible()
+  preview.locator('[data-gear-preview-set="base"]').click()
+  assert preview.locator('[data-gear-preview-set="base"]').get_attribute('aria-selected')=='true'
+  preview.locator('[data-gear-preview-set="set-1"]').click()
+  assert 'Perseus Thundering Dual Guns' in slot.inner_text()
+  mobile=b.new_context(viewport={'width':390,'height':844},has_touch=True,storage_state=page.context.storage_state())
+  touch=mobile.new_page()
+  touch.goto(f'http://127.0.0.1:{server.server_port}/index.html',wait_until='domcontentloaded')
+  touch.locator('[data-gear-preview-slot="main"]').tap()
+  assert touch.locator('#gear-preview-details').is_visible()
+  touch.locator('[data-gear-preview-dismiss]').tap()
+  assert not touch.locator('#gear-preview-details').is_visible()
+  assert touch.evaluate('document.documentElement.scrollWidth <= innerWidth+2')
+  mobile.close()
+  goal=page.locator('#gear-vault-goal')
+  assert page.evaluate("document.querySelector('#gear-vault-preview').nextElementSibling.id === 'gear-vault-goal'")
+  goal.locator('[data-goal-action="setup"]').click()
+  goal.locator('[name="goal-choice"]').select_option('__custom__')
+  goal.locator('[name="goal-custom"]').fill('Test target')
+  goal.locator('[name="goal-price"]').fill('80m')
+  goal.locator('[name="goal-saved"]').fill('20m')
+  goal.locator('[name="goal-source"]').select_option('shine')
+  goal.locator('button[type="submit"]').click()
+  assert '20,000,000 / 80,000,000 G' in goal.inner_text()
+  assert '0/21 Shineseekers' in goal.inner_text()
+  goal.locator('[data-goal-action="gold-plus"]').click()
+  goal.locator('[data-goal-action="run-plus"]').click()
+  assert '21,000,000 / 80,000,000 G' in goal.inner_text()
+  assert '1/21 Shineseekers' in goal.inner_text()
+  preview.locator('[data-gear-preview-set="base"]').click()
+  preview.locator('[data-gear-preview-set="set-1"]').click()
+  page.reload(wait_until='domcontentloaded')
+  assert '21,000,000 / 80,000,000 G' in goal.inner_text()
+  assert '1/21 Shineseekers' in goal.inner_text()
+  goal.locator('[data-goal-action="complete"]').click()
+  assert 'Goal complete!' in goal.inner_text()
+  assert goal.locator('.gear-goal-confetti').count()==1
+  page.reload(wait_until='domcontentloaded')
+  assert 'Test target' not in goal.inner_text()
+  assert 'Set goal' in goal.inner_text()
+  page.reload(wait_until='domcontentloaded')
+  page.locator('[data-act="gear-vault-open"]').click()
+  page.locator('#gear-workspace').wait_for()
+  assert 'Perseus Thundering Dual Guns' in page.locator('[data-gear-slot="main"]').inner_text()
+  assert 'assets/equipment/items/' in page.locator('[data-gear-slot="main"] img').get_attribute('src')
+  page.set_viewport_size({'width':390,'height':844})
+  assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+2')
+  assert not errors,errors
+  print('PASS equipment browser: startup, talent filtering, catalog selection, advice, title picker, persistence and mobile')
+  b.close()
+finally:server.shutdown();server.server_close()

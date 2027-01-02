@@ -5,10 +5,10 @@ const helper=app.slice(app.indexOf('function loadingRouteTitle('),app.indexOf('f
 const routes=[
  ['vault','','The Vault'],['home','','The Vault'],['imports','','The Vault'],['records','','The Vault'],['encounter','','The Vault'],
  ['rotation','reference','Arcana Simulators'],['rotation','reforge','Reforge Simulator'],['rotation','as-invaders','Crom Bás Invaders'],
- ['content','menu','Content Simulation'],['content','vertrag','Gate 1 · Vertrag Giant Survival'],['content','pizza','Gate 1 · Pizza Pattern'],
+ ['content','menu','Brí Leith Training'],['content','vertrag','Gate 1 · Vertrag Giant Survival'],['content','pizza','Gate 1 · Pizza Pattern'],
  ['content','rush','Gate 2 · Storm Rush'],['content','ddr','Gate 2 · 50% Horse DDR'],['content','gate3','Gate 3 · Divine Edge and Divine Spear'],
  ['content','shop','Brí Leith Training Shop'],['bastion','','Arcana Dungeon'],['debuff','','Debuff Academy'],['settings','','Settings'],
- ['content','toString','Content Simulation'],['unknown','','Arcana Companion']
+ ['content','toString','Brí Leith Training'],['unknown','','Arcana Companion']
 ];
 for(const lang of ['en','ko','es']){
  const cx={window:{},localStorage:{getItem:()=>lang},esc:x=>x.replaceAll('&','&amp;').replaceAll('<','&lt;')};

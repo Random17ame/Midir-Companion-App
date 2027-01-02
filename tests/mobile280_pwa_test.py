@@ -23,7 +23,7 @@ with sync_playwright() as p:
  for file in scripts:page.add_script_tag(content=(root/'Companion Files'/file).read_text())
  # Hub opens independently of profile, including the newly mobile-enabled BB mode.
  page.locator('nav [data-page="rotation"]').click()
- page.locator('#rotation-lab-arcana').select_option('bb')
+ page.locator('[data-arcana-tab='+'bb'+']').click()
  assert page.locator('button[data-act="hub:bb-bandit"]').count()==1
  assert not page.locator('button[data-act="hub:bb-bandit"]').is_disabled()
  page.locator('button[data-act="hub:bb-bandit"]').click()
@@ -33,14 +33,14 @@ with sync_playwright() as p:
  # Time-sensitive encounter action buttons exist in the source UI and respond to click events.
  assert 'data-bb-input="counter"' in (root/'Companion Files/bb-bandit-flip.js').read_text()
  page.locator('[data-act="hub:home"]').first.click()
- page.locator('#rotation-lab-arcana').select_option('fa')
+ page.locator('[data-arcana-tab='+'fa'+']').click()
  assert not page.locator('[data-act="hub:herbs"]').is_disabled()
  page.locator('[data-act="hub:herbs"]').click()
  assert page.locator('#herb-collection-field').count()==1
  page.locator('[data-act="hub:home"]').first.click()
- page.locator('#rotation-lab-arcana').select_option('ev')
+ page.locator('[data-arcana-tab='+'ev'+']').click()
  assert not page.locator('[data-act="hub:reforge"]').is_disabled()
- page.locator('#rotation-lab-arcana').select_option('dd')
+ page.locator('[data-arcana-tab='+'dd'+']').click()
  assert page.locator('[data-act="hub:theta"]').is_disabled()
  assert not errors,errors[:3]
  browser.close()

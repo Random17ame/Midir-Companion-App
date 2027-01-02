@@ -11,7 +11,7 @@ const floors={'Ignis Plume':6,'Magnum Shot':0,'Terra Scourge':24},eligible=n=>n!
 let rows=T.attempt(report,player,a,floors,eligible);
 const ign=rows.find(x=>x.name==='Ignis Plume'),mag=rows.find(x=>x.name==='Magnum Shot');
 assert.equal(ign.times.join(','),'1,7,15,24');assert.equal(ign.best,6);
-assert.equal(mag.best,null);assert.equal(mag.held,true);assert(!rows.some(x=>x.name==='Terra Scourge'));
+assert.equal(mag.best,1);assert.equal(mag.held,false);assert.equal(mag.times.join(','),'2,3,12');assert(!rows.some(x=>x.name==='Terra Scourge'));
 const best=T.merge(new Map(),rows),comp=T.compare(rows,best);assert.equal(comp.find(x=>x.id===ign.id).late.map(x=>x.seconds).join(','),'9');assert(rows.transitions.length>0);
 const pair=rows.transitions.find(x=>x.name==='Magnum Shot → Ignis Plume');assert(pair);const links=T.compare(rows.transitions,T.merge(new Map(),rows.transitions));assert(links.some(x=>x.id===pair.id));
 const shifted={...player,conditions:[{conditionId:487,start:6,end:25}]};

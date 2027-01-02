@@ -20,7 +20,7 @@ with sync_playwright() as pw:
     needle='companionApplyAppearance();\nrender();\n\n})();';assert needle in code
     code=code.replace(needle,"window.__sgTest=expression=>eval(expression);\n"+needle)
    page.add_script_tag(content=code)
-  page.locator('nav button[data-page="rotation"]').click();page.locator('#rotation-lab-arcana').select_option('sg');page.locator('[data-act="hub:oath"]').click()
+  page.locator('nav button[data-page="rotation"]').click();page.locator('[data-arcana-tab='+'sg'+']').click();page.locator('[data-act="hub:oath"]').click()
   if page.locator('[data-act="sg-stats-later"]').count():page.locator('[data-act="sg-stats-later"]').click()
   run=lambda js:page.evaluate("x=>__sgTest(x)",js)
   def enter(values):

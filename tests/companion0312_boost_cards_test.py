@@ -18,7 +18,7 @@ with sync_playwright() as pw:
   for css in ['styles.css','theta-rhythm.css','vertrag-survival.css']:page.add_style_tag(content=(root/'Companion Files'/css).read_text())
   for f in scripts:page.add_script_tag(content=(root/'Companion Files'/f).read_text())
   page.locator('nav button[data-page="rotation"]').click()
-  page.locator('#rotation-lab-arcana').select_option('sg')
+  page.locator('[data-arcana-tab='+'sg'+']').click()
   page.locator('[data-act="hub:oath"]').click()
   if page.locator('[data-act="sg-stats-later"]').count():page.locator('[data-act="sg-stats-later"]').click()
   assert page.locator('.sg-extra-boost').count()==3
@@ -74,7 +74,7 @@ with sync_playwright() as pw:
   for css in ['styles.css','theta-rhythm.css','vertrag-survival.css']:page.add_style_tag(content=(root/'Companion Files'/css).read_text())
   for f in scripts:page.add_script_tag(content=(root/'Companion Files'/f).read_text())
   page.locator('nav button[data-page="rotation"]').click()
-  page.locator('#rotation-lab-arcana').select_option('hs')
+  page.locator('[data-arcana-tab='+'hs'+']').click()
   page.locator('[data-act="hub:litany"]').click()
   # 0.3.12a: nine active boost cards; Pulse is fixed +20% without Edit.
   assert page.locator('.hsl-boost').count()==9

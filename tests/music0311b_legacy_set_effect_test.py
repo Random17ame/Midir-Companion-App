@@ -16,7 +16,7 @@ with sync_playwright() as pw:
  page.evaluate("(saved)=>{const data={'midir-companion-01':JSON.stringify(saved)};Object.defineProperty(window,'localStorage',{configurable:true,value:{getItem:k=>data[k]??null,setItem:(k,v)=>{data[k]=String(v)},removeItem:k=>delete data[k]}})}",legacy)
  for name in scripts:page.add_script_tag(content=(root/'Companion Files'/name).read_text())
  page.locator('nav button[data-page="rotation"]').click()
- page.locator('#rotation-lab-arcana').select_option('hs')
+ page.locator('[data-arcana-tab='+'hs'+']').click()
  page.locator('button[data-act="hub:music-lie"]').click()
  def stat(key):
   page.locator('[data-music-input="musicSkillBaseEffectKey"]').select_option(key)

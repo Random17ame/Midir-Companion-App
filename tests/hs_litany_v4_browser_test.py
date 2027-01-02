@@ -19,7 +19,7 @@ with sync_playwright() as pw:
   for script in scripts:
    page.add_script_tag(content=(root/'Companion Files'/script).read_text())
   page.locator('nav button[data-page="rotation"]').click()
-  page.locator('#rotation-lab-arcana').select_option('hs')
+  page.locator('[data-arcana-tab='+'hs'+']').click()
   page.locator('[data-act="hub:litany"]').click()
   assert page.locator('#hsl .hsl-board .hsl-gear-cell').count()==10
   assert page.locator('#hsl .hsl-weapon').count()==0

@@ -41,7 +41,7 @@ with sync_playwright() as p:
   nav('rotation')
   back=page.locator('button[data-act="hub:home"]')
   if back.count():back.first.click()
-  page.locator('#rotation-lab-arcana').select_option(name)
+  page.locator('[data-arcana-tab='+name+']').click()
  def open_hub(name):page.locator(f'button[data-act="hub:{name}"]').first.click()
  def includes(*txt):
   content=page.locator('#app').inner_text().lower()

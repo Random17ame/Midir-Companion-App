@@ -17,7 +17,7 @@ with sync_playwright() as p:
  def hub(a,action):
   page.locator('nav [data-page=rotation]').click()
   if page.locator('button[data-act="hub:home"]').count():page.locator('button[data-act="hub:home"]').first.click()
-  page.locator('#rotation-lab-arcana').select_option(a)
+  page.locator('[data-arcana-tab='+a+']').click()
   page.locator(f'[data-act="hub:{action}"]').click()
  hub('dd','theta')
  page.locator('[data-theta="start"]').click()

@@ -12,7 +12,7 @@ with sync_playwright() as p:
  errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
  page.set_content(str(soup))
  for src in scripts:page.add_script_tag(content=(root/'Companion Files'/src).read_text())
- page.locator('nav [data-page=rotation]').click();page.locator('#rotation-lab-arcana').select_option('sg')
+ page.locator('nav [data-page=rotation]').click();page.locator('[data-arcana-tab='+'sg'+']').click()
  page.locator('[data-act="hub:vertrag"]').click();page.locator('[data-vt="endless"]').click();page.locator('[data-vt="defense:standard"]').click()
  page.wait_for_timeout(200)
  # Read the camera matrix from a separate final redraw. It should follow the player exactly.

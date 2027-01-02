@@ -13,7 +13,7 @@ with sync_playwright() as p:
  for src in scripts:page.add_script_tag(content=(root/'Companion Files'/src).read_text())
  page.add_style_tag(content=(root/'Companion Files/vertrag-survival.css').read_text())
  page.add_style_tag(content=(root/'Companion Files/theta-rhythm.css').read_text())
- page.locator('nav [data-page=rotation]').click();page.locator('#rotation-lab-arcana').select_option('sg');page.locator('[data-act="hub:vertrag"]').click()
+ page.locator('nav [data-page=rotation]').click();page.locator('[data-arcana-tab='+'sg'+']').click();page.locator('[data-act="hub:vertrag"]').click()
  assert page.locator('#vt-setup-canvas').count()==1
  assert page.locator('[data-vt="start"]').count()==0
  assert page.locator('[data-vt="trial"]').count()==1

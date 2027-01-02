@@ -18,7 +18,7 @@ with sync_playwright() as p:
    script=script.replace('window.MIDIR_AS_INVADERS={','window.__as281={start,refreshShell,phase:()=>phase,touch:()=>({...touchMove}),world:()=>world,resetTouch};window.MIDIR_AS_INVADERS={')
   page.add_script_tag(content=script)
  page.locator('nav [data-page="rotation"]').click()
- page.locator('#rotation-lab-arcana').select_option('as')
+ page.locator('[data-arcana-tab='+'as'+']').click()
  btn=page.locator('[data-act="hub:as-invaders"]')
  assert btn.count()==1 and not btn.is_disabled()
  btn.click()

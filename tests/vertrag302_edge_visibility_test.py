@@ -14,7 +14,7 @@ with sync_playwright() as p:
  page.set_content(str(soup))
  for src in scripts: page.add_script_tag(content=(root/'Companion Files'/src).read_text())
  page.locator('nav [data-page=rotation]').click()
- page.locator('#rotation-lab-arcana').select_option('sg')
+ page.locator('[data-arcana-tab='+'sg'+']').click()
  page.locator('[data-act="hub:vertrag"]').click()
  page.locator('[data-vt="endless"]').click()
  page.locator('[data-vt="defense:standard"]').click()

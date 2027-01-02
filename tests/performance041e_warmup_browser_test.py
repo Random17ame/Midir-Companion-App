@@ -16,7 +16,7 @@ with sync_playwright() as p:
   for script in scripts:
    pg.add_script_tag(content=(base/script).read_text())
   pg.locator('[data-setting="lightweightStartup"]').wait_for();pg.wait_for_timeout(3000);assert pg.evaluate('lazyReads.length')==0
-  pg.locator('nav [data-page="rotation"]').click();pg.locator('#rotation-lab-arcana').select_option('hs');pg.locator('[data-act="hub:litany"]').wait_for();pg.locator('nav [data-page="vault"]').click();pg.locator('.achievement-book-inline').wait_for();pg.wait_for_timeout(5000);assert pg.evaluate('lazyReads.length')==0,pg.evaluate('lazyReads')
+  pg.locator('nav [data-page="rotation"]').click();pg.locator('[data-arcana-tab='+'hs'+']').click();pg.locator('[data-act="hub:litany"]').wait_for();pg.locator('nav [data-page="vault"]').click();pg.locator('.achievement-book-inline').wait_for();pg.wait_for_timeout(5000);assert pg.evaluate('lazyReads.length')==0,pg.evaluate('lazyReads')
   pg.locator('nav [data-page="rotation"]').click();pg.locator('[data-act="hub:litany"]').wait_for();pg.evaluate('profileWrites=0');pg.wait_for_function('!!window.MIDIR_HS_LITANY',timeout=20000);assert pg.evaluate('lazyReads')==['reforge-data.js','echostone-talent-map.js','hs-litany-lab.js'],pg.evaluate('lazyReads');assert pg.evaluate('lazyPriorities.every(x=>x==="low")');assert pg.evaluate('profileWrites')==0
   pg.locator('[data-act="hub:litany"]').click();pg.locator('#hsl').wait_for();assert pg.locator('#lazy-feature-progress').count()==0;assert pg.evaluate('lazyReads.length')==3;assert pg.evaluate('document.__midirLitanyBound===true');assert not errors,errors
   print(f'PASS {width}px: lightweight startup and cancelled prediction zero loads; warm Litany three modules, zero profile writes, zero extra loads on entry',flush=True);pg.close()

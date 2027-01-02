@@ -70,7 +70,7 @@ vm.runInContext(app.slice(app.indexOf('function petEvidenceUpgrade('),app.indexO
 assert(cx.ownedEvidenceUpgrade({ownedEntities:[]},imported));assert(!cx.ownedEvidenceUpgrade(imported,imported));assert(!cx.ownedEvidenceUpgrade({archiveCompact:true},imported));assert(cx.petEvidenceUpgrade({damageHitEvents:r.damageHitEvents},imported));assert.match(app,/ownerUpgrade=same&&chosen.startAt===identity.startAt&&chosen.endAt===identity.endAt&&ownedEvidenceUpgrade\(prior,r\)/);
 const ui={personalLabel:x=>x,personalTimingClock:x=>String(x),esc:x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')};
 vm.runInNewContext(app.slice(app.indexOf('function debuffTimelineMarkup('),app.indexOf('function runComparisonSnapshot('))+';this.markup=debuffTimelineMarkup',ui);
-const longHtml=ui.markup(long);assert.match(longHtml,/≥2 Unassigned refreshes/);assert.match(longHtml,/\/ ≥4/);
+const longHtml=ui.markup(long);assert.match(longHtml,/At least 2 additional refreshes needed/);assert.match(longHtml,/\/ ≥4/);
 const html=ui.markup(m);assert.match(html,/&lt;Pet &amp; One&gt; · Soft Bunbun/);assert.match(html,/Kart One · Mart Kart/);assert(!html.includes('<Pet & One>'));assert.doesNotMatch(html,/\b(observed|verified|assumed)\b/i);
 console.log('PASS exact owned-entity and Kart metadata attribution, recorded pet names/races, direct player precedence, ambiguity and out-of-roster safeguards, partial reports, legacy fallback, stable coverage, import parity and same-recording ownership upgrades');
 

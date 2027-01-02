@@ -27,7 +27,7 @@ with sync_playwright() as p:
  assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'), 'music page horizontal overflow'
  page.locator('nav [data-page="vault"]').click()
  page.locator('nav [data-page="rotation"]').click()
- page.locator('#rotation-lab-arcana').select_option('ag')
+ page.locator('[data-arcana-tab='+'ag'+']').click()
  page.locator('[data-act="hub:special"]').click()
  assert page.locator('#su-root').count()==1
  page.locator("details.su-add summary").click()

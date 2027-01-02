@@ -13,7 +13,7 @@ with sync_playwright() as pw:
  page.set_content(str(soup),wait_until='load')
  for script in scripts:page.add_script_tag(content=(root/'Companion Files'/script).read_text())
  page.locator('nav button[data-page="rotation"]').click()
- page.locator('#rotation-lab-arcana').select_option('hs')
+ page.locator('[data-arcana-tab='+'hs'+']').click()
  page.locator('button[data-act="hub:music-lie"]').click()
  assert page.locator('input[data-music-input="musicKnowledgeReforge"]').count()==0
  assert page.locator('[data-music-gear-tab]').count()==1

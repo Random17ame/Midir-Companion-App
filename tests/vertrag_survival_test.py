@@ -12,7 +12,7 @@ with sync_playwright() as p:
  def arc(a):
   page.locator('nav [data-page=rotation]').click()
   if page.locator('button[data-act="hub:home"]').count():page.locator('button[data-act="hub:home"]').first.click()
-  page.locator('#rotation-lab-arcana').select_option(a)
+  page.locator('[data-arcana-tab='+a+']').click()
  arc('sg');assert page.locator('[data-act="hub:vertrag"]').count()==1
  page.locator('[data-act="hub:vertrag"]').click();assert page.locator('[data-vt="endless"]').count()==1 and page.locator('[data-vt="trial"]').count()==1
  assert page.locator('[data-vt="select:8"]').count()==0

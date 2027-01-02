@@ -16,7 +16,7 @@ with sync_playwright() as pw:
   p.set_content(str(soup),wait_until='load')
   p.evaluate("(saved)=>{const data={...saved};window.__fakeStorage=data;Object.defineProperty(window,'localStorage',{configurable:true,value:{getItem:k=>data[k]??null,setItem:(k,v)=>{data[k]=String(v)},removeItem:k=>delete data[k]}})}",saved)
   for name in scripts:p.add_script_tag(content=(root/'Companion Files'/name).read_text())
-  p.locator('nav button[data-page="rotation"]').click();p.locator('#rotation-lab-arcana').select_option('hs');p.locator('button[data-act="hub:music-lie"]').click()
+  p.locator('nav button[data-page="rotation"]').click();p.locator('[data-arcana-tab='+'hs'+']').click();p.locator('button[data-act="hub:music-lie"]').click()
   assert not errors,errors
   return p
  p=load({'midir-companion-01':json.dumps(legacy)})

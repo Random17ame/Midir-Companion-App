@@ -1,6 +1,6 @@
 # Mobile Features and Touch Support
 
-**Applies to:** Arcana Companion 0.4.92.
+**Applies to:** Arcana Companion 0.4.93m.
 
 **Scope:** Current implemented behavior only. Historical changes are recorded in [CHANGELOG.md](../CHANGELOG.md).
 
@@ -20,6 +20,7 @@
 
 ## Mobile interface and controls
 
+- Responsive Arcana icon tabs preserve touch-sized targets by wrapping on the narrowest screens.
 - The Vault no longer duplicates simulator shortcuts in a separate mobile panel. Open tools through Arcana Simulators or the existing menu.
 - The dungeon uses a larger movement joystick and smaller camera control, each sized independently within the mobile control dock in portrait and landscape.
 

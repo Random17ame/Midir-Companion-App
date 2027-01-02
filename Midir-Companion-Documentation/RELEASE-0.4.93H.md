@@ -1,0 +1,13 @@
+# Arcana Companion 0.4.93h — Equipment progression and blessings
+
+- Align the desktop Vault equipment rows and the editor identity fields. One equipped checkbox, with previous assignment restored when possible.
+- Names are assembled from blessing, prefix, suffix, Spirit (weapon only), and base item name. The base name remains editable. Holy Flame offers documented weapon and armor outcomes; ordinary Holy Water records durability protection only. Murias remains a selectable blessing.
+- Reprocess the source guide with tab-safe rank parsing and correct suffix-only rows, including Cadenza and Clover. Existing ranked-prefix artifacts are migrated when the matching suffix is vacant. Keep documented permanent Seeker enchant sources; skip event-only, gacha-only, unconfirmed and incompatible entries when counting top obtainable enchants.
+- Prioritize filling equipment and enchant slots, then spirit, baseline gear, step 5, A50, alternating grade-30 Echostone and gear/step-6 milestones, best-line reforges, obtainable top-five enchants, relevant Murias, stronger reforges, dedicated Echostones/awakening, S50, top-three enchants, stronger Murias, dual rolls, and final luxury gear. Weapon enchants precede armor for ranked enchant stages. Earlier stages are presented first; future objectives remain manually selectable.
+- Plan using main gear as the fallback for unassigned slots; shared main-gear Max Damage armor is initially accepted before dedicated reforge objectives. Bard sets may share instruments and compatible bard equipment. Shineseekers are the default reforge acquisition route; players should match inheritance equipment type.
+- Future post–Soul Liberator milestones list Gorias armor, Gorias enchants, then Dark Erg 50 as unreleased. Dark Erg progress is only recorded on eligible Soul Liberator weapons; unreleased milestones never block currently obtainable goals.
+- Grade and awakening are distinct Echostone fields. Recommendations use eligible exact guide matches, do not assert that every guide label can be matched, and avoid duplicate awakening lines already represented in recorded equipment.
+
+Instrument special upgrades and healing-wand Erg/special upgrades respect the published eligible paths; instruments do not receive Erg goals.
+
+Sources: [Holy Flame effects](https://wikiwiki.jp/mabinogi/%E3%82%A2%E3%82%A4%E3%83%86%E3%83%A0/%E3%81%9D%E3%81%AE%E4%BB%96), [Memento Echostones](https://www.nexon.com/mabinogi/micro-site/memento), [inheritance changes](https://www.nexon.com/mabinogi/news/47371), [Rabbie Phantasm wings](https://www.nexon.com/mabinogi/news/35462/february-quality-of-life-update%22), [robe crafting](https://www.nexon.com/mabinogi/news/28948/generation-27-the-garden-of-solace-update).

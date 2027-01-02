@@ -20,7 +20,7 @@ with sync_playwright() as p:
   page.locator('nav button[data-page="rotation"]').click()
   back=page.locator('button[data-act="hub:home"]')
   if back.count():back.click()
-  page.locator('#rotation-lab-arcana').select_option(arc)
+  page.locator('[data-arcana-tab='+arc+']').click()
   page.locator('button[data-act="hub:'+hub+'"]').first.click()
  def theta():route('dd','theta')
  def game_start():
